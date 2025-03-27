@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "uni-file-picker": "../../uni_modules/uni-file-picker/components/uni-file-picker/uni-file-picker",
+    "up-icon": "../../uni_modules/uview-plus/components/u-icon/u-icon",
+    "player": "./palyer"
+  }
+}

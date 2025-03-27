@@ -1,0 +1,70 @@
+
+.custom-nav-bar {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: #FFFFFF;
+		/* border-bottom: 1px solid #EEEEEE; */
+}
+.user-avatar {
+		position: absolute;
+		left: 15px;
+		bottom: 10px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: row;
+		justify-content: center;
+		align-items: baseline;
+}
+.user-avatar_item {
+		margin-left: 2px;
+		font-size: 20px;
+		font-weight: 700;
+}
+.page-content {
+		flex: 1;
+}
+.content-main {
+		height: 100%;
+		overflow-y: auto;
+		padding: 20px 10px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 15px;
+		/* justify-content: space-between; */
+}
+.main-box {
+		width: calc(50% - 7.5px); /* 固定宽度计算（减去间隙的一半） */
+		min-width: 0; /* 防止内容溢出影响布局 */
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px;
+		/* 添加以下属性确保内容不会撑开盒子 */
+		overflow: hidden;
+		word-break: break-word; /* 长文本自动换行 */
+}
+.main-box_title {
+	    display: -webkit-box; /* 关键属性 */
+		-webkit-box-orient: vertical; /* 文字垂直排列 */
+		-webkit-line-clamp: 2; /* 限制显示两行 */
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 1.5; /* 建议设置行高，避免文字重叠 */
+		height: 3em; /* 两行高度（1.5行高 x 2） */
+}
+.main-box_status {
+		display: flex;
+		flex-direction: row;
+		margin-top: 10px;
+}
+	
+	/* 新增底部加载提示样式 */
+.loading-footer {
+		width: 100%;
+		text-align: center;
+		padding: 20rpx;
+		color: #999;
+		font-size: 26rpx;
+}

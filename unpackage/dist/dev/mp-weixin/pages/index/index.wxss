@@ -1,0 +1,99 @@
+
+.recwave{
+	/* border:1px solid #ccc; */
+	height:100px;
+	width:100vw;
+}
+.recwave canvas{
+	height:100px;
+	width:100vw;
+}
+.custom-nav-bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #FFFFFF;
+	/* border-bottom: 1px solid #EEEEEE; */
+}
+.nav-back {
+	font-size: 20px;
+}
+.nav-title {
+	font-size: 19px;
+	font-weight: bold;
+	text-align: center;
+	position: absolute;
+	bottom: 10px;
+}
+.user-avatar {
+	position: absolute;
+	left: 15px;
+	bottom: 10px;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	overflow: hidden;
+}
+.user-avatar image {
+	width: 100%;
+	height: 100%;
+}
+.page-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: 50%;
+}
+.page-content_main {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-items: center;
+	margin-top: 20px;
+	width: 100%; /* 确保宽度充满 */
+	justify-content: space-between; /* 左对齐 */
+}
+.third-block {
+  flex: 1;  /* 等分容器 */
+  min-width: 0; /* 防止内容溢出 */
+  display: flex;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+  padding: 0 10px; /* 添加呼吸间隙 */
+}
+
+/* 录音圆圈 */
+.circle{ 
+	margin: 0;
+	flex-shrink: 0; /* 禁止缩放 */
+}
+.circle-body {
+	width: 200rpx;
+	height: 200rpx; 
+	background-color: #0089FF;
+	border-radius: 50%; 
+	margin: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+.circle-body-title {
+	font-size: 35rpx;
+	color: #ffffff;
+}
+.circle-body__content {
+	font-size: 28rpx;
+	color: #d6d6d6;
+}
+.third-block_btn{
+	line-height: 2.3;
+	font-size: 13px;
+	background-color: #007aff;
+	color: #fff;
+	width: 88px;
+	padding: 0 1.34em
+}
