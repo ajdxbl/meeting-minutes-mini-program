@@ -1,32 +1,4 @@
 <template>
-	<!-- #ifndef MP-WEIXIN -->
-	<view>
-		<view class="img-a">
-			<!-- <view class="t-b">
-				您好，
-				<br />
-				欢迎来到 中兴测绘
-			</view> -->
-		</view>
-		<view class="login-view" style="">
-			<view class="t-login">
-				<form class="cl">
-					<view class="t-a">
-						<text class="txt">手机号</text>
-						<input type="number" name="phone" placeholder="请输入您的手机号" maxlength="11" v-model="phone" />
-					</view>
-					<view class="t-a">
-						<text class="txt">密码</text>
-						<input type="password" name="code" maxlength="18" placeholder="请输入您的密码" v-model="pwd" />
-					</view>
-					<button @tap="verify()">登 录</button>
-				</form>
-				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
-			</view>
-		</view>
-	</view>
-	<!-- #endif -->
-	<!-- #ifdef MP-WEIXIN -->
 	<view>
 		<view class="img-a">
 		</view>
@@ -39,7 +11,6 @@
 					欢迎来到 中兴测绘
 				</view>
 				<button open-type="getPhoneNumber" @getphonenumber="wxGetPhone">授权登录</button>
-				<!-- <button @click="getMessage">消息订阅</button> -->
 				<view style="text-align: center;margin-top: 30rpx;">
 					<view class="text-gray">授权信息仅用于小程序登录</view>
 					<view class="text-gray">头像和昵称仅用于测试数功能展示</view>
@@ -47,26 +18,13 @@
 			</view>
 		</view>
 	</view>
-	<!-- #endif -->
 </template>
 <script setup>
 import { ref, onMounted } from 'vue';
-import { wxLogin, getRouters, getInfo, login } from '@/api/login.js';
 import { updateClientId } from '@/api/user.js';
+import { useAuthStore } from '@/store/index';
 
-// 定义响应式数据
-const phone = ref('');
-const pwd = ref('');
-
-// 消息订阅方法
-const getMessage = () => {
-    wx.requestSubscribeMessage({
-        tmplIds: ['VvNb-JONO_pnno0qW6rpXqgp9FtgmyA5G9_lzW1q8I8'],
-        success (res) {
-            console.log('res', res);
-        }
-    });
-};
+const authStore = useAuthStore();
 
 // 获取微信手机号并登录
 const wxGetPhone = (e) => {
@@ -74,124 +32,17 @@ const wxGetPhone = (e) => {
         provider: 'weixin',
         success: (res) => {
             if (!e.detail.code) {
-                // uni.switchTab({
-                //     url: '/pages/index/index'
-                // });
                 uni.showToast({
                     title: '获取手机号失败',
                     icon: 'none'
                 });
                 return;
             }
-            wxLogind(e.detail.code, res.code);
+            authStore.wxLogind(e.detail.code, res.code);
         },
     });
 };
 
-// 微信登录
-const wxLogind = async (e, openidCode) => {
-    const { data: { code, data, msg } } = await wxLogin({ 'xcxCode': e, 'code': openidCode });
-    if (code !== 200) {
-        uni.showToast({ title: msg, icon: 'none' });
-        return;
-    }
-    if (data && data.token) {
-        // 假设这里使用了 pinia 状态管理
-        // store.login({ token: data.token });
-        getRoutersData();
-        getInfoData();
-        uni.showToast({ title: '登录成功', icon: 'none' });
-        setTimeout(() => {
-            gotoPage('/pages/index/index', 'tab');
-        }, 1000);
-    }
-};
-
-// 获取用户信息
-const getInfoData = async () => {
-    const { data } = await getInfo();
-    if (data.code === 200) {
-        uni.setStorageSync("loginInfo", data.data);
-    }
-};
-
-// 获取用户路由
-const getRoutersData = async () => {
-    const { data } = await getRouters();
-    if (data.code === 200) {
-        console.log('data.data:', data.data);
-        uni.setStorageSync("routers", data.data);
-    }
-};
-
-// 加载保存的用户手机密码
-const loadLoginInfo = () => {
-    try {
-        const login = uni.getStorageSync("loginBody");
-        if (typeof login === "object") {
-            phone.value = login.phonenumber;
-            pwd.value = login.password;
-        }
-    } catch (error) {
-        console.log(error);
-    }
-};
-
-// 验证登录信息
-const verify = () => {
-    if (!phone.value) {
-        uni.showToast({ title: '请输入您的手机号', icon: 'none' });
-        return;
-    }
-    if (!uni.$u.test.mobile(phone.value)) {
-        uni.showToast({ title: '请输入正确手机号', icon: 'none' });
-        return;
-    }
-    if (!pwd.value) {
-        uni.showToast({ title: '请输入您的密码', icon: 'none' });
-        return;
-    }
-    submit();
-};
-
-// 提交登录信息
-const submit = async () => {
-    try {
-        const loginData = { phonenumber: phone.value, password: pwd.value };
-        const { data: { code, data, msg } } = await login(loginData);
-        if (code !== 200) {
-            uni.showToast({ title: msg, icon: 'none' });
-            return;
-        }
-        if (data && data.token) {
-            // 假设这里使用了 pinia 状态管理
-            // store.login({ token: data.token });
-            uni.setStorageSync("loginBody", loginData);
-            getRoutersData();
-            getInfoData();
-            // #ifdef APP-PLUS
-            plus.push.getClientInfoAsync((info) => {
-                console.log('info:', info);
-                let cid = info["clientid"];
-                console.log('cid:', cid);
-                updateCid(cid);
-            });
-            // #endif
-            uni.showToast({ title: '登录成功', icon: 'none' });
-            setTimeout(() => {
-                gotoPage('/pages/index/index', 'tab');
-            }, 1000);
-        }
-    } catch (error) {
-        console.log(error, 'error');
-    }
-};
-
-// 更新客户端 ID
-const updateCid = async (cid) => {
-    const { data } = await updateClientId(cid);
-    console.log('這又是啥啦：', data);
-};
 
 // 返回上一个页面
 const goBack = () => {
@@ -202,19 +53,7 @@ const goBack = () => {
 
 // 页面加载完成后执行
 onMounted(() => {
-    // #ifdef APP-PLUS
-    loadLoginInfo();
-    // #endif
 });
-
-// 跳转页面
-const gotoPage = (url, type) => {
-    if (type === 'tab') {
-        uni.switchTab({ url });
-    } else {
-        uni.navigateTo({ url });
-    }
-};
 </script>
 <style>
 .txt {

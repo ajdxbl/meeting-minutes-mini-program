@@ -1,19 +1,19 @@
 <template>
 	<view>
-		<view :class="Class" :style="{display:show?'':'none'}">
-			<view v-if="show" style="padding:0 10px;display:flex;flex-direction:row;">
+		<view :class="Class" :style="{display:show?'':'none'}" style="width: 100vw;margin-top: 10%;">
+			<view v-if="show" style="padding:0 20px;display:flex;flex-direction:row;">
 				<view>
-					<button size="mini" @click="playStart">{{playing?T_pause:T_play}}</button>
+					<up-button type="primary" size="small" :plain="true" text="镂空" @click="playStart">{{playing?T_pause:T_play}}</up-button>
 				</view>
 				<view style="flex:1"></view>
 				<view>
-					<button size="mini" @click="shareFile">{{T_download}}</button>
+					<up-button type="primary" icon="share" size="small" :plain="true" text="图标按钮" @click="shareFile">{{T_download}}</up-button>
 				</view>
 			</view>
 			<view class="shareFileMsg"></view>
 			
 			<view v-if="show && showControlUI">
-				<view style="padding-top:10px">
+				<view style="padding-top:20px">
 					<slider :value="player_position" @change="setPlayerPosition" step="1" max="100" min="0"></slider>
 				</view>
 				<view style="padding:0 10px;display:flex;flex-direction:row;">
@@ -70,7 +70,7 @@ const getTexts = () => {
 	return {
 		T_pause: $T?$T("oozQ::暂停播放",":Pause"):"",
 		T_play: $T?$T("PPxS::播放",":Play"):"",
-		T_download: $T?$T("jtJH::下载保存",":Download and save"):""
+		T_download: $T?$T("jtJH::分享",":Download and save"):""
 	};
 };
 

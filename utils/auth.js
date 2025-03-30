@@ -1,5 +1,5 @@
+import env from '@/env.js'
 const tokenKey = 'jyToken';
-
 // 获取 token 的函数
 const getToken = () => {
   let token = '';
@@ -26,9 +26,17 @@ const removeToken = () => {
   } catch (e) {}
 };
 
+const globalHeaders = () => {
+  return {
+    Authorization: 'Bearer ' + getToken(),
+    clientid: env.VITE_APP_CLIENT_ID
+  };
+};
+
 // 导出函数
 export {
   getToken,
   saveToken,
-  removeToken
+  removeToken,
+  globalHeaders
 };

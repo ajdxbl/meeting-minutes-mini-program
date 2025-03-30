@@ -11,6 +11,7 @@
 			<view class="content_detail">
 				<up-tabs
 				class="up-tabs_detail"
+				:current = 'currentIndex'
 				:list="list1" 
 				:activeStyle="{
 					color: '#303133',
@@ -22,32 +23,37 @@
 					fontWeight: 'bold',
 					transform: 'scale(1)'
 				}" 
-				@click="click"></up-tabs>
+				@click="click">
+					<template #right>
+						<view
+							style="padding-left: 4px;"
+						>
+							<up-button @click="gotoMind" type="primary" size="small" text="思维导图">查看思维导图</up-button>
+						</view>
+					</template>
+				</up-tabs>
 				
-				<view v-if="showResult" class="detail_text" ref="detailTextRef">
+				
+				
+				<view v-show="showResult==0" class="detail_text" ref="detailTextRef">
 					<up-textarea v-model="resText" :disabled="true" placeholder="展示结果" border="bottom" :height="textareaHeight" :maxlength="-1"></up-textarea>
 				</view>
 				
-				<view v-else class="detail_MindMap">
-					<!-- <MindMap ref="mindMapRef" /> -->
-					<!-- <web-view :src="webViewUrl"></web-view> -->
-					<iframe
-						:src="webViewUrl" 
-						frameborder="0" 
-						style="width: 100%; height: 600px;"
-					></iframe>
-				</view>
+				<!-- <view v-else-if="showResult===1" class="detail_MindMap">
+					 <mind-map :data="mindData" :width="400" :height="500" />
+				</view> -->
+				
 			</view>
 		</view>
 	</view>
 </template>
 
 <script setup>
-	import { ref, getCurrentInstance, onMounted, onUnmounted, reactive } from 'vue';
+	import { ref, getCurrentInstance, onMounted, onUnmounted, reactive  } from 'vue';
 	import { useAuthStore } from '@/store/index.js';
 	import { listAiTask, getAiTask, getMindMap } from '../../api/index.js';
 	import { onReady, onLoad } from '@dcloudio/uni-app' // 新增引入
-	import MindMap from '@/components/MindMap/index.vue';
+	import mindMap from '@/components/mind-map/mind-map.vue'
 	
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -57,103 +63,77 @@
 	// 创建响应式数据  
 	const list1 = reactive([  
 	    { name: '结果' },  
-	    { name: '思维导图' }
+	    // { name: '思维导图' },
 	]);
-	const showResult = ref(false)
+	const currentIndex = ref(0)
+	const showResult = ref(0)
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
 	const tabsHeight = ref(0)
-	const webViewUrl = ref("/static/mindmap/mindmap.html"); // 部署到服务器后换成线上地址
-	// const webViewUrl = ref("/static/mindmap/mindmap.html"); // 部署到服务器后换成线上地址
 	
-	const mindData = ref();
+	const mindDataObj = ref()
+	const mindData = ref()
 	
-// 	const mindData = ref({
-//     "data": {
-//         "text": "会议内容信息过少"
-//     },
-//     "children": [
-//         {
-//             "data": {
-//                 "text": "仅“嗯嗯”表述，无具体会议相关内容"
-//             },
-//             "children": []
-//         },
-//         {
-//             "data": {
-//                 "text": "需提供会议录音转文字内容、会议主题等信息"
-//             },
-//             "children": []
-//         }
-//     ]
-// });
 	const showMindMap = ref(true);
-	const mindMapRef = ref(null);
 	
 	onLoad((options) => {
+		// 每次进入页面都重置 currentIndex
+		currentIndex.value = 0;
+		showResult.value = 0;
 		// 从路由参数获取 taskId
 		if (options.taskId) {
 			taskId.value = options.taskId
 			taskName.value = options.taskName
+			mindData.value = JSON.parse(options.taskMindMap)
+			mindDataObj.value = JSON.parse(options.taskMindXxcMap)
 			loadTaskDetail(taskId.value)
 			// 这里可调用获取详情的接口
 		}
-		console.log(11111111111);
-		webViewUrl.value = '/static/mindmap/mindmap.html'
-		// mindMapRef.value.updateMindMap(mindData.value);
 	})
 	
 	const goBack = () => {
-		uni.navigateTo({
-		    url: '/pages/list/index'
-		});
+		uni.navigateBack({delta:1})
 		closeMindBox()
 	}
 	
 	// 获取详情方法示例
 	const loadTaskDetail = async (id) => {
-		console.log('开始加载任务详情，ID:', id)
-		// await getDetail(id)
-		// await viewMindMap(id)
+		await getDetail(id)
 	}
 	
 	// 定义方法  
 	const click = (item) => {  
-		console.log(3333333333);
+		currentIndex.value = item.index;
 		if(item.index===0){
-			showResult.value = true
-		}else{
-			showResult.value = false
+			showResult.value = 0
 		}
+		// else if(item.index===1){
+		// 	showResult.value = 1
+		// }
+	}
+	
+	const gotoMind = () => {
+		uni.navigateTo({
+		    url: '/pages/list/MindMap?mindData='+JSON.stringify(mindDataObj.value)
+		});
 	}
 
 	/** 获取详情信息 */
-	const getDetail = (id) => {
-		getAiTask(id).then((res) => {
-			if (res.code == 200) {
-				resText.value = res.data.taskContent;
-			} else {
-				proxy.$modal.msgError(res.msg);
-			}
-		});
-	};
-
-
-	/** 展示思维导图 */
-	const viewMindMap = (val) => {
-		showMindMap.value = true;
-		getMindMap(val.taskId).then((res) => {
-			if (res.code == 200) {
-				mindData.value = JSON.parse(res.msg);
-				// mindMapRef.value.updateMindMap(mindData.value);
-			} else {
-				proxy.$modal.msgError(res.msg);
-			}
-		});
+	const getDetail = async (id) => {
+		const res = await getAiTask(id)
+		if(res.data.code==200){
+			resText.value = res.data.data.taskContent;
+		}else{
+			uToastRef.value.show({
+				type: 'error',
+				icon: false,
+				message:res.data.msg,
+				title:res.data.msg
+			}); 
+		}
 	};
 
 	const closeMindBox = () => {
-		// mindMapRef.value.destroyMindMap();
 		showMindMap.value = false;
 		mindData.value = null;
 	};
@@ -218,6 +198,7 @@
 		width: 30%;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	
 	.user-avatar {

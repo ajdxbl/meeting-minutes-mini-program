@@ -1,6 +1,8 @@
-// let URL = '192.168.110.111:8105'
 let URL = '192.168.110.111:8003'
-// let URL = '192.168.110.111:8105'
+
+// 客户端id
+let VITE_APP_CLIENT_ID = 'be6047b278a7a0f3a0e8313cf7a84383'
+let VITE_APP_ENCRYPT = true
 
 if (process.env.NODE_ENV === 'production') {
   URL = 'www.zxsl.zxmap.cn'
@@ -17,5 +19,7 @@ if (process.env.NODE_ENV === 'production') {
 export default {
 	URL,
 	baseURL,
-	websocket
+	websocket,
+  VITE_APP_CLIENT_ID,
+  VITE_APP_ENCRYPT
 }

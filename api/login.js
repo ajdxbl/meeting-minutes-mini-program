@@ -13,7 +13,7 @@ export const login = params => {
  * @param {Object} params - 参数 mobile password
  */
 export const wxLogin = params => {
-  return request.get('wxLogin',params)
+  return request.post('auth/login',params,{header:{isEncrypt: true}})
 }
 
 /**
@@ -35,5 +35,5 @@ export const getRouters = () => {
  * 获取用户信息
  */
 export const getInfo = () => {
-  return request.get('getInfo')
+  return request.get('system/user/getInfo')
 }

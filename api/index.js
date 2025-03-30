@@ -17,11 +17,11 @@ export const listAiTask = (params) => {
 
 // 获取详情
 export const getAiTask = (params) => {
-	return request.get('/business/aiTask',params)
+	return request.get(`/business/aiTask/${params}`)
 }
 
 // 获取思维导图
 export const getMindMap = (params) => {
-	return request.get('/business/meeting/generateMindMap?id=',params)
+	return request.get(`/business/meeting/generateMindMap?id=${params}`)
 }
 
