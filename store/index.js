@@ -45,6 +45,27 @@ export const useAuthStore = defineStore('auth', {
       }, 1000);
 	  }
 	},
+  // 微信登录
+	async Logind (e, openidCode) {
+	  const { data: { code, data, msg } } = await wxLogin(e);
+	  if (code !== 200) {
+		uni.showToast({ title: msg, icon: 'none' });
+		return;
+	  }
+	  if (data && data.access_token) {
+		this.logined = true;
+		this.userInfo.token = data.access_token;
+		uni.setStorageSync('isLogined', true);
+		saveToken(data.access_token)
+		this.getInfoData();
+		uni.showToast({ title: '登录成功', icon: 'none' });
+		setTimeout(() => {
+			uni.navigateTo({
+				url:'/pages/index/index'
+			});
+		}, 1000);
+	  }
+	},
 	async getInfoData() {
 		const { data } = await getInfo();
 		if (data.code == 200) {

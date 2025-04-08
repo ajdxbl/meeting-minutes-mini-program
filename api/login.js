@@ -37,3 +37,8 @@ export const getRouters = () => {
 export const getInfo = () => {
   return request.get('system/user/getInfo')
 }
+
+// 注册
+export const register = params => {
+  return request.post('/auth/register', params,{'header':{'isEncrypt': true}})
+}

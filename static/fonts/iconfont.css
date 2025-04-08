@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4869715 */
-  src: url('iconfont.ttf?t=1743149484350') format('truetype');
+  src: url('iconfont.ttf?t=1744072069926') format('truetype');
 }
 
 .iconfont {
@@ -9,6 +9,62 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-shangchuan5:before {
+  content: "\e653";
+}
+
+.icon-shangchuan2:before {
+  content: "\e60e";
+}
+
+.icon-shangchuan1:before {
+  content: "\e660";
+}
+
+.icon-shangchuan3:before {
+  content: "\e615";
+}
+
+.icon-shangchuan:before {
+  content: "\e637";
+}
+
+.icon-upload-cloud:before {
+  content: "\e602";
+}
+
+.icon-upload:before {
+  content: "\e6c2";
+}
+
+.icon-luyinzhong:before {
+  content: "\e609";
+}
+
+.icon-luyin:before {
+  content: "\e7d2";
+}
+
+.icon-luyin1:before {
+  content: "\e60f";
+}
+
+.icon-tingzhiluyin3:before {
+  content: "\e601";
+}
+
+.icon-tingzhiluyin1:before {
+  content: "\e671";
+}
+
+.icon-tingzhiluyin2:before {
+  content: "\e7d0";
+}
+
+.icon-24gf-recordCircle:before {
+  content: "\ea88";
 }
 
 .icon--zwsj:before {

@@ -10,18 +10,25 @@
 			</view>
 		</view>
 		<view class="page-content">
-			<scroll-view class="content-main" scroll-y @scrolltolower="onScrollToLower" :style="{ height: `calc(100vh - ${navBarHeight}px)`, marginTop: `${navBarHeight}px` }">
+			<scroll-view class="content-main" scroll-y @scrolltolower="onScrollToLower"
+				:style="{ height: `calc(100vh - ${navBarHeight}px)`, marginTop: `${navBarHeight}px` }" enable-flex>
 				<view class="main-list">
-					<view class="main-box" v-for="item in aiTaskList" :key="item.taskId"  @click="showDetail(item)" :style="item.taskStatus != 1 ? 'position: relative; pointer-events: none; background: rgba(0, 0, 0, 0.1);' : ''">
-						<view class="main-box_title">
-							{{item.taskName}}
+					<view class="main-box" v-for="item in aiTaskList" :key="item.taskId" @click="showDetail(item)"
+						:style="item.taskStatus == 0 ? 'pointer-events: none; background-color: rgba(230, 162, 60, 0.2);' : item.taskStatus == 2 ? 'background-color: rgba(103, 194, 58, 0.2);' : 'pointer-events: none; background-color: rgba(250, 53, 52, 0.2);' ">
+						<view class="" style="position: relative;display: flex;align-items: center;">
+							<view class="main-box_title">
+								{{item.taskName.slice(0, -4)}}
+							</view>
+							<view class="main-box_status">
+								<!-- <uni-icons custom-prefix="iconfont" type="icon-waveform" size="18"></uni-icons> -->
+								<view class="statusBar" style="color: #e6a23c;margin-left: 10px;" v-if="item.taskStatus == 0" >处理中
+								</view>
+								<view class="statusBar" style="color: #67c23a;margin-left: 10px;" v-else-if="item.taskStatus == 2" >
+									已完成</view>
+								<view class="statusBar" style="color: #409EFF;margin-left: 10px;" v-else-if="item.taskStatus == 3" >失败</view>
+							</view>
 						</view>
-						<view class="main-box_status">
-							<uni-icons custom-prefix="iconfont" type="icon-waveform" size="18"></uni-icons>
-							<view style="color: #e6a23c;margin-left: 10px;" v-if="item.taskStatus == 0" class="">处理中</view>
-							<view style="color: #67c23a;margin-left: 10px;" v-else-if="item.taskStatus == 1" class="">已完成</view>
-							<view style="color: #409EFF;margin-left: 10px;" v-else class="">失败</view>
-						</view>
+						<view class="line2">{{ item.taskContent}}</view>
 					</view>
 					<!-- 底部加载状态提示 -->
 					<view class="loading-footer">
@@ -31,21 +38,39 @@
 				</view>
 			</scroll-view>
 		</view>
+		<RecordingIndicator />
 	</view>
 </template>
 
 <script setup>
-	import { ref, getCurrentInstance, onMounted, onUnmounted, reactive, watch } from 'vue';
+	import {
+		ref,
+		getCurrentInstance,
+		onMounted,
+		onUnmounted,
+		reactive,
+		watch
+	} from 'vue';
 	import pic from '@/static/logo.png'
-	import { useAuthStore } from '@/store/index.js';
-	import { listAiTask } from '../../api/index.js';
-	
+	import {
+		useAuthStore
+	} from '@/store/index.js';
+	import {
+		listAiTask
+	} from '../../api/index.js';
+	import RecordingIndicator from '@/components/RecordingIndicator/index.vue';
+	import {
+		useRecordingStore
+	} from '@/store/useRecordingStore';
+	import { recReq, startRecordingWithVisualization, stopRecording, pauseRecording, resumeRecording, getRecorder, isRecording, getWaveView, getABufData, getRecpowert } from '@/utils/globalRecorder';
+
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
 	const aiTaskList = ref([])
 	const userId = ref(userStore.userId);
 	const isListPageActive = ref(false); // 是否在列表页面
-	
+	const recordStore = useRecordingStore();
+
 	const queryParams = reactive({
 		pageNum: 1,
 		pageSize: 20,
@@ -53,85 +78,89 @@
 	})
 	const total = ref()
 	// 新增状态变量
-	const loading = ref(false)    // 加载中状态
-	const noMore = ref(false)     // 数据全部加载完成标志
+	const loading = ref(false) // 加载中状态
+	const noMore = ref(false) // 数据全部加载完成标志
 
-	
+
 	const goBack = () => {
-		uni.navigateTo({
-		    url: '/pages/index/index'
-		});
+		uni.navigateBack({delta:1})
+		// uni.navigateTo({
+		// 	url: '/pages/index/index'
+		// });
 	}
-	
+
 	const showDetail = (val) => {
 		uni.navigateTo({
-		    url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
+			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
 		});
 	}
-	
+
 	const deepEqual = (obj1, obj2) => {
-	    if (obj1 === obj2) return true;
-	
-	    if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) {
-	        return false;
-	    }
-	
-	    const keys1 = Object.keys(obj1);
-	    const keys2 = Object.keys(obj2);
-	
-	    if (keys1.length !== keys2.length) return false;
-	
-	    for (let key of keys1) {
-	        if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
-	            return false;
-	        }
-	    }
-	
-	    return true;
+		if (obj1 === obj2) return true;
+
+		if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) {
+			return false;
+		}
+
+		const keys1 = Object.keys(obj1);
+		const keys2 = Object.keys(obj2);
+
+		if (keys1.length !== keys2.length) return false;
+
+		for (let key of keys1) {
+			if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
+				return false;
+			}
+		}
+
+		return true;
 	}
-	
+
 	/* 表格操作 */
 	/** 查询ai任务列表 */
 	const getList = async (isRefresh) => {
 		// if (loading.value || noMore.value) return
 		// loading.value = true
 		// uni.showLoading({ title: '加载中...' })
-		
+
 		try {
-			if(isRefresh){
+			if (isRefresh) {
 				// **仅获取第一页的数据**
-				  const refreshParams = { ...queryParams, pageNum: 1 };
-				  const res = await listAiTask(refreshParams);
-				  const newData = res.data.rows;
-			
-				  // **仅更新 taskStatus === 0 的数据**
-				  aiTaskList.value = aiTaskList.value.map(item => {
+				const refreshParams = {
+					...queryParams,
+					pageNum: 1
+				};
+				const res = await listAiTask(refreshParams);
+				const newData = res.data.rows;
+
+				// **仅更新 taskStatus === 0 的数据**
+				aiTaskList.value = aiTaskList.value.map(item => {
 					if (item.taskStatus == 0) {
-					  const updatedItem = newData.find(newItem => newItem.taskId == item.taskId);
-					  return updatedItem ? updatedItem : item; // 只替换有更新的任务
+						const updatedItem = newData.find(newItem => newItem.taskId == item.taskId);
+						return updatedItem ? updatedItem : item; // 只替换有更新的任务
 					}
 					return item;
-				  });
-			}else{
+				});
+			} else {
 				const res = await listAiTask(queryParams)
 				const newData = res.data.rows;
 				// 首屏加载
 				if (queryParams.pageNum === 1) {
-				  aiTaskList.value = newData
-				} 
-				// 滚动加载更多
-				else { 
-				  aiTaskList.value = [...aiTaskList.value, ...newData]
+					aiTaskList.value = newData
 				}
-					
+				// 滚动加载更多
+				else {
+					aiTaskList.value = [...aiTaskList.value, ...newData]
+				}
+
 				// 判断是否还有更多数据
 				if (aiTaskList.value.length >= res.data.total || newData.length < queryParams.pageSize) {
-				  noMore.value = true
+					noMore.value = true
 				}
-				
+
 				// 页码递增（需要放在数据合并之后）
 				if (newData.length > 0) {
-				  queryParams.pageNum++
+					queryParams.pageNum++
 				}
 			}
 		} catch (error) {
@@ -141,7 +170,7 @@
 			// uni.hideLoading()
 		}
 	};
-	
+
 	// 滚动到底部触发
 	const onScrollToLower = () => {
 		if (!noMore.value) getList(false)
@@ -162,21 +191,31 @@
 			clearInterval(intervalId.value);
 			intervalId.value = null;
 		}
-	}, { deep: true });
-	
-	onMounted(async ()=>{
+	}, {
+		deep: true
+	});
+
+	onMounted(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
 		try {
-		    const res = await uni.getSystemInfo();
-		    // 获取状态栏高度（刘海高度）
-		    const statusBarHeight = res.statusBarHeight;
-		    // 标准导航栏高度，一般为 44px（iOS）或 48px（Android）
-		    const defaultNavBarHeight = res.platform === 'ios' ? 44 : 48;
-		    // 计算自定义导航栏的高度
-		    navBarHeight.value = statusBarHeight + defaultNavBarHeight;
+			const res = await uni.getSystemInfo();
+			// 获取状态栏高度（刘海高度）
+			const statusBarHeight = res.statusBarHeight;
+			// 标准导航栏高度，一般为 44px（iOS）或 48px（Android）
+			const defaultNavBarHeight = res.platform === 'ios' ? 44 : 48;
+			// 计算自定义导航栏的高度
+			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
 		} catch (error) {
-		    console.error('获取设备信息失败:', error);
+			console.error('获取设备信息失败:', error);
+		}
+		if (recordStore.isRecording && !recordStore.isPaused) {
+			// console.log('你瞅瞅呢？什么玩意儿？');
+			// 如果录音正在进行中，录音应该继续保持
+			// resumeRecording(); // 继续录音
+		} else if (recordStore.isPaused) {
+			// 如果录音被暂停，保持暂停
+			// 不需要恢复录音
 		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
@@ -190,28 +229,30 @@
 			intervalId.value = null;
 		}
 	});
-	
-	uni.$on('stopListWatch', () => {
-	  isListPageActive.value = false;
-	  clearInterval(intervalId.value);
-	  intervalId.value = null;
-	});
+
+	// uni.$on('stopListWatch', () => {
+	//   isListPageActive.value = false;
+	//   clearInterval(intervalId.value);
+	//   intervalId.value = null;
+	// });
 </script>
 
 <style>
 	.custom-nav-bar {
-		position: fixed; /* 让导航栏固定在顶部 */
+		position: fixed;
+		/* 让导航栏固定在顶部 */
 		top: 0;
 		left: 0;
 		width: 100%;
-		z-index: 999; /* 确保在最上层 */
+		z-index: 999;
+		/* 确保在最上层 */
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		background-color: #FFFFFF;
 		/* border-bottom: 1px solid #EEEEEE; */
 	}
-	
+
 	.user-avatar {
 		position: absolute;
 		left: 15px;
@@ -222,31 +263,39 @@
 		justify-content: center;
 		align-items: baseline;
 	}
-	
+
 	.user-avatar_item {
 		margin-left: 2px;
 		font-size: 20px;
 		font-weight: 700;
 	}
-	
+
 	.page-content {
 		flex: 1;
 	}
-	
+
 	.content-main {
 		overflow-y: auto;
 	}
-	
+
 	.main-list {
-	    display: flex;
-	    flex-wrap: wrap;
-	    justify-content: space-between;
+		/* display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		padding: 20px 10px; */
+		height: 100%;
 		padding: 20px 10px;
+		/* display: flex;
+		flex-wrap: wrap;
+		gap: 15px; */
 	}
-	
+
 	.main-box {
-		width: calc(50% - 10px); /* 固定宽度计算（减去间隙的一半） */
-		min-width: 0; /* 防止内容溢出影响布局 */
+		width: 100%;
+		/* width: calc(50% - 10px); */
+		/* 固定宽度计算（减去间隙的一半） */
+		min-width: 0;
+		/* 防止内容溢出影响布局 */
 		border-radius: 15px;
 		border: 1px solid #ececec;
 		box-sizing: border-box;
@@ -254,26 +303,72 @@
 		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 		/* 添加以下属性确保内容不会撑开盒子 */
 		overflow: hidden;
-		word-break: break-word; /* 长文本自动换行 */
-		margin-bottom: 10px; /* 控制下方间距 */
+		word-break: break-word;
+		/* 长文本自动换行 */
+		margin-bottom: 20px;
+		/* 控制下方间距 */
 	}
-	
+
+	.warning {
+		background-color: rgba(230, 162, 60, 0.3);
+		pointer-events: none;
+	}
+
+	.primary {
+		background-color: rgba(64, 158, 255, 0.3);
+	}
+
+	.success {
+		background-color: rgba(103, 194, 58, 0.3);
+	}
+
+	.danger {
+		background-color: rgba(250, 53, 52, 0.3);
+		pointer-events: none;
+	}
+
 	.main-box_title {
-	    display: -webkit-box; /* 关键属性 */
-		-webkit-box-orient: vertical; /* 文字垂直排列 */
-		-webkit-line-clamp: 2; /* 限制显示两行 */
+		display: -webkit-box;
+		/* 关键属性 */
+		-webkit-box-orient: vertical;
+		/* 文字垂直排列 */
+		-webkit-line-clamp: 2;
+		/* 限制显示两行 */
 		overflow: hidden;
 		text-overflow: ellipsis;
-		line-height: 1.5; /* 建议设置行高，避免文字重叠 */
-		height: 3em; /* 两行高度（1.5行高 x 2） */
+		line-height: 1.5;
+		/* 建议设置行高，避免文字重叠 */
+		height: 3em;
+		/* 两行高度（1.5行高 x 2） */
+		font-weight: 600;
+		font-size: 18px;
 	}
-	
+
 	.main-box_status {
-		display: flex;
-		flex-direction: row;
-		margin-top: 10px;
+		/* display: flex;
+		flex-direction: row; */
+		/* margin-top: 10px; */
+		position: absolute;
+		right: 0;
 	}
-	
+
+	.line2 {
+		word-break: break-all;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: 16px;
+		margin-top: 10rpx;
+		line-height: 1.5;
+	}
+
+	.statusBar {
+		width: 120rpx;
+		line-height: 50rpx;
+		text-align: center;
+	}
+
 	/* 新增底部加载提示样式 */
 	.loading-footer {
 		width: 100%;

@@ -1,25 +1,15 @@
+import { ref } from 'vue';
+import { isRecording } from '@/utils/globalRecorder';
+
 export default {
-  data() {
-    return {}
-  },
-  methods: {
-    gotoPage(url, type = 'nav') {
-      // console.log(url, 'url')
-      if (type === 'nav') {
-        uni.navigateTo({
-          url: url
-        })
-      } else {
-        uni.switchTab({
-          url: url
-        })
-      }
-    }
-  },
-  computed: {
-    hasLogin() {
-      // return this.$store.state.logined
-		return uni.getStorageSync('isLogined')
-    }
+  setup() {
+    const recordingVisible = ref(false);
+
+    // 监听录音状态
+    setInterval(() => {
+      recordingVisible.value = isRecording();
+    }, 500);
+
+    return { recordingVisible };
   }
-}
+};

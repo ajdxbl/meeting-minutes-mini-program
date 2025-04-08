@@ -3,6 +3,46 @@
 		<view class="img-a">
 		</view>
 		<view class="login-view" style="">
+			<view class="t-login" v-if="!registerFlag">
+				<form class="cl">
+					<view class="t-a">
+						<text class="txt">手机号</text>
+						<input type="number" name="phone" placeholder="请输入您的手机号" maxlength="11" v-model="phone" />
+					</view>
+					<view class="t-a">
+						<text class="txt">密码</text>
+						<input password type="password" name="code" maxlength="18" placeholder="请输入您的密码" v-model="pwd" />
+					</view>
+					<view class="" style="display: flex; justify-content: space-around;">
+						<button @click="goRegister()" style="background-color: #67c23a;">去 注 册</button>
+						<button @tap="verify()">登 录</button>
+					</view>
+				</form>
+				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
+			</view>
+			<view class="t-login" v-else>
+				<form class="cl">
+					<view class="t-a">
+						<text class="txt">手机号</text>
+						<input type="number" name="username" placeholder="请输入您的手机号" maxlength="11" v-model="username" />
+					</view>
+					<view class="t-a">
+						<text class="txt">密码</text>
+						<input password type="password" name="password" maxlength="18" placeholder="请输入您的密码" v-model="password" />
+					</view>
+					<view class="t-a">
+						<text class="txt">确认密码</text>
+						<input password type="password" name="repassword" maxlength="18" placeholder="请输入您的密码" v-model="repassword" />
+					</view>
+					<view class="" style="display: flex; justify-content: space-around;">
+						<button @click="goRegister()">去 登 录</button>
+						<button @tap="verifyRegister()" style="background-color: #67c23a;">注 册</button>
+					</view>
+				</form>
+				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
+			</view>
+		</view>
+<!-- 		<view class="login-view" style="">
 			<view class="t-login">
 				<u-icon name="arrow-left" color="#000000" custom-style="margin-left:-20px;margin-top:-20px" @click="goBack"></u-icon>
 				<view class="t-b-wx">
@@ -16,15 +56,105 @@
 					<view class="text-gray">头像和昵称仅用于测试数功能展示</view>
 				</view>
 			</view>
-		</view>
+		</view> -->
 	</view>
 </template>
 <script setup>
 import { ref, onMounted } from 'vue';
 import { updateClientId } from '@/api/user.js';
 import { useAuthStore } from '@/store/index';
+import { getRouters, getInfo, login, register,wxLogin } from '@/api/login.js';
+import env from '@/env'
 
 const authStore = useAuthStore();
+// 定义响应式数据
+const phone = ref('');
+const pwd = ref('');
+const registerFlag = ref(false)
+// 定义响应式数据
+const username = ref('');
+const password = ref('');
+const repassword = ref('');
+
+// 验证登录信息
+const verify = () => {
+    if (!phone.value) {
+        uni.showToast({ title: '请输入您的手机号', icon: 'none' });
+        return;
+    }
+    if (!uni.$u.test.mobile(phone.value)) {
+        uni.showToast({ title: '请输入正确手机号', icon: 'none' });
+        return;
+    }
+    if (!pwd.value) {
+        uni.showToast({ title: '请输入您的密码', icon: 'none' });
+        return;
+    }
+    submit();
+};
+
+// 提交登录信息
+const submit = async () => {
+    try {
+        const loginData = { username: phone.value, password: pwd.value,clientId: env.VITE_APP_CLIENT_ID, tenantId: "000000", grantType:"password" };
+		authStore.Logind(loginData)
+    } catch (error) {
+        console.log(error, 'error');
+    }
+};
+
+
+const goRegister = () => {
+	registerFlag.value = !registerFlag.value
+	phone.value = ''
+	pwd.value = ''
+	username.value = ''
+	password.value = ''
+	repassword.value = ''
+}
+
+const verifyRegister = () => {
+	if (!username.value) {
+	    uni.showToast({ title: '请输入您的手机号', icon: 'none' });
+	    return;
+	}
+	if (!uni.$u.test.mobile(username.value)) {
+	    uni.showToast({ title: '请输入正确手机号', icon: 'none' });
+	    return;
+	}
+	if (!password.value) {
+	    uni.showToast({ title: '请输入您的密码', icon: 'none' });
+	    return;
+	}
+	if (!repassword.value) {
+	    uni.showToast({ title: '请确认您的密码', icon: 'none' });
+	    return;
+	}
+	if (password.value != repassword.value) {
+	    uni.showToast({ title: '两次密码输入不一致', icon: 'none' });
+	    return;
+	}
+	registerSub();
+}
+
+const registerSub = async () => {
+	try {
+	    const loginData = { username: username.value, password: password.value, clientId: env.VITE_APP_CLIENT_ID, tenantId: "000000",userType:'xcx_user',grantType:"xcx" };
+	    const { data } = await register(loginData);
+		if(data.code === 200) {
+			setTimeout(()=> {
+				uni.showToast({ title: '注册成功', icon: 'none' });
+				registerFlag.value = !registerFlag.value
+			},1000)
+		} 
+	    if (data.code !== 200) {
+	        uni.showToast({ title: data.msg, icon: 'none' });
+	        return;
+	    }
+	} catch (error) {
+	    console.log(error, 'error');
+	}
+}
 
 // 获取微信手机号并登录
 const wxGetPhone = (e) => {
@@ -99,10 +229,11 @@ onMounted(() => {
 	font-size: 28rpx;
 	background: #2796f2;
 	color: #fff;
-	height: 90rpx;
-	line-height: 90rpx;
+	/* height: 90rpx; */
+	/* line-height: 90rpx; */
 	border-radius: 50rpx;
 	font-weight: bold;
+	padding: 5rpx 40rpx;
 }
 
 .t-login input {

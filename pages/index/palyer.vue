@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<view :class="Class" :style="{display:show?'':'none'}" style="width: 100vw;margin-top: 10%;">
+		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
 			<view v-if="show" style="padding:0 20px;display:flex;flex-direction:row;">
 				<view>
 					<up-button type="primary" size="small" :plain="true" text="镂空" @click="playStart">{{playing?T_pause:T_play}}</up-button>
@@ -57,6 +57,7 @@ const T_play = ref("");
 const T_download = ref("");
 const aBuf0New = ref()
 const pathNew = ref()
+const upName = ref("")
 
 const props = defineProps({
   reclog: {
@@ -128,7 +129,6 @@ const formatTime = (ms, showSS) => {
 }
 
 const createAudio = (type,aBuf0,mime0,aBuf,duration,mime) => {
-	// console.log('啊啊啊：',type,'士大夫',aBuf0,'撒地方',mime0,'第三方',aBuf,'但凡：',duration,'吧v你：',mime);
 	show.value=false;
 	status("");
 	playing.value=false;
@@ -243,6 +243,7 @@ const saveFileFn=()=>{
 	if(sys.platform=="devtools"){
 		wx.saveVideoToPhotosAlbum({//开发工具可以直接弹出保存对话框
 			filePath:playUrl.value
+			,fileName: upName.value
 			,success:()=>{
 				reclog($T("bWZ1::保存文件成功",":File saved successfully"));
 			}
@@ -254,6 +255,7 @@ const saveFileFn=()=>{
 	}
 	wx.shareFileMessage({
 		filePath:playUrl.value
+		,fileName: upName.value
 		,success:()=>{
 			reclog($T("5Zi2::分享文件成功，请到聊天中找到文件消息，保存即可",":File sharing is successful. Please find the file message in the chat and save it."));
 		}
@@ -285,7 +287,7 @@ const setPlayerPosition = (e) => {
 };
 
 //直接设置播放数据 或 转码成wav播放
-const setPlayBytes = (aBuf,aBuf_renderjs,duration,mime,recSet,Recorder) => {
+const setPlayBytes = (aBuf,aBuf_renderjs,duration,mime,recSet,Recorder,name) => {
 	show.value=false;
 	playStop();
 	playSide.value=(playSide.value||0)+1;
@@ -299,6 +301,7 @@ const setPlayBytes = (aBuf,aBuf_renderjs,duration,mime,recSet,Recorder) => {
 	T_pause.value = o.T_pause;
 	T_play.value = o.T_play;
 	T_download.value = o.T_download;
+	upName.value = name;
 	// for(var k in o){
 	// 	this[k]=o[k];
 	// }
