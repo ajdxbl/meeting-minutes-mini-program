@@ -48,17 +48,17 @@
     },
     /* 快应用特有相关 */
     "quickapp" : {},
-    "h5": {
-        "template": "public/index.html"
+    "h5" : {
+        "template" : "public/index.html"
     },
     /* 小程序特有相关 */
     "mp-weixin" : {
-        "appid" : "wx5877330a2a28b3d0",
+        "appid" : "wxe26f4a7d8de3f13b",
         "setting" : {
             "urlCheck" : false
         },
         "mergeVirtualHostAttributes" : true,
-        "usingComponents": true
+        "usingComponents" : true
     },
     "mp-alipay" : {
         "usingComponents" : true

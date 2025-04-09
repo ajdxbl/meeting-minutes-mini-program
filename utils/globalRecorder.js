@@ -269,7 +269,7 @@ export function formatTime(ms, showSS) {
 	if (h > 0) v += (h < 10 ? "0" : "") + h + ":";
 	v += (m < 10 ? "0" : "") + m + ":";
 	v += (s < 10 ? "0" : "") + s;
-	if (showSS) v += "." + ("00" + ss).substr(-3);
+	if (showSS) v += "." + ("00" + ss).substr(-3,2);
 	return v;
 }
 

@@ -39,7 +39,7 @@ export const useAuthStore = defineStore('auth', {
       await this.getInfoData();
       uni.showToast({ title: '登录成功', icon: 'none' });
       setTimeout(() => {
-        uni.navigateTo({
+        uni.redirectTo({
           url:'/pages/index/index'
         });
       }, 1000);
@@ -60,7 +60,7 @@ export const useAuthStore = defineStore('auth', {
 		this.getInfoData();
 		uni.showToast({ title: '登录成功', icon: 'none' });
 		setTimeout(() => {
-			uni.navigateTo({
+			uni.redirectTo({
 				url:'/pages/index/index'
 			});
 		}, 1000);

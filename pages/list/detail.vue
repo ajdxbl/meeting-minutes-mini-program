@@ -39,29 +39,6 @@
 
 			</view>
 		</view>
-		<!-- <view class="page-content">
-			<view class="content_detail">
-				<up-tabs class="up-tabs_detail" :current='currentIndex' :list="list1" :activeStyle="{
-					color: '#303133',
-					fontWeight: 'bold',
-					transform: 'scale(1.05)'
-				}" :inactiveStyle="{
-					color: '#606266',
-					fontWeight: 'bold',
-					transform: 'scale(1)'
-				}" @click="click">
-					<template #right>
-						<view style="padding-left: 4px;">
-							<up-button @click="gotoMind" type="primary" size="small" text="思维导图">查看思维导图</up-button>
-						</view>
-					</template>
-				</up-tabs>
-
-				<view v-show="showResult==0" class="detail_text" ref="detailTextRef">
-					<zero-markdown-view :markdown="resText"></zero-markdown-view>
-				</view>
-			</view>
-		</view> -->
 		<RecordingIndicator />
 	</view>
 </template>
@@ -130,9 +107,9 @@
 	})
 
 	const goBack = () => {
-		uni.navigateBack({
-			delta: 1
-		})
+		uni.redirectTo({
+			url: '/pages/list/index'
+		});
 		closeMindBox()
 	}
 
@@ -153,8 +130,9 @@
 	}
 
 	const gotoMind = () => {
+// url: '/pages/list/MindMap?mindData=' + JSON.stringify(mindDataObj.value)
 		uni.navigateTo({
-			url: '/pages/list/MindMap?mindData=' + JSON.stringify(mindDataObj.value)
+			url: '/pages/list/MindMap?mindData=' + taskId.value
 		});
 	}
 
@@ -284,6 +262,7 @@
 
 	.page-content {
 		flex: 1;
+		padding-bottom: 20px;
 	}
 
 	.content_detail {

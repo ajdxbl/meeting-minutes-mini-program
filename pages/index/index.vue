@@ -7,7 +7,7 @@
 				<image :src="userAvatarUrl" mode="aspectFit"></image>
 			</view> -->
 			<!-- 导航栏标题（可选） -->
-			<view class="nav-title">会议记录</view>
+			<view class="nav-title">会议总结助手</view>
 		</view>
 		<view class="page-content">
 			<!-- 跳转页面 -->
@@ -30,11 +30,11 @@
 					<image :src="indexUrl" mode="aspectFit" style="width: 100%;height: 100%;"></image>
 				</view>
 				<view class="" style="margin-top: 40px;font-family: '黑体';">
-					会议总结小程序欢迎您的到来！！！
+					会议总结助手欢迎您的到来！！！
 				</view>
 				<view class="main-box_index" :style="{display:showPlayer?'':'none'}">
 					<view class="" style="font-weight: 700;">
-						{{upName?.slice(0,-4)}}
+						{{recordStore.upName?.slice(0,-4)}}
 					</view>
 					<view class="">
 						<Player ref="player" :reclog="reclog" />
@@ -57,7 +57,7 @@
 				<view class="third-block">
 					<view class="circle-body" style="background-color: #f5f6ff">
 						<uni-file-picker :auto-upload="false" />
-						<uni-icons custom-prefix="iconfont" type="icon-upload-cloud" size="30" color="#007aff"
+						<uni-icons custom-prefix="iconfont" type="icon-shangchuan" size="30" color="#007aff"
 							@click="uploadFile"></uni-icons>
 						<!-- <uni-icons custom-prefix="iconfont" type="icon-shangchuan" size="30" color="#007aff"
 							@click="uploadFile"></uni-icons> -->
@@ -214,6 +214,8 @@
 			console.error('获取设备信息失败:', error);
 		}
 		if (!getToken()) return
+		vue3This.isMounted = true;
+		RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面准备好了时再执行一次
 		if (!recordStore.isRecording) {
 			nextTick(() => {
 				setTimeout(() => {
@@ -222,8 +224,6 @@
 			});
 		}
 		// console.log('index页面：', recordStore.isRecording, '还有你呢：', recordStore.isPaused);
-		vue3This.isMounted = true;
-		RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面准备好了时再执行一次
 		// await getList()
 	});
 	onUnmounted(() => {
@@ -237,7 +237,7 @@
 	onShow(() => {
 		reclog("onShow");
 		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面可能还未准备好
-		setTimeout(() => {
+		// setTimeout(() => {
 			drawCanvas(vue3This, (view) => {
 				if (recordStore.isRecording && !recordStore.isPaused) {
 					nextTick(() => {
@@ -246,6 +246,7 @@
 							sampleRate, newBufferIdx,
 							asyncEnd) => {
 							recpowert.value = formatTime(duration, 1);
+							recordStore.duration = duration
 							console.log("Processing buffers");
 						});
 					});
@@ -277,7 +278,7 @@
 					});
 				}
 			})
-		}, 500)
+		// }, 500)
 	});
 
 	// 检查 taskStatus 并设置定时器
@@ -359,7 +360,7 @@
 		}
 		vue3This.$refs.player?.setPlayBytes(null);
 		showPlayer.value = false
-		upName.value = null
+		recordStore.upName = null
 		wx.chooseMessageFile({
 			count: 1, //限制选择的文件数量
 			type: 'all', //非图片和视频的文件,不选默认为all
@@ -428,7 +429,7 @@
 		showPlayer.value = false
 		// 在微信小程序中调用
 		// await recordStore.startRecording();
-		upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
+		// upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
 		await startRecordingWithVisualization(vue3This, {
 			sampleRate: 16000,
 			bitRate: 16
@@ -459,13 +460,14 @@
 			});
 		});
 		tempShareFilePath.value = tempFilePath
-		upLoadVedioFile(tempFilePath, upName.value, false)
+		upLoadVedioFile(tempFilePath, recordStore.upName, false)
 	};
 
 	const upLoadVedioFile = (val, name, isUpload) => {
 		// 执行上传
 		uni.uploadFile({
-			url: 'http://192.168.110.113:8003/business/meeting/getSimple',
+			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			// url: 'http://192.168.110.113:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
@@ -494,9 +496,8 @@
 				// getList()
 			},
 			fail: (err) => {
-				console.error('上传失败');
 				stillUp.value = '0'
-				upName.value = null
+				recordStore.upName = null
 				uni.showToast({
 					title: '上传失败，请重试',
 					icon: 'none'
@@ -523,7 +524,7 @@
 			}).set;
 			showPlayer.value = true
 			await vue3This.$refs.player?.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet,
-				Recorder, upName.value);
+				Recorder, recordStore.upName);
 			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!'
 			message.value.open()
 		})
@@ -543,6 +544,7 @@
 		await reconnectWaveView(vue3This, (buffers, powerLevel, duration, sampleRate, newBufferIdx,
 			asyncEnd) => {
 			recpowert.value = formatTime(duration, 1);
+			recordStore.duration = duration
 		});
 	}
 
@@ -578,7 +580,7 @@
 		if (h > 0) v += (h < 10 ? "0" : "") + h + ":";
 		v += (m < 10 ? "0" : "") + m + ":";
 		v += (s < 10 ? "0" : "") + s;
-		if (showSS) v += "." + ("00" + ss).substr(-3);
+		if (showSS) v += "." + ("00" + ss).substr(-3,2);
 		return v;
 	}
 

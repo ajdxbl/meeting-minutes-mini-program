@@ -83,10 +83,9 @@
 
 
 	const goBack = () => {
-		uni.navigateBack({delta:1})
-		// uni.navigateTo({
-		// 	url: '/pages/index/index'
-		// });
+		uni.redirectTo({
+			url: '/pages/index/index'
+		});
 	}
 
 	const showDetail = (val) => {
@@ -220,6 +219,12 @@
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
 		await getList(false)
+		if(recordStore.isRecording){
+			uni.showToast({
+				title:'录音继续中，可点击右下角浮层回到录音页',
+				icon:'none'
+			})
+		}
 	});
 
 	onUnmounted(() => {
