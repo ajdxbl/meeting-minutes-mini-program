@@ -7,13 +7,20 @@
 			"^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
 		}
 	},
-	"pages": [{
-			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
+	"pages": [
+		// {
+		// 	"path": "pages/upload/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "上传音视频"
+		// 	}
+		// },
+		// {
+		// 	"path": "pages/record/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "",
+		// 		"navigationStyle": "custom"
+		// 	}
+		// },
 		{
 			"path": "pages/list/index",
 			"style": {
@@ -21,6 +28,27 @@
 				"navigationStyle": "custom"
 			}
 		},
+		{
+			"path": "pages/home/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		// {
+		// 	"path": "pages/list/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "",
+		// 		"navigationStyle": "custom"
+		// 	}
+		// },
 		{
 			"path": "pages/list/detail",
 			"style": {
@@ -40,8 +68,51 @@
 			"style": {
 				"navigationBarTitleText": "登录页面"
 			}
+		},
+		// 最新的
+		{
+			"path": "pages/record/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/upload/index",
+			"style": {
+				"navigationBarTitleText": "上传音视频"
+			}
+		},
+		{
+			"path": "pages/my/index",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
 		}
 	],
+	"tabBar": {
+		"color": "#7A7E83",
+		"selectedColor": "#2979ff",
+		"borderStyle": "white",
+		"backgroundColor": "#ffffff",
+		"height": "60px",
+		"list": [{
+			"pagePath": "pages/home/index",
+			"iconPath": "static/image/home.png",
+			"selectedIconPath": "/static/image/home-click.png",
+			"text": "首页"
+		}, {
+			"pagePath": "pages/list/index",
+			"iconPath": "/static/image/file.png",
+			"selectedIconPath": "/static/image/file-click.png",
+			"text": "会议记录"
+		}, {
+			"pagePath": "pages/my/index",
+			"iconPath": "static/image/mine.png",
+			"selectedIconPath": "/static/image/mine-click.png",
+			"text": "我的"
+		}]
+	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "uni-app",

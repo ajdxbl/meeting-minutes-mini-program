@@ -1,13 +1,18 @@
 <template>
 	<view>
-		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
-			<!-- 用户头像 -->
+		<!-- <view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
 			<view class="user-avatar" @click="goBack">
 				<up-icon class="user-avatar_img" size="20" :bold="true" name="arrow-left"></up-icon>
 				<view class="user-avatar_item">
 					我创建的
 				</view>
 			</view>
+		</view> -->
+		<view class="up-tabs-container" :style="{top:navBarHeight + 'px'}">
+			<view class="">
+				会议记录
+			</view>
+			<view class="gradient-line"></view>
 		</view>
 		<view class="page-content">
 			<scroll-view class="content-main" scroll-y @scrolltolower="onScrollToLower"
@@ -38,7 +43,8 @@
 				</view>
 			</scroll-view>
 		</view>
-		<RecordingIndicator />
+		<!-- <RecordingIndicator /> -->
+		<uni-fab ref="fab" :pattern="pattern" horizontal="right" @fabClick="fabClick" />
 	</view>
 </template>
 
@@ -80,6 +86,7 @@
 	// 新增状态变量
 	const loading = ref(false) // 加载中状态
 	const noMore = ref(false) // 数据全部加载完成标志
+	const pattern = reactive({icon:'mic-filled'})
 
 
 	const goBack = () => {
@@ -226,6 +233,12 @@
 			})
 		}
 	});
+	
+	const fabClick = () => {
+		uni.navigateTo({
+			url: '/pages/record/index'
+		})
+	}
 
 	onUnmounted(() => {
 		isListPageActive.value = false;
@@ -256,6 +269,26 @@
 		justify-content: center;
 		background-color: #FFFFFF;
 		/* border-bottom: 1px solid #EEEEEE; */
+	}
+	
+	.up-tabs-container {
+		position: fixed;
+		left: 0;
+		right: 0;
+		background-color: #f5f7fb;
+		z-index: 1;
+		font-size: 20px;
+		padding: 0 20px;
+		width: 100%;
+		z-index: 999;
+	}
+	
+	.gradient-line {
+		width: 30%;
+		height: 10px; /* 线的高度 */
+		background: linear-gradient(to right, #2979ff, transparent);
+		border-radius: 10px 0 0 10px;
+		margin-top: -3%;
 	}
 
 	.user-avatar {

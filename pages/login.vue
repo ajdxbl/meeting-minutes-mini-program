@@ -11,7 +11,8 @@
 					</view>
 					<view class="t-a">
 						<text class="txt">密码</text>
-						<input password type="password" name="code" maxlength="18" placeholder="请输入您的密码" v-model="pwd" />
+						<input password type="password" name="code" maxlength="18" placeholder="请输入您的密码"
+							v-model="pwd" />
 					</view>
 					<view class="" style="display: flex; justify-content: space-around;">
 						<button @click="goRegister()" style="background-color: #67c23a;">去 注 册</button>
@@ -28,11 +29,13 @@
 					</view>
 					<view class="t-a">
 						<text class="txt">密码</text>
-						<input password type="password" name="password" maxlength="18" placeholder="请输入您的密码" v-model="password" />
+						<input password type="password" name="password" maxlength="18" placeholder="请输入您的密码"
+							v-model="password" />
 					</view>
 					<view class="t-a">
 						<text class="txt">确认密码</text>
-						<input password type="password" name="repassword" maxlength="18" placeholder="请输入您的密码" v-model="repassword" />
+						<input password type="password" name="repassword" maxlength="18" placeholder="请输入您的密码"
+							v-model="repassword" />
 					</view>
 					<view class="" style="display: flex; justify-content: space-around;">
 						<button @click="goRegister()">去 登 录</button>
@@ -42,7 +45,7 @@
 				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
 			</view>
 		</view>
-<!-- 		<view class="login-view" style="">
+		<!-- 		<view class="login-view" style="">
 			<view class="t-login">
 				<u-icon name="arrow-left" color="#000000" custom-style="margin-left:-20px;margin-top:-20px" @click="goBack"></u-icon>
 				<view class="t-b-wx">
@@ -60,286 +63,349 @@
 	</view>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue';
-import { updateClientId } from '@/api/user.js';
-import { useAuthStore } from '@/store/index';
-import { getRouters, getInfo, login, register,wxLogin } from '@/api/login.js';
-import env from '@/env'
+	import {
+		ref,
+		onMounted
+	} from 'vue';
+	import {
+		updateClientId
+	} from '@/api/user.js';
+	import {
+		useAuthStore
+	} from '@/store/index';
+	import {
+		getRouters,
+		getInfo,
+		login,
+		register,
+		wxLogin
+	} from '@/api/login.js';
+	import env from '@/env'
 
-const authStore = useAuthStore();
-// 定义响应式数据
-const phone = ref('');
-const pwd = ref('');
-const registerFlag = ref(false)
-// 定义响应式数据
-const username = ref('');
-const password = ref('');
-const repassword = ref('');
+	const authStore = useAuthStore();
+	// 定义响应式数据
+	const phone = ref('');
+	const pwd = ref('');
+	const registerFlag = ref(false)
+	// 定义响应式数据
+	const username = ref('');
+	const password = ref('');
+	const repassword = ref('');
 
-// 验证登录信息
-const verify = () => {
-    if (!phone.value) {
-        uni.showToast({ title: '请输入您的手机号', icon: 'none' });
-        return;
-    }
-    if (!uni.$u.test.mobile(phone.value)) {
-        uni.showToast({ title: '请输入正确手机号', icon: 'none' });
-        return;
-    }
-    if (!pwd.value) {
-        uni.showToast({ title: '请输入您的密码', icon: 'none' });
-        return;
-    }
-    submit();
-};
+	// 验证登录信息
+	const verify = () => {
+		if (!phone.value) {
+			uni.showToast({
+				title: '请输入您的手机号',
+				icon: 'none'
+			});
+			return;
+		}
+		if (!uni.$u.test.mobile(phone.value)) {
+			uni.showToast({
+				title: '请输入正确手机号',
+				icon: 'none'
+			});
+			return;
+		}
+		if (!pwd.value) {
+			uni.showToast({
+				title: '请输入您的密码',
+				icon: 'none'
+			});
+			return;
+		}
+		submit();
+	};
 
-// 提交登录信息
-const submit = async () => {
-    try {
-        const loginData = { username: phone.value, password: pwd.value,clientId: env.VITE_APP_CLIENT_ID, tenantId: "000000", grantType:"password" };
-		authStore.Logind(loginData)
-    } catch (error) {
-        console.log(error, 'error');
-    }
-};
+	// 提交登录信息
+	const submit = async () => {
+		try {
+			const loginData = {
+				username: phone.value,
+				password: pwd.value,
+				clientId: env.VITE_APP_CLIENT_ID,
+				tenantId: "000000",
+				grantType: "password"
+			};
+			authStore.Logind(loginData)
+		} catch (error) {
+			console.log(error, 'error');
+		}
+	};
 
 
-const goRegister = () => {
-	registerFlag.value = !registerFlag.value
-	phone.value = ''
-	pwd.value = ''
-	username.value = ''
-	password.value = ''
-	repassword.value = ''
-}
-
-const verifyRegister = () => {
-	if (!username.value) {
-	    uni.showToast({ title: '请输入您的手机号', icon: 'none' });
-	    return;
+	const goRegister = () => {
+		registerFlag.value = !registerFlag.value
+		phone.value = ''
+		pwd.value = ''
+		username.value = ''
+		password.value = ''
+		repassword.value = ''
 	}
-	if (!uni.$u.test.mobile(username.value)) {
-	    uni.showToast({ title: '请输入正确手机号', icon: 'none' });
-	    return;
-	}
-	if (!password.value) {
-	    uni.showToast({ title: '请输入您的密码', icon: 'none' });
-	    return;
-	}
-	if (!repassword.value) {
-	    uni.showToast({ title: '请确认您的密码', icon: 'none' });
-	    return;
-	}
-	if (password.value != repassword.value) {
-	    uni.showToast({ title: '两次密码输入不一致', icon: 'none' });
-	    return;
-	}
-	registerSub();
-}
 
-const registerSub = async () => {
-	try {
-	    const loginData = { username: username.value, password: password.value, clientId: env.VITE_APP_CLIENT_ID, tenantId: "000000",userType:'xcx_user',grantType:"xcx" };
-	    const { data } = await register(loginData);
-		if(data.code === 200) {
-			setTimeout(()=> {
-				uni.showToast({ title: '注册成功', icon: 'none' });
-				registerFlag.value = !registerFlag.value
-			},1000)
-		} 
-	    if (data.code !== 200) {
-	        uni.showToast({ title: data.msg, icon: 'none' });
-	        return;
-	    }
-	} catch (error) {
-	    console.log(error, 'error');
+	const verifyRegister = () => {
+		if (!username.value) {
+			uni.showToast({
+				title: '请输入您的手机号',
+				icon: 'none'
+			});
+			return;
+		}
+		if (!uni.$u.test.mobile(username.value)) {
+			uni.showToast({
+				title: '请输入正确手机号',
+				icon: 'none'
+			});
+			return;
+		}
+		if (!password.value) {
+			uni.showToast({
+				title: '请输入您的密码',
+				icon: 'none'
+			});
+			return;
+		}
+		if (!repassword.value) {
+			uni.showToast({
+				title: '请确认您的密码',
+				icon: 'none'
+			});
+			return;
+		}
+		if (password.value != repassword.value) {
+			uni.showToast({
+				title: '两次密码输入不一致',
+				icon: 'none'
+			});
+			return;
+		}
+		registerSub();
 	}
-}
 
-// 获取微信手机号并登录
-const wxGetPhone = (e) => {
-    uni.login({
-        provider: 'weixin',
-        success: (res) => {
-            if (!e.detail.code) {
-                uni.showToast({
-                    title: '获取手机号失败',
-                    icon: 'none'
-                });
-                return;
-            }
-            authStore.wxLogind(e.detail.code, res.code);
-        },
-    });
-};
+	const registerSub = async () => {
+		try {
+			const loginData = {
+				username: username.value,
+				password: password.value,
+				clientId: env.VITE_APP_CLIENT_ID,
+				tenantId: "000000",
+				userType: 'xcx_user',
+				grantType: "xcx"
+			};
+			const {
+				data
+			} = await register(loginData);
+			if (data.code === 200) {
+				setTimeout(() => {
+					uni.showToast({
+						title: '注册成功',
+						icon: 'none'
+					});
+					registerFlag.value = !registerFlag.value
+				}, 1000)
+			}
+			if (data.code !== 200) {
+				uni.showToast({
+					title: data.msg,
+					icon: 'none'
+				});
+				return;
+			}
+		} catch (error) {
+			console.log(error, 'error');
+		}
+	}
+
+	// 获取微信手机号并登录
+	const wxGetPhone = (e) => {
+		uni.login({
+			provider: 'weixin',
+			success: (res) => {
+				if (!e.detail.code) {
+					uni.showToast({
+						title: '获取手机号失败',
+						icon: 'none'
+					});
+					return;
+				}
+				authStore.wxLogind(e.detail.code, res.code);
+			},
+		});
+	};
 
 
-// 返回上一个页面
-const goBack = () => {
-    uni.switchTab({
-        url: '/pages/index/index'
-    });
-};
+	// 返回上一个页面
+	const goBack = () => {
+		uni.switchTab({
+			url: '/pages/index/index'
+		});
+	};
 
-// 页面加载完成后执行
-onMounted(() => {
-});
+	// 页面加载完成后执行
+	onMounted(() => {});
 </script>
 <style>
-.txt {
-	font-size: 32rpx;
-	font-weight: bold;
-	color: #333333;
-}
-.img-a {
-	width: 100%;
-	height: 550rpx;
-	background-image: url("https://www.zxsl.zxmap.cn/zxch-app/2023/07/21/9f53ed66a4d343e4b727c5f05d165129.jpg");
-	background-size: 100%;
-}
-.reg {
-	font-size: 28rpx;
-	color: #fff;
-	height: 90rpx;
-	line-height: 90rpx;
-	border-radius: 50rpx;
-	font-weight: bold;
-	background: #f5f6fa;
-	color: #000000;
-	text-align: center;
-	margin-top: 30rpx;
-}
+	.txt {
+		font-size: 32rpx;
+		font-weight: bold;
+		color: #333333;
+	}
 
-.login-view {
-	width: 100%;
-	position: relative;
-	margin-top: -120rpx;
-	background-color: #ffffff;
-	border-radius: 8% 8% 0% 0;
-}
+	.img-a {
+		/* width: 100%;
+	height: 550rpx; */
+		background-image: url("https://www.zxsl.zxmap.cn/zxch-app/2025/04/12/5340bccdd11b4904900fc3c5f025bea2.png");
+		background-size: cover;
+		height: 320rpx;
+		position: relative;
+	}
 
-.t-login {
-	width: 600rpx;
-	margin: 0 auto;
-	font-size: 28rpx;
-	padding-top: 80rpx;
-}
+	.reg {
+		font-size: 28rpx;
+		color: #fff;
+		height: 90rpx;
+		line-height: 90rpx;
+		border-radius: 50rpx;
+		font-weight: bold;
+		background: #f5f6fa;
+		color: #000000;
+		text-align: center;
+		margin-top: 30rpx;
+	}
 
-.t-login button {
-	font-size: 28rpx;
-	background: #2796f2;
-	color: #fff;
-	/* height: 90rpx; */
-	/* line-height: 90rpx; */
-	border-radius: 50rpx;
-	font-weight: bold;
-	padding: 5rpx 40rpx;
-}
+	.login-view {
+		width: 100%;
+		height: calc(100vh - 300rpx);
+		position: relative;
+		margin-top: -60rpx;
+		background-color: #F2F3F5;
+		border-radius: 10% 10% 0% 0;
+		box-shadow: 0 0px 10px #CDD0D6;
+	}
 
-.t-login input {
-	height: 90rpx;
-	line-height: 90rpx;
-	margin-bottom: 50rpx;
-	border-bottom: 1px solid #e9e9e9;
-	font-size: 28rpx;
-}
+	.t-login {
+		width: 600rpx;
+		margin: 0 auto;
+		font-size: 28rpx;
+		padding-top: 80rpx;
+	}
 
-.t-login .t-a {
-	position: relative;
-}
+	.t-login button {
+		font-size: 28rpx;
+		background: #2796f2;
+		color: #fff;
+		/* height: 90rpx; */
+		/* line-height: 90rpx; */
+		border-radius: 50rpx;
+		font-weight: bold;
+		padding: 5rpx 40rpx;
+	}
 
-.t-b {
-	text-align: left;
-	font-size: 42rpx;
-	color: #ffffff;
-	padding: 130rpx 0 0 70rpx;
-	font-weight: bold;
-	line-height: 70rpx;
-}
+	.t-login input {
+		height: 90rpx;
+		line-height: 90rpx;
+		margin-bottom: 50rpx;
+		border-bottom: 1px solid #e9e9e9;
+		font-size: 28rpx;
+	}
 
-.t-b-wx{
-	text-align: left;
-	font-size: 42rpx;
-	color: #222222;
-	padding: 30rpx 0 30rpx 70rpx;
-	font-weight: bold;
-	line-height: 70rpx;
-}
+	.t-login .t-a {
+		position: relative;
+	}
 
-.t-login .t-c {
-	position: absolute;
-	right: 22rpx;
-	top: 22rpx;
-	background: #5677fc;
-	color: #fff;
-	font-size: 24rpx;
-	border-radius: 50rpx;
-	height: 50rpx;
-	line-height: 50rpx;
-	padding: 0 25rpx;
-}
+	.t-b {
+		text-align: left;
+		font-size: 42rpx;
+		color: #ffffff;
+		padding: 130rpx 0 0 70rpx;
+		font-weight: bold;
+		line-height: 70rpx;
+	}
 
-.t-login .t-d {
-	text-align: center;
-	color: #999;
-	margin: 80rpx 0;
-}
+	.t-b-wx {
+		text-align: left;
+		font-size: 42rpx;
+		color: #222222;
+		padding: 30rpx 0 30rpx 70rpx;
+		font-weight: bold;
+		line-height: 70rpx;
+	}
 
-.t-login .t-e {
-	text-align: center;
-	width: 250rpx;
-	margin: 80rpx auto 0;
-}
+	.t-login .t-c {
+		position: absolute;
+		right: 22rpx;
+		top: 22rpx;
+		background: #5677fc;
+		color: #fff;
+		font-size: 24rpx;
+		border-radius: 50rpx;
+		height: 50rpx;
+		line-height: 50rpx;
+		padding: 0 25rpx;
+	}
 
-.t-login .t-g {
-	float: left;
-	width: 50%;
-}
+	.t-login .t-d {
+		text-align: center;
+		color: #999;
+		margin: 80rpx 0;
+	}
 
-.t-login .t-e image {
-	width: 50rpx;
-	height: 50rpx;
-}
+	.t-login .t-e {
+		text-align: center;
+		width: 250rpx;
+		margin: 80rpx auto 0;
+	}
 
-.t-login .t-f {
-	text-align: center;
-	margin: 150rpx 0 0 0;
-	color: #666;
-}
+	.t-login .t-g {
+		float: left;
+		width: 50%;
+	}
 
-.t-login .t-f text {
-	margin-left: 20rpx;
-	color: #aaaaaa;
-	font-size: 27rpx;
-}
+	.t-login .t-e image {
+		width: 50rpx;
+		height: 50rpx;
+	}
 
-.t-login .uni-input-placeholder {
-	color: #aeaeae;
-}
+	.t-login .t-f {
+		text-align: center;
+		margin: 150rpx 0 0 0;
+		color: #666;
+	}
 
-.cl {
-	zoom: 1;
-}
+	.t-login .t-f text {
+		margin-left: 20rpx;
+		color: #aaaaaa;
+		font-size: 27rpx;
+	}
 
-.cl:after {
-	clear: both;
-	display: block;
-	visibility: hidden;
-	height: 0;
-	content: '\20';
-}
+	.t-login .uni-input-placeholder {
+		color: #aeaeae;
+	}
 
-.agreement {
-	display: flex;
-	flex-direction: row;
-	/* justify-content: center; */
-	align-items: center;
-	font-size: 30rpx;
-	/* margin-top: 10rpx; */
-	margin-bottom: 80rpx;
-	color: #909399;
-	text-align: center;
-	height: 40rpx;
-	line-height: 40rpx;
-}
+	.cl {
+		zoom: 1;
+	}
+
+	.cl:after {
+		clear: both;
+		display: block;
+		visibility: hidden;
+		height: 0;
+		content: '\20';
+	}
+
+	.agreement {
+		display: flex;
+		flex-direction: row;
+		/* justify-content: center; */
+		align-items: center;
+		font-size: 30rpx;
+		/* margin-top: 10rpx; */
+		margin-bottom: 80rpx;
+		color: #909399;
+		text-align: center;
+		height: 40rpx;
+		line-height: 40rpx;
+	}
 </style>

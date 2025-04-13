@@ -2,7 +2,7 @@ import {
 	defineStore
 } from 'pinia';
 import {
-	strFormatMonthTime
+	strFormatMinutesColumn
 } from '@/utils/format.js'
 
 export const useRecordingStore = defineStore('recording', {
@@ -20,7 +20,7 @@ export const useRecordingStore = defineStore('recording', {
 			this.isRecording = true;
 			this.isPaused = false;
 			this.recorderInstance = instance; // 记录录音实例
-			this.upName = `${strFormatMonthTime(Date.now())} 录音.wav`;
+			this.upName = `${strFormatMinutesColumn(Date.now())} 录音.wav`;
 		},
 		stopRecording(audioData, duration) {
 			this.isRecording = false;
@@ -38,6 +38,13 @@ export const useRecordingStore = defineStore('recording', {
 		resumeRecording() {
 			this.isRecording = true;
 			this.isPaused = false;
+		},
+		cancelRecording(){
+			this.isRecording = false;
+			this.isPaused = false;
+			this.recorderData = null;
+			this.duration = null;
+			this.recorderInstance = null;
 		},
 		setAudio(blob) {
 			this.audioBlob = blob;

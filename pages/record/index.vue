@@ -1,0 +1,818 @@
+<template>
+	<view> <!-- 最外层最好是有唯一个view，否则可能会出现各种莫名其妙的bug -->
+		<!-- 自定义导航栏 -->
+		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
+			<!-- 用户头像 -->
+			<!-- <view class="user-avatar">
+				<image :src="userAvatarUrl" mode="aspectFit"></image>
+			</view> -->
+			<!-- 导航栏标题（可选） -->
+			<view class="nav-title">{{recordStore.upName?.slice(0,-4)}}</view>
+		</view>
+		<view class="page-content">
+			<view class="" v-if="!recordStore.isRecording"
+				style="display: flex;flex-direction: column;align-items: center;margin-top: 20px;">
+
+				<view class="main-box_index" :style="{display:showPlayer?'':'none'}">
+					<view class=""
+						style="font-weight: 700;display: flex;flex-direction: row;justify-content: space-between;">
+						录音
+						<view class="" @click="gotoTaskPage"
+							style="display: flex;flex-direction: row;justify-content: flex-end;font-weight: unset;">
+							任务列表
+							<up-icon name="arrow-right-double" color="#007aff" size="17" :bold="true"></up-icon>
+						</view>
+					</view>
+					<view class="">
+						<Player ref="player" :reclog="reclog" />
+					</view>
+				</view>
+			</view>
+			<view v-show="recordStore.isRecording" style="margin-top: 20px;">
+				<view style="height:15vh;width:100vw;display: flex;justify-content: center;align-items: center;">
+					<view style="font-size: 50px;color: #313131;">{{recpowert}}</view>
+				</view>
+				<view class="recwave">
+					<canvas v-show="!isShowingDialog" canvas-id="recwave" id="recwave" type="2d" class="recwave-WaveView"
+						style="width: 100vw;height: 100px;"></canvas>
+				</view>
+			</view>
+			<!-- 控制按钮 -->
+			<view class="page-content_bottom">
+				<view>
+					<uni-notice-bar background-color="#ddedfe" color="#000" single text="为确保正常录音,录音期间请保持手机常亮,请勿熄屏" />
+					<!-- <up-notice-bar :text="noticeContent" direction="column"></up-notice-bar> -->
+				</view>
+				<view class="page-content_main">
+					<view class="third-block">
+						<view class="" style="color: #000;" @click="cancelRec">
+							取消
+						</view>
+					</view>
+					<view class="third-block">
+						<view class="" v-if="!recordStore.isRecording">
+							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50"
+								color="#007aff" @click="recStart"></uni-icons>
+						</view>
+						<view class="" v-else>
+							<up-icon v-if="!recordStore.isPaused" name="pause-circle-fill" color="#007aff" size="50"
+								@click="recPause"></up-icon>
+							<up-icon v-else name="play-circle-fill" color="#007aff" size="50" @click="recResume"></up-icon>
+						</view>
+					</view>
+					<view class="third-block">
+						<view class="" style="color: red;" @click="recStop">
+							完成
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		<up-toast ref="uToastRef"></up-toast>
+		<view>
+			<!-- 提示信息弹窗 -->
+			<uni-popup ref="message" type="message">
+				<uni-popup-message type="warn" :message="messageText" :duration="0"
+					:style="{ marginTop: navBarHeight + 10 + 'px' }"></uni-popup-message>
+			</uni-popup>
+		</view>
+		<!-- <cover-view class="popup-mask">
+			<cover-view class="popup-dialog">
+				<view>是否取消当前录音？</view>
+				<view style="display: flex; justify-content: space-around; margin-top: 10px;">
+					<button @click="dialogConfirm">是</button>
+					<button @click="dialogClose">否</button>
+				</view>
+			</cover-view>
+		</cover-view> -->
+		<view>
+			<uni-popup ref="alertDialog" type="dialog">
+				<uni-popup-dialog type="info" cancelText="否" confirmText="是" title="取消录音" content="是否取消当前录音?"
+					@confirm="dialogConfirm" @close="dialogClose"></uni-popup-dialog>
+			</uni-popup>
+		</view>
+		<view>
+			<!-- 普通弹窗 -->
+			<uni-popup ref="popup" background-color="#fff" borderRadius="20px 20px 20px 20px">
+				<view class="popup-content" style="padding: 20px 40px;">
+					<view class="box">
+						<view class="line"></view>
+						<view class="lineNew"></view>
+						<view class="" style="text-align: center;">
+							<uni-icons custom-prefix="iconfont" type="icon-luyin4" size="40"
+								color="#5c98fb"></uni-icons>
+							<view class="" style="color: #606671;margin-top: 4px;">
+								录音开启中...
+							</view>
+						</view>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import Player from './palyer.vue'; //手撸的一个跨平台播放器
+
+
+	/** 先引入Recorder （ 需先 npm install recorder-core ）**/
+	import Recorder from 'recorder-core';
+
+	/** H5、小程序环境中：引入需要的格式编码器、可视化插件，App环境中在renderjs中引入 **/
+	// #ifdef H5 || MP-WEIXIN
+	//按需引入需要的录音格式编码器，用不到的不需要引入，减少程序体积；H5、renderjs中可以把编码器放到static文件夹里面用动态创建script来引入，免得这些文件太大
+	import 'recorder-core/src/engine/mp3.js'
+	import 'recorder-core/src/engine/mp3-engine.js'
+	import 'recorder-core/src/engine/wav.js'
+
+	//可选引入可视化插件
+	import 'recorder-core/src/extensions/waveview.js'
+	// #endif
+
+	/** 引入RecordApp **/
+	import RecordApp from 'recorder-core/src/app-support/app.js'
+	//【所有平台必须引入】uni-app支持文件
+	import '../../uni_modules/Recorder-UniCore/app-uni-support.js'
+
+	// #ifdef MP-WEIXIN
+	//可选引入微信小程序支持文件
+	import 'recorder-core/src/app-support/app-miniProgram-wx-support.js'
+	// #endif
+
+
+	import {
+		ref,
+		getCurrentInstance,
+		onMounted,
+		onUnmounted,
+		watch,
+		nextTick
+	} from 'vue';
+	import {
+		onShow,
+		onReady
+	} from '@dcloudio/uni-app'
+	import pic from '@/static/logo.png'
+	import indexPic from '@/static/indexPic.png'
+	import {
+		sendMessageContent,
+		listAiTask
+	} from '../../api/index.js';
+	import {
+		useAuthStore
+	} from '@/store/index.js';
+	import {
+		saveToken,
+		removeToken
+	} from '@/utils/auth';
+	import {
+		recReq,
+		startRecordingWithVisualization,
+		reconnectWaveView,
+		drawCanvas,
+		stopRecording,
+		pauseRecording,
+		resumeRecording,
+		cancelRecording,
+		getRecorder,
+		isRecording,
+		getWaveView,
+		getABufData,
+		getRecpowert,
+		getPowerLevel,
+		getSampleRate
+	} from '@/utils/globalRecorder';
+	import {
+		useRecordingStore
+	} from '@/store/useRecordingStore.js'
+	import {
+		strFormatMonthTime
+	} from '@/utils/format.js'
+
+	const recorderManager = uni.getRecorderManager();
+	const recordStore = useRecordingStore();
+
+	const appUseH5Rec = ref(false);
+	const recpowerx = ref(0);
+	const recpowert = ref("");
+	const reclogs = ref([]);
+	const uToastRef = ref(null)
+	const showAiTaskList = ref(false)
+
+	var vue3This = getCurrentInstance().proxy; //必须定义到最外面，getCurrentInstance得到的就是当前实例this
+
+	// 自定义导航栏的高度
+	const navBarHeight = ref(0);
+	const userAvatarUrl = ref(pic)
+	const indexUrl = ref(indexPic)
+	const userStore = useAuthStore();
+	const userId = ref(userStore.userId);
+	const lessTaskList = ref([])
+	const stillUp = ref('0')
+	let durationTimer = null;
+	const tempShareFilePath = ref(null)
+	const upName = ref(null)
+	const showPlayer = ref(false)
+	const messageText = ref('我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!')
+	const message = ref(null)
+	const popup = ref(null)
+	const alertDialog = ref(null)
+	const noticeContent = ref('为确保正常录音,录音期间请保持手机常亮,请勿熄屏')
+	const isShowingDialog = ref(false)
+
+	onMounted(async () => {
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		try {
+			const res = await uni.getSystemInfo();
+			// 获取状态栏高度（刘海高度）
+			const statusBarHeight = res.statusBarHeight;
+			// 标准导航栏高度，一般为 44px（iOS）或 48px（Android）
+			const defaultNavBarHeight = res.platform === 'ios' ? 54 : 58;
+			// 计算自定义导航栏的高度
+			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
+		} catch (error) {
+			console.error('获取设备信息失败:', error);
+		}
+		vue3This.isMounted = true;
+		RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面准备好了时再执行一次
+		popup.value.open()
+		if (!recordStore.isRecording) {
+			nextTick(() => {
+				setTimeout(() => {
+					recReq();
+					recStart()
+				}, 500); // 适当延迟，确保 Canvas 加载完成
+			});
+		}
+	});
+	onUnmounted(() => {
+		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
+	});
+	onShow(() => {
+		reclog("onShow");
+		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面可能还未准备好
+		drawCanvas(vue3This, (view) => {})
+	});
+
+	const gotoTaskPage = () => {
+		uni.switchTab({
+			url: '/pages/list/index'
+		});
+	}
+
+	const getList = async () => {
+		const res = await listAiTask({
+			pageNum: 1,
+			pageSize: 2,
+			userId: userId.value
+		})
+		lessTaskList.value = res.data.rows
+		if (lessTaskList.value.length == 0) {
+			showAiTaskList.value = false
+		} else {
+			showAiTaskList.value = true
+		}
+	}
+
+	const showDetail = (val) => {
+		uni.navigateTo({
+			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
+		});
+	}
+
+	var appUseH5RecClick = () => {
+		appUseH5Rec.value = !appUseH5Rec.value;
+		RecordApp.Current = null;
+		reclog('切换了appUseH5Rec=' + appUseH5Rec.value + '，重新请求录音权限后生效', "#f60");
+	};
+	var currentKeyTag = () => {
+		if (!RecordApp.Current) return "[?]";
+		// #ifdef APP
+		var tag2 = "Renderjs+H5";
+		if (RecordApp.UniNativeUtsPlugin) {
+			tag2 = RecordApp.UniNativeUtsPlugin.nativePlugin ? "NativePlugin" : "UtsPlugin";
+		}
+		return RecordApp.Current.Key + "(" + tag2 + ")";
+		// #endif
+		return RecordApp.Current.Key;
+	};
+
+	var recStart = async () => {
+		vue3This.$refs.player?.setPlayBytes(null);
+		showPlayer.value = false
+		// 在微信小程序中调用
+		// await recordStore.startRecording();
+		// upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
+		// popup.value.close()
+		setTimeout(() => {
+			popup.value.close()
+		}, 500)
+		await startRecordingWithVisualization(vue3This, {
+			sampleRate: 16000,
+			bitRate: 16
+		}, (buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) => {
+			// 自定义的处理回调
+			recordStore.startRecording(RecordApp.GetCurrentRecOrNull()); // 存储录音实例
+			recordStore.duration = duration
+			recpowert.value = formatTime(duration, 1);
+		});
+	}
+
+	// 上传解析文件
+	const recUploadLast = async (blob) => {
+		recpowert.value = ''
+		// 将 ArrayBuffer 转换为临时文件路径（小程序专用）
+		const tempFilePath = await new Promise((resolve) => {
+			const fs = wx.getFileSystemManager();
+			const fileName = `rec_${Date.now()}.wav`;
+			fs.writeFile({
+				filePath: wx.env.USER_DATA_PATH + '/' + fileName,
+				data: blob,
+				encoding: 'binary',
+				success: () => resolve(wx.env.USER_DATA_PATH + '/' + fileName),
+				fail(res) {
+					console.log('失败了', res);
+				}
+			});
+		});
+		tempShareFilePath.value = tempFilePath
+		upLoadVedioFile(tempFilePath, recordStore.upName, false)
+	};
+
+	const upLoadVedioFile = (val, name, isUpload) => {
+		// 执行上传
+		uni.uploadFile({
+			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			filePath: val,
+			name: 'file', // 对应后端接收参数名
+			formData: {
+				sessionKey: userId.value,
+				topic: 'soundWebSocket',
+				fileName: name
+			},
+			header: {
+				'Content-Type': 'multipart/form-data',
+				'Authorization': 'Bearer ' + userStore.userInfo.token
+			},
+			success: (res) => {
+				uni.hideLoading()
+				stillUp.value = '0'
+				uToastRef.value.show({
+					type: 'success',
+					message: '上传成功',
+					title: '上传成功'
+				});
+				if (isUpload) {
+					uni.navigateTo({
+						url: '/pages/list/index'
+					});
+				}
+				// getList()
+			},
+			fail: (err) => {
+				stillUp.value = '0'
+				recordStore.upName = null
+				uni.showToast({
+					title: '上传失败，请重试',
+					icon: 'none'
+				});
+			}
+		});
+	}
+
+	var recStop = async () => {
+		reclog("正在结束录音...");
+		uToastRef.value.show({
+			type: 'loading',
+			message: '正在上传',
+			title: '正在上传'
+		});
+		await recordStore.stopRecording()
+		await stopRecording(async (aBuf, duration, mime) => {
+			await recUploadLast(aBuf);
+			var aBuf_renderjs = "this.audioData";
+			var recSet = (RecordApp.GetCurrentRecOrNull() || {
+				set: {
+					type: "wav"
+				}
+			}).set;
+			showPlayer.value = true
+			await vue3This.$refs.player?.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet,
+				Recorder, recordStore.upName);
+			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!'
+			message.value.open()
+		})
+	}
+
+	// 暂停
+	const recPause = () => {
+		pauseRecording((aBufData, durationData, mimeData) => {
+			recordStore.pauseRecording(aBufData, durationData)
+		})
+	}
+
+	// 继续
+	const recResume = async () => {
+		await resumeRecording()
+		await recordStore.resumeRecording()
+		// await reconnectWaveView(vue3This, (buffers, powerLevel, duration, sampleRate, newBufferIdx,
+		// 	asyncEnd) => {
+		// 	recpowert.value = formatTime(duration, 1);
+		// 	recordStore.duration = duration
+		// });
+	}
+
+	const cancelRec = () => {
+		isShowingDialog.value = true
+		alertDialog.value.open()
+	}
+
+	const dialogConfirm = async () => {
+		await cancelRecording()
+		await recordStore.cancelRecording();
+		uni.showToast({
+			title: '取消成功',
+			duration: 2000
+		});
+		isShowingDialog.value = false
+		setTimeout(() => {
+			uni.navigateBack()
+		}, 500)
+	}
+
+	const dialogClose = () => {
+		isShowingDialog.value = false
+		alertDialog.value.close()
+	}
+
+	const reclog = (msg, color) => { //别的地方会读取
+		var now = new Date();
+		var t = ("0" + now.getHours()).substr(-2) +
+			":" + ("0" + now.getMinutes()).substr(-2) +
+			":" + ("0" + now.getSeconds()).substr(-2);
+		var txt = "[" + t + "]" + msg;
+		reclogs.value.splice(0, 0, {
+			txt: txt,
+			color: color
+		});
+	}
+
+	const formatTime = (ms, showSS) => {
+		var ss = ms % 1000;
+		ms = (ms - ss) / 1000;
+		var s = ms % 60;
+		ms = (ms - s) / 60;
+		var m = ms % 60;
+		ms = (ms - m) / 60;
+		var h = ms,
+			v = "";
+		if (h > 0) v += (h < 10 ? "0" : "") + h + ":";
+		v += (m < 10 ? "0" : "") + m + ":";
+		v += (s < 10 ? "0" : "") + s;
+		if (showSS) v += "." + ("00" + ss).substr(-3, 2);
+		return v;
+	}
+
+	//测试用，兼容性问题
+	var isHBuilder_4_28 = false;
+	if ((!vue3This.$root || !vue3This.$root.$scope) && vue3This.$scope) {
+		isHBuilder_4_28 = true;
+	}
+	const HBuilder_4_28V = ref(isHBuilder_4_28);
+	const HBuilder_4_28Tips = ref('是否存在兼容问题：' + (isHBuilder_4_28 ? '存在' : '不存在') +
+		'，已知：仅限于使用vue3的组合式API写法时(setup)，在HBuilder 4.28.2024092502上存在和老版本不兼容问题（4.29已修复，其他新的版本未知），无法获取到vue3This.$root下面的属性，老版本4.24无此问题，使用选项式API也无此问题，新版本组件已做好了兼容适配。注意：当存在兼容问题时，别的测试页面中使用到的this.$XXX属性在组合式API中一样可能无法使用，比如this.$parent就不好使了'
+	);
+	if (isHBuilder_4_28) console.warn(HBuilder_4_28Tips.value);
+	else console.log(HBuilder_4_28Tips.value);
+
+	//测试用，打印this里面的对象
+	var traceThis = (function() {
+		var vals = ["逻辑层可用：<pre style='white-space:pre-wrap'>"];
+		var trace = (val) => {
+			if (/func/i.test(typeof val)) val = "[Func]";
+			try {
+				val = "" + val;
+			} catch (e) {
+				val = "[?" + (typeof val) + "]"
+			}
+			return '<span style="color:#bbb">=' + val.substr(0, 50) + '</span>';
+		}
+		for (var k in globalThis) {
+			//vals.push('globalThis.'+k);
+		}
+		for (var k in this) {
+			vals.push('this.' + k + trace(this[k]));
+		}
+		for (var k in this.$) {
+			vals.push('this.$.' + k + trace(this.$[k]));
+		}
+		vals.push('this.$root' + trace(this.$root));
+		for (var k in this.$root) {
+			vals.push('this.$root.' + k + trace(this.$root[k]));
+		}
+		vals.push('this.$root.$vm' + trace(this.$root.$vm));
+		vals.push('this.$vm' + trace(this.$vm));
+		for (var k in this.$root.$vm) {
+			vals.push('this.$root.$vm.' + k + trace(this.$root.$vm[k]));
+		}
+		vals.push('this.$root.$scope' + trace(this.$root.$scope));
+		vals.push('this.$scope' + trace(this.$scope));
+		if (this.$root.$scope) {
+			for (var k in this.$root.$scope) {
+				vals.push('this.$root.$scope.' + k + trace(this.$root.$scope[k]));
+			}
+			for (var k in this.$root.$scope.$page) {
+				vals.push('this.$root.$scope.$page.' + k + trace(this.$root.$scope.$page[k]));
+			}
+		} else {
+			if (this.$scope) {
+				for (var k in this.$scope) {
+					vals.push('this.$scope.' + k + trace(this.$scope[k]));
+				}
+				for (var k in this.$scope.$page) {
+					vals.push('this.$scope.$page.' + k + trace(this.$scope.$page[k]));
+				}
+			}
+			for (var k in this.$page) {
+				vals.push('this.$page.' + k + trace(this.$page[k]));
+			}
+		}
+		vals.push("</pre>");
+		traceThisHtml.value = vals.join("\n	");
+
+		setTimeout(() => {
+			RecordApp.UniWebViewEval(this, 'traceThis__vue3_capi()');
+		});
+	}).bind(vue3This);
+	const traceThisHtml = ref('');
+</script>
+
+<style>
+	.recwave {
+		height: 100px;
+		width: 100vw;
+		margin-top: 20px;
+		/* 关键修改 */
+	}
+
+	.recwave canvas {
+		height: 100px;
+		width: 100vw;
+	}
+
+	.custom-nav-bar {
+		position: relative;
+		display: flex;
+		align-items: center;
+		background-color: #FFFFFF;
+		padding-left: 10px;
+		/* border-bottom: 1px solid #EEEEEE; */
+	}
+
+	.nav-back {
+		font-size: 20px;
+	}
+
+	.nav-title {
+		font-size: 19px;
+		font-weight: bold;
+		text-align: center;
+		position: absolute;
+		bottom: 10px;
+	}
+
+	.user-avatar {
+		position: absolute;
+		left: 15px;
+		bottom: 10px;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		overflow: hidden;
+	}
+
+	.user-avatar image {
+		width: 100%;
+		height: 100%;
+	}
+
+	.page-content {
+		flex: 1;
+		top: 1px;
+		background-color: #fff;
+		border-radius: 20px 20px 0 0;
+	}
+
+	.page-content_bottom {
+		position: absolute;
+		bottom: 9vh;
+		width: 100%;
+		text-align: center;
+	}
+
+	.page-content_main {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-items: center;
+		margin-top: 30px;
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.main-box_index {
+		width: 90%;
+		/* width: calc(50% - 10px); */
+		/* 固定宽度计算（减去间隙的一半） */
+		min-width: 0;
+		/* 防止内容溢出影响布局 */
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px 10px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		/* 添加以下属性确保内容不会撑开盒子 */
+		overflow: hidden;
+		word-break: break-word;
+		/* 长文本自动换行 */
+		margin-top: 40px;
+	}
+
+	.third-block {
+		flex: 1;
+		/* 等分容器 */
+		min-width: 0;
+		/* 防止内容溢出 */
+		display: flex;
+		justify-content: center;
+		/* 水平居中 */
+		align-items: center;
+		/* 垂直居中 */
+		padding: 0 10px;
+		/* 添加呼吸间隙 */
+	}
+
+	/* 录音圆圈 */
+	.circle {
+		margin: 0;
+		flex-shrink: 0;
+		/* 禁止缩放 */
+	}
+
+	.circle-body {
+		width: 110rpx;
+		height: 110rpx;
+		background-color: #0089FF;
+		border-radius: 50%;
+		margin: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.circle-body-title {
+		font-size: 35rpx;
+		color: #ffffff;
+	}
+
+	.circle-body__content {
+		font-size: 28rpx;
+		color: #d6d6d6;
+	}
+
+	.third-block_btn {
+		line-height: 2.3;
+		font-size: 13px;
+		background-color: #007aff;
+		color: #fff;
+		width: 88px;
+		padding: 0 1.34em
+	}
+
+	.content-main {
+		/* height: 100%; */
+		overflow-y: auto;
+		padding: 20px 10px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 15px;
+		/* justify-content: space-between; */
+	}
+
+	.main-box {
+		width: calc(50% - 7.5px);
+		/* 固定宽度计算（减去间隙的一半） */
+		min-width: 0;
+		/* 防止内容溢出影响布局 */
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px;
+		/* 添加以下属性确保内容不会撑开盒子 */
+		overflow: hidden;
+		word-break: break-word;
+		/* 长文本自动换行 */
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+	}
+
+	.main-box_title {
+		display: -webkit-box;
+		/* 关键属性 */
+		-webkit-box-orient: vertical;
+		/* 文字垂直排列 */
+		-webkit-line-clamp: 2;
+		/* 限制显示两行 */
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 1.5;
+		/* 建议设置行高，避免文字重叠 */
+		height: 3em;
+		/* 两行高度（1.5行高 x 2） */
+	}
+
+	.main-box_status {
+		display: flex;
+		flex-direction: row;
+		margin-top: 10px;
+	}
+
+	.recwave-WaveView {
+		margin-top: 80px;
+	}
+
+	.box {
+		width: 120px;
+		height: 120px;
+		font-size: 10px;
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.box .line {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		border-style: solid;
+		border-color: #5c98fb transparent transparent #5c98fb;
+		border-width: 2px 2px 0 0;
+		animation: animate 3s linear infinite normal;
+	}
+
+	.box .lineNew {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		border-style: solid;
+		border-color: transparent #5c98fb #5c98fb transparent;
+		border-width: 0 0 2px 2px;
+		animation: animate 3s linear infinite normal;
+	}
+	
+	.popup-mask {
+	  position: fixed;
+	  left: 0;
+	  top: 0;
+	  width: 100vw;
+	  height: 100vh;
+	  background: rgba(0,0,0,0.5);
+	  z-index: 999;
+	}
+	
+	.popup-dialog {
+	  width: 300px;
+	  margin: 200px auto;
+	  background: white;
+	  border-radius: 10px;
+	  padding: 20px;
+	}
+
+	@keyframes animate {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+
+	::v-deep .uni-file-picker {
+		display: none !important;
+	}
+
+	::v-deep .uni-popup-message__box {
+		margin-top: 12vh;
+	}
+
+	::v-deep .uni-noticebar {
+		margin-left: 50%;
+		transform: translateX(-50%);
+		width: 95% !important;
+		border-radius: 20px;
+		font-size: 10px;
+	}
+</style>

@@ -86,7 +86,7 @@ export function drawCanvas(vue3This, callback) {
 		vue3This.waveView = Recorder.WaveView({
 			compatibleCanvas: canvas1,
 			width: 300,
-			height: 100
+			height: 100,
 		});
 		waveView = vue3This.waveView
 		if (typeof callback === 'function') {
@@ -215,6 +215,17 @@ export function pauseRecording(onProcessCallback) {
 export function resumeRecording() {
 	if (recordingStatus && RecordApp.GetCurrentRecOrNull()) {
 		RecordApp.Resume();
+	}
+}
+
+/**
+ * 取消录音
+ */
+export function cancelRecording() {
+	if (recordingStatus) {
+		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
+		recordingStatus = false;
+		waveView = null;
 	}
 }
 

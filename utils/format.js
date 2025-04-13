@@ -34,6 +34,11 @@ export const strFormatMinutes = function(value) {
   var crtTime = new Date(value)
   return dateFormat('yyyy年MM月dd日 hh:mm', crtTime) //直接调用公共JS里面的时间类处理的办法
 }
+// 时间格式化不带秒
+export const strFormatMinutesColumn = function(value) {
+  var crtTime = new Date(value)
+  return dateFormat('yyyy-MM-dd hh:mm', crtTime) //直接调用公共JS里面的时间类处理的办法
+}
 // 时间格式化不带年秒
 export const strFormatMonthTime = function(value) {
   var crtTime = new Date(value)
