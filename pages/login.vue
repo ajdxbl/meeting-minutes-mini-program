@@ -259,6 +259,7 @@
 		background-size: cover;
 		height: 320rpx;
 		position: relative;
+		z-index: 1;
 	}
 
 	.reg {
@@ -276,12 +277,14 @@
 
 	.login-view {
 		width: 100%;
-		height: calc(100vh - 300rpx);
+		z-index: 2;
+		/* height: calc(100vh - 300rpx); */
 		position: relative;
 		margin-top: -60rpx;
-		background-color: #F2F3F5;
-		border-radius: 10% 10% 0% 0;
-		box-shadow: 0 0px 10px #CDD0D6;
+		background-color: #f5f7fb;
+		border-radius: 20px 20px 0 0;
+		box-shadow: 0 0px 10px #f5f7fb;
+		padding-bottom: env(safe-area-inset-bottom);
 	}
 
 	.t-login {

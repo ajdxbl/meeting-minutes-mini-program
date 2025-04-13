@@ -8,6 +8,13 @@
 		}
 	},
 	"pages": [
+		{
+			"path": "pages/my/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
 		// {
 		// 	"path": "pages/upload/index",
 		// 	"style": {
@@ -21,13 +28,13 @@
 		// 		"navigationStyle": "custom"
 		// 	}
 		// },
-		{
-			"path": "pages/list/index",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
+		// {
+		// 	"path": "pages/list/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "",
+		// 		"navigationStyle": "custom"
+		// 	}
+		// },
 		{
 			"path": "pages/home/index",
 			"style": {
@@ -42,13 +49,13 @@
 				"navigationStyle": "custom"
 			}
 		},
-		// {
-		// 	"path": "pages/list/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "",
-		// 		"navigationStyle": "custom"
-		// 	}
-		// },
+		{
+			"path": "pages/list/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
 		{
 			"path": "pages/list/detail",
 			"style": {
@@ -83,10 +90,17 @@
 				"navigationBarTitleText": "上传音视频"
 			}
 		},
+		// {
+		// 	"path": "pages/my/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "",
+		// 		"navigationStyle": "custom"
+		// 	}
+		// },
 		{
-			"path": "pages/my/index",
+			"path": "pages/my/opinion",
 			"style": {
-				"navigationBarTitleText": "我的"
+				"navigationBarTitleText": "意见反馈"
 			}
 		}
 	],

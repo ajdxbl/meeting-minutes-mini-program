@@ -37,8 +37,57 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="">
-					最近会议
+				<view class="up-tabs-container" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+					<view class="">
+						<view class="">
+							最近会议
+						</view>
+						<view class="gradient-line" style="width: 100%;margin-top: -13%;"></view>
+					</view>
+					<view class="up-tabs-more" @click="goList()">
+						<view class="">
+							查看全部
+						</view>
+						<uni-icons type="right" size="12" color="#000"></uni-icons>
+					</view>
+				</view>
+				<view class="page-content">
+					<view class="content-main">
+						<view class="main-list">
+							<view class="main-box" v-for="item in aiTaskList" :key="item.taskId" @click="showDetail(item)"
+								:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
+								<view class="">
+									<view class="" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+										<view class="main-box_title">
+											{{item.taskName.slice(0, -4)}}
+										</view>
+										<view v-if="item.taskStatus == 0" class="flex-main" style="flex-shrink: 0;padding-left: 15px;">
+											<view class="load-box">
+												<view class="load-box_line"></view>
+											</view>
+											<view class="load-title">
+												处理中
+											</view>
+										</view>
+										<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;" v-if="item.taskStatus == 1">
+											<view class="load-title" style="color: red">
+												失败
+											</view>
+										</view>
+									</view>
+									<view class="line2">{{ item.taskContent}}</view>
+									<!-- <view class="main-box_bottom">
+										<uni-icons type="mic" size="25" color="#404040"></uni-icons>
+									</view> -->
+								</view>
+							</view>
+							<!-- 底部加载状态提示 -->
+							<view class="loading-footer">
+								<text v-if="noMore">没有更多了~</text>
+								<text v-else-if="loading">加载中...</text>
+							</view>
+						</view>
+					</view>
 				</view>
 			</view>
 		</view>
@@ -88,12 +137,21 @@
 		saveToken,
 		removeToken
 	} from '@/utils/auth';
+	import {
+		useAuthStore
+	} from '@/store/index.js';
+	import {
+		listAiTask
+	} from '../../api/index.js';
 	import imgName from '@/static/image/swiper01.png'
 	import FileTools from '@/components/file-tools/index.vue'
 
 	const imgSrc = ref(imgName)
 	const upPopup = ref(null)
 	const uToastRef = ref(null)
+	const aiTaskList = ref([])
+	const userStore = useAuthStore();
+	const userId = ref(userStore.userId);
 
 	const gotoRecord = (index) => {
 		goLogin()
@@ -143,8 +201,20 @@
 			return
 		}
 	}
+	
+	const getList = async () => {
+		const res = await listAiTask({pageNum: 1,pageSize: 8,userId: userId.value})
+		aiTaskList.value = res.data.rows
+	}
+	
+	const goList = () => {
+		uni.switchTab({
+			url:'/pages/list/index'
+		})
+	}
 
 	onMounted(() => {
+		getList()
 	})
 
 	// 页面显示时监听事件
@@ -167,9 +237,9 @@
 
 	.main-content {
 		position: relative;
-		margin-top: -120rpx;
-		background-color: #ffffff;
-		border-radius: 8% 8% 0% 0%;
+		margin-top: -50px;
+		background-color: #f5f7fb;
+		border-radius: 20px 20px 0 0;
 		padding: 20px;
 		/* position: absolute;
 		bottom: 0;
@@ -263,5 +333,16 @@
 		color: #909399;
 		font-weight: unset;
 		margin-top: 10px;
+	}
+	
+	.up-tabs-more {
+		border: 1px solid #f5f7fb;
+		background-color: #fff;
+		padding: 8px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		font-size: 12px;
+		border-radius: 5px;
 	}
 </style>

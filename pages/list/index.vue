@@ -1,31 +1,55 @@
 <template>
 	<view>
-		<!-- <view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
-			<view class="user-avatar" @click="goBack">
+		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
+			<!-- <view class="user-avatar" @click="goBack">
 				<up-icon class="user-avatar_img" size="20" :bold="true" name="arrow-left"></up-icon>
 				<view class="user-avatar_item">
 					我创建的
 				</view>
-			</view>
-		</view> -->
+			</view> -->
+		</view>
 		<view class="up-tabs-container" :style="{top:navBarHeight + 'px'}">
 			<view class="">
 				会议记录
 			</view>
 			<view class="gradient-line"></view>
 		</view>
-		<view class="page-content">
+		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight}px + 28px)` }">
 			<scroll-view class="content-main" scroll-y @scrolltolower="onScrollToLower"
-				:style="{ height: `calc(100vh - ${navBarHeight}px)`, marginTop: `${navBarHeight}px` }" enable-flex>
+				:style="{ height: `calc(100vh - ${navBarHeight}px) - 28px` }" enable-flex>
 				<view class="main-list">
 					<view class="main-box" v-for="item in aiTaskList" :key="item.taskId" @click="showDetail(item)"
-						:style="item.taskStatus == 0 ? 'pointer-events: none; background-color: rgba(230, 162, 60, 0.2);' : item.taskStatus == 2 ? 'background-color: rgba(103, 194, 58, 0.2);' : 'pointer-events: none; background-color: rgba(250, 53, 52, 0.2);' ">
-						<view class="" style="position: relative;display: flex;align-items: center;">
+						:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
+						<view class="">
+							<view class="" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+								<view class="main-box_title">
+									{{item.taskName.slice(0, -4)}}
+								</view>
+								<view v-if="item.taskStatus == 0" class="flex-main" style="flex-shrink: 0;padding-left: 15px;">
+									<view class="load-box">
+										<view class="load-box_line"></view>
+									</view>
+									<view class="load-title">
+										处理中
+									</view>
+								</view>
+								<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;" v-if="item.taskStatus == 1">
+									<view class="load-title" style="color: red">
+										失败
+									</view>
+								</view>
+							</view>
+							<view class="line2">{{ item.taskContent}}</view>
+							<!-- <view class="main-box_bottom">
+								<uni-icons type="mic" size="25" color="#404040"></uni-icons>
+							</view> -->
+						</view>
+						<!-- <view class="" style="position: relative;display: flex;align-items: center;">
 							<view class="main-box_title">
 								{{item.taskName.slice(0, -4)}}
 							</view>
 							<view class="main-box_status">
-								<!-- <uni-icons custom-prefix="iconfont" type="icon-waveform" size="18"></uni-icons> -->
+								<uni-icons custom-prefix="iconfont" type="icon-waveform" size="18"></uni-icons>
 								<view class="statusBar" style="color: #e6a23c;margin-left: 10px;" v-if="item.taskStatus == 0" >处理中
 								</view>
 								<view class="statusBar" style="color: #67c23a;margin-left: 10px;" v-else-if="item.taskStatus == 2" >
@@ -33,7 +57,7 @@
 								<view class="statusBar" style="color: #409EFF;margin-left: 10px;" v-else-if="item.taskStatus == 3" >失败</view>
 							</view>
 						</view>
-						<view class="line2">{{ item.taskContent}}</view>
+						<view class="line2">{{ item.taskContent}}</view> -->
 					</view>
 					<!-- 底部加载状态提示 -->
 					<view class="loading-footer">
@@ -149,6 +173,7 @@
 				});
 			} else {
 				const res = await listAiTask(queryParams)
+				console.log('好神奇啊：',res);
 				const newData = res.data.rows;
 				// 首屏加载
 				if (queryParams.pageNum === 1) {
@@ -263,12 +288,11 @@
 		left: 0;
 		width: 100%;
 		z-index: 999;
+		background: #f5f7fb; /* 防止透明导致内容穿透 */
 		/* 确保在最上层 */
-		display: flex;
+		/* display: flex;
 		align-items: center;
-		justify-content: center;
-		background-color: #FFFFFF;
-		/* border-bottom: 1px solid #EEEEEE; */
+		justify-content: center; */
 	}
 	
 	.up-tabs-container {
@@ -278,9 +302,10 @@
 		background-color: #f5f7fb;
 		z-index: 1;
 		font-size: 20px;
-		padding: 0 20px;
+		padding: 0 20px 10px 20px ;
 		width: 100%;
 		z-index: 999;
+		height: 28px;
 	}
 	
 	.gradient-line {
@@ -337,7 +362,7 @@
 		border-radius: 15px;
 		border: 1px solid #ececec;
 		box-sizing: border-box;
-		padding: 20px;
+		padding: 20px 10px;
 		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 		/* 添加以下属性确保内容不会撑开盒子 */
 		overflow: hidden;
@@ -366,17 +391,18 @@
 	}
 
 	.main-box_title {
+		flex: 1; 
 		display: -webkit-box;
 		/* 关键属性 */
 		-webkit-box-orient: vertical;
 		/* 文字垂直排列 */
-		-webkit-line-clamp: 2;
+		-webkit-line-clamp: 1;
 		/* 限制显示两行 */
 		overflow: hidden;
 		text-overflow: ellipsis;
 		line-height: 1.5;
 		/* 建议设置行高，避免文字重叠 */
-		height: 3em;
+		/* height: 3em; */
 		/* 两行高度（1.5行高 x 2） */
 		font-weight: 600;
 		font-size: 18px;
@@ -396,9 +422,10 @@
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		overflow: hidden;
-		font-size: 16px;
-		margin-top: 10rpx;
+		font-size: 13px;
+		margin-top: 20rpx;
 		line-height: 1.5;
+		color: #404040;
 	}
 
 	.statusBar {
@@ -415,5 +442,48 @@
 		padding: 20rpx;
 		color: #999;
 		font-size: 26rpx;
+	}
+	
+	.flex-main {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+	
+	.load-box {
+		width: 13px;
+		height: 13px;
+		position: relative;
+		border: 2px solid #f5f7fb;  /* 圆环的粗细和颜色 */
+		border-radius: 50%;  /* 关键：设为圆形 */
+		background: transparent; /* 背景透明 */
+	}
+	
+	.load-title {
+		color: #000;
+		font-size: 13px;
+		margin-left: 10px;
+	}
+	
+	.load-box_line {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		border-style: solid;
+		border-color: #5c98fb transparent transparent #5c98fb;
+		border-width: 2px 2px 0 0;
+		animation: animate 3s linear infinite normal;
+	}
+	
+	@keyframes animate {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+	
+	.main-box_bottom {
+		margin-top: 8px;
 	}
 </style>

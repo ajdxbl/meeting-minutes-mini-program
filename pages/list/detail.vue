@@ -107,7 +107,7 @@
 	})
 
 	const goBack = () => {
-		uni.redirectTo({
+		uni.switchTab({
 			url: '/pages/list/index'
 		});
 		closeMindBox()

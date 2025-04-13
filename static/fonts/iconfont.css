@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4869715 */
-  src: url('iconfont.ttf?t=1744361013025') format('truetype');
+  src: url('iconfont.ttf?t=1744551093590') format('truetype');
 }
 
 .iconfont {
@@ -9,6 +9,58 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-lianxikefu:before {
+  content: "\e641";
+}
+
+.icon-yijianfankui:before {
+  content: "\e63c";
+}
+
+.icon-tuichudenglu:before {
+  content: "\e647";
+}
+
+.icon-ziyuan1:before {
+  content: "\e63a";
+}
+
+.icon-yaoqingdaoshi:before {
+  content: "\e642";
+}
+
+.icon-yijianfankui1:before {
+  content: "\e8c1";
+}
+
+.icon-icon_huaban1fuben22:before {
+  content: "\e62e";
+}
+
+.icon-caiyouduo_wode-yijianfankui:before {
+  content: "\e683";
+}
+
+.icon-yijianfankui2:before {
+  content: "\e627";
+}
+
+.icon-yijianfankui3:before {
+  content: "\e605";
+}
+
+.icon-tuichudenglu1:before {
+  content: "\e613";
+}
+
+.icon-lujing:before {
+  content: "\e6ba";
+}
+
+.icon-a-huaban6:before {
+  content: "\e606";
 }
 
 .icon-yinpinwenjian:before {
