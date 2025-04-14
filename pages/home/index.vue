@@ -43,7 +43,7 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px">
+				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px 20px 0 20px">
 					<view class="">
 						<view class="">
 							最近会议
@@ -141,10 +141,10 @@
 					</view>
 					<view class="upPopup-tool" @click="goUpRec">
 						<view class="upPopup-tool_img">
-							<uni-icons type="download" size="28" color="#363636"></uni-icons>
+							<uni-icons type="download" size="19" color="#363636"></uni-icons>
 						</view>
 						<view class="upPopup-tool_content">
-							<view class="">
+							<view class="" style="font-weight: unset;">
 								导入文件
 							</view>
 							<view class="upPopup-tool_content__small">
@@ -375,6 +375,7 @@
 		justify-content: center;
 		position: absolute;
 		bottom: 0;
+		left: 10px;
 		background-color: #f5f7fb;
 		backdrop-filter: blur(5px);
 	}
@@ -473,19 +474,19 @@
 	.upPopup-tool_img {
 		background-color: #f5f7fb;
 		border-radius: 15px;
-		width: 43px;
-		height: 43px;
+		width: 35px;
+		height: 35px;
 		display: grid;
 		place-items: center;
 	}
 
 	.upPopup-tool_content {
 		line-height: 1.5;
-		margin-left: 20px;
+		margin-left: 15px;
 	}
 
 	.upPopup-tool_content__small {
-		font-size: 13px;
+		font-size: 11px;
 		color: #909399;
 		font-weight: unset;
 		margin-top: 10px;

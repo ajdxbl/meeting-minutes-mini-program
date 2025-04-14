@@ -127,8 +127,8 @@
 	const upLoadVedioFile = (val, name) => {
 		// 执行上传
 		uni.uploadFile({
-			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
-			url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {

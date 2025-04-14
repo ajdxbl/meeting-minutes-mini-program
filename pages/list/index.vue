@@ -10,19 +10,18 @@
 		</view>
 		<view class="up-tabs-container" :style="{top:navBarHeight + 'px'}">
 			<view class="">
-				会议记录
+				<view class="">
+					会议记录
+				</view>
+				<view class="gradient-line"></view>
 			</view>
-			<view class="gradient-line"></view>
-			<uni-search-bar @confirm="search" :focus="true" v-model="searchValue" @blur="blur" @focus="focus"
-				@input="input" @cancel="cancel" @clear="clear">
-			</uni-search-bar>
+			<uni-search-bar v-model="searchValue" radius="5" placeholder="自动显示隐藏" clearButton="auto" cancelButton="none"
+				@confirm="search" @clear="clearSearch" />
 		</view>
-		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight}px + 28px)` }">
+		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight + tabTowHeight - 28}px)` }">
 			<scroll-view class="content-main" scroll-y="true" @scrolltolower="onScrollToLower"
 				:style="{ height: scrollViewHeight + 'px' }">
 				<view class="main-list">
-					<!-- 原来的 -->
-
 					<view v-for="(value, key) in aiNewTaskList" :key="key">
 						<view class="main-box_text">
 							<text>{{ strFormatMonth(key) }} {{ getWeekday(key) }}</text>
@@ -32,10 +31,9 @@
 								<!-- class="main-box" -->
 								<!-- <uni-swipe-action-item :right-options="rightOptions"> -->
 								<uni-swipe-action-item v-for="item in value" :key="item.taskId"
-									@click="showDetail(item)"
 									:style="item.taskStatus == 2 ? '' : 'pointer-events: none;'"
-									:right-options="rightOptions">
-									<view class="">
+									:right-options="rightOptions" @click="bindClick($event,item)">
+									<view class="" @click="showDetail(item)">
 										<view class=""
 											style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 											<view class="main-box_title">
@@ -74,6 +72,34 @@
 		</view>
 		<!-- <RecordingIndicator /> -->
 		<uni-fab ref="fab" :pattern="pattern" horizontal="right" @fabClick="fabClick" />
+		<view>
+			<!-- 输入框示例 -->
+			<uni-popup ref="inputDialog" type="dialog">
+				<view class="dialog-rename">
+					<view class="">
+						<view class="dialog-rename-title">
+							重命名
+						</view>
+						<view class="dialog-rename-input">
+							<input v-model="newRecName" type="text" name="" id="" />
+						</view>
+					</view>
+					<view class="flex-between-mian">
+						<view class="dialog-rename_btn" @click="dialogInputClose">取消</view>
+						<view class="dialog-rename_btn dialog-rename_btn__left" @click="dialogInputConfirm">保存</view>
+					</view>
+				</view>
+				<!-- <uni-popup-dialog ref="inputClose" mode="input" cancelText="取消" confirmText="保存" title="重命名"
+					:value="newRecName" placeholder="请输入内容" @confirm="dialogInputConfirm"
+					@close="dialogInputClose"></uni-popup-dialog> -->
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="alertDelDialog" type="dialog">
+				<uni-popup-dialog type="info" cancelText="否" confirmText="是" title="删除" content="是否删除当前数据?"
+					@confirm="delConfirm" @close="delClose"></uni-popup-dialog>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -84,19 +110,23 @@
 		onMounted,
 		onUnmounted,
 		reactive,
-		watch
+		watch,
+		nextTick
 	} from 'vue';
 	import {
 		onShow,
 		onHide,
-		onPageScroll
+		onPageScroll,
+		onReady
 	} from '@dcloudio/uni-app'
 	import pic from '@/static/logo.png'
 	import {
 		useAuthStore
 	} from '@/store/index.js';
 	import {
-		listAiTask
+		listAiTask,
+		delAiTask,
+		updateAiTask
 	} from '../../api/index.js';
 	import RecordingIndicator from '@/components/RecordingIndicator/index.vue';
 	import {
@@ -130,11 +160,12 @@
 	const isListPageActive = ref(false); // 是否在列表页面
 	const recordStore = useRecordingStore();
 	const scrollViewHeight = ref(0);
+	const tabTowHeight = ref(0)
 
 	const queryParams = reactive({
 		pageNum: 1,
-		pageSize: 10,
-		userId: userId.value
+		pageSize: 20,
+		userId: userId.value,
 	})
 	const total = ref()
 	// 新增状态变量
@@ -149,8 +180,6 @@
 		style: {
 			backgroundColor: '#007aff',
 			color: '#fff',
-			width: '100px',
-			borderRadius: '15px', // 与 main-box 的圆角一致
 			height: '100%' // 与 main-box 的高度一致
 		}
 	}, {
@@ -158,12 +187,13 @@
 		style: {
 			backgroundColor: '#dd524d',
 			color: '#fff',
-			width: '100px',
-			borderRadius: '15px', // 与 main-box 的圆角一致
 			height: '100%' // 与 main-box 的高度一致
 		}
 	}])
-
+	const inputDialog = ref(null)
+	const newRecName = ref('')
+	const alertDelDialog = ref(null)
+	const changeId = ref(null)
 
 	const goBack = () => {
 		uni.redirectTo({
@@ -274,6 +304,91 @@
 		if (!noMore.value) getList(false)
 	}
 
+	// 定义搜索方法，当 @confirm 事件触发时调用
+	const search = async (e) => {
+		queryParams.taskName = e.value
+		queryParams.pageNum = 1
+		await getList(false)
+	};
+
+	const clearSearch = async () => {
+		delete queryParams.taskName
+		queryParams.pageNum = 1
+		await getList(false)
+	}
+
+	const bindClick = async (e, item) => {
+		console.log(e, item);
+		changeId.value = item.taskId
+		if (e.index == 0) {
+			newRecName.value = item.taskName.slice(0, -4)
+			await nextTick();
+			console.log('你是什么?', newRecName.value);
+			inputDialog.value.open();
+		} else {
+			alertDelDialog.value.open()
+		}
+	}
+
+	const dialogInputClose = () => {
+		changeId.value = null
+		newRecName.value = '请输入名称'
+		inputDialog.value.close()
+	}
+
+	const dialogInputConfirm = async () => {
+		console.log('你是什sadfasdf么?', newRecName.value);
+		const {
+			data
+		} = await updateAiTask({
+			userId: userId.value,
+			taskId: changeId.value,
+			taskName: newRecName.value
+		})
+		if (data.code == 200) {
+			uni.showToast({
+				title: '修改成功',
+				icon: 'none'
+			});
+			queryParams.pageNum = 1
+			await getList(false)
+			await dialogInputClose()
+			
+		} else {
+			uni.showToast({
+				title: '修改失败,请重试',
+				icon: 'fail',
+				icon: 'none'
+			})
+			inputDialog.value.close()
+		}
+	}
+
+	const delConfirm = async () => {
+		const {
+			data
+		} = await delAiTask(changeId.value)
+		if (data.code == 200) {
+			uni.showToast({
+				title: '删除成功',
+				icon: 'none'
+			});
+			delClose()
+		} else {
+			uni.showToast({
+				title: '删除失败,请重试',
+				icon: 'fail',
+				icon: 'none'
+			})
+			alertDelDialog.value.close()
+		}
+	}
+
+	const delClose = () => {
+		changeId.value = null
+		alertDelDialog.value.close()
+	}
+
 	// 检查 taskStatus 并设置定时器
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 	// 监听 aiTaskList，动态管理定时器
@@ -304,7 +419,7 @@
 			const defaultNavBarHeight = res.platform === 'ios' ? 44 : 48;
 			// 计算自定义导航栏的高度
 			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
-			scrollViewHeight.value = res.windowHeight - navBarHeight.value - 28;
+			scrollViewHeight.value = res.windowHeight - navBarHeight.value - tabTowHeight.value;
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
@@ -357,6 +472,20 @@
 		clearInterval(intervalId.value);
 		intervalId.value = null;
 	});
+
+	onReady(() => {
+		// 获取系统窗口高度
+		const systemInfo = uni.getSystemInfoSync()
+		nextTick(() => {
+			// 获取 tabs 组件高度
+			uni.createSelectorQuery()
+				.select('.up-tabs-container')
+				.boundingClientRect(rect => {
+					tabTowHeight.value = rect.height
+				})
+				.exec()
+		})
+	})
 </script>
 
 <style>
@@ -382,10 +511,11 @@
 		background-color: #f5f7fb;
 		z-index: 1;
 		font-size: 20px;
-		padding: 0 20px 10px 20px;
+		padding: 0 20px;
 		width: 100%;
 		z-index: 999;
-		height: 28px;
+		height: unset;
+		box-sizing: border-box;
 	}
 
 	.gradient-line {
@@ -569,5 +699,76 @@
 
 	.main-box_bottom {
 		margin-top: 8px;
+	}
+
+	.dialog-rename {
+		background: #fff;
+		border-radius: 15px;
+		padding: 0 20px;
+	}
+
+	.dialog-rename-title {
+		font-size: 16px;
+		font-weight: 500;
+		color: #909399;
+		padding: 20px;
+	}
+
+	.dialog-rename-input {
+		padding: 5px 10px;
+		border: 1px #eee solid;
+		border-radius: 14px;
+		font-size: 13px;
+		color: #555;
+		margin: 0 20px 20px 20px;
+	}
+
+	.flex-between-mian {
+		display: flex;
+		flex-direction: row;
+		border-top-color: #f5f5f5;
+		border-top-style: solid;
+		border-top-width: 1px;
+	}
+
+	.dialog-rename_btn {
+		display: flex;
+		flex: 1;
+		flex-direction: row;
+		justify-content: center;
+		align-items: center;
+		height: 45px;
+		font-size: 16px;
+		color: #333;
+	}
+
+	.dialog-rename_btn__left {
+		border-left-color: #f0f0f0;
+		border-left-style: solid;
+		border-left-width: 1px;
+	}
+
+	::v-deep .uni-swipe_text--center {
+		width: 100%;
+		min-width: 0;
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px 10px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		overflow: hidden;
+		word-break: break-word;
+	}
+
+	::v-deep .uni-swipe {
+		margin-bottom: 20px;
+	}
+
+	::v-deep .uni-swipe_button-group>.uni-swipe_button:nth-child(2) {
+		border-radius: 0 15px 15px 0;
+	}
+
+	:v-deep .uni-searchbar {
+		padding: 10px 0;
 	}
 </style>

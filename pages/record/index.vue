@@ -34,8 +34,8 @@
 					<view style="font-size: 50px;color: #313131;">{{recpowert}}</view>
 				</view>
 				<view class="recwave">
-					<canvas v-show="!isShowingDialog" canvas-id="recwave" id="recwave" type="2d" class="recwave-WaveView"
-						style="width: 100vw;height: 100px;"></canvas>
+					<canvas v-show="!isShowingDialog" canvas-id="recwave" id="recwave" type="2d"
+						class="recwave-WaveView" style="width: 100vw;height: 100px;"></canvas>
 				</view>
 			</view>
 			<!-- 控制按钮 -->
@@ -52,13 +52,14 @@
 					</view>
 					<view class="third-block">
 						<view class="" v-if="!recordStore.isRecording">
-							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50"
-								color="#007aff" @click="recStart"></uni-icons>
+							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#007aff"
+								@click="recStart"></uni-icons>
 						</view>
 						<view class="" v-else>
 							<up-icon v-if="!recordStore.isPaused" name="pause-circle-fill" color="#007aff" size="50"
 								@click="recPause"></up-icon>
-							<up-icon v-else name="play-circle-fill" color="#007aff" size="50" @click="recResume"></up-icon>
+							<up-icon v-else name="play-circle-fill" color="#007aff" size="50"
+								@click="recResume"></up-icon>
 						</view>
 					</view>
 					<view class="third-block">
@@ -92,6 +93,14 @@
 					@confirm="dialogConfirm" @close="dialogClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
+		<view>
+			<!-- 提示窗示例 -->
+			<uni-popup ref="alertDialogStop" type="dialog">
+				<uni-popup-dialog type="info" cancelText="知道了" confirmText="点击查看" title="实时录音已暂停" content="会议速记宝小程序已被置于后台,实时录音已自动暂停。"
+					@confirm="dialogStopConfirm" @close="dialogStopClose"></uni-popup-dialog>
+			</uni-popup>
+		</view>
+
 		<view>
 			<!-- 普通弹窗 -->
 			<uni-popup ref="popup" background-color="#fff" borderRadius="20px 20px 20px 20px">
@@ -152,7 +161,8 @@
 	} from 'vue';
 	import {
 		onShow,
-		onReady
+		onReady,
+		onHide
 	} from '@dcloudio/uni-app'
 	import pic from '@/static/logo.png'
 	import indexPic from '@/static/indexPic.png'
@@ -219,8 +229,10 @@
 	const message = ref(null)
 	const popup = ref(null)
 	const alertDialog = ref(null)
+	const alertDialogStop = ref(null)
 	const noticeContent = ref('为确保正常录音,录音期间请保持手机常亮,请勿熄屏')
 	const isShowingDialog = ref(false)
+	const isLeave = ref(false)
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
@@ -254,7 +266,19 @@
 		reclog("onShow");
 		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面可能还未准备好
 		drawCanvas(vue3This, (view) => {})
+		console.log('小程序进入前台')
+		if(isLeave.value) {
+			alertDialogStop.value.open()
+		}
 	});
+
+	// 监听小程序进入后台
+	onHide(() => {
+		console.log('小程序进入后台')
+		isLeave.value = true
+		recPause()
+		// 可以在这里保存状态或暂停计时器等
+	})
 
 	const gotoTaskPage = () => {
 		uni.switchTab({
@@ -344,8 +368,8 @@
 	const upLoadVedioFile = (val, name, isUpload) => {
 		// 执行上传
 		uni.uploadFile({
-			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
-			url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
@@ -441,6 +465,16 @@
 		setTimeout(() => {
 			uni.navigateBack()
 		}, 500)
+	}
+	
+	const dialogStopConfirm = () => {
+		isLeave.value = false
+		alertDialogStop.value.close()
+	}
+	
+	const dialogStopClose = () => {
+		isLeave.value = false
+		alertDialogStop.value.close()
 	}
 
 	const dialogClose = () => {
@@ -552,11 +586,11 @@
 
 <style>
 	.main-container {
-	    display: flex;
-	    flex-direction: column;
-	    height: 100vh;
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
 	}
-	
+
 	.recwave {
 		height: 100px;
 		width: 100vw;
@@ -782,23 +816,23 @@
 		border-width: 0 0 2px 2px;
 		animation: animate 3s linear infinite normal;
 	}
-	
+
 	.popup-mask {
-	  position: fixed;
-	  left: 0;
-	  top: 0;
-	  width: 100vw;
-	  height: 100vh;
-	  background: rgba(0,0,0,0.5);
-	  z-index: 999;
+		position: fixed;
+		left: 0;
+		top: 0;
+		width: 100vw;
+		height: 100vh;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 999;
 	}
-	
+
 	.popup-dialog {
-	  width: 300px;
-	  margin: 200px auto;
-	  background: white;
-	  border-radius: 10px;
-	  padding: 20px;
+		width: 300px;
+		margin: 200px auto;
+		background: white;
+		border-radius: 10px;
+		padding: 20px;
 	}
 
 	@keyframes animate {

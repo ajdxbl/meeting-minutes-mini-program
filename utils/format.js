@@ -109,7 +109,6 @@ export const dateFormat = function(fmt, date) {
 
 // 根据日期获取星期
 export const getWeekday = function(value) {
-	console.log('你没有吗？',value);
 	const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 	const d = new Date(value);
 	const dayIndex = d.getDay();

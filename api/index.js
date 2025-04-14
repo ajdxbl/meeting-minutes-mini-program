@@ -25,3 +25,12 @@ export const getMindMap = (params) => {
 	return request.get(`/business/meeting/generateMindMap?id=${params}`)
 }
 
+// 删除任务
+export const delAiTask = (params) => {
+  return request.delete(`/business/aiTask/${params}`)
+}
+
+// 重命名任务
+export const updateAiTask = (params) => {
+  return request.put('/business/aiTask',params)
+}
