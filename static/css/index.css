@@ -1,3 +1,18 @@
+.custom-nav-bar {
+	position: fixed;
+	/* 让导航栏固定在顶部 */
+	top: 0;
+	left: 0;
+	width: 100%;
+	z-index: 999;
+	background: #f5f7fb;
+	/* 防止透明导致内容穿透 */
+	/* 确保在最上层 */
+	/* display: flex;
+	align-items: center;
+	justify-content: center; */
+}
+
 .flex-between-mian {
 	display: flex;
 	flex-direction: row;
@@ -172,4 +187,11 @@
 
 .main-box_bottom {
 	margin-top: 8px;
+}
+
+.main-box_text {
+	color: #565f7f;
+	font-size: 15px;
+	font-weight: 600;
+	padding: 15px 0 10px 0;
 }

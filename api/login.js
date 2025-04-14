@@ -8,6 +8,11 @@ export const login = params => {
   return request.post('appLogin', params)
 }
 
+export const loginOut = () => {
+  return request.post('/auth/logout')
+}
+
+
 /**
  * 微信小程序用户登录
  * @param {Object} params - 参数 mobile password

@@ -33,21 +33,21 @@
 				</view>
 				<view class="tools-container">
 					<view class="item" @click="goLogin(1)">
-						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="25"
+						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="23"
 							color="#000" @click="recStart"></uni-icons>
 						<view class="item-text">
 							意见反馈
 						</view>
 					</view>
-					<view class="item" v-show="getToken()">
-						<uni-icons custom-prefix="iconfont" type="icon-lianxikefu" size="25"
+					<button open-type="contact" class="item item-btn" v-show="getToken()">
+						<uni-icons custom-prefix="iconfont" type="icon-lianxikefu" size="23"
 							color="#000" @click="recStart"></uni-icons>
 						<view class="item-text">
 							联系客服
 						</view>
-					</view>
+					</button>
 					<view class="item" v-show="getToken()">
-						<uni-icons custom-prefix="iconfont" type="icon-tuichudenglu" size="25"
+						<uni-icons custom-prefix="iconfont" type="icon-tuichudenglu" size="23"
 							color="#000" @click="loginOut"></uni-icons>
 						<view class="item-text">
 							退出登录
@@ -157,6 +157,10 @@
 		padding: 10px 20px;
 	}
 	
+	.my-user {
+		padding-top: 8%;
+	}
+	
 	.user-avatar {
 		width: 50px;
 		height: 50px;
@@ -181,11 +185,12 @@
 	}
 	
 	.show-login {
-		padding: 10px 20px;
+		padding: 5px 10px;
 		color: #fff;
 		background-color: #2979ff;
 		border-radius: 40px;
 		flex-shrink: 0;
+		font-size: 13px;
 	}
 	
 	.my-tools {
@@ -199,6 +204,7 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr); /* 3 等分列 */
 		gap: 10px;             /* 可选：间距 */
+		padding-top: 10px;
 	}
 	
 	.item {
@@ -207,6 +213,31 @@
 	
 	.item-text {
 		line-height: 2;
-		font-size: 16px;
+		font-size: 13px;
 	}
+	
+	.item-btn {
+		border-radius: unset;
+		background-color: transparent;
+		-webkit-tap-highlight-color: transparent;
+		color: #000;
+		cursor: pointer;
+		display: block;
+		font-size: 18px;
+		line-height: unset;
+		margin-left: unset;
+		margin-right: unset;
+		overflow: hidden;
+		border: unset;
+		box-sizing: unset;
+		padding-left: unset;
+		padding-right: unset;
+	}
+	
+	.item-btn::after {
+		border: unset;
+		border-radius: unset;
+		box-sizing: unset;
+	}
+	
 </style>

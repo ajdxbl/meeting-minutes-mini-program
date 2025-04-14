@@ -13,51 +13,56 @@
 				会议记录
 			</view>
 			<view class="gradient-line"></view>
+			<uni-search-bar @confirm="search" :focus="true" v-model="searchValue" @blur="blur" @focus="focus"
+				@input="input" @cancel="cancel" @clear="clear">
+			</uni-search-bar>
 		</view>
 		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight}px + 28px)` }">
-			<scroll-view class="content-main" scroll-y @scrolltolower="onScrollToLower"
-				:style="{ height: `calc(100vh - ${navBarHeight}px) - 28px` }" enable-flex>
+			<scroll-view class="content-main" scroll-y="true" @scrolltolower="onScrollToLower"
+				:style="{ height: scrollViewHeight + 'px' }">
 				<view class="main-list">
-					<view class="main-box" v-for="item in aiTaskList" :key="item.taskId" @click="showDetail(item)"
-						:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
+					<!-- 原来的 -->
+
+					<view v-for="(value, key) in aiNewTaskList" :key="key">
+						<view class="main-box_text">
+							<text>{{ strFormatMonth(key) }} {{ getWeekday(key) }}</text>
+						</view>
 						<view class="">
-							<view class="" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
-								<view class="main-box_title">
-									{{item.taskName.slice(0, -4)}}
-								</view>
-								<view v-if="item.taskStatus == 0" class="flex-main" style="flex-shrink: 0;padding-left: 15px;">
-									<view class="load-box">
-										<view class="load-box_line"></view>
+							<uni-swipe-action>
+								<!-- class="main-box" -->
+								<!-- <uni-swipe-action-item :right-options="rightOptions"> -->
+								<uni-swipe-action-item v-for="item in value" :key="item.taskId"
+									@click="showDetail(item)"
+									:style="item.taskStatus == 2 ? '' : 'pointer-events: none;'"
+									:right-options="rightOptions">
+									<view class="">
+										<view class=""
+											style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+											<view class="main-box_title">
+												{{item.taskName.slice(0, -4)}}
+											</view>
+											<view v-if="item.taskStatus == 0" class="flex-main"
+												style="flex-shrink: 0;padding-left: 15px;">
+												<view class="load-box">
+													<view class="load-box_line"></view>
+												</view>
+												<view class="load-title">
+													处理中
+												</view>
+											</view>
+											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
+												v-if="item.taskStatus == 1">
+												<view class="load-title" style="color: red">
+													失败
+												</view>
+											</view>
+										</view>
+										<view class="line2">{{ item.taskContent}}</view>
 									</view>
-									<view class="load-title">
-										处理中
-									</view>
-								</view>
-								<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;" v-if="item.taskStatus == 1">
-									<view class="load-title" style="color: red">
-										失败
-									</view>
-								</view>
-							</view>
-							<view class="line2">{{ item.taskContent}}</view>
-							<!-- <view class="main-box_bottom">
-								<uni-icons type="mic" size="25" color="#404040"></uni-icons>
-							</view> -->
+								</uni-swipe-action-item>
+								<!-- </uni-swipe-action-item> -->
+							</uni-swipe-action>
 						</view>
-						<!-- <view class="" style="position: relative;display: flex;align-items: center;">
-							<view class="main-box_title">
-								{{item.taskName.slice(0, -4)}}
-							</view>
-							<view class="main-box_status">
-								<uni-icons custom-prefix="iconfont" type="icon-waveform" size="18"></uni-icons>
-								<view class="statusBar" style="color: #e6a23c;margin-left: 10px;" v-if="item.taskStatus == 0" >处理中
-								</view>
-								<view class="statusBar" style="color: #67c23a;margin-left: 10px;" v-else-if="item.taskStatus == 2" >
-									已完成</view>
-								<view class="statusBar" style="color: #409EFF;margin-left: 10px;" v-else-if="item.taskStatus == 3" >失败</view>
-							</view>
-						</view>
-						<view class="line2">{{ item.taskContent}}</view> -->
 					</view>
 					<!-- 底部加载状态提示 -->
 					<view class="loading-footer">
@@ -81,6 +86,11 @@
 		reactive,
 		watch
 	} from 'vue';
+	import {
+		onShow,
+		onHide,
+		onPageScroll
+	} from '@dcloudio/uni-app'
 	import pic from '@/static/logo.png'
 	import {
 		useAuthStore
@@ -92,25 +102,67 @@
 	import {
 		useRecordingStore
 	} from '@/store/useRecordingStore';
-	import { recReq, startRecordingWithVisualization, stopRecording, pauseRecording, resumeRecording, getRecorder, isRecording, getWaveView, getABufData, getRecpowert } from '@/utils/globalRecorder';
+	import {
+		recReq,
+		startRecordingWithVisualization,
+		stopRecording,
+		pauseRecording,
+		resumeRecording,
+		getRecorder,
+		isRecording,
+		getWaveView,
+		getABufData,
+		getRecpowert
+	} from '@/utils/globalRecorder';
+	import {
+		getNewDateArr
+	} from '@/utils/list.js'
+	import {
+		strFormatMonth,
+		getWeekday
+	} from '@/utils/format.js'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
 	const aiTaskList = ref([])
+	const aiNewTaskList = ref([])
 	const userId = ref(userStore.userId);
 	const isListPageActive = ref(false); // 是否在列表页面
 	const recordStore = useRecordingStore();
+	const scrollViewHeight = ref(0);
 
 	const queryParams = reactive({
 		pageNum: 1,
-		pageSize: 20,
+		pageSize: 10,
 		userId: userId.value
 	})
 	const total = ref()
 	// 新增状态变量
 	const loading = ref(false) // 加载中状态
 	const noMore = ref(false) // 数据全部加载完成标志
-	const pattern = reactive({icon:'mic-filled'})
+	const pattern = reactive({
+		icon: 'mic-filled'
+	})
+	const searchValue = ref('')
+	const rightOptions = reactive([{
+		text: '重命名',
+		style: {
+			backgroundColor: '#007aff',
+			color: '#fff',
+			width: '100px',
+			borderRadius: '15px', // 与 main-box 的圆角一致
+			height: '100%' // 与 main-box 的高度一致
+		}
+	}, {
+		text: '删除',
+		style: {
+			backgroundColor: '#dd524d',
+			color: '#fff',
+			width: '100px',
+			borderRadius: '15px', // 与 main-box 的圆角一致
+			height: '100%' // 与 main-box 的高度一致
+		}
+	}])
 
 
 	const goBack = () => {
@@ -152,7 +204,6 @@
 		// if (loading.value || noMore.value) return
 		// loading.value = true
 		// uni.showLoading({ title: '加载中...' })
-
 		try {
 			if (isRefresh) {
 				// **仅获取第一页的数据**
@@ -173,7 +224,6 @@
 				});
 			} else {
 				const res = await listAiTask(queryParams)
-				console.log('好神奇啊：',res);
 				const newData = res.data.rows;
 				// 首屏加载
 				if (queryParams.pageNum === 1) {
@@ -185,15 +235,17 @@
 				}
 
 				// 判断是否还有更多数据
-				if (aiTaskList.value.length >= res.data.total || newData.length < queryParams.pageSize) {
+				if (aiTaskList.value?.length >= res.data.total || newData?.length < queryParams.pageSize) {
 					noMore.value = true
 				}
 
 				// 页码递增（需要放在数据合并之后）
-				if (newData.length > 0) {
+				if (newData?.length > 0) {
 					queryParams.pageNum++
 				}
 			}
+			aiNewTaskList.value = getNewDateArr(aiTaskList.value)
+			console.log('是你了：', aiNewTaskList.value);
 		} catch (error) {
 			console.error('加载失败:', error)
 		} finally {
@@ -201,6 +253,21 @@
 			// uni.hideLoading()
 		}
 	};
+
+	// const getNewDateArr = (arr) => {
+	// 	arr.sort((a, b) => new Date(a.createTime) - new Date(b.createTime));
+	// 	// 按照createTime分组形成新数组
+	// 	const newArray = arr.reduce((acc, current) => {
+	// 		const date = current.createTime.split(' ')[0];
+	// 		if (!acc[date]) {
+	// 			acc[date] = [];
+	// 		}
+	// 		acc[date].push(current);
+	// 		return acc;
+	// 	}, {});
+	// 	// 输出结果
+	// 	console.log('烦死了，什么傻逼：', newArray);
+	// }
 
 	// 滚动到底部触发
 	const onScrollToLower = () => {
@@ -212,7 +279,7 @@
 	// 监听 aiTaskList，动态管理定时器
 	watch(aiTaskList, (newList) => {
 		if (!isListPageActive.value) return; // 只有列表页活跃时才触发 watch
-		if (newList.some((item) => item.taskStatus == "0")) {
+		if (newList?.some((item) => item.taskStatus == "0")) {
 			if (!intervalId.value) { // 避免重复开启定时器
 				intervalId.value = setInterval(() => {
 					getList(true);
@@ -237,11 +304,11 @@
 			const defaultNavBarHeight = res.platform === 'ios' ? 44 : 48;
 			// 计算自定义导航栏的高度
 			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
+			scrollViewHeight.value = res.windowHeight - navBarHeight.value - 28;
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
 		if (recordStore.isRecording && !recordStore.isPaused) {
-			// console.log('你瞅瞅呢？什么玩意儿？');
 			// 如果录音正在进行中，录音应该继续保持
 			// resumeRecording(); // 继续录音
 		} else if (recordStore.isPaused) {
@@ -250,20 +317,32 @@
 		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
-		await getList(false)
-		if(recordStore.isRecording){
+		// await getList(false)
+		if (recordStore.isRecording) {
 			uni.showToast({
-				title:'录音继续中，可点击右下角浮层回到录音页',
-				icon:'none'
+				title: '录音继续中，可点击右下角浮层回到录音页',
+				icon: 'none'
 			})
 		}
 	});
-	
+
 	const fabClick = () => {
 		uni.navigateTo({
 			url: '/pages/record/index'
 		})
 	}
+
+	onShow(() => {
+		isListPageActive.value = true;
+		uni.$emit('stopHomeWatch'); // 通知首页停止监听
+		queryParams.pageNum = 1 // 重置页码
+		getList(false)
+	});
+
+	// 页面隐藏时移除监听
+	onHide(() => {
+		isListPageActive.value = false;
+	});
 
 	onUnmounted(() => {
 		isListPageActive.value = false;
@@ -273,11 +352,11 @@
 		}
 	});
 
-	// uni.$on('stopListWatch', () => {
-	//   isListPageActive.value = false;
-	//   clearInterval(intervalId.value);
-	//   intervalId.value = null;
-	// });
+	uni.$on('stopListWatch', () => {
+		isListPageActive.value = false;
+		clearInterval(intervalId.value);
+		intervalId.value = null;
+	});
 </script>
 
 <style>
@@ -288,13 +367,14 @@
 		left: 0;
 		width: 100%;
 		z-index: 999;
-		background: #f5f7fb; /* 防止透明导致内容穿透 */
+		background: #f5f7fb;
+		/* 防止透明导致内容穿透 */
 		/* 确保在最上层 */
 		/* display: flex;
 		align-items: center;
 		justify-content: center; */
 	}
-	
+
 	.up-tabs-container {
 		position: fixed;
 		left: 0;
@@ -302,15 +382,16 @@
 		background-color: #f5f7fb;
 		z-index: 1;
 		font-size: 20px;
-		padding: 0 20px 10px 20px ;
+		padding: 0 20px 10px 20px;
 		width: 100%;
 		z-index: 999;
 		height: 28px;
 	}
-	
+
 	.gradient-line {
 		width: 30%;
-		height: 10px; /* 线的高度 */
+		height: 10px;
+		/* 线的高度 */
 		background: linear-gradient(to right, #2979ff, transparent);
 		border-radius: 10px 0 0 10px;
 		margin-top: -3%;
@@ -347,7 +428,7 @@
 		justify-content: space-between;
 		padding: 20px 10px; */
 		height: 100%;
-		padding: 20px 10px;
+		padding: 20px;
 		/* display: flex;
 		flex-wrap: wrap;
 		gap: 15px; */
@@ -391,7 +472,7 @@
 	}
 
 	.main-box_title {
-		flex: 1; 
+		flex: 1;
 		display: -webkit-box;
 		/* 关键属性 */
 		-webkit-box-orient: vertical;
@@ -443,29 +524,32 @@
 		color: #999;
 		font-size: 26rpx;
 	}
-	
+
 	.flex-main {
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
 		align-items: center;
 	}
-	
+
 	.load-box {
 		width: 13px;
 		height: 13px;
 		position: relative;
-		border: 2px solid #f5f7fb;  /* 圆环的粗细和颜色 */
-		border-radius: 50%;  /* 关键：设为圆形 */
-		background: transparent; /* 背景透明 */
+		border: 2px solid #f5f7fb;
+		/* 圆环的粗细和颜色 */
+		border-radius: 50%;
+		/* 关键：设为圆形 */
+		background: transparent;
+		/* 背景透明 */
 	}
-	
+
 	.load-title {
 		color: #000;
 		font-size: 13px;
 		margin-left: 10px;
 	}
-	
+
 	.load-box_line {
 		position: absolute;
 		width: 100%;
@@ -476,13 +560,13 @@
 		border-width: 2px 2px 0 0;
 		animation: animate 3s linear infinite normal;
 	}
-	
+
 	@keyframes animate {
 		to {
 			transform: rotate(1turn);
 		}
 	}
-	
+
 	.main-box_bottom {
 		margin-top: 8px;
 	}

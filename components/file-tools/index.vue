@@ -29,6 +29,7 @@
 		display: flex;
 		flex-direction: row;
 		background-color: #ffffff;
+		z-index: 99;
 	}
 
 	.mainBox {

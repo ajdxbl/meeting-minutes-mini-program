@@ -8,7 +8,7 @@
 			<view class="nav-title">{{taskName.slice(0, -4)}}</view>
 		</view>
 		<!-- 标签页，使用 fixed 定位固定在顶部，位于导航栏下方 -->
-		<view class="up-tabs-container" :style="{top:navBarHeight + 'px'}">
+		<view class="up-detail-container" :style="{top:navBarHeight + 'px'}">
 			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="list1" :activeStyle="{
 		                    color: '#303133',
 		                    fontWeight: 'bold',
@@ -107,9 +107,7 @@
 	})
 
 	const goBack = () => {
-		uni.switchTab({
-			url: '/pages/list/index'
-		});
+		uni.navigateBack()
 		closeMindBox()
 	}
 
@@ -162,7 +160,7 @@
 		nextTick(() => {
 			// 获取 tabs 组件高度
 			uni.createSelectorQuery()
-				.select('.up-tabs-container')
+				.select('.up-detail-container')
 				.boundingClientRect(rect => {
 					tabsHeight.value = rect.height
 					// 计算文本域高度
@@ -243,7 +241,7 @@
 		font-weight: 700;
 	}
 
-	.up-tabs-container {
+	.up-detail-container {
 		position: fixed;
 		/* 固定在顶部，位于导航栏下方 */
 		/* 使用 CSS 变量，根据导航栏高度调整位置 */

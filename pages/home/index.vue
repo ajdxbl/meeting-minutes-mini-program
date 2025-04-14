@@ -1,5 +1,11 @@
 <template>
 	<view class="main">
+		<view :style="{ height: navBarHeight + 'px', backgroundColor: navBarBg }" class="custom-nav-bar" style="transition: background-color 0.3s ease;">
+			<view class="user-avatar">
+				<uni-icons type="person" size="25"></uni-icons>
+				<!-- <image :src="userPic" mode="aspectFit"></image> -->
+			</view>
+		</view>
 		<view class="image-container">
 			<up-image :src="imgSrc" width="100%" mode="scaleToFill"></up-image>
 		</view>
@@ -37,7 +43,7 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px">
 					<view class="">
 						<view class="">
 							最近会议
@@ -52,9 +58,44 @@
 					</view>
 				</view>
 				<view class="page-content">
-					<view class="content-main">
-						<view class="main-list">
-							<view class="main-box" v-for="item in aiTaskList" :key="item.taskId" @click="showDetail(item)"
+					<view class="content-main" style="overflow-y: unset;">
+						<view class="main-list" style="padding: 0 10px 10px 20px;">
+							<view v-for="(value, key) in lessNewTaskList" :key="key">
+								<!-- 标题部分 -->
+								<view class="main-box_text">
+									<text>{{ strFormatMonth(key) }} {{ getWeekday(key) }}</text>
+								</view>
+								<view class="">
+									<view class="main-box" v-for="item in value" :key="item.taskId" @click="showDetail(item)"
+										:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
+										<view class="">
+											<view class=""
+												style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+												<view class="main-box_title">
+													{{item.taskName.slice(0, -4)}}
+												</view>
+												<view v-if="item.taskStatus == 0" class="flex-main"
+													style="flex-shrink: 0;padding-left: 15px;">
+													<view class="load-box">
+														<view class="load-box_line"></view>
+													</view>
+													<view class="load-title">
+														处理中
+													</view>
+												</view>
+												<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
+													v-if="item.taskStatus == 1">
+													<view class="load-title" style="color: red">
+														失败
+													</view>
+												</view>
+											</view>
+											<view class="line2">{{ item.taskContent}}</view>
+										</view>
+									</view>
+								</view>
+							</view>
+							<!-- <view class="main-box" v-for="item in lessTaskList" :key="item.taskId" @click="showDetail(item)"
 								:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
 								<view class="">
 									<view class="" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
@@ -76,15 +117,11 @@
 										</view>
 									</view>
 									<view class="line2">{{ item.taskContent}}</view>
-									<!-- <view class="main-box_bottom">
-										<uni-icons type="mic" size="25" color="#404040"></uni-icons>
-									</view> -->
 								</view>
-							</view>
+							</view> -->
 							<!-- 底部加载状态提示 -->
 							<view class="loading-footer">
-								<text v-if="noMore">没有更多了~</text>
-								<text v-else-if="loading">加载中...</text>
+								<text v-if="lessTaskList?.length==0">没有更多了~</text>
 							</view>
 						</view>
 					</view>
@@ -126,11 +163,14 @@
 	import {
 		ref,
 		reactive,
-		onMounted
+		onMounted,
+		onUnmounted,
+		watch
 	} from 'vue';
 	import {
 		onShow,
-		onHide
+		onHide,
+		onPageScroll
 	} from '@dcloudio/uni-app'
 	import {
 		getToken,
@@ -143,15 +183,32 @@
 	import {
 		listAiTask
 	} from '../../api/index.js';
+	import {
+		getNewDateArr,
+		getLatestTwoData
+	} from '@/utils/list.js'
 	import imgName from '@/static/image/swiper01.png'
 	import FileTools from '@/components/file-tools/index.vue'
+	import userPic from '@/static/image/logo.png'
+	import {
+		strFormatMonth,
+		getWeekday
+	} from '@/utils/format.js'
 
 	const imgSrc = ref(imgName)
 	const upPopup = ref(null)
 	const uToastRef = ref(null)
-	const aiTaskList = ref([])
+	const lessTaskList = ref([])
+	const lessNewTaskList = ref([])
 	const userStore = useAuthStore();
 	const userId = ref(userStore.userId);
+	const navBarHeight = ref(0);
+	const navBarBg = ref('transparent');
+	const upTabsPosition = ref('unset');
+	const upTabsTop = ref('');
+	let navBarBottomY = 0;
+	let upTabsTopY = 0;
+	const isHomePageActive = ref(false); // 是否在首页
 
 	const gotoRecord = (index) => {
 		goLogin()
@@ -203,8 +260,8 @@
 	}
 	
 	const getList = async () => {
-		const res = await listAiTask({pageNum: 1,pageSize: 8,userId: userId.value})
-		aiTaskList.value = res.data.rows
+		const res = await listAiTask({userId: userId.value})
+		lessNewTaskList.value = getLatestTwoData(res.data.rows)
 	}
 	
 	const goList = () => {
@@ -212,19 +269,92 @@
 			url:'/pages/list/index'
 		})
 	}
-
-	onMounted(() => {
-		getList()
+	 
+	onPageScroll(async(e) => {
+		const scrollTop = e.scrollTop;
+		navBarBg.value = scrollTop >= navBarHeight.value - 20 ? '#f5f7fb' : 'transparent'
+		const shouldFix = scrollTop + navBarBottomY >= upTabsTopY;
+		upTabsPosition.value = shouldFix ? 'fixed' : 'unset';
+		upTabsTop.value = shouldFix ? `${navBarHeight.value}px` : '';
+	});
+	
+	const getElementPosition = (selector) => {
+	    return new Promise((resolve) => {
+	        uni.createSelectorQuery()
+	          .select(selector)
+	          .boundingClientRect((res) => resolve(res))
+	          .exec();
+	    });
+	};
+	
+	const showDetail = (val) => {
+		uni.navigateTo({
+			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
+		});
+	}
+	
+	// 检查 taskStatus 并设置定时器
+	const intervalId = ref(null); // 让 Vue 追踪 intervalId
+	// 监听 lessTaskList，动态管理定时器
+	watch(lessTaskList, (newList) => {
+		if (!isHomePageActive.value) return; // 只有首页活跃时才触发 watch
+		if (newList?.some((item) => item.taskStatus == "0")) {
+			if (!intervalId.value) { // 避免重复开启定时器
+				intervalId.value = setInterval(() => {
+					getList();
+				}, 5000);
+			}
+		} else {
+			clearInterval(intervalId.value);
+			intervalId.value = null;
+		}
+	}, { deep: true });
+	
+	uni.$on('stopHomeWatch', () => {
+		isHomePageActive.value = false;
+		clearInterval(intervalId.value);
+		intervalId.value = null;
+	});
+	
+	onMounted(async() => {
+		isHomePageActive.value = true;
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		try {
+			const res = await uni.getSystemInfo();
+			// 获取状态栏高度（刘海高度）
+			const statusBarHeight = res.statusBarHeight;
+			// 标准导航栏高度，一般为 44px（iOS）或 48px（Android）
+			const defaultNavBarHeight = res.platform === 'ios' ? 54 : 58;
+			// 计算自定义导航栏的高度
+			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
+			
+			const navBarRect = await getElementPosition('.custom-nav-bar');
+			navBarBottomY = navBarRect.bottom;
+	
+			const upTabsRect = await getElementPosition('.up-tabs-container');
+			upTabsTopY = upTabsRect.top;
+		} catch (error) {
+			console.error('获取设备信息失败:', error);
+		}
+		// getList()
 	})
+	
+	onUnmounted(() => {
+		isHomePageActive.value = false;
+	});
 
 	// 页面显示时监听事件
 	onShow(() => {
 		uni.$on('clikTabNum', handleData);
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		isHomePageActive.value = true;
+		getList()
 	});
 
 	// 页面隐藏时移除监听
 	onHide(() => {
 		uni.$off('clikTabNum', handleData);
+		isHomePageActive.value = false;
 	});
 </script>
 
@@ -234,6 +364,30 @@
 		/* height: 100vh; */
 		/* 铺满整个屏幕高度 */
 	}
+	
+	.user-avatar {
+		width: 50px;
+		height: 50px;
+		border-radius: 50%;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		bottom: 0;
+		background-color: #f5f7fb;
+		backdrop-filter: blur(5px);
+	}
+	
+	.user-avatar image {
+		width: 100%;
+		height: 100%;
+	}
+	
+	.image-container {
+		position: relative;
+		z-index: 1;
+	}
 
 	.main-content {
 		position: relative;
@@ -241,6 +395,8 @@
 		background-color: #f5f7fb;
 		border-radius: 20px 20px 0 0;
 		padding: 20px;
+		z-index:2;
+		box-sizing: border-box; /* 添加这一行 */
 		/* position: absolute;
 		bottom: 0;
 		left: 0;

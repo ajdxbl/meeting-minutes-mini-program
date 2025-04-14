@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { getToken, saveToken, removeToken } from '@/utils/auth';
-import { wxLogin, getRouters, getInfo, login } from '@/api/login.js';
+import { wxLogin, getRouters, getInfo, login, loginOut } from '@/api/login.js';
 import env from '@/env'
 
 // 定义一个 store
@@ -80,7 +80,9 @@ export const useAuthStore = defineStore('auth', {
       uni.setStorageSync('isLogined', true);
       saveToken(userInfo.token);
     },
-    logout() {
+    async logout() {
+      const { data } = await loginOut()
+      uni.showToast({ title: '退出成功', icon: 'none' })
       this.logined = false;
       uni.setStorageSync('isLogined', false);
       this.userInfo = {};

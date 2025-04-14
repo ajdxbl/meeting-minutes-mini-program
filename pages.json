@@ -8,13 +8,13 @@
 		}
 	},
 	"pages": [
-		{
-			"path": "pages/my/index",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
+		// {
+		// 	"path": "pages/my/index",
+		// 	"style": {
+		// 		"navigationBarTitleText": "",
+		// 		"navigationStyle": "custom"
+		// 	}
+		// },
 		// {
 		// 	"path": "pages/upload/index",
 		// 	"style": {
@@ -90,13 +90,13 @@
 				"navigationBarTitleText": "上传音视频"
 			}
 		},
-		// {
-		// 	"path": "pages/my/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "",
-		// 		"navigationStyle": "custom"
-		// 	}
-		// },
+		{
+			"path": "pages/my/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
 		{
 			"path": "pages/my/opinion",
 			"style": {

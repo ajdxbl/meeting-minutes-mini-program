@@ -1,5 +1,5 @@
 <template>
-	<view> <!-- 最外层最好是有唯一个view，否则可能会出现各种莫名其妙的bug -->
+	<view class="main-container"> <!-- 最外层最好是有唯一个view，否则可能会出现各种莫名其妙的bug -->
 		<!-- 自定义导航栏 -->
 		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
 			<!-- 用户头像 -->
@@ -9,6 +9,7 @@
 			<!-- 导航栏标题（可选） -->
 			<view class="nav-title">{{recordStore.upName?.slice(0,-4)}}</view>
 		</view>
+		<view class="" style="height: 10px;background-color: #f5f7fb;"></view>
 		<view class="page-content">
 			<view class="" v-if="!recordStore.isRecording"
 				style="display: flex;flex-direction: column;align-items: center;margin-top: 20px;">
@@ -343,8 +344,8 @@
 	const upLoadVedioFile = (val, name, isUpload) => {
 		// 执行上传
 		uni.uploadFile({
-			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
-			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			url: 'http://192.168.110.111:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
@@ -550,6 +551,12 @@
 </script>
 
 <style>
+	.main-container {
+	    display: flex;
+	    flex-direction: column;
+	    height: 100vh;
+	}
+	
 	.recwave {
 		height: 100px;
 		width: 100vw;
@@ -600,9 +607,9 @@
 
 	.page-content {
 		flex: 1;
-		top: 1px;
 		background-color: #fff;
 		border-radius: 20px 20px 0 0;
+		padding-bottom: env(safe-area-inset-bottom);
 	}
 
 	.page-content_bottom {
