@@ -1,9 +1,11 @@
 <template>
 	<view class="main">
-		<view :style="{ height: navBarHeight + 'px', backgroundColor: navBarBg }" class="custom-nav-bar" style="transition: background-color 0.3s ease;">
+		<view :style="{ height: navBarHeight + 'px', backgroundColor: navBarBg }" class="custom-nav-bar"
+			style="transition: background-color 0.3s ease;">
 			<view class="user-avatar">
-				<uni-icons type="person" size="25"></uni-icons>
-				<!-- <image :src="userPic" mode="aspectFit"></image> -->
+				<!-- <up-image :src="imgSrc" width="100%" mode="scaleToFill"></up-image> -->
+				<!-- <uni-icons custom-prefix="iconfont" type="icon-touxiang" size="25"></uni-icons> -->
+				<image :src="userPic" mode="aspectFit"></image>
 			</view>
 		</view>
 		<view class="image-container">
@@ -43,7 +45,8 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }" style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px 20px 0 20px">
+				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }"
+					style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px 20px 0 20px">
 					<view class="">
 						<view class="">
 							最近会议
@@ -59,69 +62,50 @@
 				</view>
 				<view class="page-content">
 					<view class="content-main" style="overflow-y: unset;">
-						<view class="main-list" style="padding: 0 10px 10px 20px;">
+						<view class="main-list" style="padding: 0 20px 20px 20px;">
 							<view v-for="(value, key) in lessNewTaskList" :key="key">
 								<!-- 标题部分 -->
 								<view class="main-box_text">
 									<text>{{ strFormatMonth(key) }} {{ getWeekday(key) }}</text>
 								</view>
 								<view class="">
-									<view class="main-box" v-for="item in value" :key="item.taskId" @click="showDetail(item)"
-										:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
-										<view class="">
-											<view class=""
-												style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
-												<view class="main-box_title">
-													{{item.taskName.slice(0, -4)}}
-												</view>
-												<view v-if="item.taskStatus == 0" class="flex-main"
-													style="flex-shrink: 0;padding-left: 15px;">
-													<view class="load-box">
-														<view class="load-box_line"></view>
+									<uni-swipe-action>
+										<uni-swipe-action-item v-for="item in value" :key="item.taskId"
+											:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' "
+											:right-options="rightOptions" @click="bindClick($event,item)">
+											<view class="" @click="showDetail(item)">
+												<view class=""
+													style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+													<view class="main-box_title">
+														{{item.taskName.slice(0, -4)}}
 													</view>
-													<view class="load-title">
-														处理中
+													<view v-if="item.taskStatus == 0" class="flex-main"
+														style="flex-shrink: 0;padding-left: 15px;">
+														<view class="load-box">
+															<view class="load-box_line"></view>
+														</view>
+														<view class="load-title">
+															处理中
+														</view>
+													</view>
+													<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
+														v-if="item.taskStatus == 1">
+														<view class="load-title" style="color: red">
+															失败
+														</view>
 													</view>
 												</view>
-												<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-													v-if="item.taskStatus == 1">
-													<view class="load-title" style="color: red">
-														失败
-													</view>
-												</view>
+												<view class="line2">{{ item.taskContent}}</view>
 											</view>
-											<view class="line2">{{ item.taskContent}}</view>
-										</view>
-									</view>
+										</uni-swipe-action-item>
+									</uni-swipe-action>
+
 								</view>
 							</view>
-							<!-- <view class="main-box" v-for="item in lessTaskList" :key="item.taskId" @click="showDetail(item)"
-								:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' ">
-								<view class="">
-									<view class="" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
-										<view class="main-box_title">
-											{{item.taskName.slice(0, -4)}}
-										</view>
-										<view v-if="item.taskStatus == 0" class="flex-main" style="flex-shrink: 0;padding-left: 15px;">
-											<view class="load-box">
-												<view class="load-box_line"></view>
-											</view>
-											<view class="load-title">
-												处理中
-											</view>
-										</view>
-										<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;" v-if="item.taskStatus == 1">
-											<view class="load-title" style="color: red">
-												失败
-											</view>
-										</view>
-									</view>
-									<view class="line2">{{ item.taskContent}}</view>
-								</view>
-							</view> -->
 							<!-- 底部加载状态提示 -->
-							<view class="loading-footer">
-								<text v-if="lessTaskList?.length==0">没有更多了~</text>
+							<view class="loading-footer_home"  v-show="lessTaskList.length == 0">
+								<image src="/static/image/noData.png" mode="aspectFit" style="width: 100%;">
+								</image>
 							</view>
 						</view>
 					</view>
@@ -156,6 +140,31 @@
 			</uni-popup>
 		</view>
 		<up-toast ref="uToastRef"></up-toast>
+		<view>
+			<!-- 输入框示例 -->
+			<uni-popup ref="inputDialog" type="dialog">
+				<view class="dialog-rename">
+					<view class="">
+						<view class="dialog-rename-title">
+							重命名
+						</view>
+						<view class="dialog-rename-input">
+							<input v-model="newRecName" type="text" name="" id="" />
+						</view>
+					</view>
+					<view class="flex-between-mian">
+						<view class="dialog-rename_btn" @click="dialogInputClose">取消</view>
+						<view class="dialog-rename_btn dialog-rename_btn__left" @click="dialogInputConfirm">保存</view>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="alertDelDialog" type="dialog">
+				<uni-popup-dialog type="info" cancelText="否" confirmText="是" title="删除" content="是否删除当前数据?"
+					@confirm="delConfirm" @close="delClose"></uni-popup-dialog>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -165,7 +174,8 @@
 		reactive,
 		onMounted,
 		onUnmounted,
-		watch
+		watch,
+		nextTick
 	} from 'vue';
 	import {
 		onShow,
@@ -181,7 +191,9 @@
 		useAuthStore
 	} from '@/store/index.js';
 	import {
-		listAiTask
+		listAiTask,
+		delAiTask,
+		updateAiTask
 	} from '../../api/index.js';
 	import {
 		getNewDateArr,
@@ -189,7 +201,7 @@
 	} from '@/utils/list.js'
 	import imgName from '@/static/image/swiper01.png'
 	import FileTools from '@/components/file-tools/index.vue'
-	import userPic from '@/static/image/logo.png'
+	import userPic from '@/static/image/logo1.png'
 	import {
 		strFormatMonth,
 		getWeekday
@@ -209,9 +221,40 @@
 	let navBarBottomY = 0;
 	let upTabsTopY = 0;
 	const isHomePageActive = ref(false); // 是否在首页
+	const rightOptions = reactive([{
+		text: '重命名',
+		style: {
+			backgroundColor: '#007aff',
+			color: '#fff',
+			height: '100%' // 与 main-box 的高度一致
+		}
+	}, {
+		text: '删除',
+		style: {
+			backgroundColor: '#dd524d',
+			color: '#fff',
+			height: '100%' // 与 main-box 的高度一致
+		}
+	}])
+	const inputDialog = ref(null)
+	const newRecName = ref('')
+	const suffixName = ref('')
+	const alertDelDialog = ref(null)
+	const changeId = ref(null)
 
 	const gotoRecord = (index) => {
-		goLogin()
+		// goLogin()
+		if (!getToken()) {
+			uToastRef.value.show({
+				type: 'default',
+				message: '请先登录',
+				title: '请先登录'
+			});
+			uni.navigateTo({
+				url: '/pages/login'
+			})
+			return
+		}
 		if (index == 0) {
 			uni.navigateTo({
 				url: '/pages/record/index'
@@ -227,24 +270,46 @@
 		if (data.info == 0) {
 			upPopup.value.open()
 		} else {
-			goLogin()
+			// goLogin()
+			if (!getToken()) {
+				uToastRef.value.show({
+					type: 'default',
+					message: '请先登录',
+					title: '请先登录'
+				});
+				uni.navigateTo({
+					url: '/pages/login'
+				})
+				return
+			}
 			uni.navigateTo({
 				url: '/pages/record/index'
 			})
 		}
 	};
-	
+
 	const closeUpPopup = () => {
 		upPopup.value.close()
 	}
-	
+
 	const goUpRec = () => {
-		goLogin()
+		// goLogin()
+		if (!getToken()) {
+			uToastRef.value.show({
+				type: 'default',
+				message: '请先登录',
+				title: '请先登录'
+			});
+			uni.navigateTo({
+				url: '/pages/login'
+			})
+			return
+		}
 		uni.navigateTo({
 			url: '/pages/upload/index'
 		})
 	}
-	
+
 	const goLogin = () => {
 		if (!getToken()) {
 			uToastRef.value.show({
@@ -258,41 +323,120 @@
 			return
 		}
 	}
-	
+
 	const getList = async () => {
-		const res = await listAiTask({userId: userId.value})
-		lessNewTaskList.value = getLatestTwoData(res.data.rows)
+		const res = await listAiTask({
+			userId: userId.value
+		})
+		lessTaskList.value = res.data.rows
+		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
 	}
-	
+
 	const goList = () => {
 		uni.switchTab({
-			url:'/pages/list/index'
+			url: '/pages/list/index'
 		})
 	}
-	 
-	onPageScroll(async(e) => {
+
+	const bindClick = async (e, item) => {
+		changeId.value = item.taskId
+		if (e.index == 0) {
+			if (item.taskName.includes('.')) {
+				let parts = item.taskName.split('.'); // ["example", "com"]
+				newRecName.value = parts[0]
+				suffixName.value = parts[1]
+			} else {
+				newRecName.value = item.taskName
+				suffixName.value = ''
+			}
+			await nextTick();
+			inputDialog.value.open();
+		} else {
+			alertDelDialog.value.open()
+		}
+	}
+
+	const dialogInputClose = () => {
+		changeId.value = null
+		newRecName.value = '请输入名称'
+		inputDialog.value.close()
+	}
+
+	const dialogInputConfirm = async () => {
+		const {
+			data
+		} = await updateAiTask({
+			userId: userId.value,
+			taskId: changeId.value,
+			taskName: newRecName.value + '.' + suffixName.value
+		})
+		if (data.code == 200) {
+			uni.showToast({
+				title: '修改成功',
+				icon: 'none'
+			});
+			await getList()
+			await dialogInputClose()
+
+		} else {
+			uni.showToast({
+				title: '修改失败,请重试',
+				icon: 'fail',
+				icon: 'none'
+			})
+			inputDialog.value.close()
+		}
+	}
+
+	const delConfirm = async () => {
+		const {
+			data
+		} = await delAiTask(changeId.value)
+		if (data.code == 200) {
+			uni.showToast({
+				title: '删除成功',
+				icon: 'none'
+			});
+			await getList()
+			await delClose()
+		} else {
+			uni.showToast({
+				title: '删除失败,请重试',
+				icon: 'fail',
+				icon: 'none'
+			})
+			alertDelDialog.value.close()
+		}
+	}
+
+	const delClose = () => {
+		changeId.value = null
+		alertDelDialog.value.close()
+	}
+
+	onPageScroll(async (e) => {
 		const scrollTop = e.scrollTop;
 		navBarBg.value = scrollTop >= navBarHeight.value - 20 ? '#f5f7fb' : 'transparent'
 		const shouldFix = scrollTop + navBarBottomY >= upTabsTopY;
 		upTabsPosition.value = shouldFix ? 'fixed' : 'unset';
 		upTabsTop.value = shouldFix ? `${navBarHeight.value}px` : '';
 	});
-	
+
 	const getElementPosition = (selector) => {
-	    return new Promise((resolve) => {
-	        uni.createSelectorQuery()
-	          .select(selector)
-	          .boundingClientRect((res) => resolve(res))
-	          .exec();
-	    });
+		return new Promise((resolve) => {
+			uni.createSelectorQuery()
+				.select(selector)
+				.boundingClientRect((res) => resolve(res))
+				.exec();
+		});
 	};
-	
+
 	const showDetail = (val) => {
 		uni.navigateTo({
 			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
 		});
 	}
-	
+
 	// 检查 taskStatus 并设置定时器
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 	// 监听 lessTaskList，动态管理定时器
@@ -308,15 +452,17 @@
 			clearInterval(intervalId.value);
 			intervalId.value = null;
 		}
-	}, { deep: true });
-	
+	}, {
+		deep: true
+	});
+
 	uni.$on('stopHomeWatch', () => {
 		isHomePageActive.value = false;
 		clearInterval(intervalId.value);
 		intervalId.value = null;
 	});
-	
-	onMounted(async() => {
+
+	onMounted(async () => {
 		isHomePageActive.value = true;
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		try {
@@ -327,10 +473,10 @@
 			const defaultNavBarHeight = res.platform === 'ios' ? 54 : 58;
 			// 计算自定义导航栏的高度
 			navBarHeight.value = statusBarHeight + defaultNavBarHeight;
-			
+
 			const navBarRect = await getElementPosition('.custom-nav-bar');
 			navBarBottomY = navBarRect.bottom;
-	
+
 			const upTabsRect = await getElementPosition('.up-tabs-container');
 			upTabsTopY = upTabsRect.top;
 		} catch (error) {
@@ -338,17 +484,19 @@
 		}
 		// getList()
 	})
-	
+
 	onUnmounted(() => {
 		isHomePageActive.value = false;
 	});
 
 	// 页面显示时监听事件
-	onShow(() => {
+	onShow(async() => {
 		uni.$on('clikTabNum', handleData);
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		isHomePageActive.value = true;
-		getList()
+		if (getToken()) {
+			await getList()
+		}
 	});
 
 	// 页面隐藏时移除监听
@@ -364,7 +512,7 @@
 		/* height: 100vh; */
 		/* 铺满整个屏幕高度 */
 	}
-	
+
 	.user-avatar {
 		width: 50px;
 		height: 50px;
@@ -379,12 +527,12 @@
 		background-color: #f5f7fb;
 		backdrop-filter: blur(5px);
 	}
-	
+
 	.user-avatar image {
 		width: 100%;
 		height: 100%;
 	}
-	
+
 	.image-container {
 		position: relative;
 		z-index: 1;
@@ -396,8 +544,9 @@
 		background-color: #f5f7fb;
 		border-radius: 20px 20px 0 0;
 		padding: 20px;
-		z-index:2;
-		box-sizing: border-box; /* 添加这一行 */
+		z-index: 2;
+		box-sizing: border-box;
+		/* 添加这一行 */
 		/* position: absolute;
 		bottom: 0;
 		left: 0;
@@ -491,7 +640,7 @@
 		font-weight: unset;
 		margin-top: 10px;
 	}
-	
+
 	.up-tabs-more {
 		border: 1px solid #f5f7fb;
 		background-color: #fff;
@@ -501,5 +650,34 @@
 		align-items: center;
 		font-size: 12px;
 		border-radius: 5px;
+	}
+
+	.loading-footer_home {
+		width: 100%;
+		margin-top: 20px;
+	}
+
+	::v-deep .uni-swipe_text--center {
+		width: 100%;
+		min-width: 0;
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px 10px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		overflow: hidden;
+		word-break: break-word;
+	}
+
+	::v-deep .uni-swipe {
+		margin-bottom: 20px;
+	}
+
+	::v-deep .uni-swipe_button-group>.uni-swipe_button:nth-child(2) {
+		border-radius: 0 15px 15px 0;
+	}
+
+	:v-deep .uni-searchbar {
+		padding: 10px 0;
 	}
 </style>

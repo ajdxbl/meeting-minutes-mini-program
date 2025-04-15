@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4869715 */
-  src: url('iconfont.ttf?t=1744551093590') format('truetype');
+  src: url('iconfont.ttf?t=1744635233422') format('truetype');
 }
 
 .iconfont {
@@ -9,6 +9,34 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-touxiang:before {
+  content: "\e75f";
+}
+
+.icon-huatonglan:before {
+  content: "\e655";
+}
+
+.icon-huatong1:before {
+  content: "\e659";
+}
+
+.icon-huatong:before {
+  content: "\e622";
+}
+
+.icon-luyin5:before {
+  content: "\e607";
+}
+
+.icon-luyin6:before {
+  content: "\e649";
+}
+
+.icon-luyin7:before {
+  content: "\e608";
 }
 
 .icon-lianxikefu:before {

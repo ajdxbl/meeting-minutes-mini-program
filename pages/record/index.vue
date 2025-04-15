@@ -200,6 +200,7 @@
 	import {
 		strFormatMonthTime
 	} from '@/utils/format.js'
+	import env from '@/env'
 
 	const recorderManager = uni.getRecorderManager();
 	const recordStore = useRecordingStore();
@@ -379,7 +380,8 @@
 			},
 			header: {
 				'Content-Type': 'multipart/form-data',
-				'Authorization': 'Bearer ' + userStore.userInfo.token
+				'Authorization': 'Bearer ' + userStore.userInfo.token,
+				'clientid': env.VITE_APP_CLIENT_ID,
 			},
 			success: (res) => {
 				uni.hideLoading()

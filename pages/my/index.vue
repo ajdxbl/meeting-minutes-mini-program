@@ -34,14 +34,14 @@
 				<view class="tools-container">
 					<view class="item" @click="goLogin(1)">
 						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="23"
-							color="#000" @click="recStart"></uni-icons>
+							color="#000"></uni-icons>
 						<view class="item-text">
 							意见反馈
 						</view>
 					</view>
 					<button open-type="contact" class="item item-btn" v-show="getToken()">
 						<uni-icons custom-prefix="iconfont" type="icon-lianxikefu" size="23"
-							color="#000" @click="recStart"></uni-icons>
+							color="#000"></uni-icons>
 						<view class="item-text">
 							联系客服
 						</view>
@@ -78,7 +78,7 @@
 	import {
 		useAuthStore
 	} from '@/store/index.js';
-	import userPic from '@/static/image/logo.png'
+	import userPic from '@/static/image/logo1.png'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -129,8 +129,10 @@
 			console.error('获取设备信息失败:', error);
 		}
 		setTimeout(()=>{
-			userInfo.value = uni.getStorageSync('loginInfo').user
-			userName.value = userInfo.value.userName
+			if(getToken()){
+				userInfo.value = uni.getStorageSync('loginInfo').user
+				userName.value = userInfo.value.userName
+			}
 		},500)
 	});
 </script>

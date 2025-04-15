@@ -109,7 +109,6 @@
 		"selectedColor": "#2979ff",
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
-		"height": "60px",
 		"list": [{
 			"pagePath": "pages/home/index",
 			"iconPath": "static/image/home.png",

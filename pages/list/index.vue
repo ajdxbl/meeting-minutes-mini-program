@@ -63,9 +63,13 @@
 						</view>
 					</view>
 					<!-- 底部加载状态提示 -->
-					<view class="loading-footer">
+					<view v-if="aiTaskList.length!=0" class="loading-footer">
 						<text v-if="noMore">没有更多了~</text>
 						<text v-else-if="loading">加载中...</text>
+					</view>
+					<view v-else class="loading-footer_home">
+						<image src="/static/image/noData.png" mode="aspectFit" style="width: 100%;">
+						</image>
 					</view>
 				</view>
 			</scroll-view>
@@ -100,6 +104,7 @@
 					@confirm="delConfirm" @close="delClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
+		<up-toast ref="uToastRef"></up-toast>
 	</view>
 </template>
 
@@ -126,7 +131,8 @@
 	import {
 		listAiTask,
 		delAiTask,
-		updateAiTask
+		updateAiTask,
+		getAiTask
 	} from '../../api/index.js';
 	import RecordingIndicator from '@/components/RecordingIndicator/index.vue';
 	import {
@@ -151,6 +157,11 @@
 		strFormatMonth,
 		getWeekday
 	} from '@/utils/format.js'
+	import {
+		getToken,
+		saveToken,
+		removeToken
+	} from '@/utils/auth';
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -164,8 +175,10 @@
 
 	const queryParams = reactive({
 		pageNum: 1,
-		pageSize: 20,
+		pageSize: 10,
 		userId: userId.value,
+		orderByColumn: 'create_time',
+		isAsc: 'desc'
 	})
 	const total = ref()
 	// 新增状态变量
@@ -192,8 +205,10 @@
 	}])
 	const inputDialog = ref(null)
 	const newRecName = ref('')
+	const suffixName = ref('')
 	const alertDelDialog = ref(null)
 	const changeId = ref(null)
+	const uToastRef = ref(null)
 
 	const goBack = () => {
 		uni.redirectTo({
@@ -252,6 +267,10 @@
 					}
 					return item;
 				});
+
+				// 重置页码
+				// queryParams.pageNum = 1;
+				// noMore.value = false;
 			} else {
 				const res = await listAiTask(queryParams)
 				const newData = res.data.rows;
@@ -275,7 +294,6 @@
 				}
 			}
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value)
-			console.log('是你了：', aiNewTaskList.value);
 		} catch (error) {
 			console.error('加载失败:', error)
 		} finally {
@@ -283,22 +301,7 @@
 			// uni.hideLoading()
 		}
 	};
-
-	// const getNewDateArr = (arr) => {
-	// 	arr.sort((a, b) => new Date(a.createTime) - new Date(b.createTime));
-	// 	// 按照createTime分组形成新数组
-	// 	const newArray = arr.reduce((acc, current) => {
-	// 		const date = current.createTime.split(' ')[0];
-	// 		if (!acc[date]) {
-	// 			acc[date] = [];
-	// 		}
-	// 		acc[date].push(current);
-	// 		return acc;
-	// 	}, {});
-	// 	// 输出结果
-	// 	console.log('烦死了，什么傻逼：', newArray);
-	// }
-
+	
 	// 滚动到底部触发
 	const onScrollToLower = () => {
 		if (!noMore.value) getList(false)
@@ -318,12 +321,17 @@
 	}
 
 	const bindClick = async (e, item) => {
-		console.log(e, item);
 		changeId.value = item.taskId
 		if (e.index == 0) {
-			newRecName.value = item.taskName.slice(0, -4)
+			if (item.taskName.includes('.')) {
+				let parts = item.taskName.split('.'); // ["example", "com"]
+				newRecName.value = parts[0]
+				suffixName.value = parts[1]
+			} else {
+				newRecName.value = item.taskName
+				suffixName.value = ''
+			}
 			await nextTick();
-			console.log('你是什么?', newRecName.value);
 			inputDialog.value.open();
 		} else {
 			alertDelDialog.value.open()
@@ -333,27 +341,36 @@
 	const dialogInputClose = () => {
 		changeId.value = null
 		newRecName.value = '请输入名称'
+		suffixName.value = ''
 		inputDialog.value.close()
 	}
 
 	const dialogInputConfirm = async () => {
-		console.log('你是什sadfasdf么?', newRecName.value);
 		const {
 			data
 		} = await updateAiTask({
 			userId: userId.value,
 			taskId: changeId.value,
-			taskName: newRecName.value
+			taskName: newRecName.value + '.' + suffixName.value
 		})
 		if (data.code == 200) {
 			uni.showToast({
 				title: '修改成功',
 				icon: 'none'
 			});
-			queryParams.pageNum = 1
-			await getList(false)
+			// 在本地数据中更新任务名称
+			aiTaskList.value = aiTaskList.value.map(item => {
+				if (item.taskId === changeId.value) {
+					return {
+						...item,
+						taskName: newRecName.value + '.' + suffixName.value
+					};
+				}
+				return item;
+			});
+			// 更新 aiNewTaskList
+			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
 			await dialogInputClose()
-			
 		} else {
 			uni.showToast({
 				title: '修改失败,请重试',
@@ -373,7 +390,11 @@
 				title: '删除成功',
 				icon: 'none'
 			});
-			delClose()
+			// 在本地数据中移除任务
+			aiTaskList.value = aiTaskList.value.filter(item => item.taskId !== changeId.value);
+			// 更新 aiNewTaskList
+			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
+			await delClose()
 		} else {
 			uni.showToast({
 				title: '删除失败,请重试',
@@ -442,16 +463,29 @@
 	});
 
 	const fabClick = () => {
+		if (!getToken()) {
+			uToastRef.value.show({
+				type: 'default',
+				message: '请先登录',
+				title: '请先登录'
+			});
+			uni.navigateTo({
+				url: '/pages/login'
+			})
+			return
+		}
 		uni.navigateTo({
 			url: '/pages/record/index'
 		})
 	}
 
-	onShow(() => {
+	onShow(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
 		queryParams.pageNum = 1 // 重置页码
-		getList(false)
+		if(getToken()){
+			await getList(false)
+		}
 	});
 
 	// 页面隐藏时移除监听
@@ -746,6 +780,11 @@
 		border-left-color: #f0f0f0;
 		border-left-style: solid;
 		border-left-width: 1px;
+	}
+
+	.loading-footer_home {
+		width: 100%;
+		margin-top: 20px;
 	}
 
 	::v-deep .uni-swipe_text--center {

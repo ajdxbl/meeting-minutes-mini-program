@@ -79,13 +79,14 @@ instance.interceptors.response.use(
     const data = res.data
     if (data && data.code == 401) {
 		uni.showToast({
-		  title: '登录认证过期，请重新登录！'
+		  icon: 'error',
+		  title: '请重新登录！'
 		})
-		setTimeout(() => {
-		  uni.navigateTo({
-			url: '/pages/login'
-		  })
-		}, 1000);
+		// setTimeout(() => {
+		//   uni.navigateTo({
+		// 	url: '/pages/login'
+		//   })
+		// }, 1000);
       return
     }
     return res
