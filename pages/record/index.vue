@@ -237,6 +237,7 @@
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		try {
 			const res = await uni.getSystemInfo();
 			// 获取状态栏高度（刘海高度）
@@ -369,8 +370,8 @@
 	const upLoadVedioFile = (val, name, isUpload) => {
 		// 执行上传
 		uni.uploadFile({
-			url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
-			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
+			url: 'http://192.168.110.111:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {

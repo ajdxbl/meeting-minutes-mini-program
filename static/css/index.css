@@ -154,7 +154,7 @@
 	width: 13px;
 	height: 13px;
 	position: relative;
-	border: 2px solid #f5f7fb;
+	border: 2px solid #ececec;
 	/* 圆环的粗细和颜色 */
 	border-radius: 50%;
 	/* 关键：设为圆形 */

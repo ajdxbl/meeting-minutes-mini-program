@@ -20,7 +20,7 @@
 		                }" @click="click">
 				<template #right>
 					<view style="padding-left: 4px;">
-						<up-button @click="gotoMind" type="primary" size="small" text="思维导图">查看思维导图</up-button>
+						<up-button @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
 			</up-tabs>
@@ -76,7 +76,7 @@
 	)
 	// 创建响应式数据 
 	const list1 = reactive([{
-			name: '结果'
+			name: '会议总结'
 		},
 		// { name: '思维导图' },
 	]);
@@ -181,6 +181,8 @@
 	})
 
 	onMounted(async () => {
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		try {
 			const res = await uni.getSystemInfo();
 			// 获取状态栏高度（刘海高度）

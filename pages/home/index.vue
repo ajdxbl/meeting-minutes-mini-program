@@ -2,7 +2,7 @@
 	<view class="main">
 		<view :style="{ height: navBarHeight + 'px', backgroundColor: navBarBg }" class="custom-nav-bar"
 			style="transition: background-color 0.3s ease;">
-			<view class="user-avatar">
+			<view class="user-avatar" @click="goMyPage()">
 				<!-- <up-image :src="imgSrc" width="100%" mode="scaleToFill"></up-image> -->
 				<!-- <uni-icons custom-prefix="iconfont" type="icon-touxiang" size="25"></uni-icons> -->
 				<image :src="userPic" mode="aspectFit"></image>
@@ -45,8 +45,8 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop }"
-					style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;padding: 20px 20px 0 20px">
+				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop, padding: upTabsPadding }"
+					style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 					<view class="">
 						<view class="">
 							最近会议
@@ -62,7 +62,7 @@
 				</view>
 				<view class="page-content">
 					<view class="content-main" style="overflow-y: unset;">
-						<view class="main-list" style="padding: 0 20px 20px 20px;">
+						<view class="main-list" style="padding: 0 0 20px 0;">
 							<view v-for="(value, key) in lessNewTaskList" :key="key">
 								<!-- 标题部分 -->
 								<view class="main-box_text">
@@ -217,6 +217,7 @@
 	const navBarHeight = ref(0);
 	const navBarBg = ref('transparent');
 	const upTabsPosition = ref('unset');
+	const upTabsPadding = ref('20px 0 10px 0')
 	const upTabsTop = ref('');
 	let navBarBottomY = 0;
 	let upTabsTopY = 0;
@@ -337,6 +338,12 @@
 			url: '/pages/list/index'
 		})
 	}
+	
+	const goMyPage = () => {
+		uni.switchTab({
+			url:'/pages/my/index'
+		})
+	}
 
 	const bindClick = async (e, item) => {
 		changeId.value = item.taskId
@@ -419,6 +426,7 @@
 		navBarBg.value = scrollTop >= navBarHeight.value - 20 ? '#f5f7fb' : 'transparent'
 		const shouldFix = scrollTop + navBarBottomY >= upTabsTopY;
 		upTabsPosition.value = shouldFix ? 'fixed' : 'unset';
+		upTabsPadding.value = shouldFix ? '20px 20px 10px 20px' : '20px 0 10px 0';
 		upTabsTop.value = shouldFix ? `${navBarHeight.value}px` : '';
 	});
 
@@ -439,22 +447,33 @@
 
 	// 检查 taskStatus 并设置定时器
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
-	// 监听 lessTaskList，动态管理定时器
+	
+	// 修改后的 watch
 	watch(lessTaskList, (newList) => {
-		if (!isHomePageActive.value) return; // 只有首页活跃时才触发 watch
-		if (newList?.some((item) => item.taskStatus == "0")) {
-			if (!intervalId.value) { // 避免重复开启定时器
-				intervalId.value = setInterval(() => {
-					getList();
-				}, 5000);
-			}
+		if (!isHomePageActive.value) return;
+	
+		if (newList?.some(item => item.taskStatus == "0")) {
+			startPolling();
 		} else {
-			clearInterval(intervalId.value);
-			intervalId.value = null;
+			stopPolling();
 		}
 	}, {
 		deep: true
 	});
+	
+	// 封装轮询方法
+	const startPolling = () => {
+		if (!intervalId.value && isHomePageActive.value) {
+			intervalId.value = setInterval(() => {
+				getList(true);
+			}, 5000);
+		}
+	}
+	
+	const stopPolling = () => {
+		clearInterval(intervalId.value);
+		intervalId.value = null;
+	}
 
 	uni.$on('stopHomeWatch', () => {
 		isHomePageActive.value = false;
@@ -497,6 +516,9 @@
 		if (getToken()) {
 			await getList()
 		}
+		if (lessTaskList.value?.some(item => item.taskStatus == "0")) {
+			startPolling();
+		}
 	});
 
 	// 页面隐藏时移除监听
@@ -514,8 +536,8 @@
 	}
 
 	.user-avatar {
-		width: 50px;
-		height: 50px;
+		width: 40px;
+		height: 40px;
 		border-radius: 50%;
 		overflow: hidden;
 		display: flex;
@@ -540,7 +562,7 @@
 
 	.main-content {
 		position: relative;
-		margin-top: -50px;
+		margin-top: -60rpx;
 		background-color: #f5f7fb;
 		border-radius: 20px 20px 0 0;
 		padding: 20px;
@@ -642,7 +664,7 @@
 	}
 
 	.up-tabs-more {
-		border: 1px solid #f5f7fb;
+		border: 1px solid #ececec;
 		background-color: #fff;
 		padding: 8px;
 		display: flex;
@@ -664,9 +686,10 @@
 		border: 1px solid #ececec;
 		box-sizing: border-box;
 		padding: 20px 10px;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
 		overflow: hidden;
 		word-break: break-word;
+		background-color: #fff;
 	}
 
 	::v-deep .uni-swipe {
@@ -677,7 +700,7 @@
 		border-radius: 0 15px 15px 0;
 	}
 
-	:v-deep .uni-searchbar {
+	::v-deep .uni-searchbar {
 		padding: 10px 0;
 	}
 </style>

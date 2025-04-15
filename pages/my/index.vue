@@ -78,6 +78,11 @@
 	import {
 		useAuthStore
 	} from '@/store/index.js';
+	import {
+		onShow,
+		onReady,
+		onHide
+	} from '@dcloudio/uni-app'
 	import userPic from '@/static/image/logo1.png'
 
 	const navBarHeight = ref(0);
@@ -117,6 +122,8 @@
 	}
 
 	onMounted(async () => {
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		try {
 			const res = await uni.getSystemInfo();
 			// 获取状态栏高度（刘海高度）
@@ -135,6 +142,11 @@
 			}
 		},500)
 	});
+	
+	onShow(()=>{
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
+	})
 </script>
 
 <style>

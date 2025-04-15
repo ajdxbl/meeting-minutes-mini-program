@@ -209,12 +209,9 @@
 	const alertDelDialog = ref(null)
 	const changeId = ref(null)
 	const uToastRef = ref(null)
+	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 
-	const goBack = () => {
-		uni.redirectTo({
-			url: '/pages/index/index'
-		});
-	}
+	const goBack = () => {}
 
 	const showDetail = (val) => {
 		uni.navigateTo({
@@ -246,9 +243,6 @@
 	/* 表格操作 */
 	/** 查询ai任务列表 */
 	const getList = async (isRefresh) => {
-		// if (loading.value || noMore.value) return
-		// loading.value = true
-		// uni.showLoading({ title: '加载中...' })
 		try {
 			if (isRefresh) {
 				// **仅获取第一页的数据**
@@ -301,7 +295,7 @@
 			// uni.hideLoading()
 		}
 	};
-	
+
 	// 滚动到底部触发
 	const onScrollToLower = () => {
 		if (!noMore.value) getList(false)
@@ -410,25 +404,6 @@
 		alertDelDialog.value.close()
 	}
 
-	// 检查 taskStatus 并设置定时器
-	const intervalId = ref(null); // 让 Vue 追踪 intervalId
-	// 监听 aiTaskList，动态管理定时器
-	watch(aiTaskList, (newList) => {
-		if (!isListPageActive.value) return; // 只有列表页活跃时才触发 watch
-		if (newList?.some((item) => item.taskStatus == "0")) {
-			if (!intervalId.value) { // 避免重复开启定时器
-				intervalId.value = setInterval(() => {
-					getList(true);
-				}, 5000);
-			}
-		} else {
-			clearInterval(intervalId.value);
-			intervalId.value = null;
-		}
-	}, {
-		deep: true
-	});
-
 	onMounted(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
@@ -453,7 +428,9 @@
 		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
-		// await getList(false)
+		// if (getToken()) {
+		// 	await getList(false)
+		// }
 		if (recordStore.isRecording) {
 			uni.showToast({
 				title: '录音继续中，可点击右下角浮层回到录音页',
@@ -479,18 +456,51 @@
 		})
 	}
 
+	// 封装轮询方法
+	const startPolling = () => {
+		if (!intervalId.value && isListPageActive.value) {
+			intervalId.value = setInterval(() => {
+				getList(true);
+			}, 5000);
+		}
+	}
+
+	const stopPolling = () => {
+		clearInterval(intervalId.value);
+		intervalId.value = null;
+	}
+
+	// 修改后的 watch
+	watch(aiTaskList, (newList) => {
+		if (!isListPageActive.value) return;
+
+		if (newList?.some(item => item.taskStatus == "0")) {
+			startPolling();
+		} else {
+			stopPolling();
+		}
+	}, {
+		deep: true
+	});
+
 	onShow(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
-		queryParams.pageNum = 1 // 重置页码
-		if(getToken()){
+		if (getToken()) {
+			queryParams.pageNum = 1
+			noMore.value = false; // 重置加载状态
 			await getList(false)
+		}
+		if (aiTaskList.value?.some(item => item.taskStatus == "0")) {
+			startPolling();
 		}
 	});
 
 	// 页面隐藏时移除监听
 	onHide(() => {
 		isListPageActive.value = false;
+		clearInterval(intervalId.value);
+		intervalId.value = null;
 	});
 
 	onUnmounted(() => {
@@ -700,7 +710,7 @@
 		width: 13px;
 		height: 13px;
 		position: relative;
-		border: 2px solid #f5f7fb;
+		border: 2px solid #ececec;
 		/* 圆环的粗细和颜色 */
 		border-radius: 50%;
 		/* 关键：设为圆形 */
@@ -794,9 +804,10 @@
 		border: 1px solid #ececec;
 		box-sizing: border-box;
 		padding: 20px 10px;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
 		overflow: hidden;
 		word-break: break-word;
+		background-color: #fff;
 	}
 
 	::v-deep .uni-swipe {
@@ -807,7 +818,11 @@
 		border-radius: 0 15px 15px 0;
 	}
 
-	:v-deep .uni-searchbar {
+	::v-deep .uni-searchbar {
 		padding: 10px 0;
+	}
+	
+	::v-deep .uni-searchbar__box {
+		border: 1px solid #ececec;
 	}
 </style>
