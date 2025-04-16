@@ -170,7 +170,7 @@
 	const queryParams = reactive({
 		pageNum: 1,
 		pageSize: 10,
-		userId: userId.value,
+		userId: userStore.userId,
 		orderByColumn: 'create_time',
 		isAsc: 'desc'
 	})
@@ -335,7 +335,7 @@
 		const {
 			data
 		} = await updateAiTask({
-			userId: userId.value,
+			userId: userStore.userId,
 			taskId: changeId.value,
 			taskName: newRecName.value + '.' + suffixName.value
 		})

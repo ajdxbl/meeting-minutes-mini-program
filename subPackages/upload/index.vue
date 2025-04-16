@@ -138,7 +138,7 @@
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
-				sessionKey: userId.value,
+				sessionKey: userStore.userId,
 				topic: 'soundWebSocket',
 				fileName: name
 			},

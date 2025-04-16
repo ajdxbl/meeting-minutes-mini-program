@@ -114,7 +114,7 @@
 
 	const sendOpinion = async () => {
 		const res = await upOpinion({
-			userId: userId.value,
+			userId: userStore.userId,
 			feedbackType:'会议反馈',
 			feedbackContent: textValue.value,
 			img: JSON.stringify(uploadedImageUrls.value)

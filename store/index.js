@@ -57,16 +57,16 @@ export const useAuthStore = defineStore('auth', {
 		this.userInfo.token = data.access_token;
 		uni.setStorageSync('isLogined', true);
 		saveToken(data.access_token)
-		this.getInfoData();
+		await this.getInfoData();
 		uni.showToast({ title: '登录成功', icon: 'none' });
-		setTimeout(() => {
+		setTimeout(async() => {
 			uni.switchTab({
 				url:'/pages/home/index',
 				success: () => {
 					setTimeout(()=>{
 						uni.$emit('refreshHomeList',true)
 						uni.$emit('refreshList',true)
-					},300)
+					},500)
 				}
 			});
 		}, 1000);
@@ -76,7 +76,7 @@ export const useAuthStore = defineStore('auth', {
 		const { data } = await getInfo();
 		if (data.code == 200) {
 			uni.setStorageSync("loginInfo", data.data);
-      this.userId = data.data.user.userId;
+			this.userId = data.data.user.userId;
 		}
 	},
     login(userInfo) {

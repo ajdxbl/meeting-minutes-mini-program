@@ -308,7 +308,7 @@
 		const res = await listAiTask({
 			pageNum: 1,
 			pageSize: 2,
-			userId: userId.value
+			userId: userStore.userId
 		})
 		lessTaskList.value = res.data.rows
 		if (lessTaskList.value.length == 0) {
@@ -391,7 +391,7 @@
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
-				sessionKey: userId.value,
+				sessionKey: userStore.userId,
 				topic: 'soundWebSocket',
 				fileName: name
 			},

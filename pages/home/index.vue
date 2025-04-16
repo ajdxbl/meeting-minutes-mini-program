@@ -104,7 +104,7 @@
 								</view>
 							</view>
 							<!-- 底部加载状态提示 -->
-							<view class="loading-footer_home" v-show="lessTaskList.length == 0">
+							<view class="loading-footer_home" v-if="lessTaskList.length == 0">
 								<image src="/static/image/noData.png" mode="aspectFit" style="width: 100%;">
 								</image>
 							</view>
@@ -326,7 +326,7 @@
 
 	const getList = async () => {
 		const res = await listAiTask({
-			userId: userId.value
+			userId: userStore.userId
 		})
 		lessTaskList.value = res.data.rows
 		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
@@ -372,7 +372,7 @@
 		const {
 			data
 		} = await updateAiTask({
-			userId: userId.value,
+			userId: userStore.userId,
 			taskId: changeId.value,
 			taskName: newRecName.value + '.' + suffixName.value
 		})
@@ -503,7 +503,9 @@
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
-		await getList()
+		if (getToken()) {
+			await getList()
+		}
 	})
 
 	onUnmounted(() => {
