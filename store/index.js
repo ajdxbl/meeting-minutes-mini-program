@@ -63,10 +63,8 @@ export const useAuthStore = defineStore('auth', {
 			uni.switchTab({
 				url:'/pages/home/index',
 				success: () => {
-					setTimeout(()=>{
-						uni.$emit('refreshHomeList',true)
-						uni.$emit('refreshList',true)
-					},500)
+					uni.$emit('refreshHomeList',true)
+					uni.$emit('refreshList',true)
 				}
 			});
 		}, 1000);

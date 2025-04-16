@@ -386,8 +386,8 @@
 	const upLoadVedioFile = (val, name) => {
 		// 执行上传
 		uni.uploadFile({
-			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
-			url: 'http://192.168.110.111:8003/business/meeting/getSimple',
+			url: env.baseURL + '/business/meeting/getSimple',
+			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
 			filePath: val,
 			name: 'file', // 对应后端接收参数名
 			formData: {
@@ -423,11 +423,9 @@
 
 	var recStop = async () => {
 		reclog("正在结束录音...");
-		uToastRef.value.show({
-			type: 'loading',
-			message: '正在上传',
-			title: '正在上传'
-		});
+		uni.showLoading({
+			title: '加载中'
+		})
 		await recordStore.stopRecording()
 		await stopRecording(async (aBuf, duration, mime) => {
 			await recUploadLast(aBuf);

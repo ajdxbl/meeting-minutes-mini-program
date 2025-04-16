@@ -15,7 +15,7 @@
 				</view>
 				<view class="gradient-line"></view>
 			</view>
-			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="自动显示隐藏" clearButton="auto" cancelButton="none"
+			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="请输入名称" clearButton="auto" cancelButton="none"
 				@confirm="search" @clear="clearSearch" />
 		</view>
 		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight + tabTowHeight - 28}px)` }">
@@ -237,6 +237,7 @@
 	/* 表格操作 */
 	/** 查询ai任务列表 */
 	const getList = async (isRefresh) => {
+		queryParams.userId = userStore.userId
 		try {
 			if (isRefresh) {
 				// **仅获取第一页的数据**
@@ -768,6 +769,7 @@
 	}
 
 	.dialog-rename-input {
+		width: 50vw;
 		padding: 5px 10px;
 		border: 1px #eee solid;
 		border-radius: 14px;

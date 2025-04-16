@@ -210,6 +210,7 @@
 	}
 
 	.dialog-rename-input {
+		width: 50vw;
 		padding: 5px 10px;
 		border: 1px #eee solid;
 		border-radius: 14px;
