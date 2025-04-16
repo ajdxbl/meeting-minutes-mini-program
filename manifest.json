@@ -55,10 +55,15 @@
     "mp-weixin" : {
         "appid" : "wxe26f4a7d8de3f13b",
         "setting" : {
-            "urlCheck" : false
+            "urlCheck" : false,
+            "minified" : true
         },
         "mergeVirtualHostAttributes" : true,
-        "usingComponents" : true
+        "usingComponents" : true,
+        "optimization" : {
+            "subPackages" : true
+        },
+        "lazyCodeLoading" : "requiredComponents"
     },
     "mp-alipay" : {
         "usingComponents" : true

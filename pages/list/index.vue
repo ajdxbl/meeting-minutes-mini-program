@@ -15,7 +15,7 @@
 				</view>
 				<view class="gradient-line"></view>
 			</view>
-			<uni-search-bar v-model="searchValue" radius="5" placeholder="自动显示隐藏" clearButton="auto" cancelButton="none"
+			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="自动显示隐藏" clearButton="auto" cancelButton="none"
 				@confirm="search" @clear="clearSearch" />
 		</view>
 		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight + tabTowHeight - 28}px)` }">
@@ -28,10 +28,8 @@
 						</view>
 						<view class="">
 							<uni-swipe-action>
-								<!-- class="main-box" -->
-								<!-- <uni-swipe-action-item :right-options="rightOptions"> -->
 								<uni-swipe-action-item v-for="item in value" :key="item.taskId"
-									:style="item.taskStatus == 2 ? '' : 'pointer-events: none;'"
+									:style="item.taskStatus == 2 || item.taskStatus == 3 ? '' : 'pointer-events: none;'"
 									:right-options="rightOptions" @click="bindClick($event,item)">
 									<view class="" @click="showDetail(item)">
 										<view class=""
@@ -58,7 +56,6 @@
 										<view class="line2">{{ item.taskContent}}</view>
 									</view>
 								</uni-swipe-action-item>
-								<!-- </uni-swipe-action-item> -->
 							</uni-swipe-action>
 						</view>
 					</view>
@@ -74,7 +71,6 @@
 				</view>
 			</scroll-view>
 		</view>
-		<!-- <RecordingIndicator /> -->
 		<uni-fab ref="fab" :pattern="pattern" horizontal="right" @fabClick="fabClick" />
 		<view>
 			<!-- 输入框示例 -->
@@ -124,7 +120,6 @@
 		onPageScroll,
 		onReady
 	} from '@dcloudio/uni-app'
-	import pic from '@/static/logo.png'
 	import {
 		useAuthStore
 	} from '@/store/index.js';
@@ -134,7 +129,6 @@
 		updateAiTask,
 		getAiTask
 	} from '../../api/index.js';
-	import RecordingIndicator from '@/components/RecordingIndicator/index.vue';
 	import {
 		useRecordingStore
 	} from '@/store/useRecordingStore';
@@ -304,14 +298,12 @@
 	// 定义搜索方法，当 @confirm 事件触发时调用
 	const search = async (e) => {
 		queryParams.taskName = e.value
-		queryParams.pageNum = 1
-		await getList(false)
+		await reGetList()
 	};
 
 	const clearSearch = async () => {
 		delete queryParams.taskName
-		queryParams.pageNum = 1
-		await getList(false)
+		await reGetList()
 	}
 
 	const bindClick = async (e, item) => {
@@ -364,6 +356,7 @@
 			});
 			// 更新 aiNewTaskList
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
+			uni.$emit('refreshHomeList',true)
 			await dialogInputClose()
 		} else {
 			uni.showToast({
@@ -388,6 +381,7 @@
 			aiTaskList.value = aiTaskList.value.filter(item => item.taskId !== changeId.value);
 			// 更新 aiNewTaskList
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
+			uni.$emit('refreshHomeList',true)
 			await delClose()
 		} else {
 			uni.showToast({
@@ -402,6 +396,13 @@
 	const delClose = () => {
 		changeId.value = null
 		alertDelDialog.value.close()
+	}
+	
+	const reGetList = () => {
+		queryParams.pageNum = 1
+		noMore.value = false; // 重置加载状态
+		aiTaskList.value = []
+		getList(false)
 	}
 
 	onMounted(async () => {
@@ -428,9 +429,9 @@
 		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
-		// if (getToken()) {
-		// 	await getList(false)
-		// }
+		if (getToken()) {
+			await getList(false)
+		}
 		if (recordStore.isRecording) {
 			uni.showToast({
 				title: '录音继续中，可点击右下角浮层回到录音页',
@@ -452,7 +453,7 @@
 			return
 		}
 		uni.navigateTo({
-			url: '/pages/record/index'
+			url: '/subPackages/record/index?type=list'
 		})
 	}
 
@@ -460,6 +461,7 @@
 	const startPolling = () => {
 		if (!intervalId.value && isListPageActive.value) {
 			intervalId.value = setInterval(() => {
+				console.log(3333333333333333);
 				getList(true);
 			}, 5000);
 		}
@@ -475,6 +477,7 @@
 		if (!isListPageActive.value) return;
 
 		if (newList?.some(item => item.taskStatus == "0")) {
+			console.log(55555555555);
 			startPolling();
 		} else {
 			stopPolling();
@@ -486,12 +489,18 @@
 	onShow(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
-		if (getToken()) {
-			queryParams.pageNum = 1
-			noMore.value = false; // 重置加载状态
-			await getList(false)
-		}
+		uni.$off('refreshList');
+		uni.$on('refreshList', (e) => {
+			if(e) {
+				reGetList()
+				// queryParams.pageNum = 1
+				// noMore.value = false; // 重置加载状态
+				// aiTaskList.value = []
+				// getList(false)
+			}
+		});
 		if (aiTaskList.value?.some(item => item.taskStatus == "0")) {
+			console.log(4444444444);
 			startPolling();
 		}
 	});
@@ -819,9 +828,9 @@
 	}
 
 	::v-deep .uni-searchbar {
-		padding: 10px 0;
+		padding: 10px 0 !important;
 	}
-	
+
 	::v-deep .uni-searchbar__box {
 		border: 1px solid #ececec;
 	}

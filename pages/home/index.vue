@@ -9,7 +9,7 @@
 			</view>
 		</view>
 		<view class="image-container">
-			<up-image :src="imgSrc" width="100%" mode="scaleToFill"></up-image>
+			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/04/16/a1f79040deaf4baeabfe5202e4df14f1.png" width="100%" mode="scaleToFill"></up-image>
 		</view>
 		<view class="main-content">
 			<view class="tools">
@@ -45,7 +45,8 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container" :style="{ position: upTabsPosition, top: upTabsTop, padding: upTabsPadding }"
+				<view class="up-tabs-container"
+					:style="{ position: upTabsPosition, top: upTabsTop, padding: upTabsPadding }"
 					style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 					<view class="">
 						<view class="">
@@ -71,7 +72,7 @@
 								<view class="">
 									<uni-swipe-action>
 										<uni-swipe-action-item v-for="item in value" :key="item.taskId"
-											:style="item.taskStatus == 2 ? '' : 'pointer-events: none;' "
+											:style="item.taskStatus == 2 || item.taskStatus == 3 ? '' : 'pointer-events: none;' "
 											:right-options="rightOptions" @click="bindClick($event,item)">
 											<view class="" @click="showDetail(item)">
 												<view class=""
@@ -103,7 +104,7 @@
 								</view>
 							</view>
 							<!-- 底部加载状态提示 -->
-							<view class="loading-footer_home"  v-show="lessTaskList.length == 0">
+							<view class="loading-footer_home" v-show="lessTaskList.length == 0">
 								<image src="/static/image/noData.png" mode="aspectFit" style="width: 100%;">
 								</image>
 							</view>
@@ -199,7 +200,6 @@
 		getNewDateArr,
 		getLatestTwoData
 	} from '@/utils/list.js'
-	import imgName from '@/static/image/swiper01.png'
 	import FileTools from '@/components/file-tools/index.vue'
 	import userPic from '@/static/image/logo1.png'
 	import {
@@ -207,7 +207,6 @@
 		getWeekday
 	} from '@/utils/format.js'
 
-	const imgSrc = ref(imgName)
 	const upPopup = ref(null)
 	const uToastRef = ref(null)
 	const lessTaskList = ref([])
@@ -258,11 +257,11 @@
 		}
 		if (index == 0) {
 			uni.navigateTo({
-				url: '/pages/record/index'
+				url: '/subPackages/record/index?type=home'
 			})
 		} else {
 			uni.navigateTo({
-				url: '/pages/upload/index'
+				url: '/subPackages/upload/index'
 			})
 		}
 	}
@@ -284,7 +283,7 @@
 				return
 			}
 			uni.navigateTo({
-				url: '/pages/record/index'
+				url: '/subPackages/record/index?type=home'
 			})
 		}
 	};
@@ -307,7 +306,7 @@
 			return
 		}
 		uni.navigateTo({
-			url: '/pages/upload/index'
+			url: '/subPackages/upload/index'
 		})
 	}
 
@@ -338,10 +337,10 @@
 			url: '/pages/list/index'
 		})
 	}
-	
+
 	const goMyPage = () => {
 		uni.switchTab({
-			url:'/pages/my/index'
+			url: '/pages/my/index'
 		})
 	}
 
@@ -383,8 +382,8 @@
 				icon: 'none'
 			});
 			await getList()
+			uni.$emit('refreshList',true)
 			await dialogInputClose()
-
 		} else {
 			uni.showToast({
 				title: '修改失败,请重试',
@@ -405,6 +404,7 @@
 				icon: 'none'
 			});
 			await getList()
+			uni.$emit('refreshList',true)
 			await delClose()
 		} else {
 			uni.showToast({
@@ -447,12 +447,13 @@
 
 	// 检查 taskStatus 并设置定时器
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
-	
+
 	// 修改后的 watch
 	watch(lessTaskList, (newList) => {
 		if (!isHomePageActive.value) return;
-	
+
 		if (newList?.some(item => item.taskStatus == "0")) {
+			console.log(666666666666);
 			startPolling();
 		} else {
 			stopPolling();
@@ -460,16 +461,17 @@
 	}, {
 		deep: true
 	});
-	
+
 	// 封装轮询方法
 	const startPolling = () => {
 		if (!intervalId.value && isHomePageActive.value) {
 			intervalId.value = setInterval(() => {
+				console.log(222222222);
 				getList(true);
 			}, 5000);
 		}
 	}
-	
+
 	const stopPolling = () => {
 		clearInterval(intervalId.value);
 		intervalId.value = null;
@@ -501,7 +503,7 @@
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
-		// getList()
+		await getList()
 	})
 
 	onUnmounted(() => {
@@ -509,14 +511,18 @@
 	});
 
 	// 页面显示时监听事件
-	onShow(async() => {
+	onShow(async () => {
 		uni.$on('clikTabNum', handleData);
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		isHomePageActive.value = true;
-		if (getToken()) {
-			await getList()
-		}
+		uni.$off('refreshHomeList');
+		uni.$on('refreshHomeList', (e) => {
+			if (e) {
+				getList()
+			}
+		});
 		if (lessTaskList.value?.some(item => item.taskStatus == "0")) {
+			console.log(111111111111111);
 			startPolling();
 		}
 	});

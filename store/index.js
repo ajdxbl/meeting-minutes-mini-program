@@ -61,7 +61,13 @@ export const useAuthStore = defineStore('auth', {
 		uni.showToast({ title: '登录成功', icon: 'none' });
 		setTimeout(() => {
 			uni.switchTab({
-				url:'/pages/home/index'
+				url:'/pages/home/index',
+				success: () => {
+					setTimeout(()=>{
+						uni.$emit('refreshHomeList',true)
+						uni.$emit('refreshList',true)
+					},300)
+				}
 			});
 		}, 1000);
 	  }

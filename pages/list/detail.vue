@@ -39,7 +39,6 @@
 
 			</view>
 		</view>
-		<RecordingIndicator />
 	</view>
 </template>
 
@@ -65,7 +64,6 @@
 		onLoad
 	} from '@dcloudio/uni-app' // 新增引入
 	import mindMap from '@/components/mind-map/mind-map.vue'
-	import RecordingIndicator from '@/components/RecordingIndicator/index.vue';
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -265,9 +263,9 @@
 		padding-bottom: 20px;
 	}
 
-	.content_detail {
+	/* .content_detail {
 		padding: 0 20px;
-	}
+	} */
 
 	.detail_text {
 		flex: 1;
@@ -278,5 +276,13 @@
 
 	::v-deep .u-textarea--disabled {
 		background-color: #fff !important;
+	}
+	
+	::v-deep .zero-markdown-view {
+		padding: 10px;
+		position: relative;
+		background-color: #fff;
+		border-radius: 15px;
+		margin: 10px 0;
 	}
 </style>

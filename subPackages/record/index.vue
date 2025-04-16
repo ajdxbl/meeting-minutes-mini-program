@@ -20,7 +20,7 @@
 						录音
 						<view class="" @click="gotoTaskPage"
 							style="display: flex;flex-direction: row;justify-content: flex-end;font-weight: unset;">
-							任务列表
+							{{fromType=='list'?'返回列表':'返回首页'}}
 							<up-icon name="arrow-right-double" color="#007aff" size="17" :bold="true"></up-icon>
 						</view>
 					</view>
@@ -96,8 +96,9 @@
 		<view>
 			<!-- 提示窗示例 -->
 			<uni-popup ref="alertDialogStop" type="dialog">
-				<uni-popup-dialog type="info" cancelText="知道了" confirmText="点击查看" title="实时录音已暂停" content="会议速记宝小程序已被置于后台,实时录音已自动暂停。"
-					@confirm="dialogStopConfirm" @close="dialogStopClose"></uni-popup-dialog>
+				<uni-popup-dialog type="info" cancelText="知道了" confirmText="点击查看" title="实时录音已暂停"
+					content="会议速记宝小程序已被置于后台,实时录音已自动暂停。" @confirm="dialogStopConfirm"
+					@close="dialogStopClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
 
@@ -143,7 +144,7 @@
 	/** 引入RecordApp **/
 	import RecordApp from 'recorder-core/src/app-support/app.js'
 	//【所有平台必须引入】uni-app支持文件
-	import '../../uni_modules/Recorder-UniCore/app-uni-support.js'
+	import '../common/Recorder-UniCore/app-uni-support.js'
 
 	// #ifdef MP-WEIXIN
 	//可选引入微信小程序支持文件
@@ -162,10 +163,9 @@
 	import {
 		onShow,
 		onReady,
-		onHide
+		onHide,
+		onLoad
 	} from '@dcloudio/uni-app'
-	import pic from '@/static/logo.png'
-	import indexPic from '@/static/indexPic.png'
 	import {
 		sendMessageContent,
 		listAiTask
@@ -216,8 +216,6 @@
 
 	// 自定义导航栏的高度
 	const navBarHeight = ref(0);
-	const userAvatarUrl = ref(pic)
-	const indexUrl = ref(indexPic)
 	const userStore = useAuthStore();
 	const userId = ref(userStore.userId);
 	const lessTaskList = ref([])
@@ -234,6 +232,7 @@
 	const noticeContent = ref('为确保正常录音,录音期间请保持手机常亮,请勿熄屏')
 	const isShowingDialog = ref(false)
 	const isLeave = ref(false)
+	const fromType = ref(null)
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
@@ -269,7 +268,7 @@
 		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面可能还未准备好
 		drawCanvas(vue3This, (view) => {})
 		console.log('小程序进入前台')
-		if(isLeave.value) {
+		if (isLeave.value) {
 			alertDialogStop.value.open()
 		}
 	});
@@ -281,10 +280,27 @@
 		recPause()
 		// 可以在这里保存状态或暂停计时器等
 	})
+	
+	onLoad((options)=>{
+		fromType.value = options.type
+	})
 
 	const gotoTaskPage = () => {
+		let url = null
+		if(fromType.value=='list'){
+			url = '/pages/list/index'
+		}else{
+			url = '/pages/home/index'
+		}
 		uni.switchTab({
-			url: '/pages/list/index'
+			url: url,
+			success: () => {
+				// 确保页面切换完成后再触发事件
+				setTimeout(() => {
+					uni.$emit('refreshList', true);
+					uni.$emit('refreshHomeList', true);
+				}, 300); // 适当延迟确保 onShow 已执行
+			}
 		});
 	}
 
@@ -364,10 +380,10 @@
 			});
 		});
 		tempShareFilePath.value = tempFilePath
-		upLoadVedioFile(tempFilePath, recordStore.upName, false)
+		upLoadVedioFile(tempFilePath, recordStore.upName)
 	};
 
-	const upLoadVedioFile = (val, name, isUpload) => {
+	const upLoadVedioFile = (val, name) => {
 		// 执行上传
 		uni.uploadFile({
 			// url: 'https://www.zxsl.zxmap.cn/ai-api/business/meeting/getSimple',
@@ -392,11 +408,6 @@
 					message: '上传成功',
 					title: '上传成功'
 				});
-				if (isUpload) {
-					uni.navigateTo({
-						url: '/pages/list/index'
-					});
-				}
 				// getList()
 			},
 			fail: (err) => {
@@ -469,12 +480,12 @@
 			uni.navigateBack()
 		}, 500)
 	}
-	
+
 	const dialogStopConfirm = () => {
 		isLeave.value = false
 		alertDialogStop.value.close()
 	}
-	
+
 	const dialogStopClose = () => {
 		isLeave.value = false
 		alertDialogStop.value.close()

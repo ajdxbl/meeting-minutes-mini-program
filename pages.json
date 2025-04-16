@@ -7,35 +7,7 @@
 			"^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
 		}
 	},
-	"pages": [
-		// {
-		// 	"path": "pages/my/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "",
-		// 		"navigationStyle": "custom"
-		// 	}
-		// },
-		// {
-		// 	"path": "pages/upload/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "上传音视频"
-		// 	}
-		// },
-		// {
-		// 	"path": "pages/record/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "",
-		// 		"navigationStyle": "custom"
-		// 	}
-		// },
-		// {
-		// 	"path": "pages/list/index",
-		// 	"style": {
-		// 		"navigationBarTitleText": "",
-		// 		"navigationStyle": "custom"
-		// 	}
-		// },
-		{
+	"pages": [{
 			"path": "pages/home/index",
 			"style": {
 				"navigationBarTitleText": "",
@@ -69,20 +41,6 @@
 				"navigationBarTitleText": "登录页面"
 			}
 		},
-		// 最新的
-		{
-			"path": "pages/record/index",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/upload/index",
-			"style": {
-				"navigationBarTitleText": "上传音视频"
-			}
-		},
 		{
 			"path": "pages/my/index",
 			"style": {
@@ -97,6 +55,25 @@
 			}
 		}
 	],
+	"subPackages": [{
+		"root": "subPackages",
+		"pages": [
+			// 最新的
+			{
+				"path": "record/index",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom"
+				}
+			},
+			{
+				"path": "upload/index",
+				"style": {
+					"navigationBarTitleText": "上传音视频"
+				}
+			}
+		]
+	}],
 	"tabBar": {
 		"color": "#7A7E83",
 		"selectedColor": "#2979ff",

@@ -46,9 +46,9 @@
 							联系客服
 						</view>
 					</button>
-					<view class="item" v-show="getToken()">
+					<view class="item" v-show="getToken()"  @click="loginOut">
 						<uni-icons custom-prefix="iconfont" type="icon-tuichudenglu" size="23"
-							color="#000" @click="loginOut"></uni-icons>
+							color="#000"></uni-icons>
 						<view class="item-text">
 							退出登录
 						</view>
