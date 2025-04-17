@@ -6,8 +6,8 @@
 			<view class="t-login" v-if="!registerFlag">
 				<form class="cl">
 					<view class="t-a">
-						<text class="txt">手机号</text>
-						<input type="number" name="phone" placeholder="请输入您的手机号" maxlength="11" v-model="phone" />
+						<text class="txt">账号</text>
+						<input type="number" name="phone" placeholder="请输入您的账号" maxlength="11" v-model="phone" />
 					</view>
 					<view class="t-a">
 						<text class="txt">密码</text>
@@ -24,8 +24,8 @@
 			<view class="t-login" v-else>
 				<form class="cl">
 					<view class="t-a">
-						<text class="txt">手机号</text>
-						<input type="number" name="username" placeholder="请输入您的手机号" maxlength="11" v-model="username" />
+						<text class="txt">账号</text>
+						<input type="number" name="username" placeholder="请输入您的账号" maxlength="11" v-model="username" />
 					</view>
 					<view class="t-a">
 						<text class="txt">密码</text>
@@ -96,14 +96,14 @@
 	const verify = () => {
 		if (!phone.value) {
 			uni.showToast({
-				title: '请输入您的手机号',
+				title: '请输入您的账号',
 				icon: 'none'
 			});
 			return;
 		}
 		if (!uni.$u.test.mobile(phone.value)) {
 			uni.showToast({
-				title: '请输入正确手机号',
+				title: '请输入正确账号',
 				icon: 'none'
 			});
 			return;
@@ -147,14 +147,14 @@
 	const verifyRegister = () => {
 		if (!username.value) {
 			uni.showToast({
-				title: '请输入您的手机号',
+				title: '请输入您的账号',
 				icon: 'none'
 			});
 			return;
 		}
 		if (!uni.$u.test.mobile(username.value)) {
 			uni.showToast({
-				title: '请输入正确手机号',
+				title: '请输入正确账号',
 				icon: 'none'
 			});
 			return;
