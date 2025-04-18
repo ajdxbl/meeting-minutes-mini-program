@@ -280,27 +280,27 @@
 		recPause()
 		// 可以在这里保存状态或暂停计时器等
 	})
-	
-	onLoad((options)=>{
+
+	onLoad((options) => {
 		fromType.value = options.type
 	})
 
 	const gotoTaskPage = () => {
 		let url = null
-		if(fromType.value=='list'){
+		if (fromType.value == 'list') {
 			url = '/pages/list/index'
-		}else{
+		} else {
 			url = '/pages/home/index'
 		}
 		uni.switchTab({
 			url: url,
-			success: () => {
-				// 确保页面切换完成后再触发事件
-				setTimeout(() => {
-					uni.$emit('refreshList', true);
-					uni.$emit('refreshHomeList', true);
-				}, 300); // 适当延迟确保 onShow 已执行
-			}
+			// success: () => {
+			// 	// 确保页面切换完成后再触发事件
+			// 	setTimeout(() => {
+			// 		uni.$emit('refreshList', true);
+			// 		uni.$emit('refreshHomeList', true);
+			// 	}, 300); // 适当延迟确保 onShow 已执行
+			// }
 		});
 	}
 
@@ -351,6 +351,9 @@
 		setTimeout(() => {
 			popup.value.close()
 		}, 500)
+		uni.setKeepScreenOn({
+			keepScreenOn: true
+		})
 		await startRecordingWithVisualization(vue3This, {
 			sampleRate: 16000,
 			bitRate: 16
@@ -423,8 +426,19 @@
 
 	var recStop = async () => {
 		reclog("正在结束录音...");
+		if (!recordStore.isRecording) {
+			uni.hideLoading()
+			uni.showModal({
+				title: '提示',
+				content: '请重新录音哦'
+			})
+			return
+		}
 		uni.showLoading({
 			title: '加载中'
+		})
+		uni.setKeepScreenOn({
+			keepScreenOn: false
 		})
 		await recordStore.stopRecording()
 		await stopRecording(async (aBuf, duration, mime) => {
@@ -440,6 +454,9 @@
 				Recorder, recordStore.upName);
 			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!'
 			message.value.open()
+			// 方式2：使用本地缓存标记
+			uni.setStorageSync('needRefreshList', true);
+			uni.setStorageSync('needRefreshHome', true);
 		})
 	}
 

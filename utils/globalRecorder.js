@@ -92,6 +92,7 @@ export function drawCanvas(vue3This, callback) {
 		if (typeof callback === 'function') {
 			callback(vue3This.waveView);
 		}
+		console.log('我再看看你：',waveView);
 	});
 }
 
@@ -213,7 +214,9 @@ export function pauseRecording(onProcessCallback) {
  * 继续录音
  */
 export function resumeRecording() {
+	console.log('进来继续');
 	if (recordingStatus && RecordApp.GetCurrentRecOrNull()) {
+		console.log('继续了吗？',RecordApp);
 		RecordApp.Resume();
 	}
 }

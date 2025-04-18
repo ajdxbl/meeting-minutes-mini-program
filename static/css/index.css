@@ -105,6 +105,7 @@
 	/* 两行高度（1.5行高 x 2） */
 	font-weight: 600;
 	font-size: 18px;
+	max-width: 90%;
 }
 
 .main-box_status {

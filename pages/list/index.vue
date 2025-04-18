@@ -15,8 +15,8 @@
 				</view>
 				<view class="gradient-line"></view>
 			</view>
-			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="请输入名称" clearButton="auto" cancelButton="none"
-				@confirm="search" @clear="clearSearch" />
+			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="请输入名称" clearButton="auto"
+				cancelButton="none" @confirm="search" @clear="clearSearch" />
 		</view>
 		<view class="page-content" :style="{ marginTop: `calc(${navBarHeight + tabTowHeight - 28}px)` }">
 			<scroll-view class="content-main" scroll-y="true" @scrolltolower="onScrollToLower"
@@ -204,6 +204,7 @@
 	const changeId = ref(null)
 	const uToastRef = ref(null)
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
+	const isLoadFirst = ref(false)
 
 	const goBack = () => {}
 
@@ -357,7 +358,7 @@
 			});
 			// 更新 aiNewTaskList
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
-			uni.$emit('refreshHomeList',true)
+			uni.$emit('refreshHomeList', true)
 			await dialogInputClose()
 		} else {
 			uni.showToast({
@@ -382,7 +383,7 @@
 			aiTaskList.value = aiTaskList.value.filter(item => item.taskId !== changeId.value);
 			// 更新 aiNewTaskList
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value);
-			uni.$emit('refreshHomeList',true)
+			uni.$emit('refreshHomeList', true)
 			await delClose()
 		} else {
 			uni.showToast({
@@ -398,11 +399,11 @@
 		changeId.value = null
 		alertDelDialog.value.close()
 	}
-	
+
 	const reGetList = () => {
+		aiTaskList.value = []
 		queryParams.pageNum = 1
 		noMore.value = false; // 重置加载状态
-		aiTaskList.value = []
 		getList(false)
 	}
 
@@ -430,8 +431,8 @@
 		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
-		if (getToken()) {
-			await getList(false)
+		if (getToken()&&!isLoadFirst.value) {
+			await reGetList()
 		}
 		if (recordStore.isRecording) {
 			uni.showToast({
@@ -462,7 +463,6 @@
 	const startPolling = () => {
 		if (!intervalId.value && isListPageActive.value) {
 			intervalId.value = setInterval(() => {
-				console.log(3333333333333333);
 				getList(true);
 			}, 5000);
 		}
@@ -478,7 +478,6 @@
 		if (!isListPageActive.value) return;
 
 		if (newList?.some(item => item.taskStatus == "0")) {
-			console.log(55555555555);
 			startPolling();
 		} else {
 			stopPolling();
@@ -492,7 +491,7 @@
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
 		uni.$off('refreshList');
 		uni.$on('refreshList', (e) => {
-			if(e) {
+			if (e) {
 				reGetList()
 				// queryParams.pageNum = 1
 				// noMore.value = false; // 重置加载状态
@@ -500,6 +499,11 @@
 				// getList(false)
 			}
 		});
+		if (uni.getStorageSync('needRefreshList')) {
+			reGetList()
+			isLoadFirst.value = true
+			uni.removeStorageSync('needRefreshList');
+		}
 		if (aiTaskList.value?.some(item => item.taskStatus == "0")) {
 			console.log(4444444444);
 			startPolling();
@@ -515,6 +519,7 @@
 
 	onUnmounted(() => {
 		isListPageActive.value = false;
+		isLoadFirst.value = false
 		if (intervalId.value) {
 			clearInterval(intervalId.value);
 			intervalId.value = null;
@@ -671,6 +676,7 @@
 		/* 两行高度（1.5行高 x 2） */
 		font-weight: 600;
 		font-size: 18px;
+		max-width: 90%;
 	}
 
 	.main-box_status {

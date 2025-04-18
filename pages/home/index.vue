@@ -9,7 +9,8 @@
 			</view>
 		</view>
 		<view class="image-container">
-			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/04/16/a1f79040deaf4baeabfe5202e4df14f1.png" width="100%" mode="scaleToFill"></up-image>
+			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/04/16/a1f79040deaf4baeabfe5202e4df14f1.png"
+				width="100%" mode="scaleToFill"></up-image>
 		</view>
 		<view class="main-content">
 			<view class="tools">
@@ -382,7 +383,7 @@
 				icon: 'none'
 			});
 			await getList()
-			uni.$emit('refreshList',true)
+			uni.$emit('refreshList', true)
 			await dialogInputClose()
 		} else {
 			uni.showToast({
@@ -404,7 +405,7 @@
 				icon: 'none'
 			});
 			await getList()
-			uni.$emit('refreshList',true)
+			uni.$emit('refreshList', true)
 			await delClose()
 		} else {
 			uni.showToast({
@@ -453,7 +454,6 @@
 		if (!isHomePageActive.value) return;
 
 		if (newList?.some(item => item.taskStatus == "0")) {
-			console.log(666666666666);
 			startPolling();
 		} else {
 			stopPolling();
@@ -467,7 +467,7 @@
 		if (!intervalId.value && isHomePageActive.value) {
 			intervalId.value = setInterval(() => {
 				console.log(222222222);
-				getList(true);
+				getList();
 			}, 5000);
 		}
 	}
@@ -523,6 +523,10 @@
 				getList()
 			}
 		});
+		if (uni.getStorageSync('needRefreshHome')) {
+			getList()
+			uni.removeStorageSync('needRefreshHome');
+		}
 		if (lessTaskList.value?.some(item => item.taskStatus == "0")) {
 			console.log(111111111111111);
 			startPolling();

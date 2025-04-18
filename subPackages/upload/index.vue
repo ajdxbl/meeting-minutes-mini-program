@@ -27,7 +27,8 @@
 		<view>
 			<!-- 提示信息弹窗 -->
 			<uni-popup ref="message" type="message">
-				<uni-popup-message type="warn" :message="messageText" :duration="2000"  :style="{ marginTop: 10 + 'px' }"></uni-popup-message>
+				<uni-popup-message type="warn" :message="messageText" :duration="2000"
+					:style="{ marginTop: 10 + 'px' }"></uni-popup-message>
 			</uni-popup>
 		</view>
 	</view>
@@ -50,10 +51,12 @@
 	import {
 		useAuthStore
 	} from '@/store/index.js';
-	import {delOss} from '@/api/my.js'
+	import {
+		delOss
+	} from '@/api/my.js'
 	import env from '@/env'
-	
-	
+
+
 	const userStore = useAuthStore();
 	const userId = ref(userStore.userId);
 	const uToastRef = ref(null)
@@ -115,7 +118,15 @@
 				});
 				// 获取文件路径
 				const filePath = res.tempFilePath;
-				const fileName = res.name
+				let fileName;
+
+				// 方法1：从路径提取
+				fileName = filePath.split('/').pop();
+
+				// 方法2：如果没有扩展名，添加.mp4
+				if (!fileName.includes('.')) {
+					fileName += '.mp4';
+				}
 				isUpIng.value = true
 				upLoadVedioFile(filePath, fileName)
 			},
@@ -154,6 +165,8 @@
 					message: '上传成功',
 					title: '上传成功'
 				});
+				uni.setStorageSync('needRefreshList', true);
+				uni.setStorageSync('needRefreshHome', true);
 				uni.switchTab({
 					url: '/pages/home/index'
 				});
@@ -168,17 +181,16 @@
 			}
 		});
 	}
-	
-	onMounted(async()=>{
-		uni.$emit('stopListWatch'); // 通知列表页面停止监听
-		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
-	})
-	
-	onShow(()=>{
+
+	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 	})
 
+	onShow(() => {
+		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
+	})
 </script>
 
 <style>

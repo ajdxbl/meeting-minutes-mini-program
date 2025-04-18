@@ -222,6 +222,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		max-width: 50vw;
 	}
 
 	.user-avatar {
