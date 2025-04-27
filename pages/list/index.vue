@@ -46,8 +46,17 @@
 													处理中
 												</view>
 											</view>
+											<view v-if="item.taskStatus == 1" class="flex-main"
+												style="flex-shrink: 0;padding-left: 15px;">
+												<view class="load-box">
+													<view class="load-box_line"></view>
+												</view>
+												<view class="load-title">
+													排队中
+												</view>
+											</view>
 											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-												v-if="item.taskStatus == 1">
+												v-if="item.taskStatus == 3">
 												<view class="load-title" style="color: red">
 													失败
 												</view>
@@ -251,8 +260,9 @@
 
 				// **仅更新 taskStatus === 0 的数据**
 				aiTaskList.value = aiTaskList.value.map(item => {
-					if (item.taskStatus == 0) {
+					if (item.taskStatus == 0 || item.taskStatus == 1) {
 						const updatedItem = newData.find(newItem => newItem.taskId == item.taskId);
+						updatedItem ? uni.$emit('refreshHomeList', true) : ''
 						return updatedItem ? updatedItem : item; // 只替换有更新的任务
 					}
 					return item;
@@ -464,7 +474,7 @@
 		if (!intervalId.value && isListPageActive.value) {
 			intervalId.value = setInterval(() => {
 				getList(true);
-			}, 5000);
+			}, 3000);
 		}
 	}
 
@@ -477,7 +487,7 @@
 	watch(aiTaskList, (newList) => {
 		if (!isListPageActive.value) return;
 
-		if (newList?.some(item => item.taskStatus == "0")) {
+		if (newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		} else {
 			stopPolling();
@@ -504,8 +514,7 @@
 			isLoadFirst.value = true
 			uni.removeStorageSync('needRefreshList');
 		}
-		if (aiTaskList.value?.some(item => item.taskStatus == "0")) {
-			console.log(4444444444);
+		if (aiTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		}
 	});
@@ -748,7 +757,7 @@
 		border-style: solid;
 		border-color: #5c98fb transparent transparent #5c98fb;
 		border-width: 2px 2px 0 0;
-		animation: animate 3s linear infinite normal;
+		animation: animate 1s linear infinite normal;
 	}
 
 	@keyframes animate {

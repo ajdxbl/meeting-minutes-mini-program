@@ -177,7 +177,7 @@
 	border-style: solid;
 	border-color: #5c98fb transparent transparent #5c98fb;
 	border-width: 2px 2px 0 0;
-	animation: animate 3s linear infinite normal;
+	animation: animate 1s linear infinite normal;
 }
 
 @keyframes animate {

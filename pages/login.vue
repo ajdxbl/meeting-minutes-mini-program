@@ -101,13 +101,13 @@
 			});
 			return;
 		}
-		if (!uni.$u.test.mobile(phone.value)) {
-			uni.showToast({
-				title: '请输入正确账号',
-				icon: 'none'
-			});
-			return;
-		}
+		// if (!uni.$u.test.mobile(phone.value)) {
+		// 	uni.showToast({
+		// 		title: '请输入正确账号',
+		// 		icon: 'none'
+		// 	});
+		// 	return;
+		// }
 		if (!pwd.value) {
 			uni.showToast({
 				title: '请输入您的密码',
@@ -152,13 +152,13 @@
 			});
 			return;
 		}
-		if (!uni.$u.test.mobile(username.value)) {
-			uni.showToast({
-				title: '请输入正确账号',
-				icon: 'none'
-			});
-			return;
-		}
+		// if (!uni.$u.test.mobile(username.value)) {
+		// 	uni.showToast({
+		// 		title: '请输入正确账号',
+		// 		icon: 'none'
+		// 	});
+		// 	return;
+		// }
 		if (!password.value) {
 			uni.showToast({
 				title: '请输入您的密码',

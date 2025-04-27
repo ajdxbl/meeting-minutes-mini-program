@@ -15,7 +15,7 @@ const instance = ajax.create({
       'Content-Type': 'application/json'
     }
   },
-  timeout: 50000
+  timeout: 7200000
 });
 
 // 请求拦截器

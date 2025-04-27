@@ -90,8 +90,17 @@
 															处理中
 														</view>
 													</view>
+													<view v-if="item.taskStatus == 1" class="flex-main"
+														style="flex-shrink: 0;padding-left: 15px;">
+														<view class="load-box">
+															<view class="load-box_line"></view>
+														</view>
+														<view class="load-title">
+															排队中
+														</view>
+													</view>
 													<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-														v-if="item.taskStatus == 1">
+														v-if="item.taskStatus == 3">
 														<view class="load-title" style="color: red">
 															失败
 														</view>
@@ -453,7 +462,7 @@
 	watch(lessTaskList, (newList) => {
 		if (!isHomePageActive.value) return;
 
-		if (newList?.some(item => item.taskStatus == "0")) {
+		if (newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		} else {
 			stopPolling();
@@ -466,9 +475,9 @@
 	const startPolling = () => {
 		if (!intervalId.value && isHomePageActive.value) {
 			intervalId.value = setInterval(() => {
-				console.log(222222222);
 				getList();
-			}, 5000);
+				uni.$emit('refreshList', true)
+			}, 3000);
 		}
 	}
 
@@ -527,8 +536,7 @@
 			getList()
 			uni.removeStorageSync('needRefreshHome');
 		}
-		if (lessTaskList.value?.some(item => item.taskStatus == "0")) {
-			console.log(111111111111111);
+		if (lessTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		}
 	});
