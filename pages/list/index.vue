@@ -48,9 +48,9 @@
 											</view>
 											<view v-if="item.taskStatus == 1" class="flex-main"
 												style="flex-shrink: 0;padding-left: 15px;">
-												<view class="load-box">
+												<!-- <view class="load-box">
 													<view class="load-box_line"></view>
-												</view>
+												</view> -->
 												<view class="load-title">
 													排队中
 												</view>
