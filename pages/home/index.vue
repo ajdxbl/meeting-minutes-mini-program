@@ -92,9 +92,9 @@
 													</view>
 													<view v-if="item.taskStatus == 1" class="flex-main"
 														style="flex-shrink: 0;padding-left: 15px;">
-														<view class="load-box">
+														<!-- <view class="load-box">
 															<view class="load-box_line"></view>
-														</view>
+														</view> -->
 														<view class="load-title">
 															排队中
 														</view>
@@ -126,7 +126,7 @@
 		<FileTools />
 		<view>
 			<!-- 普通弹窗 -->
-			<uni-popup ref="upPopup" background-color="#fff" type='bottom' borderRadius='20px 20px 0 0 '>
+			<uni-popup ref="upPopupVal" background-color="#fff" type='bottom' borderRadius='20px 20px 0 0 '>
 				<view class="popup-content">
 					<view class="upPopup-title">
 						<view class="">
@@ -217,7 +217,7 @@
 		getWeekday
 	} from '@/utils/format.js'
 
-	const upPopup = ref(null)
+	const upPopupVal = ref(null)
 	const uToastRef = ref(null)
 	const lessTaskList = ref([])
 	const lessNewTaskList = ref([])
@@ -278,7 +278,7 @@
 
 	const handleData = (data) => {
 		if (data.info == 0) {
-			upPopup.value.open()
+			upPopupVal.value.open()
 		} else {
 			// goLogin()
 			if (!getToken()) {
@@ -299,7 +299,7 @@
 	};
 
 	const closeUpPopup = () => {
-		upPopup.value.close()
+		upPopupVal.value.close()
 	}
 
 	const goUpRec = () => {

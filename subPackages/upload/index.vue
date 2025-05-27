@@ -128,6 +128,7 @@
 					fileName += '.mp4';
 				}
 				isUpIng.value = true
+				console.log('来这比那哈');
 				upLoadVedioFile(filePath, fileName)
 			},
 			fail: (err) => {
@@ -142,6 +143,7 @@
 	}
 
 	const upLoadVedioFile = (val, name) => {
+		console.log('来这边了啊：',name,'尼恩？',env.baseURL + '/business/meeting/getSimple');
 		// 执行上传
 		uni.uploadFile({
 			url: env.baseURL + '/business/meeting/getSimple',
@@ -159,6 +161,7 @@
 				'clientid': env.VITE_APP_CLIENT_ID,
 			},
 			success: (res) => {
+				console.log(11111111);
 				uni.hideLoading()
 				uToastRef.value.show({
 					type: 'success',
@@ -173,6 +176,7 @@
 				isUpIng.value = false
 			},
 			fail: (err) => {
+				console.log(2222222222);
 				uni.showToast({
 					title: '上传失败，请重试',
 					icon: 'none'
