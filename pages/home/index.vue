@@ -349,8 +349,9 @@
 	}
 
 	const goMyPage = () => {
-		uni.switchTab({
+		uni.navigateTo({
 			url: '/pages/my/index'
+			// url: '/pages/my/test'
 		})
 	}
 

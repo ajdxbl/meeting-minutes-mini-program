@@ -49,6 +49,14 @@
 			}
 		},
 		{
+			"path": "pages/my/test",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom",
+				"renderer": "webview"
+			}
+		},
+		{
 			"path": "pages/my/opinion",
 			"style": {
 				"navigationBarTitleText": "意见反馈"
