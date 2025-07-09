@@ -1,11 +1,15 @@
 "use strict";
 let URL = "192.168.110.111:8003";
+let VITE_APP_CLIENT_ID = "be6047b278a7a0f3a0e8313cf7a84383";
+let VITE_APP_ENCRYPT = true;
 let baseURL = `http://${URL}`;
 let websocket = `ws://${URL}`;
 const env = {
   URL,
   baseURL,
-  websocket
+  websocket,
+  VITE_APP_CLIENT_ID,
+  VITE_APP_ENCRYPT
 };
 exports.env = env;
 //# sourceMappingURL=../.sourcemap/mp-weixin/env.js.map

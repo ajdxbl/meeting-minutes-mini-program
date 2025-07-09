@@ -9,7 +9,7 @@
 			</view>
 		</view>
 		<view class="image-container">
-			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/04/16/a1f79040deaf4baeabfe5202e4df14f1.png"
+			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png"
 				width="100%" mode="scaleToFill"></up-image>
 		</view>
 		<view class="main-content">

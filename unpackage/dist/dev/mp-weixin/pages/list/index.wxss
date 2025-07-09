@@ -1,11 +1,38 @@
 
 .custom-nav-bar {
-		position: relative;
-		display: flex;
+		position: fixed;
+		/* 让导航栏固定在顶部 */
+		top: 0;
+		left: 0;
+		width: 100%;
+		z-index: 999;
+		background: #f5f7fb;
+		/* 防止透明导致内容穿透 */
+		/* 确保在最上层 */
+		/* display: flex;
 		align-items: center;
-		justify-content: center;
-		background-color: #FFFFFF;
-		/* border-bottom: 1px solid #EEEEEE; */
+		justify-content: center; */
+}
+.up-tabs-container {
+		position: fixed;
+		left: 0;
+		right: 0;
+		background-color: #f5f7fb;
+		z-index: 1;
+		font-size: 20px;
+		padding: 0 20px;
+		width: 100%;
+		z-index: 999;
+		height: unset;
+		box-sizing: border-box;
+}
+.gradient-line {
+		width: 30%;
+		height: 10px;
+		/* 线的高度 */
+		background: linear-gradient(to right, #2979ff, transparent);
+		border-radius: 10px 0 0 10px;
+		margin-top: -3%;
 }
 .user-avatar {
 		position: absolute;
@@ -26,45 +53,209 @@
 		flex: 1;
 }
 .content-main {
-		height: 100%;
 		overflow-y: auto;
-		padding: 20px 10px;
-		display: flex;
+}
+.main-list {
+		/* display: flex;
 		flex-wrap: wrap;
-		gap: 15px;
-		/* justify-content: space-between; */
+		justify-content: space-between;
+		padding: 20px 10px; */
+		height: 100%;
+		padding: 20px;
+		/* display: flex;
+		flex-wrap: wrap;
+		gap: 15px; */
 }
 .main-box {
-		width: calc(50% - 7.5px); /* 固定宽度计算（减去间隙的一半） */
-		min-width: 0; /* 防止内容溢出影响布局 */
+		width: 100%;
+		/* width: calc(50% - 10px); */
+		/* 固定宽度计算（减去间隙的一半） */
+		min-width: 0;
+		/* 防止内容溢出影响布局 */
 		border-radius: 15px;
 		border: 1px solid #ececec;
 		box-sizing: border-box;
-		padding: 20px;
+		padding: 20px 10px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 		/* 添加以下属性确保内容不会撑开盒子 */
 		overflow: hidden;
-		word-break: break-word; /* 长文本自动换行 */
+		word-break: break-word;
+		/* 长文本自动换行 */
+		margin-bottom: 20px;
+		/* 控制下方间距 */
+}
+.warning {
+		background-color: rgba(230, 162, 60, 0.3);
+		pointer-events: none;
+}
+.primary {
+		background-color: rgba(64, 158, 255, 0.3);
+}
+.success {
+		background-color: rgba(103, 194, 58, 0.3);
+}
+.danger {
+		background-color: rgba(250, 53, 52, 0.3);
+		pointer-events: none;
 }
 .main-box_title {
-	    display: -webkit-box; /* 关键属性 */
-		-webkit-box-orient: vertical; /* 文字垂直排列 */
-		-webkit-line-clamp: 2; /* 限制显示两行 */
+		flex: 1;
+		display: -webkit-box;
+		/* 关键属性 */
+		-webkit-box-orient: vertical;
+		/* 文字垂直排列 */
+		-webkit-line-clamp: 1;
+		/* 限制显示两行 */
 		overflow: hidden;
 		text-overflow: ellipsis;
-		line-height: 1.5; /* 建议设置行高，避免文字重叠 */
-		height: 3em; /* 两行高度（1.5行高 x 2） */
+		line-height: 1.5;
+		/* 建议设置行高，避免文字重叠 */
+		/* height: 3em; */
+		/* 两行高度（1.5行高 x 2） */
+		font-weight: 600;
+		font-size: 18px;
+		max-width: 90%;
 }
 .main-box_status {
-		display: flex;
-		flex-direction: row;
-		margin-top: 10px;
+		/* display: flex;
+		flex-direction: row; */
+		/* margin-top: 10px; */
+		position: absolute;
+		right: 0;
 }
-	
+.line2 {
+		word-break: break-all;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: 13px;
+		margin-top: 20rpx;
+		line-height: 1.5;
+		color: #404040;
+}
+.statusBar {
+		width: 120rpx;
+		line-height: 50rpx;
+		text-align: center;
+}
+
 	/* 新增底部加载提示样式 */
 .loading-footer {
 		width: 100%;
+		flex-basis: 100%;
 		text-align: center;
 		padding: 20rpx;
 		color: #999;
 		font-size: 26rpx;
+}
+.flex-main {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+}
+.load-box {
+		width: 13px;
+		height: 13px;
+		position: relative;
+		border: 2px solid #ececec;
+		/* 圆环的粗细和颜色 */
+		border-radius: 50%;
+		/* 关键：设为圆形 */
+		background: transparent;
+		/* 背景透明 */
+}
+.load-title {
+		color: #000;
+		font-size: 13px;
+		margin-left: 10px;
+}
+.load-box_line {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		border-style: solid;
+		border-color: #5c98fb transparent transparent #5c98fb;
+		border-width: 2px 2px 0 0;
+		animation: animate 1s linear infinite normal;
+}
+@keyframes animate {
+to {
+			transform: rotate(1turn);
+}
+}
+.main-box_bottom {
+		margin-top: 8px;
+}
+.dialog-rename {
+		background: #fff;
+		border-radius: 15px;
+		padding: 0 20px;
+}
+.dialog-rename-title {
+		font-size: 16px;
+		font-weight: 500;
+		color: #909399;
+		padding: 20px;
+}
+.dialog-rename-input {
+		width: 50vw;
+		padding: 5px 10px;
+		border: 1px #eee solid;
+		border-radius: 14px;
+		font-size: 13px;
+		color: #555;
+		margin: 0 20px 20px 20px;
+}
+.flex-between-mian {
+		display: flex;
+		flex-direction: row;
+		border-top-color: #f5f5f5;
+		border-top-style: solid;
+		border-top-width: 1px;
+}
+.dialog-rename_btn {
+		display: flex;
+		flex: 1;
+		flex-direction: row;
+		justify-content: center;
+		align-items: center;
+		height: 45px;
+		font-size: 16px;
+		color: #333;
+}
+.dialog-rename_btn__left {
+		border-left-color: #f0f0f0;
+		border-left-style: solid;
+		border-left-width: 1px;
+}
+.loading-footer_home {
+		width: 100%;
+		margin-top: 20px;
+}
+ .uni-swipe_text--center {
+		width: 100%;
+		min-width: 0;
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px 10px;
+		/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
+		overflow: hidden;
+		word-break: break-word;
+		background-color: #fff;
+}
+ .uni-swipe {
+		margin-bottom: 20px;
+}
+ .uni-swipe_button-group>.uni-swipe_button:nth-child(2) {
+		border-radius: 0 15px 15px 0;
+}
+ .uni-searchbar {
+		padding: 10px 0 !important;
+}
+ .uni-searchbar__box {
+		border: 1px solid #ececec;
 }

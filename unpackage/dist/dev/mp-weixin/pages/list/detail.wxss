@@ -1,6 +1,13 @@
 
 .custom-nav-bar {
-		position: relative;
+		/* position: relative; */
+		position: fixed;
+		/* 固定在顶部 */
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 2;
+		/* 设置 z-index 确保在其他元素之上 */
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -13,9 +20,11 @@
 		text-align: center;
 		position: absolute;
 		bottom: 10px;
-		width: 30%;
+		/* width: 30%; */
 		overflow: hidden;
 		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 50vw;
 }
 .user-avatar {
 		position: absolute;
@@ -32,16 +41,42 @@
 		font-size: 20px;
 		font-weight: 700;
 }
+.up-detail-container {
+		position: fixed;
+		/* 固定在顶部，位于导航栏下方 */
+		/* 使用 CSS 变量，根据导航栏高度调整位置 */
+		left: 0;
+		right: 0;
+		background-color: white;
+		/* 设置背景颜色，避免内容滚动到下方时显示异常 */
+		z-index: 1;
+		/* 设置 z-index 确保在其他元素之上 */
+}
+.up-tabs_detail {
+		padding: 10px;
+		/* 添加内边距 */
+}
 .page-content {
 		flex: 1;
+		padding-bottom: 20px;
 }
-.content_detail {
-		padding: 20px 10px;
-}
+
+	/* .content_detail {
+		padding: 0 20px;
+	} */
 .detail_text {
-	  flex: 1; /* 自动填充剩余空间 */
-	  min-height: 100px; /* 设置最小高度 */
+		flex: 1;
+		/* 自动填充剩余空间 */
+		min-height: 100px;
+		/* 设置最小高度 */
 }
  .u-textarea--disabled {
 		background-color: #fff !important;
+}
+ .zero-markdown-view {
+		padding: 10px;
+		position: relative;
+		background-color: #fff;
+		border-radius: 15px;
+		margin: 10px 0;
 }

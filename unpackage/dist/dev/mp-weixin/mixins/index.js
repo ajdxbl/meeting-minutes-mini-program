@@ -1,27 +1,14 @@
 "use strict";
 const common_vendor = require("../common/vendor.js");
-const mixins = {
-  data() {
-    return {};
-  },
-  methods: {
-    gotoPage(url, type = "nav") {
-      if (type === "nav") {
-        common_vendor.index.navigateTo({
-          url
-        });
-      } else {
-        common_vendor.index.switchTab({
-          url
-        });
-      }
-    }
-  },
-  computed: {
-    hasLogin() {
-      return common_vendor.index.getStorageSync("isLogined");
-    }
+const utils_globalRecorder = require("../utils/globalRecorder.js");
+const globalMixin = {
+  setup() {
+    const recordingVisible = common_vendor.ref(false);
+    setInterval(() => {
+      recordingVisible.value = utils_globalRecorder.isRecording();
+    }, 500);
+    return { recordingVisible };
   }
 };
-exports.mixins = mixins;
+exports.globalMixin = globalMixin;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/mixins/index.js.map

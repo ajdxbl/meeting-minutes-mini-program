@@ -1,315 +1,434 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const common_assets = require("../../common/assets.js");
 const store_index = require("../../store/index.js");
 const api_index = require("../../api/index.js");
+const store_useRecordingStore = require("../../store/useRecordingStore.js");
+require("../../utils/globalRecorder.js");
+const utils_list = require("../../utils/list.js");
+const utils_format = require("../../utils/format.js");
+const utils_auth = require("../../utils/auth.js");
 if (!Array) {
-  const _easycom_up_icon2 = common_vendor.resolveComponent("up-icon");
-  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
-  (_easycom_up_icon2 + _easycom_uni_icons2)();
+  const _easycom_uni_search_bar2 = common_vendor.resolveComponent("uni-search-bar");
+  const _easycom_uni_swipe_action_item2 = common_vendor.resolveComponent("uni-swipe-action-item");
+  const _easycom_uni_swipe_action2 = common_vendor.resolveComponent("uni-swipe-action");
+  const _easycom_uni_fab2 = common_vendor.resolveComponent("uni-fab");
+  const _easycom_uni_popup2 = common_vendor.resolveComponent("uni-popup");
+  const _easycom_uni_popup_dialog2 = common_vendor.resolveComponent("uni-popup-dialog");
+  const _easycom_up_toast2 = common_vendor.resolveComponent("up-toast");
+  (_easycom_uni_search_bar2 + _easycom_uni_swipe_action_item2 + _easycom_uni_swipe_action2 + _easycom_uni_fab2 + _easycom_uni_popup2 + _easycom_uni_popup_dialog2 + _easycom_up_toast2)();
 }
-const _easycom_up_icon = () => "../../uni_modules/uview-plus/components/u-icon/u-icon.js";
-const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+const _easycom_uni_search_bar = () => "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar.js";
+const _easycom_uni_swipe_action_item = () => "../../uni_modules/uni-swipe-action/components/uni-swipe-action-item/uni-swipe-action-item.js";
+const _easycom_uni_swipe_action = () => "../../uni_modules/uni-swipe-action/components/uni-swipe-action/uni-swipe-action.js";
+const _easycom_uni_fab = () => "../../uni_modules/uni-fab/components/uni-fab/uni-fab.js";
+const _easycom_uni_popup = () => "../../uni_modules/uni-popup/components/uni-popup/uni-popup.js";
+const _easycom_uni_popup_dialog = () => "../../uni_modules/uni-popup/components/uni-popup-dialog/uni-popup-dialog.js";
+const _easycom_up_toast = () => "../../uni_modules/uview-plus/components/u-toast/u-toast.js";
 if (!Math) {
-  (_easycom_up_icon + _easycom_uni_icons)();
+  (_easycom_uni_search_bar + _easycom_uni_swipe_action_item + _easycom_uni_swipe_action + _easycom_uni_fab + _easycom_uni_popup + _easycom_uni_popup_dialog + _easycom_up_toast)();
 }
 const _sfc_main = {
   __name: "index",
   setup(__props) {
     const navBarHeight = common_vendor.ref(0);
-    store_index.useAuthStore();
-    const aiTaskList = common_vendor.ref([
-      {
-        "taskId": "1904348071735144450",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "在线录音",
-        "taskType": "1",
-        "taskContent": "仅“嗯嗯”两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。 ",
-        "taskStatus": "2",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议内容信息过少"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "仅“嗯嗯”表述，无具体会议相关内容"\n            },\n            "children": []\n        },\n        {\n            "data": {\n                "text": "需提供会议录音转文字内容、会议主题等信息"\n            },\n            "children": []\n        }\n    ]\n}',
-        "taskTempFile": "C:\\Users\\Administrator\\AppData\\Local\\Temp"
-      },
-      {
-        "taskId": "1904341003036864513",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "在线录音20250325-002",
-        "taskType": "1",
-        "taskContent": "仅“信息的这种”表述较为模糊和简短，提供的内容不完整，难以明确具体会议场景和关键信息等。请你补充完整会议相关内容，比如更多的发言、讨论主题等，以便我按照要求提炼关键信息形成会议纪要等。 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议概述"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "开场：指出‘信息的这种’表述模糊简短，内容不完整"\n            },\n            "children": []\n        },\n        {\n            "data": {\n                "text": "讨论内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "明确会议场景及关键信息的重要性"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "提议补充更多发言及讨论主题"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "后续行动"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "要求提供完整会议内容以提炼关键信息形成纪要"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "C:\\Users\\Administrator\\AppData\\Local\\Temp"
-      },
-      {
-        "taskId": "1901571175019098113",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "5acdbf4839348a058b138ebebce51718.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议核心内容纪要\n1. **发言人及产品介绍**\n    - **刘兆虎**：介绍OPPO find n5，其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等配色。首次搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机。拥有行业最大8.12英寸屏幕、自研熄灯护眼功能，首款搭载骁龙八至尊版。配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充，通过IPS6、IPS8和IPS9满级防水认证。具备超光影潜望长焦镜头（支持长焦微距）、无影抓拍、超清实况照片（出人像）等影像功能，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，与远端电脑连接后可简单控制公司电脑，双指下滑分屏操作，能从电脑拖拽分享内容，使用高效。有全新OPPO AI文档格式随心转换、文件一键AI润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能。小布助手接入DC满血版，使OPPO find n5更高效。\n2. **其他产品信息**\n    - **OPPO watch x2**：表圈采用钛合金，有蓝宝石水晶玻璃、旋转表冠等设计元素，配色有蔚蓝大漠、银月末世、严黑等。具备无感高血压风险评估、超长续航、丰富专业运动模式、全面领先智能体验等特点。售价2499元，开售有优惠。2月26号正式开售，最高有1800元换新补贴。\n3. **产品价格及开售信息**\n    - **OPPO find n5**：价格8999元起。\n    - **OPPO watch x2**：2月26号正式开售，最高1800元换新补贴 。 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议核心内容纪要"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及产品介绍"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎 - OPPO find n5"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "轻薄特性：开启折叠轻薄新时代，厚度8.93毫米"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配色：玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "铰链：首次搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "屏幕：行业最大8.12英寸屏幕"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "护眼功能：自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "芯片：首款搭载骁龙八至尊版"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "电池：配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "防水：通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "影像功能：超光影潜望长焦镜头（支持长焦微距）、无影抓拍、超清实况照片（出人像）"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "优势领域：显示、续航、通信、防水、影像表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - OPPO办公助手"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "电脑控制：与远端电脑连接后可简单控制公司电脑，双指下滑分屏操作，能从电脑拖拽分享内容"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "功能：全新OPPO AI文档格式随心转换、文件一键AI润色、随心翻译（免费）、Ai意图搜索（无需关键词）"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手：接入DC满血版，使OPPO find n5更高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "其他产品信息 - OPPO watch x2"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "设计元素：表圈采用钛合金，有蓝宝石水晶玻璃、旋转表冠"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "配色：蔚蓝大漠、银月末世、严黑等"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "特点：无感高血压风险评估、超长续航、丰富专业运动模式、全面领先智能体验"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "售价：2499元，开售有优惠"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "开售时间：2月26号正式开售，最高有1800元换新补贴"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格及开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO watch x2：2月26号正式开售，最高1800元换新补贴"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901570822202634242",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "3c91de58b3c31525f394361966ddae21.mp4",
-        "taskType": "1",
-        "taskContent": "这段发言表述较为混乱模糊，缺乏明确实质内容，难以提炼出清晰的关键信息，仅能梳理如下：\n- **发言概况**：发言人表示总结了三点内容进行阐述。\n- **核心讨论议题**：表述不清晰，难以界定具体议题。\n- **达成决策**：无。\n- **待解决问题**：无。 ",
-        "taskStatus": "0",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议总结"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言概况"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "发言人表示总结了三点内容进行阐述"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "核心讨论议题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "表述不清晰，难以界定具体议题"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "达成决策"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901570053487374337",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "2小时12分钟！小米SU7新车上市发布会全程实录.mp4",
-        "taskType": "1",
-        "taskContent": "###",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议内容总结"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "任务：将会议内容总结成思维导图"\n            },\n            "children": []\n        },\n        {\n            "data": {\n                "text": "要求：层级结构清晰，节点主题和内容明确"\n            },\n            "children": []\n        },\n        {\n            "data": {\n                "text": "目的：助团队理解会议内容，提高会议效率和效果"\n            },\n            "children": []\n        },\n        {\n            "data": {\n                "text": "格式：JSON"\n            },\n            "children": []\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567788194115586",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "rec-144514ms-16kbps-16000hz.wav",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **关键人物发言**\n    - 项目部汇报第三季度完成7个项目，合同总计620万，回款率65%，房建项目甲方拖欠款致回款率低于第二季度；刘组长项目测绘报告因新设备软件未调试好坐标数据有误差。\n    - 技术部提醒新设备操作手册不完善，建议下周组织外业组专项培训。\n    - 王经理称与客户协商免费追加地级图更新服务补救工期延误，会致成本超支5%。\n    - 提出优先处理尾款，否则下月工资发放有压力，目前项目预付款高至40%。\n    - 技术部反馈外业组数据量大致服务器崩溃，需升级硬件或优化算法；有人提议给无人机加装避障模块，李工和王经理会后出方案。\n    - 强调刘组长安全问题，再出事故扣绩效。\n    - 张总提及四季度竞标高铁沿线测绘项目，甲级资质证书11月到期需续期，费用8万，从备用金划款今日办理。\n2. **核心讨论议题**\n    - 第三季度项目完成及回款情况。\n    - 测绘报告数据误差及新设备问题。\n    - 工期延误补救及成本超支问题。\n    - 资金压力与尾款处理。\n    - 服务器数据问题与设备优化。\n    - 资质证书续期问题。\n3. **达成的重要决策**\n    - 下周组织外业组全员参加新设备专项培训。\n    - 李工和王经理会后碰头，周五给出无人机加装避障模块方案。\n    - 从备用金划款8万今日办理甲级资质证书续期。\n4. **遗留的待解决问题**\n    - 房建项目甲方拖欠款问题。\n    - 服务器硬件升级或算法优化问题。 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议内容总结"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "关键人物发言"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "项目部：第三季度完成7个项目，合同总计620万，回款率65%，房建项目甲方拖欠款致回款率低于第二季度；刘组长项目测绘报告因新设备软件未调试好坐标数据有误差"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "技术部：新设备操作手册不完善，建议下周组织外业组专项培训"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "王经理：与客户协商免费追加地级图更新服务补救工期延误，会致成本超支5%"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "优先处理尾款，否则下月工资发放有压力，目前项目预付款高至40%"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "技术部：外业组数据量大致服务器崩溃，需升级硬件或优化算法；有人提议给无人机加装避障模块，李工和王经理会后出方案"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "强调刘组长安全问题，再出事故扣绩效"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "张总：四季度竞标高铁沿线测绘项目，甲级资质证书11月到期需续期，费用8万，从备用金划款今日办理"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "核心讨论议题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "第三季度项目完成及回款情况"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "测绘报告数据误差及新设备问题"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "工期延误补救及成本超支问题"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "资金压力与尾款处理"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "服务器数据问题与设备优化"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "资质证书续期问题"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "达成的重要决策"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "下周组织外业组全员参加新设备专项培训"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "李工和王经理会后碰头，周五给出无人机加装避障模块方案"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "从备用金划款8万今日办理甲级资质证书续期"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "遗留的待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "房建项目甲方拖欠款问题"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "服务器硬件升级或算法优化问题"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp"
-      },
-      {
-        "taskId": "1901567777389588481",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **关键人物发言**\n    - **刘兆虎**：介绍OPPO find n5开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等配色。首次搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼；首款搭载骁龙八至尊版的折叠产品，配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头（支持长焦微距）、无影抓拍、超清实况照片等影像功能，拥有极致的显示、续航、通信、防水及影像表现。\n    - **晨曦**：介绍OPPO办公助手让工作高效，可与远端电脑连接控制，双指下滑分屏，能简单拖拽分享；全新OPPO AI文档有格式随心转换、一键AI润色、随心翻译等免费功能；Ai意图搜索无需关键词，一句话即可；小布助手接入DC满血版。还介绍了Oppo Watch x2，采用钛合金制作表圈，蓝宝石水晶玻璃旋转表冠等，有蔚蓝、大漠银月、岩黑等配色，有无感高血压风险评估，续航长，专业运动模式丰富，智能体验全面领先。\n2. **核心讨论议题**：OPPO find n5和Oppo Watch x2两款产品的特性及优势介绍。\n3. **达成的重要决策**：无\n4. **遗留的待解决问题**：无\n5. **产品售价及开售信息**\n    - OPPO find n5价格8999元起。\n    - Oppo Watch x2售价2499元，2月26号正式开售，最高有1800元换新补贴。 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议内容总结"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "关键人物发言"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎 - OPPO find n5"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "轻薄特性：厚度8.93毫米，配色有玉白、淡黑、木质"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "铰链与认证：自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "屏幕与护眼：行业最大8.12英寸屏幕，自研熄灯护眼"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "芯片与电池：首款搭载骁龙八至尊版，5600毫安时超大容量冰川电池，80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "防水认证：通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "影像功能：超光影潜望长焦镜头（支持长焦微距）、无影抓拍、超清实况照片"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "综合表现：极致的显示、续航、通信、防水及影像表现"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - OPPO办公助手"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "功能：与远端电脑连接控制，双指下滑分屏，简单拖拽分享"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - 全新OPPO AI文档"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "功能：格式随心转换、一键AI润色、随心翻译（免费）"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - Ai意图搜索"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "功能：无需关键词，一句话即可"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - 小布助手"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "功能：接入DC满血版"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦 - Oppo Watch x2"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "材质与外观：钛合金表圈，蓝宝石水晶玻璃旋转表冠，配色有蔚蓝、大漠银月、岩黑"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "健康功能：无感高血压风险评估"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "续航与模式：续航长，专业运动模式丰富"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "智能体验：全面领先"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "核心讨论议题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO find n5和Oppo Watch x2产品特性及优势介绍"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "达成的重要决策"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "遗留的待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品售价及开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO find n5：8999元起"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "Oppo Watch x2：售价2499元，2月26号正式开售，最高1800元换新补贴"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567761249906690",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "rec-144514ms-16kbps-16000hz.wav",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息提炼\n1. **关键人物发言**\n    - **项目部**：汇报第三季度完成7个项目，合同总计620万，回款率65%，房建项目甲方资金链问题致回款低，刘组长项目测绘报告坐标数据有误差因新设备配套软件未调试好。\n    - **技术部**：上月提醒新设备操作手册不完善，建议下周对外业组全员组织专项培训。\n    - **王经理**：因延误工期与客户协商免费追加地级图更新服务，会导致成本超支5%。\n    - **相关人员**：提及外业组数据量大致服务器崩溃，需升级硬件或优化算法；提议给设备加装避障模块。\n    - **张总**：四季度竞标高铁沿线测绘项目，甲级资质证书11月到期需续期，费用约8万，资金从备用金出，今日办理。\n2. **核心讨论议题**\n    - 第三季度项目完成及回款情况。\n    - 测绘报告数据误差问题及设备相关情况。\n    - 工期延误补救及成本超支问题。\n    - 技术方面服务器及设备优化问题。\n    - 资质证书续期问题。\n3. **达成的重要决策**\n    - 下周组织外业组全员参加新设备专项培训。\n    - 李工和王经理会后碰头，周五给出设备加装避障模块方案。\n    - 用备用金支付甲级资质证书续期费用，今日办理。\n4. **遗留的待解决问题**\n    - 房建项目尾款回收问题，需优先处理以防工资发放压力。\n    - 外业组数据量大导致服务器崩溃，需确定升级硬件还是优化算法。 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议内容总结"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "关键人物发言"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "项目部：第三季度完成7个项目，合同总计620万，回款率65%，房建项目甲方资金链问题致回款低，刘组长项目测绘报告坐标数据有误差因新设备配套软件未调试好"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "技术部：上月提醒新设备操作手册不完善，建议下周对外业组全员组织专项培训"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "王经理：因延误工期与客户协商免费追加地级图更新服务，会导致成本超支5%"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "相关人员：外业组数据量大致服务器崩溃，需升级硬件或优化算法；提议给设备加装避障模块"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "张总：四季度竞标高铁沿线测绘项目，甲级资质证书11月到期需续期，费用约8万，资金从备用金出，今日办理"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "核心讨论议题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "第三季度项目完成及回款情况"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "测绘报告数据误差问题及设备相关情况"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "工期延误补救及成本超支问题"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "技术方面服务器及设备优化问题"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "资质证书续期问题"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "达成的重要决策"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "下周组织外业组全员参加新设备专项培训"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "李工和王经理会后碰头，周五给出设备加装避障模块方案"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "用备用金支付甲级资质证书续期费用，今日办理"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "遗留的待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "房建项目尾款回收问题，需优先处理以防工资发放压力"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "外业组数据量大导致服务器崩溃，需确定升级硬件还是优化算法"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp"
-      },
-      {
-        "taskId": "1901567751829499906",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499907",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499908",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499909",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499967",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499968",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499969",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499955",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499954",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      },
-      {
-        "taskId": "1901567751829499963",
-        "userId": 1,
-        "taskNumber": null,
-        "taskName": "353c3bfc5652ca1dbb0d3b86c248aa1e.mp4",
-        "taskType": "1",
-        "taskContent": "### 会议关键信息\n1. **发言人及核心内容**\n    - **刘兆虎**：介绍OPPO find n5，称其开启折叠轻薄新时代，厚度8.93毫米，有玉白、淡黑、木质等颜色。搭载自研钛合金天穹铰链，是全球首个且唯一通过德国莱茵TV无感折痕认证的折叠手机；拥有行业最大8.12英寸屏幕及自研熄灯护眼功能；首款搭载骁龙八至尊版的折叠产品；配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充；通过了IPS6、IPS8和IPS9满级防水认证；具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致。\n    - **晨曦**：介绍OPPO办公助手，可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享，有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能，小布助手接入了DC满血版，体现OPPO find n5的高效。\n2. **产品价格与开售信息**\n    - **OPPO watch x2**：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴。\n    - **OPPO find n5**：价格8999元起。 \n\n### 待解决问题\n无 ",
-        "taskStatus": "1",
-        "taskMindMap": '{\n    "data": {\n        "text": "会议关键信息"\n    },\n    "children": [\n        {\n            "data": {\n                "text": "发言人及核心内容"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "刘兆虎"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO find n5：开启折叠轻薄新时代，厚度8.93毫米，颜色有玉白、淡黑、木质等"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "搭载自研钛合金天穹铰链，全球首个且唯一通过德国莱茵TV无感折痕认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "行业最大8.12英寸屏幕，自研熄灯护眼功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "首款搭载骁龙八至尊版的折叠产品"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "配备5600毫安时超大容量冰川电池，支持80瓦有线和50瓦无线双超级闪充"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "通过IPS6、IPS8和IPS9满级防水认证"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "具备超光影潜望长焦镜头，支持长焦微距、无影抓拍、超清实况照片功能等，在显示、续航、通信、防水、影像方面表现极致"\n                            },\n                            "children": []\n                        }\n                    ]\n                },\n                {\n                    "data": {\n                        "text": "晨曦"\n                    },\n                    "children": [\n                        {\n                            "data": {\n                                "text": "OPPO办公助手：可与远端电脑建立连接控制公司电脑，双指下滑分屏可实现便捷分享"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "有OPPO AR文档格式随心转换、文件一键AR润色、随心翻译（免费）、Ai意图搜索（无需关键词）等功能"\n                            },\n                            "children": []\n                        },\n                        {\n                            "data": {\n                                "text": "小布助手接入DC满血版，体现OPPO find n5的高效"\n                            },\n                            "children": []\n                        }\n                    ]\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "产品价格与开售信息"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "OPPO watch x2：售价24499元，2月26 - 3月15日正式开售，有最高1800元的换新补贴"\n                    },\n                    "children": []\n                },\n                {\n                    "data": {\n                        "text": "OPPO find n5：价格8999元起"\n                    },\n                    "children": []\n                }\n            ]\n        },\n        {\n            "data": {\n                "text": "待解决问题"\n            },\n            "children": [\n                {\n                    "data": {\n                        "text": "无"\n                    },\n                    "children": []\n                }\n            ]\n        }\n    ]\n}',
-        "taskTempFile": "D:\\yc\\zx\\zxch-ai\\videos"
-      }
-    ]);
+    const userStore = store_index.useAuthStore();
+    const aiTaskList = common_vendor.ref([]);
+    const aiNewTaskList = common_vendor.ref([]);
+    common_vendor.ref(userStore.userId);
+    const isListPageActive = common_vendor.ref(false);
+    const recordStore = store_useRecordingStore.useRecordingStore();
+    const scrollViewHeight = common_vendor.ref(0);
+    const tabTowHeight = common_vendor.ref(0);
     const queryParams = common_vendor.reactive({
       pageNum: 1,
-      pageSize: 20
-      // userId: userStore.userInfo.userId
+      pageSize: 10,
+      userId: userStore.userId,
+      orderByColumn: "create_time",
+      isAsc: "desc"
     });
     common_vendor.ref();
     const loading = common_vendor.ref(false);
     const noMore = common_vendor.ref(false);
-    const goBack = () => {
-      common_vendor.index.navigateTo({
-        url: "/pages/index/index"
-      });
-    };
+    const pattern = common_vendor.reactive({
+      icon: "mic-filled"
+    });
+    const searchValue = common_vendor.ref("");
+    const rightOptions = common_vendor.reactive([{
+      text: "重命名",
+      style: {
+        backgroundColor: "#007aff",
+        color: "#fff",
+        height: "100%"
+        // 与 main-box 的高度一致
+      }
+    }, {
+      text: "删除",
+      style: {
+        backgroundColor: "#dd524d",
+        color: "#fff",
+        height: "100%"
+        // 与 main-box 的高度一致
+      }
+    }]);
+    const inputDialog = common_vendor.ref(null);
+    const newRecName = common_vendor.ref("");
+    const suffixName = common_vendor.ref("");
+    const alertDelDialog = common_vendor.ref(null);
+    const changeId = common_vendor.ref(null);
+    const uToastRef = common_vendor.ref(null);
+    const intervalId = common_vendor.ref(null);
+    const isLoadFirst = common_vendor.ref(false);
     const showDetail = (val) => {
-      common_vendor.index.__f__("log", "at pages/list/index.vue:262", "去详情页面");
       common_vendor.index.navigateTo({
-        url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}`
+        url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
       });
     };
-    const getList = async () => {
-      if (loading.value || noMore.value)
-        return;
-      loading.value = true;
-      common_vendor.index.showLoading({ title: "加载中..." });
+    const getList = async (isRefresh) => {
+      var _a;
+      queryParams.userId = userStore.userId;
       try {
-        const res = await api_index.listAiTask(queryParams);
-        if (queryParams.pageNum === 1) {
-          aiTaskList.value = res.rows;
+        if (isRefresh) {
+          const refreshParams = {
+            ...queryParams,
+            pageNum: 1
+          };
+          const res = await api_index.listAiTask(refreshParams);
+          const newData = res.data.rows;
+          aiTaskList.value = aiTaskList.value.map((item) => {
+            if (item.taskStatus == 0 || item.taskStatus == 1) {
+              const updatedItem = newData.find((newItem) => newItem.taskId == item.taskId);
+              updatedItem ? common_vendor.index.$emit("refreshHomeList", true) : "";
+              return updatedItem ? updatedItem : item;
+            }
+            return item;
+          });
         } else {
-          aiTaskList.value = [...aiTaskList.value, ...res.rows];
+          const res = await api_index.listAiTask(queryParams);
+          const newData = res.data.rows;
+          if (queryParams.pageNum === 1) {
+            aiTaskList.value = newData;
+          } else {
+            aiTaskList.value = [...aiTaskList.value, ...newData];
+          }
+          if (((_a = aiTaskList.value) == null ? void 0 : _a.length) >= res.data.total || (newData == null ? void 0 : newData.length) < queryParams.pageSize) {
+            noMore.value = true;
+          }
+          if ((newData == null ? void 0 : newData.length) > 0) {
+            queryParams.pageNum++;
+          }
         }
-        if (aiTaskList.value.length >= res.total || res.rows.length < queryParams.pageSize) {
-          noMore.value = true;
-        }
-        if (res.rows.length > 0) {
-          queryParams.pageNum++;
-        }
+        aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:299", "加载失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:298", "加载失败:", error);
       } finally {
-        loading.value = false;
-        common_vendor.index.hideLoading();
       }
     };
     const onScrollToLower = () => {
       if (!noMore.value)
-        getList();
+        getList(false);
+    };
+    const search = async (e) => {
+      queryParams.taskName = e.value;
+      await reGetList();
+    };
+    const clearSearch = async () => {
+      delete queryParams.taskName;
+      await reGetList();
+    };
+    const bindClick = async (e, item) => {
+      changeId.value = item.taskId;
+      if (e.index == 0) {
+        if (item.taskName.includes(".")) {
+          let parts = item.taskName.split(".");
+          newRecName.value = parts[0];
+          suffixName.value = parts[1];
+        } else {
+          newRecName.value = item.taskName;
+          suffixName.value = "";
+        }
+        await common_vendor.nextTick$1();
+        inputDialog.value.open();
+      } else {
+        alertDelDialog.value.open();
+      }
+    };
+    const dialogInputClose = () => {
+      changeId.value = null;
+      newRecName.value = "请输入名称";
+      suffixName.value = "";
+      inputDialog.value.close();
+    };
+    const dialogInputConfirm = async () => {
+      const {
+        data
+      } = await api_index.updateAiTask({
+        userId: userStore.userId,
+        taskId: changeId.value,
+        taskName: newRecName.value + "." + suffixName.value
+      });
+      if (data.code == 200) {
+        common_vendor.index.showToast({
+          title: "修改成功",
+          icon: "none"
+        });
+        aiTaskList.value = aiTaskList.value.map((item) => {
+          if (item.taskId === changeId.value) {
+            return {
+              ...item,
+              taskName: newRecName.value + "." + suffixName.value
+            };
+          }
+          return item;
+        });
+        aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
+        common_vendor.index.$emit("refreshHomeList", true);
+        await dialogInputClose();
+      } else {
+        common_vendor.index.showToast({
+          title: "修改失败,请重试",
+          icon: "fail",
+          icon: "none"
+        });
+        inputDialog.value.close();
+      }
+    };
+    const delConfirm = async () => {
+      const {
+        data
+      } = await api_index.delAiTask(changeId.value);
+      if (data.code == 200) {
+        common_vendor.index.showToast({
+          title: "删除成功",
+          icon: "none"
+        });
+        aiTaskList.value = aiTaskList.value.filter((item) => item.taskId !== changeId.value);
+        aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
+        common_vendor.index.$emit("refreshHomeList", true);
+        await delClose();
+      } else {
+        common_vendor.index.showToast({
+          title: "删除失败,请重试",
+          icon: "fail",
+          icon: "none"
+        });
+        alertDelDialog.value.close();
+      }
+    };
+    const delClose = () => {
+      changeId.value = null;
+      alertDelDialog.value.close();
+    };
+    const reGetList = () => {
+      aiTaskList.value = [];
+      queryParams.pageNum = 1;
+      noMore.value = false;
+      getList(false);
     };
     common_vendor.onMounted(async () => {
+      isListPageActive.value = true;
+      common_vendor.index.$emit("stopHomeWatch");
       try {
         const res = await common_vendor.index.getSystemInfo();
         const statusBarHeight = res.statusBarHeight;
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
+        scrollViewHeight.value = res.windowHeight - navBarHeight.value - tabTowHeight.value;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:321", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:433", "获取设备信息失败:", error);
       }
+      if (recordStore.isRecording && !recordStore.isPaused)
+        ;
+      else if (recordStore.isPaused)
+        ;
       queryParams.pageNum = 1;
       noMore.value = false;
+      if (utils_auth.getToken() && !isLoadFirst.value) {
+        await reGetList();
+      }
+      if (recordStore.isRecording) {
+        common_vendor.index.showToast({
+          title: "录音继续中，可点击右下角浮层回到录音页",
+          icon: "none"
+        });
+      }
+    });
+    const fabClick = () => {
+      if (!utils_auth.getToken()) {
+        uToastRef.value.show({
+          type: "default",
+          message: "请先登录",
+          title: "请先登录"
+        });
+        common_vendor.index.navigateTo({
+          url: "/pages/login"
+        });
+        return;
+      }
+      common_vendor.index.navigateTo({
+        url: "/subPackages/record/index?type=list"
+      });
+    };
+    const startPolling = () => {
+      if (!intervalId.value && isListPageActive.value) {
+        intervalId.value = setInterval(() => {
+          getList(true);
+        }, 3e3);
+      }
+    };
+    const stopPolling = () => {
+      clearInterval(intervalId.value);
+      intervalId.value = null;
+    };
+    common_vendor.watch(aiTaskList, (newList) => {
+      if (!isListPageActive.value)
+        return;
+      if (newList == null ? void 0 : newList.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) {
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    }, {
+      deep: true
+    });
+    common_vendor.onShow(async () => {
+      var _a;
+      isListPageActive.value = true;
+      common_vendor.index.$emit("stopHomeWatch");
+      common_vendor.index.$off("refreshList");
+      common_vendor.index.$on("refreshList", (e) => {
+        if (e) {
+          reGetList();
+        }
+      });
+      if (common_vendor.index.getStorageSync("needRefreshList")) {
+        reGetList();
+        isLoadFirst.value = true;
+        common_vendor.index.removeStorageSync("needRefreshList");
+      }
+      if ((_a = aiTaskList.value) == null ? void 0 : _a.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) {
+        startPolling();
+      }
+    });
+    common_vendor.onHide(() => {
+      isListPageActive.value = false;
+      clearInterval(intervalId.value);
+      intervalId.value = null;
+    });
+    common_vendor.onUnmounted(() => {
+      isListPageActive.value = false;
+      isLoadFirst.value = false;
+      if (intervalId.value) {
+        clearInterval(intervalId.value);
+        intervalId.value = null;
+      }
+    });
+    common_vendor.index.$on("stopListWatch", () => {
+      isListPageActive.value = false;
+      clearInterval(intervalId.value);
+      intervalId.value = null;
+    });
+    common_vendor.onReady(() => {
+      common_vendor.index.getSystemInfoSync();
+      common_vendor.nextTick$1(() => {
+        common_vendor.index.createSelectorQuery().select(".up-tabs-container").boundingClientRect((rect) => {
+          tabTowHeight.value = rect.height;
+        }).exec();
+      });
     });
     return (_ctx, _cache) => {
       return common_vendor.e({
-        a: common_vendor.p({
-          size: "20",
-          bold: true,
-          name: "arrow-left"
-        }),
-        b: common_vendor.o(goBack),
-        c: navBarHeight.value + "px",
-        d: common_vendor.f(aiTaskList.value, (item, k0, i0) => {
-          return common_vendor.e({
-            a: common_vendor.t(item.taskName),
-            b: "0fc3016c-1-" + i0,
-            c: item.taskStatus == 0
-          }, item.taskStatus == 0 ? {} : item.taskStatus == 1 ? {} : {}, {
-            d: item.taskStatus == 1,
-            e: item.taskId,
-            f: common_vendor.o(($event) => showDetail(item), item.taskId)
-          });
-        }),
+        a: navBarHeight.value + "px",
+        b: common_vendor.o(search),
+        c: common_vendor.o(clearSearch),
+        d: common_vendor.o(($event) => searchValue.value = $event),
         e: common_vendor.p({
-          ["custom-prefix"]: "iconfont",
-          type: "icon-waveform",
-          size: "18"
+          bgColor: "#fff",
+          radius: "15",
+          placeholder: "请输入名称",
+          clearButton: "auto",
+          cancelButton: "none",
+          modelValue: searchValue.value
         }),
-        f: noMore.value
+        f: navBarHeight.value + "px",
+        g: common_vendor.f(aiNewTaskList.value, (value, key, i0) => {
+          return {
+            a: common_vendor.t(common_vendor.unref(utils_format.strFormatMonth)(key)),
+            b: common_vendor.t(common_vendor.unref(utils_format.getWeekday)(key)),
+            c: common_vendor.f(value, (item, k1, i1) => {
+              return common_vendor.e({
+                a: common_vendor.t(item.taskName.slice(0, -4)),
+                b: item.taskStatus == 0
+              }, item.taskStatus == 0 ? {} : {}, {
+                c: item.taskStatus == 1
+              }, item.taskStatus == 1 ? {} : {}, {
+                d: item.taskStatus == 3
+              }, item.taskStatus == 3 ? {} : {}, {
+                e: common_vendor.t(item.taskContent),
+                f: common_vendor.o(($event) => showDetail(item), item.taskId),
+                g: item.taskId,
+                h: common_vendor.s(item.taskStatus == 2 || item.taskStatus == 3 ? "" : "pointer-events: none;"),
+                i: common_vendor.o(($event) => bindClick($event, item), item.taskId),
+                j: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0)
+              });
+            }),
+            d: "45bacf5c-1-" + i0,
+            e: key
+          };
+        }),
+        h: common_vendor.p({
+          ["right-options"]: rightOptions
+        }),
+        i: aiTaskList.value.length != 0
+      }, aiTaskList.value.length != 0 ? common_vendor.e({
+        j: noMore.value
       }, noMore.value ? {} : loading.value ? {} : {}, {
-        g: loading.value,
-        h: common_vendor.o(onScrollToLower),
-        i: common_vendor.gei(_ctx, "")
+        k: loading.value
+      }) : {
+        l: common_assets._imports_0
+      }, {
+        m: common_vendor.o(onScrollToLower),
+        n: scrollViewHeight.value + "px",
+        o: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
+        p: common_vendor.sr("fab", "45bacf5c-3"),
+        q: common_vendor.o(fabClick),
+        r: common_vendor.p({
+          pattern,
+          horizontal: "right"
+        }),
+        s: newRecName.value,
+        t: common_vendor.o(($event) => newRecName.value = $event.detail.value),
+        v: common_vendor.o(dialogInputClose),
+        w: common_vendor.o(dialogInputConfirm),
+        x: common_vendor.sr(inputDialog, "45bacf5c-4", {
+          "k": "inputDialog"
+        }),
+        y: common_vendor.p({
+          type: "dialog"
+        }),
+        z: common_vendor.o(delConfirm),
+        A: common_vendor.o(delClose),
+        B: common_vendor.p({
+          type: "info",
+          cancelText: "否",
+          confirmText: "是",
+          title: "删除",
+          content: "是否删除当前数据?"
+        }),
+        C: common_vendor.sr(alertDelDialog, "45bacf5c-5", {
+          "k": "alertDelDialog"
+        }),
+        D: common_vendor.p({
+          type: "dialog"
+        }),
+        E: common_vendor.sr(uToastRef, "45bacf5c-7", {
+          "k": "uToastRef"
+        }),
+        F: common_vendor.gei(_ctx, "")
       });
     };
   }
 };
+_sfc_main.__runtimeHooks = 1;
 wx.createPage(_sfc_main);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/list/index.js.map

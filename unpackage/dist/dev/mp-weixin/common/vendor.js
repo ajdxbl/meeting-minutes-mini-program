@@ -24,22 +24,22 @@ const isOn = (key) => key.charCodeAt(0) === 111 && key.charCodeAt(1) === 110 && 
 const isModelListener = (key) => key.startsWith("onUpdate:");
 const extend = Object.assign;
 const remove = (arr, el) => {
-  const i2 = arr.indexOf(el);
-  if (i2 > -1) {
-    arr.splice(i2, 1);
+  const i = arr.indexOf(el);
+  if (i > -1) {
+    arr.splice(i, 1);
   }
 };
-const hasOwnProperty$1 = Object.prototype.hasOwnProperty;
-const hasOwn = (val, key) => hasOwnProperty$1.call(val, key);
+const hasOwnProperty$2 = Object.prototype.hasOwnProperty;
+const hasOwn$1 = (val, key) => hasOwnProperty$2.call(val, key);
 const isArray$1 = Array.isArray;
 const isMap = (val) => toTypeString(val) === "[object Map]";
 const isSet = (val) => toTypeString(val) === "[object Set]";
 const isFunction = (val) => typeof val === "function";
 const isString = (val) => typeof val === "string";
 const isSymbol = (val) => typeof val === "symbol";
-const isObject = (val) => val !== null && typeof val === "object";
+const isObject$1 = (val) => val !== null && typeof val === "object";
 const isPromise = (val) => {
-  return (isObject(val) || isFunction(val)) && isFunction(val.then) && isFunction(val.catch);
+  return (isObject$1(val) || isFunction(val)) && isFunction(val.then) && isFunction(val.catch);
 };
 const objectToString = Object.prototype.toString;
 const toTypeString = (value) => objectToString.call(value);
@@ -64,7 +64,7 @@ const cacheStringFunction = (fn) => {
 };
 const camelizeRE = /-(\w)/g;
 const camelize = cacheStringFunction((str) => {
-  return str.replace(camelizeRE, (_2, c2) => c2 ? c2.toUpperCase() : "");
+  return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : "");
 });
 const hyphenateRE = /\B([A-Z])/g;
 const hyphenate = cacheStringFunction(
@@ -79,8 +79,8 @@ const toHandlerKey = cacheStringFunction((str) => {
 });
 const hasChanged = (value, oldValue) => !Object.is(value, oldValue);
 const invokeArrayFns$1 = (fns, arg) => {
-  for (let i2 = 0; i2 < fns.length; i2++) {
-    fns[i2](arg);
+  for (let i = 0; i < fns.length; i++) {
+    fns[i](arg);
   }
 };
 const def = (obj, key, value) => {
@@ -97,8 +97,8 @@ const looseToNumber = (val) => {
 function normalizeStyle(value) {
   if (isArray$1(value)) {
     const res = {};
-    for (let i2 = 0; i2 < value.length; i2++) {
-      const item = value[i2];
+    for (let i = 0; i < value.length; i++) {
+      const item = value[i];
       const normalized = isString(item) ? parseStringStyle(item) : normalizeStyle(item);
       if (normalized) {
         for (const key in normalized) {
@@ -107,7 +107,7 @@ function normalizeStyle(value) {
       }
     }
     return res;
-  } else if (isString(value) || isObject(value)) {
+  } else if (isString(value) || isObject$1(value)) {
     return value;
   }
 }
@@ -129,13 +129,13 @@ function normalizeClass(value) {
   if (isString(value)) {
     res = value;
   } else if (isArray$1(value)) {
-    for (let i2 = 0; i2 < value.length; i2++) {
-      const normalized = normalizeClass(value[i2]);
+    for (let i = 0; i < value.length; i++) {
+      const normalized = normalizeClass(value[i]);
       if (normalized) {
         res += normalized + " ";
       }
     }
-  } else if (isObject(value)) {
+  } else if (isObject$1(value)) {
     for (const name in value) {
       if (value[name]) {
         res += name + " ";
@@ -145,7 +145,7 @@ function normalizeClass(value) {
   return res.trim();
 }
 const toDisplayString = (val) => {
-  return isString(val) ? val : val == null ? "" : isArray$1(val) || isObject(val) && (val.toString === objectToString || !isFunction(val.toString)) ? JSON.stringify(val, replacer, 2) : String(val);
+  return isString(val) ? val : val == null ? "" : isArray$1(val) || isObject$1(val) && (val.toString === objectToString || !isFunction(val.toString)) ? JSON.stringify(val, replacer, 2) : String(val);
 };
 const replacer = (_key, val) => {
   if (val && val.__v_isRef) {
@@ -153,8 +153,8 @@ const replacer = (_key, val) => {
   } else if (isMap(val)) {
     return {
       [`Map(${val.size})`]: [...val.entries()].reduce(
-        (entries, [key, val2], i2) => {
-          entries[stringifySymbol(key, i2) + " =>"] = val2;
+        (entries, [key, val2], i) => {
+          entries[stringifySymbol(key, i) + " =>"] = val2;
           return entries;
         },
         {}
@@ -162,24 +162,109 @@ const replacer = (_key, val) => {
     };
   } else if (isSet(val)) {
     return {
-      [`Set(${val.size})`]: [...val.values()].map((v2) => stringifySymbol(v2))
+      [`Set(${val.size})`]: [...val.values()].map((v) => stringifySymbol(v))
     };
   } else if (isSymbol(val)) {
     return stringifySymbol(val);
-  } else if (isObject(val) && !isArray$1(val) && !isPlainObject$2(val)) {
+  } else if (isObject$1(val) && !isArray$1(val) && !isPlainObject$2(val)) {
     return String(val);
   }
   return val;
 };
-const stringifySymbol = (v2, i2 = "") => {
-  var _a;
-  return isSymbol(v2) ? `Symbol(${(_a = v2.description) != null ? _a : i2})` : v2;
+const stringifySymbol = (v, i = "") => {
+  var _a2;
+  return isSymbol(v) ? `Symbol(${(_a2 = v.description) != null ? _a2 : i})` : v;
 };
+const isObject = (val) => val !== null && typeof val === "object";
+const defaultDelimiters = ["{", "}"];
+class BaseFormatter {
+  constructor() {
+    this._caches = /* @__PURE__ */ Object.create(null);
+  }
+  interpolate(message, values, delimiters = defaultDelimiters) {
+    if (!values) {
+      return [message];
+    }
+    let tokens = this._caches[message];
+    if (!tokens) {
+      tokens = parse(message, delimiters);
+      this._caches[message] = tokens;
+    }
+    return compile$1(tokens, values);
+  }
+}
+const RE_TOKEN_LIST_VALUE = /^(?:\d)+/;
+const RE_TOKEN_NAMED_VALUE = /^(?:\w)+/;
+function parse(format, [startDelimiter, endDelimiter]) {
+  const tokens = [];
+  let position = 0;
+  let text = "";
+  while (position < format.length) {
+    let char = format[position++];
+    if (char === startDelimiter) {
+      if (text) {
+        tokens.push({ type: "text", value: text });
+      }
+      text = "";
+      let sub = "";
+      char = format[position++];
+      while (char !== void 0 && char !== endDelimiter) {
+        sub += char;
+        char = format[position++];
+      }
+      const isClosed = char === endDelimiter;
+      const type = RE_TOKEN_LIST_VALUE.test(sub) ? "list" : isClosed && RE_TOKEN_NAMED_VALUE.test(sub) ? "named" : "unknown";
+      tokens.push({ value: sub, type });
+    } else {
+      text += char;
+    }
+  }
+  text && tokens.push({ type: "text", value: text });
+  return tokens;
+}
+function compile$1(tokens, values) {
+  const compiled = [];
+  let index2 = 0;
+  const mode = Array.isArray(values) ? "list" : isObject(values) ? "named" : "unknown";
+  if (mode === "unknown") {
+    return compiled;
+  }
+  while (index2 < tokens.length) {
+    const token = tokens[index2];
+    switch (token.type) {
+      case "text":
+        compiled.push(token.value);
+        break;
+      case "list":
+        compiled.push(values[parseInt(token.value, 10)]);
+        break;
+      case "named":
+        if (mode === "named") {
+          compiled.push(values[token.value]);
+        } else {
+          {
+            console.warn(`Type of token '${token.type}' and format of value '${mode}' don't match!`);
+          }
+        }
+        break;
+      case "unknown":
+        {
+          console.warn(`Detect 'unknown' type of token!`);
+        }
+        break;
+    }
+    index2++;
+  }
+  return compiled;
+}
 const LOCALE_ZH_HANS = "zh-Hans";
 const LOCALE_ZH_HANT = "zh-Hant";
 const LOCALE_EN = "en";
 const LOCALE_FR = "fr";
 const LOCALE_ES = "es";
+const hasOwnProperty$1 = Object.prototype.hasOwnProperty;
+const hasOwn = (val, key) => hasOwnProperty$1.call(val, key);
+const defaultFormatter = new BaseFormatter();
 function include(str, parts) {
   return !!parts.find((part) => str.indexOf(part) !== -1);
 }
@@ -218,6 +303,163 @@ function normalizeLocale(locale, messages) {
   if (lang) {
     return lang;
   }
+}
+class I18n {
+  constructor({ locale, fallbackLocale, messages, watcher, formater: formater2 }) {
+    this.locale = LOCALE_EN;
+    this.fallbackLocale = LOCALE_EN;
+    this.message = {};
+    this.messages = {};
+    this.watchers = [];
+    if (fallbackLocale) {
+      this.fallbackLocale = fallbackLocale;
+    }
+    this.formater = formater2 || defaultFormatter;
+    this.messages = messages || {};
+    this.setLocale(locale || LOCALE_EN);
+    if (watcher) {
+      this.watchLocale(watcher);
+    }
+  }
+  setLocale(locale) {
+    const oldLocale = this.locale;
+    this.locale = normalizeLocale(locale, this.messages) || this.fallbackLocale;
+    if (!this.messages[this.locale]) {
+      this.messages[this.locale] = {};
+    }
+    this.message = this.messages[this.locale];
+    if (oldLocale !== this.locale) {
+      this.watchers.forEach((watcher) => {
+        watcher(this.locale, oldLocale);
+      });
+    }
+  }
+  getLocale() {
+    return this.locale;
+  }
+  watchLocale(fn) {
+    const index2 = this.watchers.push(fn) - 1;
+    return () => {
+      this.watchers.splice(index2, 1);
+    };
+  }
+  add(locale, message, override = true) {
+    const curMessages = this.messages[locale];
+    if (curMessages) {
+      if (override) {
+        Object.assign(curMessages, message);
+      } else {
+        Object.keys(message).forEach((key) => {
+          if (!hasOwn(curMessages, key)) {
+            curMessages[key] = message[key];
+          }
+        });
+      }
+    } else {
+      this.messages[locale] = message;
+    }
+  }
+  f(message, values, delimiters) {
+    return this.formater.interpolate(message, values, delimiters).join("");
+  }
+  t(key, locale, values) {
+    let message = this.message;
+    if (typeof locale === "string") {
+      locale = normalizeLocale(locale, this.messages);
+      locale && (message = this.messages[locale]);
+    } else {
+      values = locale;
+    }
+    if (!hasOwn(message, key)) {
+      console.warn(`Cannot translate the value of keypath ${key}. Use the value of keypath as default.`);
+      return key;
+    }
+    return this.formater.interpolate(message[key], values).join("");
+  }
+}
+function watchAppLocale(appVm, i18n) {
+  if (appVm.$watchLocale) {
+    appVm.$watchLocale((newLocale) => {
+      i18n.setLocale(newLocale);
+    });
+  } else {
+    appVm.$watch(() => appVm.$locale, (newLocale) => {
+      i18n.setLocale(newLocale);
+    });
+  }
+}
+function getDefaultLocale() {
+  if (typeof index !== "undefined" && index.getLocale) {
+    return index.getLocale();
+  }
+  if (typeof global !== "undefined" && global.getLocale) {
+    return global.getLocale();
+  }
+  return LOCALE_EN;
+}
+function initVueI18n(locale, messages = {}, fallbackLocale, watcher) {
+  if (typeof locale !== "string") {
+    const options = [
+      messages,
+      locale
+    ];
+    locale = options[0];
+    messages = options[1];
+  }
+  if (typeof locale !== "string") {
+    locale = getDefaultLocale();
+  }
+  if (typeof fallbackLocale !== "string") {
+    fallbackLocale = typeof __uniConfig !== "undefined" && __uniConfig.fallbackLocale || LOCALE_EN;
+  }
+  const i18n = new I18n({
+    locale,
+    fallbackLocale,
+    messages,
+    watcher
+  });
+  let t = (key, values) => {
+    if (typeof getApp !== "function") {
+      t = function(key2, values2) {
+        return i18n.t(key2, values2);
+      };
+    } else {
+      let isWatchedAppLocale = false;
+      t = function(key2, values2) {
+        const appVm = getApp().$vm;
+        if (appVm) {
+          appVm.$locale;
+          if (!isWatchedAppLocale) {
+            isWatchedAppLocale = true;
+            watchAppLocale(appVm, i18n);
+          }
+        }
+        return i18n.t(key2, values2);
+      };
+    }
+    return t(key, values);
+  };
+  return {
+    i18n,
+    f(message, values, delimiters) {
+      return i18n.f(message, values, delimiters);
+    },
+    t(key, values) {
+      return t(key, values);
+    },
+    add(locale2, message, override = true) {
+      return i18n.add(locale2, message, override);
+    },
+    watch(fn) {
+      return i18n.watchLocale(fn);
+    },
+    getLocale() {
+      return i18n.getLocale();
+    },
+    setLocale(newLocale) {
+      return i18n.setLocale(newLocale);
+    }
+  };
 }
 const SLOT_DEFAULT_NAME = "d";
 const ON_SHOW = "onShow";
@@ -260,8 +502,8 @@ function addLeadingSlash(str) {
 }
 const invokeArrayFns = (fns, arg) => {
   let ret;
-  for (let i2 = 0; i2 < fns.length; i2++) {
-    ret = fns[i2](arg);
+  for (let i = 0; i < fns.length; i++) {
+    ret = fns[i](arg);
   }
   return ret;
 };
@@ -430,10 +672,10 @@ E.prototype = {
   emit: function(name) {
     var data = [].slice.call(arguments, 1);
     var evtArr = ((this.e || (this.e = {}))[name] || []).slice();
-    var i2 = 0;
+    var i = 0;
     var len = evtArr.length;
-    for (i2; i2 < len; i2++) {
-      evtArr[i2].fn.apply(evtArr[i2].ctx, data);
+    for (i; i < len; i++) {
+      evtArr[i].fn.apply(evtArr[i].ctx, data);
     }
     return this;
   },
@@ -442,9 +684,9 @@ E.prototype = {
     var evts = e2[name];
     var liveEvents = [];
     if (evts && event) {
-      for (var i2 = evts.length - 1; i2 >= 0; i2--) {
-        if (evts[i2].fn === event || evts[i2].fn._ === event || evts[i2]._id === event) {
-          evts.splice(i2, 1);
+      for (var i = evts.length - 1; i >= 0; i--) {
+        if (evts[i].fn === event || evts[i].fn._ === event || evts[i]._id === event) {
+          evts.splice(i, 1);
           break;
         }
       }
@@ -509,16 +751,16 @@ class EffectScope {
   }
   stop(fromParent) {
     if (this._active) {
-      let i2, l2;
-      for (i2 = 0, l2 = this.effects.length; i2 < l2; i2++) {
-        this.effects[i2].stop();
+      let i, l;
+      for (i = 0, l = this.effects.length; i < l; i++) {
+        this.effects[i].stop();
       }
-      for (i2 = 0, l2 = this.cleanups.length; i2 < l2; i2++) {
-        this.cleanups[i2]();
+      for (i = 0, l = this.cleanups.length; i < l; i++) {
+        this.cleanups[i]();
       }
       if (this.scopes) {
-        for (i2 = 0, l2 = this.scopes.length; i2 < l2; i2++) {
-          this.scopes[i2].stop(true);
+        for (i = 0, l = this.scopes.length; i < l; i++) {
+          this.scopes[i].stop(true);
         }
       }
       if (!this.detached && this.parent && !fromParent) {
@@ -572,8 +814,8 @@ class ReactiveEffect {
     if (this._dirtyLevel === 2 || this._dirtyLevel === 3) {
       this._dirtyLevel = 1;
       pauseTracking();
-      for (let i2 = 0; i2 < this._depsLength; i2++) {
-        const dep = this.deps[i2];
+      for (let i = 0; i < this._depsLength; i++) {
+        const dep = this.deps[i];
         if (dep.computed) {
           triggerComputed(dep.computed);
           if (this._dirtyLevel >= 4) {
@@ -588,8 +830,8 @@ class ReactiveEffect {
     }
     return this._dirtyLevel >= 4;
   }
-  set dirty(v2) {
-    this._dirtyLevel = v2 ? 4 : 0;
+  set dirty(v) {
+    this._dirtyLevel = v ? 4 : 0;
   }
   run() {
     this._dirtyLevel = 0;
@@ -612,11 +854,11 @@ class ReactiveEffect {
     }
   }
   stop() {
-    var _a;
+    var _a2;
     if (this.active) {
       preCleanupEffect(this);
       postCleanupEffect(this);
-      (_a = this.onStop) == null ? void 0 : _a.call(this);
+      (_a2 = this.onStop) == null ? void 0 : _a2.call(this);
       this.active = false;
     }
   }
@@ -630,8 +872,8 @@ function preCleanupEffect(effect2) {
 }
 function postCleanupEffect(effect2) {
   if (effect2.deps.length > effect2._depsLength) {
-    for (let i2 = effect2._depsLength; i2 < effect2.deps.length; i2++) {
-      cleanupDepEffect(effect2.deps[i2], effect2);
+    for (let i = effect2._depsLength; i < effect2.deps.length; i++) {
+      cleanupDepEffect(effect2.deps[i], effect2);
     }
     effect2.deps.length = effect2._depsLength;
   }
@@ -666,7 +908,7 @@ function resetScheduling() {
   }
 }
 function trackEffect(effect2, dep, debuggerEventExtraInfo) {
-  var _a;
+  var _a2;
   if (dep.get(effect2) !== effect2._trackId) {
     dep.set(effect2, effect2._trackId);
     const oldDep = effect2.deps[effect2._depsLength];
@@ -679,13 +921,13 @@ function trackEffect(effect2, dep, debuggerEventExtraInfo) {
       effect2._depsLength++;
     }
     {
-      (_a = effect2.onTrack) == null ? void 0 : _a.call(effect2, extend({ effect: effect2 }, debuggerEventExtraInfo));
+      (_a2 = effect2.onTrack) == null ? void 0 : _a2.call(effect2, extend({ effect: effect2 }, debuggerEventExtraInfo));
     }
   }
 }
 const queueEffectSchedulers = [];
 function triggerEffects(dep, dirtyLevel, debuggerEventExtraInfo) {
-  var _a;
+  var _a2;
   pauseScheduling();
   for (const effect2 of dep.keys()) {
     let tracking;
@@ -695,7 +937,7 @@ function triggerEffects(dep, dirtyLevel, debuggerEventExtraInfo) {
     }
     if (effect2._shouldSchedule && (tracking != null ? tracking : tracking = dep.get(effect2) === effect2._trackId)) {
       {
-        (_a = effect2.onTrigger) == null ? void 0 : _a.call(effect2, extend({ effect: effect2 }, debuggerEventExtraInfo));
+        (_a2 = effect2.onTrigger) == null ? void 0 : _a2.call(effect2, extend({ effect: effect2 }, debuggerEventExtraInfo));
       }
       effect2.trigger();
       if ((!effect2._runnings || effect2.allowRecurse) && effect2._dirtyLevel !== 2) {
@@ -803,8 +1045,8 @@ function trigger(target, type, key, newValue, oldValue, oldTarget) {
   resetScheduling();
 }
 function getDepFromReactive(object, key) {
-  var _a;
-  return (_a = targetMap.get(object)) == null ? void 0 : _a.get(key);
+  var _a2;
+  return (_a2 = targetMap.get(object)) == null ? void 0 : _a2.get(key);
 }
 const isNonTrackableKeys = /* @__PURE__ */ makeMap(`__proto__,__v_isRef,__isVue`);
 const builtInSymbols = new Set(
@@ -816,8 +1058,8 @@ function createArrayInstrumentations() {
   ["includes", "indexOf", "lastIndexOf"].forEach((key) => {
     instrumentations[key] = function(...args) {
       const arr = toRaw(this);
-      for (let i2 = 0, l2 = this.length; i2 < l2; i2++) {
-        track(arr, "get", i2 + "");
+      for (let i = 0, l = this.length; i < l; i++) {
+        track(arr, "get", i + "");
       }
       const res = arr[key](...args);
       if (res === -1 || res === false) {
@@ -867,7 +1109,7 @@ class BaseReactiveHandler {
     }
     const targetIsArray = isArray$1(target);
     if (!isReadonly2) {
-      if (targetIsArray && hasOwn(arrayInstrumentations, key)) {
+      if (targetIsArray && hasOwn$1(arrayInstrumentations, key)) {
         return Reflect.get(arrayInstrumentations, key, receiver);
       }
       if (key === "hasOwnProperty") {
@@ -887,7 +1129,7 @@ class BaseReactiveHandler {
     if (isRef(res)) {
       return targetIsArray && isIntegerKey(key) ? res : res.value;
     }
-    if (isObject(res)) {
+    if (isObject$1(res)) {
       return isReadonly2 ? readonly(res) : reactive(res);
     }
     return res;
@@ -914,7 +1156,7 @@ class MutableReactiveHandler extends BaseReactiveHandler {
         }
       }
     }
-    const hadKey = isArray$1(target) && isIntegerKey(key) ? Number(key) < target.length : hasOwn(target, key);
+    const hadKey = isArray$1(target) && isIntegerKey(key) ? Number(key) < target.length : hasOwn$1(target, key);
     const result = Reflect.set(target, key, value, receiver);
     if (target === toRaw(receiver)) {
       if (!hadKey) {
@@ -926,7 +1168,7 @@ class MutableReactiveHandler extends BaseReactiveHandler {
     return result;
   }
   deleteProperty(target, key) {
-    const hadKey = hasOwn(target, key);
+    const hadKey = hasOwn$1(target, key);
     const oldValue = target[key];
     const result = Reflect.deleteProperty(target, key);
     if (result && hadKey) {
@@ -980,7 +1222,7 @@ const shallowReactiveHandlers = /* @__PURE__ */ new MutableReactiveHandler(
 );
 const shallowReadonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler(true);
 const toShallow = (value) => value;
-const getProto = (v2) => Reflect.getPrototypeOf(v2);
+const getProto = (v) => Reflect.getPrototypeOf(v);
 function get(target, key, isReadonly2 = false, isShallow2 = false) {
   target = target["__v_raw"];
   const rawTarget = toRaw(target);
@@ -1231,7 +1473,7 @@ function createInstrumentationGetter(isReadonly2, shallow) {
       return target;
     }
     return Reflect.get(
-      hasOwn(instrumentations, key) && key in target ? instrumentations : target,
+      hasOwn$1(instrumentations, key) && key in target ? instrumentations : target,
       key,
       receiver
     );
@@ -1319,7 +1561,7 @@ function shallowReadonly(target) {
   );
 }
 function createReactiveObject(target, isReadonly2, baseHandlers, collectionHandlers, proxyMap) {
-  if (!isObject(target)) {
+  if (!isObject$1(target)) {
     {
       warn$2(`value cannot be made reactive: ${String(target)}`);
     }
@@ -1368,8 +1610,8 @@ function markRaw(value) {
   }
   return value;
 }
-const toReactive = (value) => isObject(value) ? reactive(value) : value;
-const toReadonly = (value) => isObject(value) ? readonly(value) : value;
+const toReactive = (value) => isObject$1(value) ? reactive(value) : value;
+const toReadonly = (value) => isObject$1(value) ? readonly(value) : value;
 const COMPUTED_SIDE_EFFECT_WARN = `Computed is still dirty after getter evaluation, likely because a computed is mutating its own dependency in its getter. State mutations in computed getters should be avoided.  Check the docs for more details: https://vuejs.org/guide/essentials/computed.html#getters-should-be-side-effect-free`;
 class ComputedRefImpl {
   constructor(getter, _setter, isReadonly2, isSSR) {
@@ -1412,8 +1654,8 @@ getter: `, this.getter);
   get _dirty() {
     return this.effect.dirty;
   }
-  set _dirty(v2) {
-    this.effect.dirty = v2;
+  set _dirty(v) {
+    this.effect.dirty = v;
   }
   // #endregion
 }
@@ -1438,12 +1680,12 @@ function computed$1(getterOrOptions, debugOptions, isSSR = false) {
   return cRef;
 }
 function trackRefValue(ref2) {
-  var _a;
+  var _a2;
   if (shouldTrack && activeEffect) {
     ref2 = toRaw(ref2);
     trackEffect(
       activeEffect,
-      (_a = ref2.dep) != null ? _a : ref2.dep = createDep(
+      (_a2 = ref2.dep) != null ? _a2 : ref2.dep = createDep(
         () => ref2.dep = void 0,
         ref2 instanceof ComputedRefImpl ? ref2 : void 0
       ),
@@ -1566,7 +1808,7 @@ function toRef(source, key, defaultValue) {
     return source;
   } else if (isFunction(source)) {
     return new GetterRefImpl(source);
-  } else if (isObject(source) && arguments.length > 1) {
+  } else if (isObject$1(source) && arguments.length > 1) {
     return propertyToRef(source, key, defaultValue);
   } else {
     return ref(source);
@@ -1594,9 +1836,9 @@ function warn$1(msg, ...args) {
       instance,
       11,
       [
-        msg + args.map((a2) => {
-          var _a, _b;
-          return (_b = (_a = a2.toString) == null ? void 0 : _a.call(a2)) != null ? _b : JSON.stringify(a2);
+        msg + args.map((a) => {
+          var _a2, _b;
+          return (_b = (_a2 = a.toString) == null ? void 0 : _a2.call(a)) != null ? _b : JSON.stringify(a);
         }).join(""),
         instance && instance.proxy,
         trace.map(
@@ -1639,8 +1881,8 @@ function getComponentTrace() {
 }
 function formatTrace(trace) {
   const logs = [];
-  trace.forEach((entry, i2) => {
-    logs.push(...i2 === 0 ? [] : [`
+  trace.forEach((entry, i) => {
+    logs.push(...i === 0 ? [] : [`
 `], ...formatTraceEntry(entry));
   });
   return logs;
@@ -1732,8 +1974,8 @@ function callWithAsyncErrorHandling(fn, instance, type, args) {
     return res;
   }
   const values = [];
-  for (let i2 = 0; i2 < fn.length; i2++) {
-    values.push(callWithAsyncErrorHandling(fn[i2], instance, type, args));
+  for (let i = 0; i < fn.length; i++) {
+    values.push(callWithAsyncErrorHandling(fn[i], instance, type, args));
   }
   return values;
 }
@@ -1746,8 +1988,8 @@ function handleError(err, instance, type, throwInDev = true) {
     while (cur) {
       const errorCapturedHooks = cur.ec;
       if (errorCapturedHooks) {
-        for (let i2 = 0; i2 < errorCapturedHooks.length; i2++) {
-          if (errorCapturedHooks[i2](err, exposedInstance, errorInfo) === false) {
+        for (let i = 0; i < errorCapturedHooks.length; i++) {
+          if (errorCapturedHooks[i](err, exposedInstance, errorInfo) === false) {
             return;
           }
         }
@@ -1836,9 +2078,9 @@ function hasQueueJob(job) {
   return queue$1.indexOf(job) > -1;
 }
 function invalidateJob(job) {
-  const i2 = queue$1.indexOf(job);
-  if (i2 > flushIndex) {
-    queue$1.splice(i2, 1);
+  const i = queue$1.indexOf(job);
+  if (i > flushIndex) {
+    queue$1.splice(i, 1);
   }
 }
 function queuePostFlushCb(cb) {
@@ -1854,18 +2096,18 @@ function queuePostFlushCb(cb) {
   }
   queueFlush();
 }
-function flushPreFlushCbs(instance, seen, i2 = isFlushing ? flushIndex + 1 : 0) {
+function flushPreFlushCbs(instance, seen, i = isFlushing ? flushIndex + 1 : 0) {
   {
     seen = seen || /* @__PURE__ */ new Map();
   }
-  for (; i2 < queue$1.length; i2++) {
-    const cb = queue$1[i2];
+  for (; i < queue$1.length; i++) {
+    const cb = queue$1[i];
     if (cb && cb.pre) {
       if (checkRecursiveUpdates(seen, cb)) {
         continue;
       }
-      queue$1.splice(i2, 1);
-      i2--;
+      queue$1.splice(i, 1);
+      i--;
       cb();
     }
   }
@@ -1873,7 +2115,7 @@ function flushPreFlushCbs(instance, seen, i2 = isFlushing ? flushIndex + 1 : 0) 
 function flushPostFlushCbs(seen) {
   if (pendingPostFlushCbs.length) {
     const deduped = [...new Set(pendingPostFlushCbs)].sort(
-      (a2, b2) => getId(a2) - getId(b2)
+      (a, b) => getId(a) - getId(b)
     );
     pendingPostFlushCbs.length = 0;
     if (activePostFlushCbs) {
@@ -1895,12 +2137,12 @@ function flushPostFlushCbs(seen) {
   }
 }
 const getId = (job) => job.id == null ? Infinity : job.id;
-const comparator = (a2, b2) => {
-  const diff2 = getId(a2) - getId(b2);
+const comparator = (a, b) => {
+  const diff2 = getId(a) - getId(b);
   if (diff2 === 0) {
-    if (a2.pre && !b2.pre)
+    if (a.pre && !b.pre)
       return -1;
-    if (b2.pre && !a2.pre)
+    if (b.pre && !a.pre)
       return 1;
   }
   return diff2;
@@ -1964,7 +2206,7 @@ function emit$1(event, ...args) {
   }
 }
 function setDevtoolsHook(hook, target) {
-  var _a, _b;
+  var _a2, _b;
   devtools = hook;
   if (devtools) {
     devtools.enabled = true;
@@ -1976,7 +2218,7 @@ function setDevtoolsHook(hook, target) {
     // (#4815)
     typeof window !== "undefined" && // some envs mock window but not fully
     window.HTMLElement && // also exclude jsdom
-    !((_b = (_a = window.navigator) == null ? void 0 : _a.userAgent) == null ? void 0 : _b.includes("jsdom"))
+    !((_b = (_a2 = window.navigator) == null ? void 0 : _a2.userAgent) == null ? void 0 : _b.includes("jsdom"))
   ) {
     const replay = target.__VUE_DEVTOOLS_HOOK_REPLAY__ = target.__VUE_DEVTOOLS_HOOK_REPLAY__ || [];
     replay.push((newHook) => {
@@ -2093,7 +2335,7 @@ function emit(instance, event, ...rawArgs) {
     const modifiersKey = `${modelArg === "modelValue" ? "model" : modelArg}Modifiers`;
     const { number, trim } = props[modifiersKey] || EMPTY_OBJ;
     if (trim) {
-      args = rawArgs.map((a2) => isString(a2) ? a2.trim() : a2);
+      args = rawArgs.map((a) => isString(a) ? a.trim() : a);
     }
     if (number) {
       args = rawArgs.map(looseToNumber);
@@ -2173,7 +2415,7 @@ function normalizeEmitsOptions(comp, appContext, asMixin = false) {
     }
   }
   if (!raw && !hasExtends) {
-    if (isObject(comp)) {
+    if (isObject$1(comp)) {
       cache.set(comp, null);
     }
     return null;
@@ -2183,7 +2425,7 @@ function normalizeEmitsOptions(comp, appContext, asMixin = false) {
   } else {
     extend(normalized, raw);
   }
-  if (isObject(comp)) {
+  if (isObject$1(comp)) {
     cache.set(comp, normalized);
   }
   return normalized;
@@ -2193,7 +2435,7 @@ function isEmitListener(options, key) {
     return false;
   }
   key = key.slice(2).replace(/Once$/, "");
-  return hasOwn(options, key[0].toLowerCase() + key.slice(1)) || hasOwn(options, hyphenate(key)) || hasOwn(options, key);
+  return hasOwn$1(options, key[0].toLowerCase() + key.slice(1)) || hasOwn$1(options, hyphenate(key)) || hasOwn$1(options, key);
 }
 let currentRenderingInstance = null;
 function setCurrentRenderingInstance(instance) {
@@ -2362,7 +2604,7 @@ function doWatch(source, cb, {
     }
     if (cb) {
       const newValue = effect2.run();
-      if (deep || forceTrigger || (isMultiSource ? newValue.some((v2, i2) => hasChanged(v2, oldValue[i2])) : hasChanged(newValue, oldValue)) || false) {
+      if (deep || forceTrigger || (isMultiSource ? newValue.some((v, i) => hasChanged(v, oldValue[i])) : hasChanged(newValue, oldValue)) || false) {
         if (cleanup) {
           cleanup();
         }
@@ -2437,14 +2679,14 @@ function createPathGetter(ctx, path) {
   const segments = path.split(".");
   return () => {
     let cur = ctx;
-    for (let i2 = 0; i2 < segments.length && cur; i2++) {
-      cur = cur[segments[i2]];
+    for (let i = 0; i < segments.length && cur; i++) {
+      cur = cur[segments[i]];
     }
     return cur;
   };
 }
 function traverse(value, depth, currentDepth = 0, seen) {
-  if (!isObject(value) || value["__v_skip"]) {
+  if (!isObject$1(value) || value["__v_skip"]) {
     return value;
   }
   if (depth && depth > 0) {
@@ -2461,12 +2703,12 @@ function traverse(value, depth, currentDepth = 0, seen) {
   if (isRef(value)) {
     traverse(value.value, depth, currentDepth, seen);
   } else if (isArray$1(value)) {
-    for (let i2 = 0; i2 < value.length; i2++) {
-      traverse(value[i2], depth, currentDepth, seen);
+    for (let i = 0; i < value.length; i++) {
+      traverse(value[i], depth, currentDepth, seen);
     }
   } else if (isSet(value) || isMap(value)) {
-    value.forEach((v2) => {
-      traverse(v2, depth, currentDepth, seen);
+    value.forEach((v) => {
+      traverse(v, depth, currentDepth, seen);
     });
   } else if (isPlainObject$2(value)) {
     for (const key in value) {
@@ -2507,7 +2749,7 @@ function createAppAPI(render, hydrate) {
     if (!isFunction(rootComponent)) {
       rootComponent = extend({}, rootComponent);
     }
-    if (rootProps != null && !isObject(rootProps)) {
+    if (rootProps != null && !isObject$1(rootProps)) {
       warn$1(`root props passed to app.mount() must be an object.`);
       rootProps = null;
     }
@@ -2520,11 +2762,11 @@ function createAppAPI(render, hydrate) {
       _container: null,
       _context: context,
       _instance: null,
-      version,
+      version: version$1,
       get config() {
         return context.config;
       },
-      set config(v2) {
+      set config(v) {
         {
           warn$1(
             `app.config cannot be replaced. Modify individual options instead.`
@@ -2742,40 +2984,40 @@ const onRenderTracked = createHook$1(
 function onErrorCaptured(hook, target = currentInstance) {
   injectHook("ec", hook, target);
 }
-const getPublicInstance = (i2) => {
-  if (!i2)
+const getPublicInstance = (i) => {
+  if (!i)
     return null;
-  if (isStatefulComponent(i2))
-    return getExposeProxy(i2) || i2.proxy;
-  return getPublicInstance(i2.parent);
+  if (isStatefulComponent(i))
+    return getExposeProxy(i) || i.proxy;
+  return getPublicInstance(i.parent);
 };
 const publicPropertiesMap = (
   // Move PURE marker to new line to workaround compiler discarding it
   // due to type annotation
   /* @__PURE__ */ extend(/* @__PURE__ */ Object.create(null), {
-    $: (i2) => i2,
+    $: (i) => i,
     // fixed by xxxxxx vue-i18n 在 dev 模式，访问了 $el，故模拟一个假的
     // $el: i => i.vnode.el,
-    $el: (i2) => i2.__$el || (i2.__$el = {}),
-    $data: (i2) => i2.data,
-    $props: (i2) => shallowReadonly(i2.props),
-    $attrs: (i2) => shallowReadonly(i2.attrs),
-    $slots: (i2) => shallowReadonly(i2.slots),
-    $refs: (i2) => shallowReadonly(i2.refs),
-    $parent: (i2) => getPublicInstance(i2.parent),
-    $root: (i2) => getPublicInstance(i2.root),
-    $emit: (i2) => i2.emit,
-    $options: (i2) => resolveMergedOptions(i2),
-    $forceUpdate: (i2) => i2.f || (i2.f = () => {
-      i2.effect.dirty = true;
-      queueJob(i2.update);
+    $el: (i) => i.__$el || (i.__$el = {}),
+    $data: (i) => i.data,
+    $props: (i) => shallowReadonly(i.props),
+    $attrs: (i) => shallowReadonly(i.attrs),
+    $slots: (i) => shallowReadonly(i.slots),
+    $refs: (i) => shallowReadonly(i.refs),
+    $parent: (i) => getPublicInstance(i.parent),
+    $root: (i) => getPublicInstance(i.root),
+    $emit: (i) => i.emit,
+    $options: (i) => resolveMergedOptions(i),
+    $forceUpdate: (i) => i.f || (i.f = () => {
+      i.effect.dirty = true;
+      queueJob(i.update);
     }),
     // $nextTick: i => i.n || (i.n = nextTick.bind(i.proxy!)),// fixed by xxxxxx
-    $watch: (i2) => instanceWatch.bind(i2)
+    $watch: (i) => instanceWatch.bind(i)
   })
 );
 const isReservedPrefix = (key) => key === "_" || key === "$";
-const hasSetupBinding = (state, key) => state !== EMPTY_OBJ && !state.__isScriptSetup && hasOwn(state, key);
+const hasSetupBinding = (state, key) => state !== EMPTY_OBJ && !state.__isScriptSetup && hasOwn$1(state, key);
 const PublicInstanceProxyHandlers = {
   get({ _: instance }, key) {
     const { ctx, setupState, data, props, accessCache, type, appContext } = instance;
@@ -2799,17 +3041,17 @@ const PublicInstanceProxyHandlers = {
       } else if (hasSetupBinding(setupState, key)) {
         accessCache[key] = 1;
         return setupState[key];
-      } else if (data !== EMPTY_OBJ && hasOwn(data, key)) {
+      } else if (data !== EMPTY_OBJ && hasOwn$1(data, key)) {
         accessCache[key] = 2;
         return data[key];
       } else if (
         // only cache other properties when instance has declared (thus stable)
         // props
-        (normalizedProps = instance.propsOptions[0]) && hasOwn(normalizedProps, key)
+        (normalizedProps = instance.propsOptions[0]) && hasOwn$1(normalizedProps, key)
       ) {
         accessCache[key] = 3;
         return props[key];
-      } else if (ctx !== EMPTY_OBJ && hasOwn(ctx, key)) {
+      } else if (ctx !== EMPTY_OBJ && hasOwn$1(ctx, key)) {
         accessCache[key] = 4;
         return ctx[key];
       } else if (shouldCacheAccess) {
@@ -2830,12 +3072,12 @@ const PublicInstanceProxyHandlers = {
       (cssModule = type.__cssModules) && (cssModule = cssModule[key])
     ) {
       return cssModule;
-    } else if (ctx !== EMPTY_OBJ && hasOwn(ctx, key)) {
+    } else if (ctx !== EMPTY_OBJ && hasOwn$1(ctx, key)) {
       accessCache[key] = 4;
       return ctx[key];
     } else if (
       // global properties
-      globalProperties = appContext.config.globalProperties, hasOwn(globalProperties, key)
+      globalProperties = appContext.config.globalProperties, hasOwn$1(globalProperties, key)
     ) {
       {
         return globalProperties[key];
@@ -2843,7 +3085,7 @@ const PublicInstanceProxyHandlers = {
     } else if (currentRenderingInstance && (!isString(key) || // #1091 avoid internal isRef/isVNode checks on component instance leading
     // to infinite warning loop
     key.indexOf("__v") !== 0)) {
-      if (data !== EMPTY_OBJ && isReservedPrefix(key[0]) && hasOwn(data, key)) {
+      if (data !== EMPTY_OBJ && isReservedPrefix(key[0]) && hasOwn$1(data, key)) {
         warn$1(
           `Property ${JSON.stringify(
             key
@@ -2861,13 +3103,13 @@ const PublicInstanceProxyHandlers = {
     if (hasSetupBinding(setupState, key)) {
       setupState[key] = value;
       return true;
-    } else if (setupState.__isScriptSetup && hasOwn(setupState, key)) {
+    } else if (setupState.__isScriptSetup && hasOwn$1(setupState, key)) {
       warn$1(`Cannot mutate <script setup> binding "${key}" from Options API.`);
       return false;
-    } else if (data !== EMPTY_OBJ && hasOwn(data, key)) {
+    } else if (data !== EMPTY_OBJ && hasOwn$1(data, key)) {
       data[key] = value;
       return true;
-    } else if (hasOwn(instance.props, key)) {
+    } else if (hasOwn$1(instance.props, key)) {
       warn$1(`Attempting to mutate prop "${key}". Props are readonly.`);
       return false;
     }
@@ -2893,12 +3135,12 @@ const PublicInstanceProxyHandlers = {
     _: { data, setupState, accessCache, ctx, appContext, propsOptions }
   }, key) {
     let normalizedProps;
-    return !!accessCache[key] || data !== EMPTY_OBJ && hasOwn(data, key) || hasSetupBinding(setupState, key) || (normalizedProps = propsOptions[0]) && hasOwn(normalizedProps, key) || hasOwn(ctx, key) || hasOwn(publicPropertiesMap, key) || hasOwn(appContext.config.globalProperties, key);
+    return !!accessCache[key] || data !== EMPTY_OBJ && hasOwn$1(data, key) || hasSetupBinding(setupState, key) || (normalizedProps = propsOptions[0]) && hasOwn$1(normalizedProps, key) || hasOwn$1(ctx, key) || hasOwn$1(publicPropertiesMap, key) || hasOwn$1(appContext.config.globalProperties, key);
   },
   defineProperty(target, key, descriptor) {
     if (descriptor.get != null) {
       target._.accessCache[key] = 0;
-    } else if (hasOwn(descriptor, "value")) {
+    } else if (hasOwn$1(descriptor, "value")) {
       this.set(target, key, descriptor.value, null);
     }
     return Reflect.defineProperty(target, key, descriptor);
@@ -3077,7 +3319,7 @@ function applyOptions$1(instance) {
         `data() returned a Promise - note data() cannot be async; If you intend to perform data fetching before component renders, use async setup() + <Suspense>.`
       );
     }
-    if (!isObject(data)) {
+    if (!isObject$1(data)) {
       warn$1(`data() should return an object.`);
     } else {
       instance.data = reactive(data);
@@ -3117,7 +3359,7 @@ function applyOptions$1(instance) {
         enumerable: true,
         configurable: true,
         get: () => c2.value,
-        set: (v2) => c2.value = v2
+        set: (v) => c2.value = v
       });
       {
         checkDuplicateProperties("Computed", key);
@@ -3198,7 +3440,7 @@ function resolveInjections(injectOptions, ctx, checkDuplicateProperties = NOOP) 
   for (const key in injectOptions) {
     const opt = injectOptions[key];
     let injected;
-    if (isObject(opt)) {
+    if (isObject$1(opt)) {
       if ("default" in opt) {
         injected = inject(
           opt.from || key,
@@ -3216,7 +3458,7 @@ function resolveInjections(injectOptions, ctx, checkDuplicateProperties = NOOP) 
         enumerable: true,
         configurable: true,
         get: () => injected.value,
-        set: (v2) => injected.value = v2
+        set: (v) => injected.value = v
       });
     } else {
       ctx[key] = injected;
@@ -3244,7 +3486,7 @@ function createWatcher(raw, ctx, publicThis, key) {
     }
   } else if (isFunction(raw)) {
     watch(getter, raw.bind(publicThis));
-  } else if (isObject(raw)) {
+  } else if (isObject$1(raw)) {
     if (isArray$1(raw)) {
       raw.forEach((r2) => createWatcher(r2, ctx, publicThis, key));
     } else {
@@ -3284,7 +3526,7 @@ function resolveMergedOptions(instance) {
     }
     mergeOptions(resolved, base, optionMergeStrategies);
   }
-  if (isObject(base)) {
+  if (isObject$1(base)) {
     cache.set(base, resolved);
   }
   return resolved;
@@ -3362,8 +3604,8 @@ function mergeInject(to, from) {
 function normalizeInject(raw) {
   if (isArray$1(raw)) {
     const res = {};
-    for (let i2 = 0; i2 < raw.length; i2++) {
-      res[raw[i2]] = raw[i2];
+    for (let i = 0; i < raw.length; i++) {
+      res[raw[i]] = raw[i];
     }
     return res;
   }
@@ -3443,14 +3685,14 @@ function updateProps(instance, rawProps, rawPrevProps, optimized) {
   ) {
     if (patchFlag & 8) {
       const propsToUpdate = instance.vnode.dynamicProps;
-      for (let i2 = 0; i2 < propsToUpdate.length; i2++) {
-        let key = propsToUpdate[i2];
+      for (let i = 0; i < propsToUpdate.length; i++) {
+        let key = propsToUpdate[i];
         if (isEmitListener(instance.emitsOptions, key)) {
           continue;
         }
         const value = rawProps[key];
         if (options) {
-          if (hasOwn(attrs, key)) {
+          if (hasOwn$1(attrs, key)) {
             if (value !== attrs[key]) {
               attrs[key] = value;
               hasAttrsChanged = true;
@@ -3481,9 +3723,9 @@ function updateProps(instance, rawProps, rawPrevProps, optimized) {
     let kebabKey;
     for (const key in rawCurrentProps) {
       if (!rawProps || // for camelCase
-      !hasOwn(rawProps, key) && // it's possible the original props was passed in as kebab-case
+      !hasOwn$1(rawProps, key) && // it's possible the original props was passed in as kebab-case
       // and converted to camelCase (#955)
-      ((kebabKey = hyphenate(key)) === key || !hasOwn(rawProps, kebabKey))) {
+      ((kebabKey = hyphenate(key)) === key || !hasOwn$1(rawProps, kebabKey))) {
         if (options) {
           if (rawPrevProps && // for camelCase
           (rawPrevProps[key] !== void 0 || // for kebab-case
@@ -3504,7 +3746,7 @@ function updateProps(instance, rawProps, rawPrevProps, optimized) {
     }
     if (attrs !== rawCurrentProps) {
       for (const key in attrs) {
-        if (!rawProps || !hasOwn(rawProps, key) && true) {
+        if (!rawProps || !hasOwn$1(rawProps, key) && true) {
           delete attrs[key];
           hasAttrsChanged = true;
         }
@@ -3529,7 +3771,7 @@ function setFullProps(instance, rawProps, props, attrs) {
       }
       const value = rawProps[key];
       let camelKey;
-      if (options && hasOwn(options, camelKey = camelize(key))) {
+      if (options && hasOwn$1(options, camelKey = camelize(key))) {
         if (!needCastKeys || !needCastKeys.includes(camelKey)) {
           props[camelKey] = value;
         } else {
@@ -3546,15 +3788,15 @@ function setFullProps(instance, rawProps, props, attrs) {
   if (needCastKeys) {
     const rawCurrentProps = toRaw(props);
     const castValues = rawCastValues || EMPTY_OBJ;
-    for (let i2 = 0; i2 < needCastKeys.length; i2++) {
-      const key = needCastKeys[i2];
+    for (let i = 0; i < needCastKeys.length; i++) {
+      const key = needCastKeys[i];
       props[key] = resolvePropValue$1(
         options,
         rawCurrentProps,
         key,
         castValues[key],
         instance,
-        !hasOwn(castValues, key)
+        !hasOwn$1(castValues, key)
       );
     }
   }
@@ -3563,7 +3805,7 @@ function setFullProps(instance, rawProps, props, attrs) {
 function resolvePropValue$1(options, props, key, value, instance, isAbsent) {
   const opt = options[key];
   if (opt != null) {
-    const hasDefault = hasOwn(opt, "default");
+    const hasDefault = hasOwn$1(opt, "default");
     if (hasDefault && value === void 0) {
       const defaultValue = opt.default;
       if (opt.type !== Function && !opt.skipFactory && isFunction(defaultValue)) {
@@ -3627,23 +3869,23 @@ function normalizePropsOptions(comp, appContext, asMixin = false) {
     }
   }
   if (!raw && !hasExtends) {
-    if (isObject(comp)) {
+    if (isObject$1(comp)) {
       cache.set(comp, EMPTY_ARR);
     }
     return EMPTY_ARR;
   }
   if (isArray$1(raw)) {
-    for (let i2 = 0; i2 < raw.length; i2++) {
-      if (!isString(raw[i2])) {
-        warn$1(`props must be strings when using array syntax.`, raw[i2]);
+    for (let i = 0; i < raw.length; i++) {
+      if (!isString(raw[i])) {
+        warn$1(`props must be strings when using array syntax.`, raw[i]);
       }
-      const normalizedKey = camelize(raw[i2]);
+      const normalizedKey = camelize(raw[i]);
       if (validatePropName(normalizedKey)) {
         normalized[normalizedKey] = EMPTY_OBJ;
       }
     }
   } else if (raw) {
-    if (!isObject(raw)) {
+    if (!isObject$1(raw)) {
       warn$1(`invalid props options`, raw);
     }
     for (const key in raw) {
@@ -3662,7 +3904,7 @@ function normalizePropsOptions(comp, appContext, asMixin = false) {
             1
             /* shouldCastTrue */
           ] = stringIndex < 0 || booleanIndex < stringIndex;
-          if (booleanIndex > -1 || hasOwn(prop, "default")) {
+          if (booleanIndex > -1 || hasOwn$1(prop, "default")) {
             needCastKeys.push(normalizedKey);
           }
         }
@@ -3670,7 +3912,7 @@ function normalizePropsOptions(comp, appContext, asMixin = false) {
     }
   }
   const res = [normalized, needCastKeys];
-  if (isObject(comp)) {
+  if (isObject$1(comp)) {
     cache.set(comp, res);
   }
   return res;
@@ -3695,8 +3937,8 @@ function getType$1(ctor) {
   }
   return "";
 }
-function isSameType(a2, b2) {
-  return getType$1(a2) === getType$1(b2);
+function isSameType(a, b) {
+  return getType$1(a) === getType$1(b);
 }
 function getTypeIndex(type, expectedTypes) {
   if (isArray$1(expectedTypes)) {
@@ -3718,7 +3960,7 @@ function validateProps(rawProps, props, instance) {
       resolvedValues[key],
       opt,
       shallowReadonly(resolvedValues),
-      !hasOwn(rawProps, key) && !hasOwn(rawProps, hyphenate(key))
+      !hasOwn$1(rawProps, key) && !hasOwn$1(rawProps, hyphenate(key))
     );
   }
 }
@@ -3735,8 +3977,8 @@ function validateProp$1(name, value, prop, props, isAbsent) {
     let isValid = false;
     const types = isArray$1(type) ? type : [type];
     const expectedTypes = [];
-    for (let i2 = 0; i2 < types.length && !isValid; i2++) {
-      const { valid, expectedType } = assertType$1(value, types[i2]);
+    for (let i = 0; i < types.length && !isValid; i++) {
+      const { valid, expectedType } = assertType$1(value, types[i]);
       expectedTypes.push(expectedType || "");
       isValid = valid;
     }
@@ -3762,7 +4004,7 @@ function assertType$1(value, type) {
       valid = value instanceof type;
     }
   } else if (expectedType === "Object") {
-    valid = isObject(value);
+    valid = isObject$1(value);
   } else if (expectedType === "Array") {
     valid = isArray$1(value);
   } else if (expectedType === "null") {
@@ -3964,11 +4206,11 @@ const getCurrentInstance = () => currentInstance || currentRenderingInstance;
 let internalSetCurrentInstance;
 let setInSSRSetupState;
 {
-  internalSetCurrentInstance = (i2) => {
-    currentInstance = i2;
+  internalSetCurrentInstance = (i) => {
+    currentInstance = i;
   };
-  setInSSRSetupState = (v2) => {
-    isInSSRComponentSetup = v2;
+  setInSSRSetupState = (v) => {
+    isInSSRComponentSetup = v;
   };
 }
 const setCurrentInstance = (instance) => {
@@ -4016,14 +4258,14 @@ function setupStatefulComponent(instance, isSSR) {
     }
     if (Component2.components) {
       const names = Object.keys(Component2.components);
-      for (let i2 = 0; i2 < names.length; i2++) {
-        validateComponentName(names[i2], instance.appContext.config);
+      for (let i = 0; i < names.length; i++) {
+        validateComponentName(names[i], instance.appContext.config);
       }
     }
     if (Component2.directives) {
       const names = Object.keys(Component2.directives);
-      for (let i2 = 0; i2 < names.length; i2++) {
-        validateDirectiveName(names[i2]);
+      for (let i = 0; i < names.length; i++) {
+        validateDirectiveName(names[i]);
       }
     }
     if (Component2.compilerOptions && isRuntimeOnly()) {
@@ -4072,7 +4314,7 @@ function handleSetupResult(instance, setupResult, isSSR) {
     {
       instance.render = setupResult;
     }
-  } else if (isObject(setupResult)) {
+  } else if (isObject$1(setupResult)) {
     if (isVNode(setupResult)) {
       warn$1(
         `setup() should not return VNodes directly - return a render function instead.`
@@ -4230,14 +4472,14 @@ function formatComponentName(instance, Component2, isRoot = false) {
 const computed = (getterOrOptions, debugOptions) => {
   const c2 = computed$1(getterOrOptions, debugOptions, isInSSRComponentSetup);
   {
-    const i2 = getCurrentInstance();
-    if (i2 && i2.appContext.config.warnRecursiveComputed) {
+    const i = getCurrentInstance();
+    if (i && i.appContext.config.warnRecursiveComputed) {
       c2._warnRecursive = true;
     }
   }
   return c2;
 };
-const version = "3.4.21";
+const version$1 = "3.4.21";
 const warn = warn$1;
 function unwrapper(target) {
   return unref(target);
@@ -4357,8 +4599,8 @@ function _diff(current, pre, path, result) {
     setResult(result, path, current);
   }
 }
-function setResult(result, k, v2) {
-  result[k] = v2;
+function setResult(result, k, v) {
+  result[k] = v;
 }
 function hasComponentEffect(instance) {
   return queue$1.includes(instance.update);
@@ -4369,8 +4611,8 @@ function flushCallbacks(instance) {
   if (callbacks && callbacks.length) {
     const copies = callbacks.slice(0);
     callbacks.length = 0;
-    for (let i2 = 0; i2 < copies.length; i2++) {
-      copies[i2]();
+    for (let i = 0; i < copies.length; i++) {
+      copies[i]();
     }
   }
 }
@@ -4410,14 +4652,14 @@ function clone(src, seen) {
       const len = src.length;
       copy = new Array(len);
       seen.set(src, copy);
-      for (let i2 = 0; i2 < len; i2++) {
-        copy[i2] = clone(src[i2], seen);
+      for (let i = 0; i < len; i++) {
+        copy[i] = clone(src[i], seen);
       }
     } else {
       copy = {};
       seen.set(src, copy);
       for (const name in src) {
-        if (hasOwn(src, name)) {
+        if (hasOwn$1(src, name)) {
           copy[name] = clone(src[name], seen);
         }
       }
@@ -4546,8 +4788,8 @@ function setRef$1(instance, isUnmount = false) {
     nextTick(instance, () => {
       $templateUniElementRefs.forEach((templateRef) => {
         if (isArray$1(templateRef.v)) {
-          templateRef.v.forEach((v2) => {
-            setTemplateRef(templateRef, v2, setupState);
+          templateRef.v.forEach((v) => {
+            setTemplateRef(templateRef, v, setupState);
           });
         } else {
           setTemplateRef(templateRef, templateRef.v, setupState);
@@ -4562,7 +4804,7 @@ function setRef$1(instance, isUnmount = false) {
   }
 }
 function toSkip(value) {
-  if (isObject(value)) {
+  if (isObject$1(value)) {
     markRaw(value);
   }
   return value;
@@ -4605,7 +4847,7 @@ function setTemplateRef({ r: r2, f: f2 }, refValue, setupState) {
           }
         }
       } else if (_isString) {
-        if (hasOwn(setupState, r2)) {
+        if (hasOwn$1(setupState, r2)) {
           setupState[r2] = refValue;
         }
       } else if (isRef(r2)) {
@@ -4812,7 +5054,7 @@ function setupRenderEffect(instance) {
         devtoolsComponentAdded(instance);
       }
     } else {
-      const { next, bu, u: u2 } = instance;
+      const { next, bu, u } = instance;
       {
         pushWarningContext(next || instance.vnode);
       }
@@ -4829,8 +5071,8 @@ function setupRenderEffect(instance) {
       {
         endMeasure(instance, `patch`);
       }
-      if (u2) {
-        queuePostRenderEffect(u2);
+      if (u) {
+        queuePostRenderEffect(u);
       }
       {
         devtoolsComponentUpdated(instance);
@@ -4942,7 +5184,7 @@ function createVueApp(rootComponent, rootProps = null) {
     );
     app2._instance = instance.$;
     {
-      devtoolsInitApp(app2, version);
+      devtoolsInitApp(app2, version$1);
     }
     instance.$app = app2;
     instance.$createComponent = createComponent2;
@@ -5031,9 +5273,9 @@ if (typeof atob !== "function") {
     var result = "";
     var r1;
     var r2;
-    var i2 = 0;
-    for (; i2 < str.length; ) {
-      bitmap = b64.indexOf(str.charAt(i2++)) << 18 | b64.indexOf(str.charAt(i2++)) << 12 | (r1 = b64.indexOf(str.charAt(i2++))) << 6 | (r2 = b64.indexOf(str.charAt(i2++)));
+    var i = 0;
+    for (; i < str.length; ) {
+      bitmap = b64.indexOf(str.charAt(i++)) << 18 | b64.indexOf(str.charAt(i++)) << 12 | (r1 = b64.indexOf(str.charAt(i++))) << 6 | (r2 = b64.indexOf(str.charAt(i++)));
       result += r1 === 64 ? String.fromCharCode(bitmap >> 16 & 255) : r2 === 64 ? String.fromCharCode(bitmap >> 16 & 255, bitmap >> 8 & 255) : String.fromCharCode(bitmap >> 16 & 255, bitmap >> 8 & 255, bitmap & 255);
     }
     return result;
@@ -5228,14 +5470,14 @@ function patchMPEvent(event, instance) {
     event.preventDefault = NOOP;
     event.stopPropagation = NOOP;
     event.stopImmediatePropagation = NOOP;
-    if (!hasOwn(event, "detail")) {
+    if (!hasOwn$1(event, "detail")) {
       event.detail = {};
     }
-    if (hasOwn(event, "markerId")) {
+    if (hasOwn$1(event, "markerId")) {
       event.detail = typeof event.detail === "object" ? event.detail : {};
       event.detail.markerId = event.markerId;
     }
-    if (isPlainObject$2(event.detail) && hasOwn(event.detail, "checked") && !hasOwn(event.detail, "value")) {
+    if (isPlainObject$2(event.detail) && hasOwn$1(event.detail, "checked") && !hasOwn$1(event.detail, "value")) {
       event.detail.value = event.detail.checked;
     }
     if (isPlainObject$2(event.detail)) {
@@ -5259,8 +5501,8 @@ function vFor(source, renderItem) {
   let ret;
   if (isArray$1(source) || isString(source)) {
     ret = new Array(source.length);
-    for (let i2 = 0, l2 = source.length; i2 < l2; i2++) {
-      ret[i2] = renderItem(source[i2], i2, i2);
+    for (let i = 0, l = source.length; i < l; i++) {
+      ret[i] = renderItem(source[i], i, i);
     }
   } else if (typeof source === "number") {
     if (!Number.isInteger(source)) {
@@ -5268,18 +5510,18 @@ function vFor(source, renderItem) {
       return [];
     }
     ret = new Array(source);
-    for (let i2 = 0; i2 < source; i2++) {
-      ret[i2] = renderItem(i2 + 1, i2, i2);
+    for (let i = 0; i < source; i++) {
+      ret[i] = renderItem(i + 1, i, i);
     }
-  } else if (isObject(source)) {
+  } else if (isObject$1(source)) {
     if (source[Symbol.iterator]) {
-      ret = Array.from(source, (item, i2) => renderItem(item, i2, i2));
+      ret = Array.from(source, (item, i) => renderItem(item, i, i));
     } else {
       const keys = Object.keys(source);
       ret = new Array(keys.length);
-      for (let i2 = 0, l2 = keys.length; i2 < l2; i2++) {
-        const key = keys[i2];
-        ret[i2] = renderItem(source[key], key, i2);
+      for (let i = 0, l = keys.length; i < l; i++) {
+        const key = keys[i];
+        ret[i] = renderItem(source[key], key, i);
       }
     }
   } else {
@@ -5322,26 +5564,29 @@ function setRef(ref2, id, opts = {}) {
 function hasIdProp(_ctx) {
   return _ctx.$.propsOptions && _ctx.$.propsOptions[0] && "id" in _ctx.$.propsOptions[0];
 }
+function getVirtualHostId(_ctx) {
+  return _ctx.$scope.virtualHostId;
+}
 function hasVirtualHostId(_ctx) {
-  return _ctx.$scope.virtualHostId !== "";
+  return !!getVirtualHostId(_ctx);
 }
 function genIdWithVirtualHost(_ctx, idBinding) {
   if (!hasVirtualHostId(_ctx) || hasIdProp(_ctx)) {
     return idBinding;
   }
-  return _ctx.virtualHostId;
+  return getVirtualHostId(_ctx);
 }
 function genUniElementId(_ctx, idBinding, genId) {
   return genIdWithVirtualHost(_ctx, idBinding) || genId || "";
 }
-const o$1 = (value, key) => vOn(value, key);
-const f$1 = (source, renderItem) => vFor(source, renderItem);
-const r$1 = (name, props, key) => renderSlot(name, props, key);
-const s$1 = (value) => stringifyStyle(value);
-const e$1 = (target, ...sources) => extend(target, ...sources);
-const n$1 = (value) => normalizeClass(value);
+const o = (value, key) => vOn(value, key);
+const f = (source, renderItem) => vFor(source, renderItem);
+const r = (name, props, key) => renderSlot(name, props, key);
+const s = (value) => stringifyStyle(value);
+const e = (target, ...sources) => extend(target, ...sources);
+const n = (value) => normalizeClass(value);
 const t$1 = (val) => toDisplayString(val);
-const p$1 = (props) => renderProps(props);
+const p = (props) => renderProps(props);
 const sr = (ref2, id, opts) => setRef(ref2, id, opts);
 const gei = genUniElementId;
 function createApp$1(rootComponent, rootProps = null) {
@@ -5350,9 +5595,10 @@ function createApp$1(rootComponent, rootProps = null) {
 }
 const createSSRApp = createApp$1;
 function getLocaleLanguage$1() {
+  var _a2;
   let localeLanguage = "";
   {
-    const appBaseInfo = wx.getAppBaseInfo();
+    const appBaseInfo = ((_a2 = wx.getAppBaseInfo) === null || _a2 === void 0 ? void 0 : _a2.call(wx)) || wx.getSystemInfoSync();
     const language = appBaseInfo && appBaseInfo.language ? appBaseInfo.language : LOCALE_EN;
     localeLanguage = normalizeLocale(language) || LOCALE_EN;
   }
@@ -5366,7 +5612,7 @@ function validateProtocol(name, data, protocol, onFail) {
     onFail = validateProtocolFail;
   }
   for (const key in protocol) {
-    const errMsg = validateProp(key, data[key], protocol[key], !hasOwn(data, key));
+    const errMsg = validateProp(key, data[key], protocol[key], !hasOwn$1(data, key));
     if (isString(errMsg)) {
       onFail(name, errMsg);
     }
@@ -5381,11 +5627,11 @@ function validateProtocols(name, args, protocol, onFail) {
   }
   const len = protocol.length;
   const argsLen = args.length;
-  for (let i2 = 0; i2 < len; i2++) {
-    const opts = protocol[i2];
+  for (let i = 0; i < len; i++) {
+    const opts = protocol[i];
     const data = /* @__PURE__ */ Object.create(null);
-    if (argsLen > i2) {
-      data[opts.name] = args[i2];
+    if (argsLen > i) {
+      data[opts.name] = args[i];
     }
     validateProtocol(name, data, { [opts.name]: opts }, onFail);
   }
@@ -5405,8 +5651,8 @@ function validateProp(name, value, prop, isAbsent) {
     let isValid = false;
     const types = isArray$1(type) ? type : [type];
     const expectedTypes = [];
-    for (let i2 = 0; i2 < types.length && !isValid; i2++) {
-      const { valid, expectedType } = assertType(value, types[i2]);
+    for (let i = 0; i < types.length && !isValid; i++) {
+      const { valid, expectedType } = assertType(value, types[i]);
       expectedTypes.push(expectedType || "");
       isValid = valid;
     }
@@ -5423,13 +5669,13 @@ function assertType(value, type) {
   let valid;
   const expectedType = getType(type);
   if (isSimpleType(expectedType)) {
-    const t2 = typeof value;
-    valid = t2 === expectedType.toLowerCase();
-    if (!valid && t2 === "object") {
+    const t = typeof value;
+    valid = t === expectedType.toLowerCase();
+    if (!valid && t === "object") {
       valid = value instanceof type;
     }
   } else if (expectedType === "Object") {
-    valid = isObject(value);
+    valid = isObject$1(value);
   } else if (expectedType === "Array") {
     valid = isArray$1(value);
   } else {
@@ -5563,8 +5809,8 @@ function wrapperHook(hook, params) {
 }
 function queue(hooks, data, params) {
   let promise = false;
-  for (let i2 = 0; i2 < hooks.length; i2++) {
-    const hook = hooks[i2];
+  for (let i = 0; i < hooks.length; i++) {
+    const hook = hooks[i];
     if (promise) {
       promise = Promise.resolve(wrapperHook(hook, params));
     } else {
@@ -5763,9 +6009,15 @@ let isIOS = false;
 let deviceWidth = 0;
 let deviceDPR = 0;
 function checkDeviceWidth() {
-  const { windowWidth, pixelRatio, platform } = Object.assign({}, wx.getWindowInfo(), {
-    platform: wx.getDeviceInfo().platform
-  });
+  var _a2, _b;
+  let windowWidth, pixelRatio, platform;
+  {
+    const windowInfo = ((_a2 = wx.getWindowInfo) === null || _a2 === void 0 ? void 0 : _a2.call(wx)) || wx.getSystemInfoSync();
+    const deviceInfo = ((_b = wx.getDeviceInfo) === null || _b === void 0 ? void 0 : _b.call(wx)) || wx.getSystemInfoSync();
+    windowWidth = windowInfo.windowWidth;
+    pixelRatio = windowInfo.pixelRatio;
+    platform = deviceInfo.platform;
+  }
   deviceWidth = windowWidth;
   deviceDPR = pixelRatio;
   isIOS = platform === "ios";
@@ -5834,9 +6086,9 @@ function mergeHook(parentVal, childVal) {
 }
 function dedupeHooks(hooks) {
   const res = [];
-  for (let i2 = 0; i2 < hooks.length; i2++) {
-    if (res.indexOf(hooks[i2]) === -1) {
-      res.push(hooks[i2]);
+  for (let i = 0; i < hooks.length; i++) {
+    if (res.indexOf(hooks[i]) === -1) {
+      res.push(hooks[i]);
     }
   }
   return res;
@@ -5956,8 +6208,8 @@ function invokePushCallback(args) {
       type: "receive",
       data: normalizePushMessage(args.message)
     };
-    for (let i2 = 0; i2 < onPushMessageCallbacks.length; i2++) {
-      const callback = onPushMessageCallbacks[i2];
+    for (let i = 0; i < onPushMessageCallbacks.length; i++) {
+      const callback = onPushMessageCallbacks[i];
       callback(message);
       if (message.stopped) {
         break;
@@ -5980,7 +6232,7 @@ function invokeGetPushCidCallbacks(cid2, errMsg) {
   getPushCidCallbacks.length = 0;
 }
 const API_GET_PUSH_CLIENT_ID = "getPushClientId";
-const getPushClientId = defineAsyncApi(API_GET_PUSH_CLIENT_ID, (_2, { resolve: resolve2, reject }) => {
+const getPushClientId = defineAsyncApi(API_GET_PUSH_CLIENT_ID, (_, { resolve: resolve2, reject }) => {
   Promise.resolve().then(() => {
     if (typeof enabled === "undefined") {
       enabled = false;
@@ -6080,7 +6332,7 @@ function initWrapper(protocols2) {
         argsOption = argsOption(fromArgs, toArgs) || {};
       }
       for (const key in fromArgs) {
-        if (hasOwn(argsOption, key)) {
+        if (hasOwn$1(argsOption, key)) {
           let keyOption = argsOption[key];
           if (isFunction(keyOption)) {
             keyOption = keyOption(fromArgs[key], fromArgs, toArgs);
@@ -6098,7 +6350,7 @@ function initWrapper(protocols2) {
             toArgs[key] = processCallback(methodName, callback, returnValue);
           }
         } else {
-          if (!keepFromArgs && !hasOwn(toArgs, key)) {
+          if (!keepFromArgs && !hasOwn$1(toArgs, key)) {
             toArgs[key] = fromArgs[key];
           }
         }
@@ -6120,7 +6372,7 @@ function initWrapper(protocols2) {
     return processArgs(methodName, res, returnValue, {}, realKeepReturnValue);
   }
   return function wrapper(methodName, method) {
-    const hasProtocol = hasOwn(protocols2, methodName);
+    const hasProtocol = hasOwn$1(protocols2, methodName);
     if (!hasProtocol && typeof wx[methodName] !== "function") {
       return method;
     }
@@ -6190,7 +6442,7 @@ if (typeof global !== "undefined") {
 const UUID_KEY = "__DC_STAT_UUID";
 let deviceId;
 function useDeviceId(global2 = wx) {
-  return function addDeviceId(_2, toRes) {
+  return function addDeviceId(_, toRes) {
     deviceId = deviceId || global2.getStorageSync(UUID_KEY);
     if (!deviceId) {
       deviceId = Date.now() + "" + Math.floor(Math.random() * 1e7);
@@ -6220,11 +6472,29 @@ function getOSInfo(system, platform) {
     osName = platform;
     osVersion = system;
   } else {
-    osName = system.split(" ")[0] || "";
+    osName = system.split(" ")[0] || platform;
     osVersion = system.split(" ")[1] || "";
   }
+  osName = osName.toLocaleLowerCase();
+  switch (osName) {
+    case "harmony":
+    case "ohos":
+    case "openharmony":
+      osName = "harmonyos";
+      break;
+    case "iphone os":
+      osName = "ios";
+      break;
+    case "mac":
+    case "darwin":
+      osName = "macos";
+      break;
+    case "windows_nt":
+      osName = "windows";
+      break;
+  }
   return {
-    osName: osName.toLocaleLowerCase(),
+    osName,
     osVersion
   };
 }
@@ -6240,14 +6510,14 @@ function populateParameters(fromRes, toRes) {
   let _SDKVersion = SDKVersion;
   const hostLanguage = (language || "").replace(/_/g, "-");
   const parameters = {
-    appId: "__UNI__55AF6D4",
-    appName: "meeting",
+    appId: "__UNI__F0944EA",
+    appName: "enterpriseMeeting",
     appVersion: "1.0.0",
     appVersionCode: "100",
     appLanguage: getAppLanguage(hostLanguage),
-    uniCompileVersion: "4.57",
-    uniCompilerVersion: "4.57",
-    uniRuntimeVersion: "4.57",
+    uniCompileVersion: "4.65",
+    uniCompilerVersion: "4.65",
+    uniRuntimeVersion: "4.65",
     uniPlatform: "mp-weixin",
     deviceBrand,
     deviceModel: model,
@@ -6389,16 +6659,16 @@ const getAppBaseInfo = {
       hostName: _hostName,
       hostSDKVersion: SDKVersion,
       hostTheme: theme,
-      appId: "__UNI__55AF6D4",
-      appName: "meeting",
+      appId: "__UNI__F0944EA",
+      appName: "enterpriseMeeting",
       appVersion: "1.0.0",
       appVersionCode: "100",
       appLanguage: getAppLanguage(hostLanguage),
       isUniAppX: false,
       uniPlatform: "mp-weixin",
-      uniCompileVersion: "4.57",
-      uniCompilerVersion: "4.57",
-      uniRuntimeVersion: "4.57"
+      uniCompileVersion: "4.65",
+      uniCompilerVersion: "4.65",
+      uniRuntimeVersion: "4.65"
     };
     extend(toRes, parameters);
   }
@@ -6495,13 +6765,13 @@ function initUni(api, protocols2, platform = wx) {
   const wrapper = initWrapper(protocols2);
   const UniProxyHandlers = {
     get(target, key) {
-      if (hasOwn(target, key)) {
+      if (hasOwn$1(target, key)) {
         return target[key];
       }
-      if (hasOwn(api, key)) {
+      if (hasOwn$1(api, key)) {
         return promisify(key, api[key]);
       }
-      if (hasOwn(baseApis, key)) {
+      if (hasOwn$1(baseApis, key)) {
         return promisify(key, baseApis[key]);
       }
       return promisify(key, wrapper(key, platform[key]));
@@ -6679,6 +6949,91 @@ function tryConnectSocket(host2, port, id) {
     });
   });
 }
+const CONSOLE_TYPES = ["log", "warn", "error", "info", "debug"];
+const originalConsole = /* @__PURE__ */ CONSOLE_TYPES.reduce((methods, type) => {
+  methods[type] = console[type].bind(console);
+  return methods;
+}, {});
+let sendError = null;
+const errorQueue = /* @__PURE__ */ new Set();
+const errorExtra = {};
+function sendErrorMessages(errors) {
+  if (sendError == null) {
+    errors.forEach((error) => {
+      errorQueue.add(error);
+    });
+    return;
+  }
+  const data = errors.map((err) => {
+    if (typeof err === "string") {
+      return err;
+    }
+    const isPromiseRejection = err && "promise" in err && "reason" in err;
+    const prefix = isPromiseRejection ? "UnhandledPromiseRejection: " : "";
+    if (isPromiseRejection) {
+      err = err.reason;
+    }
+    if (err instanceof Error && err.stack) {
+      if (err.message && !err.stack.includes(err.message)) {
+        return `${prefix}${err.message}
+${err.stack}`;
+      }
+      return `${prefix}${err.stack}`;
+    }
+    if (typeof err === "object" && err !== null) {
+      try {
+        return prefix + JSON.stringify(err);
+      } catch (err2) {
+        return prefix + String(err2);
+      }
+    }
+    return prefix + String(err);
+  }).filter(Boolean);
+  if (data.length > 0) {
+    sendError(JSON.stringify(Object.assign({
+      type: "error",
+      data
+    }, errorExtra)));
+  }
+}
+function setSendError(value, extra = {}) {
+  sendError = value;
+  Object.assign(errorExtra, extra);
+  if (value != null && errorQueue.size > 0) {
+    const errors = Array.from(errorQueue);
+    errorQueue.clear();
+    sendErrorMessages(errors);
+  }
+}
+function initOnError() {
+  function onError2(error) {
+    try {
+      if (typeof PromiseRejectionEvent !== "undefined" && error instanceof PromiseRejectionEvent && error.reason instanceof Error && error.reason.message && error.reason.message.includes(`Cannot create property 'errMsg' on string 'taskId`)) {
+        return;
+      }
+      if (true) {
+        originalConsole.error(error);
+      }
+      sendErrorMessages([error]);
+    } catch (err) {
+      originalConsole.error(err);
+    }
+  }
+  if (typeof index.onError === "function") {
+    index.onError(onError2);
+  }
+  if (typeof index.onUnhandledRejection === "function") {
+    index.onUnhandledRejection(onError2);
+  }
+  return function offError2() {
+    if (typeof index.offError === "function") {
+      index.offError(onError2);
+    }
+    if (typeof index.offUnhandledRejection === "function") {
+      index.offUnhandledRejection(onError2);
+    }
+  };
+}
 function formatMessage(type, args) {
   try {
     return {
@@ -6711,7 +7066,16 @@ function formatArg(arg, depth = 0) {
     case "boolean":
       return formatBoolean(arg);
     case "object":
-      return formatObject(arg, depth);
+      try {
+        return formatObject(arg, depth);
+      } catch (e2) {
+        return {
+          type: "object",
+          value: {
+            properties: []
+          }
+        };
+      }
     case "undefined":
       return formatUndefined();
     case "function":
@@ -6789,7 +7153,7 @@ function formatObject(value, depth) {
       type: "object",
       subType: "array",
       value: {
-        properties: value.map((v2, i2) => formatArrayElement(v2, i2, depth + 1))
+        properties: value.map((v, i) => formatArrayElement(v, i, depth + 1))
       }
     };
   }
@@ -6800,7 +7164,7 @@ function formatObject(value, depth) {
       className: "Set",
       description: `Set(${value.size})`,
       value: {
-        entries: Array.from(value).map((v2) => formatSetEntry(v2, depth + 1))
+        entries: Array.from(value).map((v) => formatSetEntry(v, depth + 1))
       }
     };
   }
@@ -6811,7 +7175,7 @@ function formatObject(value, depth) {
       className: "Map",
       description: `Map(${value.size})`,
       value: {
-        entries: Array.from(value.entries()).map((v2) => formatMapEntry(v2, depth + 1))
+        entries: Array.from(value.entries()).map((v) => formatMapEntry(v, depth + 1))
       }
     };
   }
@@ -6857,13 +7221,20 @@ function formatObject(value, depth) {
       }
     }
   }
+  let entries = Object.entries(value);
+  if (isHarmonyBuilderParams(value)) {
+    entries = entries.filter(([key]) => key !== "modifier" && key !== "nodeContent");
+  }
   return {
     type: "object",
     className,
     value: {
-      properties: Object.entries(value).map((entry) => formatObjectProperty(entry[0], entry[1], depth + 1))
+      properties: entries.map((entry) => formatObjectProperty(entry[0], entry[1], depth + 1))
     }
   };
+}
+function isHarmonyBuilderParams(value) {
+  return value.modifier && value.modifier._attribute && value.nodeContent;
 }
 function isComponentPublicInstance(value) {
   return value.$ && isComponentInternalInstance(value.$);
@@ -6942,10 +7313,11 @@ function formatMapEntry(value, depth) {
     value: formatArg(value[1], depth)
   };
 }
-const CONSOLE_TYPES = ["log", "warn", "error", "info", "debug"];
 let sendConsole = null;
 const messageQueue = [];
 const messageExtra = {};
+const EXCEPTION_BEGIN_MARK = "---BEGIN:EXCEPTION---";
+const EXCEPTION_END_MARK = "---END:EXCEPTION---";
 function sendConsoleMessages(messages) {
   if (sendConsole == null) {
     messageQueue.push(...messages);
@@ -6965,10 +7337,6 @@ function setSendConsole(value, extra = {}) {
     sendConsoleMessages(messages);
   }
 }
-const originalConsole = /* @__PURE__ */ CONSOLE_TYPES.reduce((methods, type) => {
-  methods[type] = console[type].bind(console);
-  return methods;
-}, {});
 const atFileRegex = /^\s*at\s+[\w/./-]+:\d+$/;
 function rewriteConsole() {
   function wrapConsole(type) {
@@ -6982,6 +7350,18 @@ function rewriteConsole() {
       }
       {
         originalConsole[type](...originalArgs);
+      }
+      if (type === "error" && args.length === 1) {
+        const arg = args[0];
+        if (typeof arg === "string" && arg.startsWith(EXCEPTION_BEGIN_MARK)) {
+          const startIndex = EXCEPTION_BEGIN_MARK.length;
+          const endIndex = arg.length - EXCEPTION_END_MARK.length;
+          sendErrorMessages([arg.slice(startIndex, endIndex)]);
+          return;
+        } else if (arg instanceof Error) {
+          sendErrorMessages([arg]);
+          return;
+        }
       }
       sendConsoleMessages([formatMessage(type, args)]);
     };
@@ -7027,87 +7407,10 @@ function isConsoleWritable() {
   console.log = value;
   return isWritable;
 }
-let sendError = null;
-const errorQueue = /* @__PURE__ */ new Set();
-const errorExtra = {};
-function sendErrorMessages(errors) {
-  if (sendError == null) {
-    errors.forEach((error) => {
-      errorQueue.add(error);
-    });
-    return;
-  }
-  const data = errors.map((err) => {
-    const isPromiseRejection = err && "promise" in err && "reason" in err;
-    const prefix = isPromiseRejection ? "UnhandledPromiseRejection: " : "";
-    if (isPromiseRejection) {
-      err = err.reason;
-    }
-    if (err instanceof Error && err.stack) {
-      if (err.message && !err.stack.includes(err.message)) {
-        return `${prefix}${err.message}
-${err.stack}`;
-      }
-      return `${prefix}${err.stack}`;
-    }
-    if (typeof err === "object" && err !== null) {
-      try {
-        return prefix + JSON.stringify(err);
-      } catch (err2) {
-        return prefix + String(err2);
-      }
-    }
-    return prefix + String(err);
-  }).filter(Boolean);
-  if (data.length > 0) {
-    sendError(JSON.stringify(Object.assign({
-      type: "error",
-      data
-    }, errorExtra)));
-  }
-}
-function setSendError(value, extra = {}) {
-  sendError = value;
-  Object.assign(errorExtra, extra);
-  if (value != null && errorQueue.size > 0) {
-    const errors = Array.from(errorQueue);
-    errorQueue.clear();
-    sendErrorMessages(errors);
-  }
-}
-function initOnError() {
-  function onError2(error) {
-    try {
-      if (typeof PromiseRejectionEvent !== "undefined" && error instanceof PromiseRejectionEvent && error.reason instanceof Error && error.reason.message && error.reason.message.includes(`Cannot create property 'errMsg' on string 'taskId`)) {
-        return;
-      }
-      if (true) {
-        originalConsole.error(error);
-      }
-      sendErrorMessages([error]);
-    } catch (err) {
-      originalConsole.error(err);
-    }
-  }
-  if (typeof index.onError === "function") {
-    index.onError(onError2);
-  }
-  if (typeof index.onUnhandledRejection === "function") {
-    index.onUnhandledRejection(onError2);
-  }
-  return function offError2() {
-    if (typeof index.offError === "function") {
-      index.offError(onError2);
-    }
-    if (typeof index.offUnhandledRejection === "function") {
-      index.offUnhandledRejection(onError2);
-    }
-  };
-}
 function initRuntimeSocketService() {
-  const hosts = "192.168.110.112,127.0.0.1";
+  const hosts = "192.168.110.110,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_aYQ4uI";
+  const id = "mp-weixin_ernntZ";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -7123,13 +7426,19 @@ function initRuntimeSocketService() {
         restoreError();
         restoreConsole();
         originalConsole.error(wrapError("开发模式下日志通道建立 socket 连接失败。"));
-        originalConsole.error(wrapError("如果是小程序平台，请勾选不校验合法域名配置。"));
+        {
+          originalConsole.error(wrapError("小程序平台，请勾选不校验合法域名配置。"));
+        }
         originalConsole.error(wrapError("如果是运行到真机，请确认手机与电脑处于同一网络。"));
         return false;
       }
-      initMiniProgramGlobalFlag();
+      {
+        initMiniProgramGlobalFlag();
+      }
       socket.onClose(() => {
-        originalConsole.error(wrapError("开发模式下日志通道 socket 连接关闭，请在 HBuilderX 中重新运行。"));
+        {
+          originalConsole.error(wrapError("开发模式下日志通道 socket 连接关闭，请在 HBuilderX 中重新运行。"));
+        }
         restoreError();
         restoreConsole();
       });
@@ -7198,7 +7507,7 @@ function initVueIds(vueIds, mpInstance) {
 const EXTRAS = ["externalClasses"];
 function initExtraOptions(miniProgramComponentOptions, vueOptions) {
   EXTRAS.forEach((name) => {
-    if (hasOwn(vueOptions, name)) {
+    if (hasOwn$1(vueOptions, name)) {
       miniProgramComponentOptions[name] = vueOptions[name];
     }
   });
@@ -7255,24 +7564,25 @@ function initRefs(instance, mpInstance) {
 }
 function findVmByVueId(instance, vuePid) {
   const $children = instance.$children;
-  for (let i2 = $children.length - 1; i2 >= 0; i2--) {
-    const childVm = $children[i2];
+  for (let i = $children.length - 1; i >= 0; i--) {
+    const childVm = $children[i];
     if (childVm.$scope._$vueId === vuePid) {
       return childVm;
     }
   }
   let parentVm;
-  for (let i2 = $children.length - 1; i2 >= 0; i2--) {
-    parentVm = findVmByVueId($children[i2], vuePid);
+  for (let i = $children.length - 1; i >= 0; i--) {
+    parentVm = findVmByVueId($children[i], vuePid);
     if (parentVm) {
       return parentVm;
     }
   }
 }
 function getLocaleLanguage() {
+  var _a2;
   let localeLanguage = "";
   {
-    const appBaseInfo = wx.getAppBaseInfo();
+    const appBaseInfo = ((_a2 = wx.getAppBaseInfo) === null || _a2 === void 0 ? void 0 : _a2.call(wx)) || wx.getSystemInfoSync();
     const language = appBaseInfo && appBaseInfo.language ? appBaseInfo.language : LOCALE_EN;
     localeLanguage = normalizeLocale(language) || LOCALE_EN;
   }
@@ -7350,7 +7660,7 @@ function initComponentInstance(instance, options) {
 function initMocks(instance, mpInstance, mocks2) {
   const ctx = instance.ctx;
   mocks2.forEach((mock) => {
-    if (hasOwn(mpInstance, mock)) {
+    if (hasOwn$1(mpInstance, mock)) {
       instance[mock] = ctx[mock] = mpInstance[mock];
     }
   });
@@ -7406,7 +7716,7 @@ function findHooks(vueOptions, hooks = /* @__PURE__ */ new Set()) {
   return hooks;
 }
 function initHook(mpOptions, hook, excludes) {
-  if (excludes.indexOf(hook) === -1 && !hasOwn(mpOptions, hook)) {
+  if (excludes.indexOf(hook) === -1 && !hasOwn$1(mpOptions, hook)) {
     mpOptions[hook] = function(args) {
       return this.$vm && this.$vm.$callHook(hook, args);
     };
@@ -7439,7 +7749,7 @@ const findMixinRuntimeHooks = /* @__PURE__ */ once(() => {
       const hooks = Object.keys(MINI_PROGRAM_PAGE_RUNTIME_HOOKS);
       mixins.forEach((mixin) => {
         hooks.forEach((hook) => {
-          if (hasOwn(mixin, hook) && !runtimeHooks.includes(hook)) {
+          if (hasOwn$1(mixin, hook) && !runtimeHooks.includes(hook)) {
             runtimeHooks.push(hook);
           }
         });
@@ -7514,13 +7824,13 @@ function initCreateSubpackageApp(parseAppOptions) {
     const globalData = app2.globalData;
     if (globalData) {
       Object.keys(appOptions.globalData).forEach((name) => {
-        if (!hasOwn(globalData, name)) {
+        if (!hasOwn$1(globalData, name)) {
           globalData[name] = appOptions.globalData[name];
         }
       });
     }
     Object.keys(appOptions).forEach((name) => {
-      if (!hasOwn(app2, name)) {
+      if (!hasOwn$1(app2, name)) {
         app2[name] = appOptions[name];
       }
     });
@@ -7549,8 +7859,8 @@ function initLocale(appVm) {
     get() {
       return locale.value;
     },
-    set(v2) {
-      locale.value = v2;
+    set(v) {
+      locale.value = v;
     }
   });
 }
@@ -7716,7 +8026,7 @@ function initFormField(vm) {
 function resolvePropValue(prop) {
   return prop;
 }
-function initData(_2) {
+function initData(_) {
   return {};
 }
 function initPropsObserver(componentOptions) {
@@ -7763,8 +8073,8 @@ function hasPropsChanged(prevProps, nextProps, checkLen = true) {
   if (checkLen && nextKeys.length !== Object.keys(prevProps).length) {
     return true;
   }
-  for (let i2 = 0; i2 < nextKeys.length; i2++) {
-    const key = nextKeys[i2];
+  for (let i = 0; i < nextKeys.length; i++) {
+    const key = nextKeys[i];
     if (nextProps[key] !== prevProps[key]) {
       return true;
     }
@@ -7804,7 +8114,7 @@ function applyOptions(componentOptions, vueOptions) {
   componentOptions.data = initData();
   componentOptions.behaviors = initBehaviors(vueOptions);
 }
-function parseComponent(vueOptions, { parse, mocks: mocks2, isPage: isPage2, isPageInProject, initRelation: initRelation2, handleLink: handleLink2, initLifetimes: initLifetimes2 }) {
+function parseComponent(vueOptions, { parse: parse2, mocks: mocks2, isPage: isPage2, isPageInProject, initRelation: initRelation2, handleLink: handleLink2, initLifetimes: initLifetimes2 }) {
   vueOptions = vueOptions.default || vueOptions;
   const options = {
     multipleSlots: true,
@@ -7814,7 +8124,7 @@ function parseComponent(vueOptions, { parse, mocks: mocks2, isPage: isPage2, isP
   };
   if (isArray$1(vueOptions.mixins)) {
     vueOptions.mixins.forEach((item) => {
-      if (isObject(item.options)) {
+      if (isObject$1(item.options)) {
         extend(options, item.options);
       }
     });
@@ -7850,8 +8160,8 @@ function parseComponent(vueOptions, { parse, mocks: mocks2, isPage: isPage2, isP
   {
     initWorkletMethods(mpComponentOptions.methods, vueOptions.methods);
   }
-  if (parse) {
-    parse(mpComponentOptions, { handleLink: handleLink2 });
+  if (parse2) {
+    parse2(mpComponentOptions, { handleLink: handleLink2 });
   }
   return mpComponentOptions;
 }
@@ -7879,7 +8189,7 @@ function $destroyComponent(instance) {
   return $destroyComponentFn(instance);
 }
 function parsePage(vueOptions, parseOptions2) {
-  const { parse, mocks: mocks2, isPage: isPage2, initRelation: initRelation2, handleLink: handleLink2, initLifetimes: initLifetimes2 } = parseOptions2;
+  const { parse: parse2, mocks: mocks2, isPage: isPage2, initRelation: initRelation2, handleLink: handleLink2, initLifetimes: initLifetimes2 } = parseOptions2;
   const miniProgramPageOptions = parseComponent(vueOptions, {
     mocks: mocks2,
     isPage: isPage2,
@@ -7905,7 +8215,7 @@ function parsePage(vueOptions, parseOptions2) {
   }
   initRuntimeHooks(methods, vueOptions.__runtimeHooks);
   initMixinRuntimeHooks(methods);
-  parse && parse(miniProgramPageOptions, { handleLink: handleLink2 });
+  parse2 && parse2(miniProgramPageOptions, { handleLink: handleLink2 });
   return miniProgramPageOptions;
 }
 function initCreatePage(parseOptions2) {
@@ -8054,6 +8364,7 @@ const onHide = /* @__PURE__ */ createHook(ON_HIDE);
 const onLaunch = /* @__PURE__ */ createHook(ON_LAUNCH);
 const onLoad = /* @__PURE__ */ createHook(ON_LOAD);
 const onReady = /* @__PURE__ */ createHook(ON_READY);
+const onPageScroll = /* @__PURE__ */ createHook(ON_PAGE_SCROLL);
 var isVue2 = false;
 function set(target, key, val) {
   if (Array.isArray(target)) {
@@ -8648,269 +8959,35 @@ This will fail in production.`);
   useStore.$id = id;
   return useStore;
 }
-class InterceptorManager {
-  constructor() {
-    __publicField(this, "handlers", []);
-  }
-  use(fulfilled, rejected) {
-    this.handlers.push({
-      fulfilled,
-      rejected
-    });
-    return this.handlers.length - 1;
-  }
-  eject(id) {
-    if (this.handlers[id]) {
-      this.handlers[id] = null;
-    }
-  }
-  forEach(fn, reverse = false) {
-    if (reverse) {
-      for (let i2 = this.handlers.length - 1; i2 >= 0; i2--) {
-        this.handlers[i2] !== null && fn(this.handlers[i2]);
-      }
-    } else {
-      for (let i2 = 0, l2 = this.handlers.length; i2 < l2; i2++) {
-        this.handlers[i2] !== null && fn(this.handlers[i2]);
-      }
-    }
-  }
-}
-const _toString = Object.prototype.toString;
-function isArray(val) {
-  return _toString.call(val) === "[object Array]";
-}
-function isPlainObject(val) {
-  return _toString.call(val) === "[object Object]";
-}
-function forEach(obj, fn) {
-  if (obj === null || obj === void 0)
-    return;
-  if (typeof obj !== "object")
-    obj = [obj];
-  if (isArray(obj)) {
-    for (let i2 = 0, l2 = obj.length; i2 < l2; i2++) {
-      fn.call(null, obj[i2], i2, obj);
-    }
-  } else {
-    for (const k in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, k)) {
-        fn.call(null, obj[k], k, obj);
-      }
-    }
-  }
-}
-function merge$1(...args) {
-  const result = {};
-  for (let i2 = 0, l2 = args.length; i2 < l2; i2++) {
-    if (isPlainObject(args[i2])) {
-      forEach(args[i2], (val, key) => {
-        result[key] = assign(result[key], val);
-      });
-    }
-  }
-  return result;
-}
-function assign(target, source) {
-  if (isPlainObject(target) && isPlainObject(source)) {
-    return merge$1(target, source);
-  } else if (isPlainObject(source)) {
-    return merge$1({}, source);
-  } else if (isArray(source)) {
-    return source.slice();
-  }
-  return source;
-}
-function combineURL(baseURL = "", relativeURL = "") {
-  if (/^https?:\/\//.test(relativeURL))
-    return relativeURL;
-  return relativeURL ? baseURL.replace(/\/+$/, "") + "/" + relativeURL.replace(/^\/+/, "") : baseURL;
-}
-function encode(val) {
-  return encodeURIComponent(val).replace(/%3A/gi, ":").replace(/%24/g, "$").replace(/%2C/gi, ",").replace(/%20/g, "+").replace(/%5B/gi, "[").replace(/%5D/gi, "]");
-}
-function querystring(url, params) {
-  let query;
-  const parts = [];
-  forEach(params, (val, key) => {
-    if (val === null || typeof val === "undefined")
-      return;
-    if (isArray(val))
-      key = key + "[]";
-    else
-      val = [val];
-    forEach(val, (v2) => {
-      if (v2 !== null && typeof v2 === "object") {
-        v2 = JSON.stringify(v2);
-      }
-      parts.push(encode(key) + "=" + encode(v2));
-    });
-  });
-  query = parts.join("&");
-  if (query) {
-    const hashmarkIndex = url.indexOf("#");
-    hashmarkIndex !== -1 && (url = url.slice(0, hashmarkIndex));
-    url += (url.indexOf("?") === -1 ? "?" : "&") + query;
-  }
-  return url;
-}
-function buildURL({ baseURL, url: relativeURL, params, query } = {}) {
-  let url = combineURL(baseURL, relativeURL);
-  if (!params && !query) {
-    return url;
-  }
-  if (params) {
-    if (/\/:/.test(url)) {
-      forEach(params, (val, key) => {
-        url = url.replace(`/:${key}`, `/${encode(String(val))}`);
-      });
-    } else if (!query) {
-      url = querystring(url, params);
-    }
-  }
-  if (query) {
-    url = querystring(url, query);
-  }
-  return url;
-}
-function merge(obj1 = {}, obj2 = {}) {
-  const obj = {};
-  const objKeys = Object.keys({ ...obj1, ...obj2 });
-  forEach(objKeys, (prop) => {
-    if (obj2[prop] !== void 0) {
-      obj[prop] = assign(obj1[prop], obj2[prop]);
-    } else if (obj1[prop] !== void 0) {
-      obj[prop] = assign(void 0, obj1[prop]);
-    }
-  });
-  return obj;
-}
-async function mergeConfig(...args) {
-  let config = {};
-  for (let i2 = 0, l2 = args.length; i2 < l2; i2++) {
-    const current = typeof args[i2] === "function" ? await args[i2]() : args[i2];
-    config = merge(config, current);
-  }
-  config.method = config.method.toUpperCase();
-  return config;
-}
-function isCallback(field) {
-  return ["success", "fail", "complete"].includes(field);
-}
-function adapter(config) {
-  return new Promise((resolve2, reject) => {
-    var _a;
-    const requestTask = index.request({
-      ...config,
-      complete: (result) => {
-        const response = { config, ...result };
-        !config.validateStatus || config.validateStatus(result.statusCode) ? resolve2(response) : reject(response);
-      }
-    });
-    (_a = config.fetcher) == null ? void 0 : _a.resolve(requestTask);
-  });
-}
-const METHOD = ["get", "post", "put", "delete", "connect", "head", "options", "trace"];
-const HEADER = ["common", ...METHOD];
-const defaults = {
-  adapter,
-  header: {},
-  method: "GET",
-  validateStatus: (statusCode) => statusCode >= 200 && statusCode < 300
-};
-forEach(HEADER, (h2) => defaults.header[h2] = {});
-function dispatchRequest(config) {
-  config.url = buildURL(config);
-  config.method = (config.method || "get").toUpperCase();
-  config.header = merge$1(
-    config.header.common,
-    config.header[config.method.toLowerCase()],
-    config.header
-  );
-  forEach(HEADER, (h2) => isPlainObject(config.header[h2]) && delete config.header[h2]);
-  forEach(config, (val, key) => isCallback(key) && delete config[key]);
-  return config.adapter(config);
-}
-const CANCEL = Symbol("$$cancel");
-function hasCancel(target) {
-  return target === null || target === void 0 ? false : Object.prototype.hasOwnProperty.call(target, CANCEL);
-}
-function dispatchCancel(reason) {
-  return Promise.reject({ [CANCEL]: reason });
-}
-function interceptCancel(rejected) {
-  return rejected && ((response) => hasCancel(response) ? Promise.reject(response) : rejected(response));
-}
-function detachCancel(error) {
-  return Promise.reject(hasCancel(error) ? error[CANCEL] : error);
-}
-function Ajax(defaultConfig) {
-  ajax2.config = Object.freeze(
-    typeof defaultConfig === "object" ? merge$1(defaultConfig) : defaultConfig
-  );
-  ajax2.defaults = defaults;
-  ajax2.interceptors = {
-    request: new InterceptorManager(),
-    response: new InterceptorManager()
-  };
-  ajax2.getURL = async function getURL(config) {
-    const combineConfig = await mergeConfig(defaults, defaultConfig, config);
-    return buildURL(combineConfig).replace(/^\?/, "");
-  };
-  forEach(METHOD, (method) => {
-    ajax2[method] = function methodAjax(url, data, config) {
-      if (typeof url === "string")
-        return ajax2(url, data, { ...config, method });
-      return ajax2({ ...url, method });
-    };
-  });
-  function ajax2(url, data, config) {
-    const newConfig = typeof url === "string" ? { ...config, url, data } : { ...url };
-    const chain = [dispatchRequest, dispatchCancel];
-    ajax2.interceptors.request.forEach(
-      ({ fulfilled, rejected }) => chain.unshift(fulfilled, rejected),
-      true
-    );
-    ajax2.interceptors.response.forEach(
-      ({ fulfilled, rejected }) => chain.push(fulfilled, interceptCancel(rejected)),
-      false
-    );
-    chain.unshift((config2) => mergeConfig(defaults, defaultConfig, config2), void 0);
-    chain.push(void 0, detachCancel);
-    let request = Promise.resolve(newConfig);
-    while (chain.length) {
-      request = request.then(chain.shift(), chain.shift());
-    }
-    return request;
-  }
-  return ajax2;
-}
-const PROMISE = Symbol("$$promise");
-class Fetcher {
-  get [Symbol.toStringTag]() {
-    return "[object Fetcher]";
-  }
-  constructor() {
-    this[PROMISE] = new Promise((resolve2, reject) => {
-      this.resolve = resolve2;
-      this.reject = reject;
-    });
-  }
-  async source() {
-    return this[PROMISE];
-  }
-  async abort() {
-    var _a;
-    (_a = await this.source()) == null ? void 0 : _a.abort();
-  }
-}
-const ajax = Ajax();
-ajax.create = function create(instanceConfig) {
-  return Ajax(instanceConfig);
-};
-ajax.Fetcher = Fetcher;
+var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
+}
+function getAugmentedNamespace(n2) {
+  if (n2.__esModule)
+    return n2;
+  var f2 = n2.default;
+  if (typeof f2 == "function") {
+    var a = function a2() {
+      if (this instanceof a2) {
+        return Reflect.construct(f2, arguments, this.constructor);
+      }
+      return f2.apply(this, arguments);
+    };
+    a.prototype = f2.prototype;
+  } else
+    a = {};
+  Object.defineProperty(a, "__esModule", { value: true });
+  Object.keys(n2).forEach(function(k) {
+    var d = Object.getOwnPropertyDescriptor(n2, k);
+    Object.defineProperty(a, k, d.get ? d : {
+      enumerable: true,
+      get: function() {
+        return n2[k];
+      }
+    });
+  });
+  return a;
 }
 var recorderCore = { exports: {} };
 (function(module2) {
@@ -8924,11 +9001,11 @@ var recorderCore = { exports: {} };
   })(function(Export, isBrowser) {
     var NOOP2 = function() {
     };
-    var IsNum = function(v2) {
-      return typeof v2 == "number";
+    var IsNum = function(v) {
+      return typeof v == "number";
     };
-    var ToJson = function(v2) {
-      return JSON.stringify(v2);
+    var ToJson = function(v) {
+      return JSON.stringify(v);
     };
     var Recorder2 = function(set2) {
       return new initFn(set2);
@@ -9009,8 +9086,8 @@ var recorderCore = { exports: {} };
           }
           var arr = Recorder2.NewCtxs;
           Recorder2.NewCtxs = [];
-          for (var i2 = 0; i2 < arr.length; i2++)
-            CloseCtx(arr[i2]);
+          for (var i = 0; i < arr.length; i++)
+            CloseCtx(arr[i]);
         });
       }
       if (tryNew && ctx.close) {
@@ -9027,14 +9104,14 @@ var recorderCore = { exports: {} };
     Recorder2.CloseNewCtx = function(ctx) {
       if (ctx && ctx.close) {
         CloseCtx(ctx);
-        var arr = Recorder2.NewCtxs || [], L2 = arr.length;
-        for (var i2 = 0; i2 < arr.length; i2++) {
-          if (arr[i2] == ctx) {
-            arr.splice(i2, 1);
+        var arr = Recorder2.NewCtxs || [], L = arr.length;
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] == ctx) {
+            arr.splice(i, 1);
             break;
           }
         }
-        CLog($T("mSxV::剩{1}个GetContext未close", 0, L2 + "-1=" + arr.length), arr.length ? 3 : 0);
+        CLog($T("mSxV::剩{1}个GetContext未close", 0, L + "-1=" + arr.length), arr.length ? 3 : 0);
       }
     };
     var CloseCtx = function(ctx) {
@@ -9072,8 +9149,8 @@ var recorderCore = { exports: {} };
           return;
         isBind = add2 ? 1 : 0;
         var types = ["focus", "mousedown", "mouseup", "touchstart", "touchend"];
-        for (var i2 = 0; i2 < types.length; i2++)
-          window[(add2 ? "add" : "remove") + EL](types[i2], run, true);
+        for (var i = 0; i < types.length; i++)
+          window[(add2 ? "add" : "remove") + EL](types[i], run, true);
       };
       var run = function() {
         var sVal = ctx.state, spEnd = CtxSpEnd(sVal);
@@ -9103,12 +9180,12 @@ var recorderCore = { exports: {} };
       };
       run();
     };
-    var CtxSpEnd = Recorder2.CtxSpEnd = function(v2) {
-      return v2 == "suspended" || v2 == "interrupted";
+    var CtxSpEnd = Recorder2.CtxSpEnd = function(v) {
+      return v == "suspended" || v == "interrupted";
     };
     var CtxState = function(ctx) {
-      var v2 = ctx.state, msg = "ctx.state=" + v2;
-      if (CtxSpEnd(v2))
+      var v = ctx.state, msg = "ctx.state=" + v;
+      if (CtxSpEnd(v))
         msg += $T("nMIy::（注意：ctx不是running状态，rec.open和start至少要有一个在用户操作(触摸、点击等)时进行调用，否则将在rec.start时尝试进行ctx.resume，可能会产生兼容性问题(仅iOS)，请参阅文档中runningContext配置）");
       return msg;
     };
@@ -9153,10 +9230,10 @@ var recorderCore = { exports: {} };
             var size2 = float32Arr.length;
             var pcm = new Int16Array(size2);
             var sum = 0;
-            for (var j2 = 0; j2 < size2; j2++) {
-              var s2 = Math.max(-1, Math.min(1, float32Arr[j2]));
+            for (var j = 0; j < size2; j++) {
+              var s2 = Math.max(-1, Math.min(1, float32Arr[j]));
               s2 = s2 < 0 ? s2 * 32768 : s2 * 32767;
-              pcm[j2] = s2;
+              pcm[j] = s2;
               sum += Math.abs(s2);
             }
           }
@@ -9181,9 +9258,9 @@ var recorderCore = { exports: {} };
           Recorder2[ConnectEnableWorklet] ? $T("JwCL::但已设置{1}尝试启用{2}", 2) : $T("VGjB::可设置{1}尝试启用{2}", 2),
           [RecTxt + "." + ConnectEnableWorklet + "=true", audioWorklet]
         ) + webMTips + oldIsBest, 3);
-        var process = stream._p = oldFn.call(ctx, bufferSize, 1, 1);
-        mediaConn(process);
-        process.onaudioprocess = function(e2) {
+        var process2 = stream._p = oldFn.call(ctx, bufferSize, 1, 1);
+        mediaConn(process2);
+        process2.onaudioprocess = function(e2) {
           var arr = e2.inputBuffer.getChannelData(0);
           onReceive(arr, ctxSR);
         };
@@ -9216,7 +9293,7 @@ var recorderCore = { exports: {} };
             };
             $C.log("$RA .ctor call", option);
           });
-          clazz += "process " + xf(function(input, b2, c2) {
+          clazz += "process " + xf(function(input, b, c) {
             var This = this, bufferSize2 = This.bufferSize;
             var buffer2 = This.buffer, pos = This.pos;
             input = (input[0] || [])[0] || [];
@@ -9417,8 +9494,8 @@ var recorderCore = { exports: {} };
     };
     var StopS_ = Recorder2.StopS_ = function(stream) {
       var tracks = Tracks_(stream);
-      for (var i2 = 0; i2 < tracks.length; i2++) {
-        var track2 = tracks[i2];
+      for (var i = 0; i < tracks.length; i++) {
+        var track2 = tracks[i];
         track2.stop && track2.stop();
       }
       stream.stop && stream.stop();
@@ -9433,10 +9510,10 @@ var recorderCore = { exports: {} };
         arr1 = stream.audioTracks;
         arr2 = stream.videoTracks;
       }
-      for (var i2 = 0, L2 = arr1 ? arr1.length : 0; i2 < L2; i2++)
-        arr.push(arr1[i2]);
-      for (var i2 = 0, L2 = arr2 ? arr2.length : 0; i2 < L2; i2++)
-        arr.push(arr2[i2]);
+      for (var i = 0, L = arr1 ? arr1.length : 0; i < L; i++)
+        arr.push(arr1[i]);
+      for (var i = 0, L = arr2 ? arr2.length : 0; i < L; i++)
+        arr.push(arr2[i]);
       return arr;
     };
     Recorder2.SampleData = function(pcmDatas, pcmSampleRate, newSampleRate, prevChunkInfo, option) {
@@ -9474,8 +9551,8 @@ var recorderCore = { exports: {} };
         CLog($T("tlbC::{1}似乎传入了未重置chunk {2}", 0, Txt, index2 + ">" + nLen), 3);
       }
       var size2 = 0;
-      for (var i2 = index2; i2 < nLen; i2++) {
-        size2 += pcmDatas[i2].length;
+      for (var i = index2; i < nLen; i++) {
+        size2 += pcmDatas[i].length;
       }
       var step = pcmSampleRate / newSampleRate;
       if (step > 1) {
@@ -9488,16 +9565,16 @@ var recorderCore = { exports: {} };
       size2 += frameNext.length;
       var res = new Int16Array(size2);
       var idx = 0;
-      for (var i2 = 0; i2 < frameNext.length; i2++) {
-        res[idx] = frameNext[i2];
+      for (var i = 0; i < frameNext.length; i++) {
+        res[idx] = frameNext[i];
         idx++;
       }
       for (; index2 < nLen; index2++) {
         var o2 = pcmDatas[index2], isF32 = o2 instanceof Float32Array;
-        var i2 = offset, il = o2.length;
-        var F2 = filterFn && filterFn.Embed, F1 = 0, F22 = 0, Fx = 0, Fy = 0;
+        var i = offset, il = o2.length;
+        var F = filterFn && filterFn.Embed, F1 = 0, F2 = 0, Fx = 0, Fy = 0;
         if (step < 1) {
-          var idx1 = idx + i2, prev = raisePrev;
+          var idx1 = idx + i, prev = raisePrev;
           for (var i0 = 0; i0 < il; i0++) {
             var oVal = o2[i0];
             if (isF32) {
@@ -9508,15 +9585,15 @@ var recorderCore = { exports: {} };
             idx1 += raiseStep;
             var end = Math.floor(idx1);
             var n2 = (oVal - prev) / (end - pos);
-            for (var j2 = 1; pos < end; pos++, j2++) {
-              var s2 = Math.floor(prev + j2 * n2);
-              if (F2) {
+            for (var j = 1; pos < end; pos++, j++) {
+              var s2 = Math.floor(prev + j * n2);
+              if (F) {
                 Fx = s2;
-                Fy = F2.b0 * Fx + F2.b1 * F2.x1 + F2.b0 * F2.x2 - F2.a1 * F2.y1 - F2.a2 * F2.y2;
-                F2.x2 = F2.x1;
-                F2.x1 = Fx;
-                F2.y2 = F2.y1;
-                F2.y1 = Fy;
+                Fy = F.b0 * Fx + F.b1 * F.x1 + F.b0 * F.x2 - F.a1 * F.y1 - F.a2 * F.y2;
+                F.x2 = F.x1;
+                F.x1 = Fx;
+                F.y2 = F.y1;
+                F.y1 = Fy;
                 s2 = Fy;
               } else {
                 s2 = filterFn ? filterFn(s2) : s2;
@@ -9531,42 +9608,42 @@ var recorderCore = { exports: {} };
               idx++;
             }
             prev = raisePrev = oVal;
-            i2 += raiseStep;
+            i += raiseStep;
           }
-          offset = i2 % 1;
+          offset = i % 1;
           continue;
         }
-        for (var i0 = 0, i22 = 0; i0 < il; i0++, i22++) {
-          if (i22 < il) {
-            var oVal = o2[i22];
+        for (var i0 = 0, i2 = 0; i0 < il; i0++, i2++) {
+          if (i2 < il) {
+            var oVal = o2[i2];
             if (isF32) {
               oVal = Math.max(-1, Math.min(1, oVal));
               oVal = oVal < 0 ? oVal * 32768 : oVal * 32767;
             }
-            if (F2) {
+            if (F) {
               Fx = oVal;
-              Fy = F2.b0 * Fx + F2.b1 * F2.x1 + F2.b0 * F2.x2 - F2.a1 * F2.y1 - F2.a2 * F2.y2;
-              F2.x2 = F2.x1;
-              F2.x1 = Fx;
-              F2.y2 = F2.y1;
-              F2.y1 = Fy;
+              Fy = F.b0 * Fx + F.b1 * F.x1 + F.b0 * F.x2 - F.a1 * F.y1 - F.a2 * F.y2;
+              F.x2 = F.x1;
+              F.x1 = Fx;
+              F.y2 = F.y1;
+              F.y1 = Fy;
             } else {
               Fy = filterFn ? filterFn(oVal) : oVal;
             }
           }
-          F1 = F22;
-          F22 = Fy;
-          if (i22 == 0) {
+          F1 = F2;
+          F2 = Fy;
+          if (i2 == 0) {
             i0--;
             continue;
           }
-          var before = Math.floor(i2);
+          var before = Math.floor(i);
           if (i0 != before)
             continue;
-          var after = Math.ceil(i2);
-          var atPoint = i2 - before;
+          var after = Math.ceil(i);
+          var atPoint = i - before;
           var beforeVal = F1;
-          var afterVal = after < il ? F22 : beforeVal;
+          var afterVal = after < il ? F2 : beforeVal;
           var val = beforeVal + (afterVal - beforeVal) * atPoint;
           if (val > 32767)
             val = 32767;
@@ -9576,9 +9653,9 @@ var recorderCore = { exports: {} };
             _sum += Math.abs(val);
           res[idx] = val;
           idx++;
-          i2 += step;
+          i += step;
         }
-        offset = Math.max(0, i2 - il);
+        offset = Math.max(0, i - il);
       }
       if (step < 1 && idx + 1 == size2) {
         size2--;
@@ -9609,26 +9686,26 @@ var recorderCore = { exports: {} };
     Recorder2.IIRFilter = function(useLowPass, sampleRate, freq) {
       var ov = 2 * Math.PI * freq / sampleRate;
       var sn = Math.sin(ov);
-      var cs2 = Math.cos(ov);
+      var cs = Math.cos(ov);
       var alpha = sn / 2;
       var a0 = 1 + alpha;
-      var a1 = -2 * cs2 / a0;
+      var a1 = -2 * cs / a0;
       var a2 = (1 - alpha) / a0;
       if (useLowPass) {
-        var b0 = (1 - cs2) / 2 / a0;
-        var b1 = (1 - cs2) / a0;
+        var b0 = (1 - cs) / 2 / a0;
+        var b1 = (1 - cs) / a0;
       } else {
-        var b0 = (1 + cs2) / 2 / a0;
-        var b1 = -(1 + cs2) / a0;
+        var b0 = (1 + cs) / 2 / a0;
+        var b1 = -(1 + cs) / a0;
       }
-      var x1 = 0, x2 = 0, y2 = 0, y1 = 0, y22 = 0;
+      var x1 = 0, x2 = 0, y = 0, y1 = 0, y2 = 0;
       var fn = function(x) {
-        y2 = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y22;
+        y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
         x2 = x1;
         x1 = x;
-        y22 = y1;
-        y1 = y2;
-        return y2;
+        y2 = y1;
+        y1 = y;
+        return y;
       };
       fn.Embed = { x1: 0, x2: 0, y1: 0, y2: 0, b0, b1, a1, a2 };
       return fn;
@@ -9653,18 +9730,18 @@ var recorderCore = { exports: {} };
       if (typeof console != "object")
         return;
       var now = /* @__PURE__ */ new Date();
-      var t2 = ("0" + now.getMinutes()).substr(-2) + ":" + ("0" + now.getSeconds()).substr(-2) + "." + ("00" + now.getMilliseconds()).substr(-3);
+      var t = ("0" + now.getMinutes()).substr(-2) + ":" + ("0" + now.getSeconds()).substr(-2) + "." + ("00" + now.getMilliseconds()).substr(-3);
       var recID = this && this.envIn && this.envCheck && this.id;
-      var arr = ["[" + t2 + " " + RecTxt + (recID ? ":" + recID : "") + "]" + msg];
-      var a2 = arguments, cwe = Recorder2.CLog;
-      var i2 = 2, fn = cwe.log || console.log;
+      var arr = ["[" + t + " " + RecTxt + (recID ? ":" + recID : "") + "]" + msg];
+      var a = arguments, cwe = Recorder2.CLog;
+      var i = 2, fn = cwe.log || console.log;
       if (IsNum(err)) {
         fn = err == 1 ? cwe.error || console.error : err == 3 ? cwe.warn || console.warn : fn;
       } else {
-        i2 = 1;
+        i = 1;
       }
-      for (; i2 < a2.length; i2++) {
-        arr.push(a2[i2]);
+      for (; i < a.length; i++) {
+        arr.push(a[i]);
       }
       if (IsLoser) {
         fn && fn("[IsLoser]" + arr[0], arr.length > 1 ? arr : "");
@@ -9740,8 +9817,8 @@ var recorderCore = { exports: {} };
         return this._streamStore().Stream;
       },
       _streamCtx: function() {
-        var m2 = this._streamGet();
-        return m2 && m2._c;
+        var m = this._streamGet();
+        return m && m._c;
       },
       open: function(True, False) {
         var This = this, set2 = This.set, streamStore = This._streamStore(), newCtx = 0;
@@ -10034,10 +10111,10 @@ var recorderCore = { exports: {} };
         var envInFixTs = This.envInFixTs;
         envInFixTs.splice(0, 0, { t: now, d: pcmTime });
         var tsInStart = now, tsPcm = 0;
-        for (var i2 = 0; i2 < envInFixTs.length; i2++) {
-          var o2 = envInFixTs[i2];
+        for (var i = 0; i < envInFixTs.length; i++) {
+          var o2 = envInFixTs[i];
           if (now - o2.t > 3e3) {
-            envInFixTs.length = i2;
+            envInFixTs.length = i;
             break;
           }
           tsInStart = o2.t;
@@ -10080,8 +10157,8 @@ var recorderCore = { exports: {} };
         var asyncEnd = function() {
           var num = asyncBegin ? 0 : -addSize;
           var hasClear2 = buffers[0] == null;
-          for (var i3 = bufferFirstIdx; i3 < bufferNextIdx; i3++) {
-            var buffer2 = buffers[i3];
+          for (var i2 = bufferFirstIdx; i2 < bufferNextIdx; i2++) {
+            var buffer2 = buffers[i2];
             if (buffer2 == null) {
               hasClear2 = 1;
             } else {
@@ -10092,12 +10169,12 @@ var recorderCore = { exports: {} };
             }
           }
           if (hasClear2 && engineCtx) {
-            var i3 = bufferFirstIdxThis;
+            var i2 = bufferFirstIdxThis;
             if (buffersThis[0]) {
-              i3 = 0;
+              i2 = 0;
             }
-            for (; i3 < bufferNextIdxThis; i3++) {
-              buffersThis[i3] = null;
+            for (; i2 < bufferNextIdxThis; i2++) {
+              buffersThis[i2] = null;
             }
           }
           if (hasClear2) {
@@ -10123,11 +10200,11 @@ var recorderCore = { exports: {} };
         }
         if (asyncBegin) {
           var hasClear = 0;
-          for (var i2 = bufferFirstIdx; i2 < bufferNextIdx; i2++) {
-            if (buffers[i2] == null) {
+          for (var i = bufferFirstIdx; i < bufferNextIdx; i++) {
+            if (buffers[i] == null) {
               hasClear = 1;
             } else {
-              buffers[i2] = new Int16Array(0);
+              buffers[i] = new Int16Array(0);
             }
           }
           if (hasClear) {
@@ -10402,8 +10479,8 @@ var recorderCore = { exports: {} };
                       track2.type = "Type-" + val;
                   } else if (BytesEq(eid2, [134])) {
                     var str = "";
-                    for (var i2 = 0; i2 < bytes2.length; i2++) {
-                      str += String.fromCharCode(bytes2[i2]);
+                    for (var i = 0; i < bytes2.length; i++) {
+                      str += String.fromCharCode(bytes2[i]);
                     }
                     track2.codec = str;
                   } else if (BytesEq(eid2, [225])) {
@@ -10465,8 +10542,8 @@ var recorderCore = { exports: {} };
             return -1;
           } else if (track2.idx === 0) {
             var u8arr = new Uint8Array(bytes1.length - 4);
-            for (var i2 = 4; i2 < bytes1.length; i2++) {
-              u8arr[i2 - 4] = bytes1[i2];
+            for (var i = 4; i < bytes1.length; i++) {
+              u8arr[i - 4] = bytes1[i];
             }
             datas.push(u8arr);
             dataLen += u8arr.length;
@@ -10480,16 +10557,16 @@ var recorderCore = { exports: {} };
         scope.bytes = more;
         scope.pos[0] = 0;
         var u8arr = new Uint8Array(dataLen);
-        for (var i2 = 0, i22 = 0; i2 < datas.length; i2++) {
-          u8arr.set(datas[i2], i22);
-          i22 += datas[i2].length;
+        for (var i = 0, i2 = 0; i < datas.length; i++) {
+          u8arr.set(datas[i], i2);
+          i2 += datas[i].length;
         }
         var arr = new Float32Array(u8arr.buffer);
         if (track0.channels > 1) {
           var arr2 = [];
-          for (var i2 = 0; i2 < arr.length; ) {
-            arr2.push(arr[i2]);
-            i2 += track0.channels;
+          for (var i = 0; i < arr.length; ) {
+            arr2.push(arr[i]);
+            i += track0.channels;
           }
           arr = new Float32Array(arr2);
         }
@@ -10501,38 +10578,38 @@ var recorderCore = { exports: {} };
         return false;
       if (bytes1.length == 1)
         return bytes1[0] == bytes2[0];
-      for (var i2 = 0; i2 < bytes1.length; i2++) {
-        if (bytes1[i2] != bytes2[i2])
+      for (var i = 0; i < bytes1.length; i++) {
+        if (bytes1[i] != bytes2[i])
           return false;
       }
       return true;
     };
     var BytesInt = function(bytes) {
       var s2 = "";
-      for (var i2 = 0; i2 < bytes.length; i2++) {
-        var n2 = bytes[i2];
+      for (var i = 0; i < bytes.length; i++) {
+        var n2 = bytes[i];
         s2 += (n2 < 16 ? "0" : "") + n2.toString(16);
       }
       return parseInt(s2, 16) || 0;
     };
     var readMatroskaVInt = function(arr, pos, trim) {
-      var i2 = pos[0];
-      if (i2 >= arr.length)
+      var i = pos[0];
+      if (i >= arr.length)
         return;
-      var b0 = arr[i2], b2 = ("0000000" + b0.toString(2)).substr(-8);
-      var m2 = /^(0*1)(\d*)$/.exec(b2);
-      if (!m2)
+      var b0 = arr[i], b2 = ("0000000" + b0.toString(2)).substr(-8);
+      var m = /^(0*1)(\d*)$/.exec(b2);
+      if (!m)
         return;
-      var len = m2[1].length, val = [];
-      if (i2 + len > arr.length)
+      var len = m[1].length, val = [];
+      if (i + len > arr.length)
         return;
-      for (var i22 = 0; i22 < len; i22++) {
-        val[i22] = arr[i2];
-        i2++;
+      for (var i2 = 0; i2 < len; i2++) {
+        val[i2] = arr[i];
+        i++;
       }
       if (trim)
-        val[0] = parseInt(m2[2] || "0", 2);
-      pos[0] = i2;
+        val[0] = parseInt(m[2] || "0", 2);
+      pos[0] = i;
       return val;
     };
     var readMatroskaBlock = function(arr, pos) {
@@ -10540,16 +10617,16 @@ var recorderCore = { exports: {} };
       if (!lenVal)
         return;
       var len = BytesInt(lenVal);
-      var i2 = pos[0], val = [];
+      var i = pos[0], val = [];
       if (len < 2147483647) {
-        if (i2 + len > arr.length)
+        if (i + len > arr.length)
           return;
-        for (var i22 = 0; i22 < len; i22++) {
-          val[i22] = arr[i2];
-          i2++;
+        for (var i2 = 0; i2 < len; i2++) {
+          val[i2] = arr[i];
+          i++;
         }
       }
-      pos[0] = i2;
+      pos[0] = i;
       return val;
     };
     var i18n = Recorder2.i18n = {
@@ -10570,18 +10647,18 @@ var recorderCore = { exports: {} };
           locale = {};
           i18n.locales[lang] = locale;
         }
-        var exp = /^([\w\-]+):/, m2;
-        for (var i2 = 0; i2 < texts.length; i2++) {
-          var v2 = texts[i2];
-          m2 = exp.exec(v2);
-          if (!m2) {
-            CLog(tag + "'key:'? " + v2, 3, set2);
+        var exp = /^([\w\-]+):/, m;
+        for (var i = 0; i < texts.length; i++) {
+          var v = texts[i];
+          m = exp.exec(v);
+          if (!m) {
+            CLog(tag + "'key:'? " + v, 3, set2);
             continue;
           }
-          var key = m2[1], v2 = v2.substr(key.length + 1);
+          var key = m[1], v = v.substr(key.length + 1);
           if (!overwrite && locale[key])
             continue;
-          locale[key] = v2;
+          locale[key] = v;
         }
       },
       get: function() {
@@ -10601,51 +10678,51 @@ var recorderCore = { exports: {} };
         i18n.lastLang = lang;
         if (val == "=Empty")
           return "";
-        return val.replace(/\{(\d+)(\!?)\}/g, function(v2, a2, b2) {
-          a2 = +a2 || 0;
-          v2 = args[a2 - 1];
-          if (a2 < 1 || a2 > args.length) {
-            v2 = "{?}";
-            CLog("i18n[" + key + "] no {" + a2 + "}: " + val, 3);
+        return val.replace(/\{(\d+)(\!?)\}/g, function(v, a, b) {
+          a = +a || 0;
+          v = args[a - 1];
+          if (a < 1 || a > args.length) {
+            v = "{?}";
+            CLog("i18n[" + key + "] no {" + a + "}: " + val, 3);
           }
-          return b2 ? "" : v2;
+          return b ? "" : v;
         });
       },
       $T: function() {
         return i18n.v_T.apply(null, arguments);
       },
       v_T: function() {
-        var a2 = arguments, key = "", args = [], isArgs = 0, tag = RecTxt + ".i18n.$T:";
-        var exp = /^([\w\-]*):/, m2;
-        for (var i2 = 0; i2 < a2.length; i2++) {
-          var v2 = a2[i2];
-          if (i2 == 0) {
-            m2 = exp.exec(v2);
-            key = m2 && m2[1];
+        var a = arguments, key = "", args = [], isArgs = 0, tag = RecTxt + ".i18n.$T:";
+        var exp = /^([\w\-]*):/, m;
+        for (var i = 0; i < a.length; i++) {
+          var v = a[i];
+          if (i == 0) {
+            m = exp.exec(v);
+            key = m && m[1];
             if (!key)
               throw new Error(tag + "0 'key:'?");
-            v2 = v2.substr(key.length + 1);
+            v = v.substr(key.length + 1);
           }
           if (isArgs === -1)
-            args.push(v2);
+            args.push(v);
           else if (isArgs)
             throw new Error(tag + " bad args");
-          else if (v2 === 0)
+          else if (v === 0)
             isArgs = -1;
-          else if (IsNum(v2)) {
-            if (v2 < 1)
+          else if (IsNum(v)) {
+            if (v < 1)
               throw new Error(tag + " bad args");
-            isArgs = v2;
+            isArgs = v;
           } else {
-            var lang = i2 == 1 ? "en" : i2 ? "" : "zh";
-            m2 = exp.exec(v2);
-            if (m2) {
-              lang = m2[1] || lang;
-              v2 = v2.substr(m2[1].length + 1);
+            var lang = i == 1 ? "en" : i ? "" : "zh";
+            m = exp.exec(v);
+            if (m) {
+              lang = m[1] || lang;
+              v = v.substr(m[1].length + 1);
             }
-            if (!m2 || !lang)
-              throw new Error(tag + i2 + " 'lang:'?");
-            i18n.put({ lang, overwrite: false }, [key + ":" + v2]);
+            if (!m || !lang)
+              throw new Error(tag + i + " 'lang:'?");
+            i18n.put({ lang, overwrite: false }, [key + ":" + v]);
           }
         }
         if (!key)
@@ -10669,9 +10746,9 @@ var recorderCore = { exports: {} };
       var imgUrl = Recorder2.TrafficImgUrl;
       if (imgUrl) {
         var data = Recorder2.Traffic;
-        var m2 = /^(https?:..[^\/#]*\/?)[^#]*/i.exec(location.href) || [];
-        var host2 = m2[1] || "http://file/";
-        var idf = (m2[0] || host2) + report;
+        var m = /^(https?:..[^\/#]*\/?)[^#]*/i.exec(location.href) || [];
+        var host2 = m[1] || "http://file/";
+        var idf = (m[0] || host2) + report;
         if (imgUrl.indexOf("//") == 0) {
           if (/^https:/i.test(idf)) {
             imgUrl = "https:" + imgUrl;
@@ -10705,6 +10782,1168 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
   var rec = win.Recorder, ni = rec.i18n;
   factory(rec, ni, ni.$T, browser);
 })(function(Recorder2, i18n, $T, isBrowser) {
+  Recorder2.prototype.enc_wav = {
+    stable: true,
+    fast: true,
+    getTestMsg: function() {
+      return $T("gPSE::支持位数8位、16位（填在比特率里面），采样率取值无限制；此编码器仅在pcm数据前加了一个44字节的wav头，编码出来的16位wav文件去掉开头的44字节即可得到pcm（注：其他wav编码器可能不是44字节）");
+    }
+  };
+  var NormalizeSet = function(set2) {
+    var bS = set2.bitRate, b = bS == 8 ? 8 : 16;
+    if (bS != b)
+      Recorder2.CLog($T("wyw9::WAV Info: 不支持{1}位，已更新成{2}位", 0, bS, b), 3);
+    set2.bitRate = b;
+  };
+  Recorder2.prototype.wav = function(res, True, False) {
+    var This = this, set2 = This.set;
+    NormalizeSet(set2);
+    var size2 = res.length, sampleRate = set2.sampleRate, bitRate = set2.bitRate;
+    var dataLength = size2 * (bitRate / 8);
+    var header = Recorder2.wav_header(1, 1, sampleRate, bitRate, dataLength);
+    var offset = header.length;
+    var bytes = new Uint8Array(offset + dataLength);
+    bytes.set(header);
+    if (bitRate == 8) {
+      for (var i = 0; i < size2; i++) {
+        var val = (res[i] >> 8) + 128;
+        bytes[offset++] = val;
+      }
+    } else {
+      bytes = new Int16Array(bytes.buffer);
+      bytes.set(res, offset / 2);
+    }
+    True(bytes.buffer, "audio/wav");
+  };
+  Recorder2.wav_header = function(format, numCh, sampleRate, bitRate, dataLength) {
+    var extSize = format == 1 ? 0 : 2;
+    var buffer2 = new ArrayBuffer(44 + extSize);
+    var data = new DataView(buffer2);
+    var offset = 0;
+    var writeString = function(str) {
+      for (var i = 0; i < str.length; i++, offset++) {
+        data.setUint8(offset, str.charCodeAt(i));
+      }
+    };
+    var write16 = function(v) {
+      data.setUint16(offset, v, true);
+      offset += 2;
+    };
+    var write32 = function(v) {
+      data.setUint32(offset, v, true);
+      offset += 4;
+    };
+    writeString("RIFF");
+    write32(36 + extSize + dataLength);
+    writeString("WAVE");
+    writeString("fmt ");
+    write32(16 + extSize);
+    write16(format);
+    write16(numCh);
+    write32(sampleRate);
+    write32(sampleRate * (numCh * bitRate / 8));
+    write16(numCh * bitRate / 8);
+    write16(bitRate);
+    if (format != 1) {
+      write16(0);
+    }
+    writeString("data");
+    write32(dataLength);
+    return new Uint8Array(buffer2);
+  };
+});
+(function(factory) {
+  var browser = typeof window == "object" && !!window.document;
+  var win = browser ? window : Object;
+  var rec = win.Recorder, ni = rec.i18n;
+  factory(rec, ni, ni.$T, browser);
+})(function(Recorder2, i18n, $T, isBrowser) {
+  var WaveView = function(set2) {
+    return new fn(set2);
+  };
+  var ViewTxt = "WaveView";
+  var fn = function(set2) {
+    var This = this;
+    var o2 = {
+      /*
+      		elem:"css selector" //自动显示到dom，并以此dom大小为显示大小
+      			//或者配置显示大小，手动把waveviewObj.elem显示到别的地方
+      		,width:0 //显示宽度
+      		,height:0 //显示高度
+      		
+      H5环境以上配置二选一
+      		
+      		compatibleCanvas: CanvasObject //提供一个兼容H5的canvas对象，需支持getContext("2d")，支持设置width、height，支持drawImage(canvas,...)
+      		,width:0 //canvas显示宽度
+      		,height:0 //canvas显示高度
+      非H5环境使用以上配置
+      		*/
+      scale: 2,
+      speed: 9,
+      phase: 21.8,
+      fps: 20,
+      keep: true,
+      lineWidth: 3,
+      linear1: [0, "rgba(150,96,238,1)", 0.2, "rgba(170,79,249,1)", 1, "rgba(53,199,253,1)"],
+      linear2: [0, "rgba(209,130,255,0.6)", 1, "rgba(53,199,255,0.6)"],
+      linearBg: [0, "rgba(255,255,255,0.2)", 1, "rgba(54,197,252,0.2)"]
+      //背景渐变色，从上到下
+    };
+    for (var k in set2) {
+      o2[k] = set2[k];
+    }
+    This.set = set2 = o2;
+    var cCanvas = "compatibleCanvas";
+    if (set2[cCanvas]) {
+      var canvas = This.canvas = set2[cCanvas];
+    } else {
+      if (!isBrowser)
+        throw new Error($T.G("NonBrowser-1", [ViewTxt]));
+      var elem = set2.elem;
+      if (elem) {
+        if (typeof elem == "string") {
+          elem = document.querySelector(elem);
+        } else if (elem.length) {
+          elem = elem[0];
+        }
+      }
+      if (elem) {
+        set2.width = elem.offsetWidth;
+        set2.height = elem.offsetHeight;
+      }
+      var thisElem = This.elem = document.createElement("div");
+      thisElem.style.fontSize = 0;
+      thisElem.innerHTML = '<canvas style="width:100%;height:100%;"/>';
+      var canvas = This.canvas = thisElem.querySelector("canvas");
+      if (elem) {
+        elem.innerHTML = "";
+        elem.appendChild(thisElem);
+      }
+    }
+    var scale = set2.scale;
+    var width = set2.width * scale;
+    var height = set2.height * scale;
+    if (!width || !height) {
+      throw new Error($T.G("IllegalArgs-1", [ViewTxt + " width=0 height=0"]));
+    }
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = This.ctx = canvas.getContext("2d");
+    This.linear1 = This.genLinear(ctx, width, set2.linear1);
+    This.linear2 = This.genLinear(ctx, width, set2.linear2);
+    This.linearBg = This.genLinear(ctx, height, set2.linearBg, true);
+    This._phase = 0;
+  };
+  fn.prototype = WaveView.prototype = {
+    genLinear: function(ctx, size2, colors, top) {
+      var rtv = ctx.createLinearGradient(0, 0, top ? 0 : size2, top ? size2 : 0);
+      for (var i = 0; i < colors.length; ) {
+        rtv.addColorStop(colors[i++], colors[i++]);
+      }
+      return rtv;
+    },
+    genPath: function(frequency, amplitude, phase) {
+      var rtv = [];
+      var This = this, set2 = This.set;
+      var scale = set2.scale;
+      var width = set2.width * scale;
+      var maxAmplitude = set2.height * scale / 2;
+      for (var x = 0; x <= width; x += scale) {
+        var scaling = (1 + Math.cos(Math.PI + x / width * 2 * Math.PI)) / 2;
+        var y = scaling * maxAmplitude * amplitude * Math.sin(2 * Math.PI * (x / width) * frequency + phase) + maxAmplitude;
+        rtv.push(y);
+      }
+      return rtv;
+    },
+    input: function(pcmData, powerLevel, sampleRate) {
+      var This = this;
+      This.sampleRate = sampleRate;
+      This.pcmData = pcmData;
+      This.pcmPos = 0;
+      This.inputTime = Date.now();
+      This.schedule();
+    },
+    schedule: function() {
+      var This = this, set2 = This.set;
+      var interval = Math.floor(1e3 / set2.fps);
+      if (!This.timer) {
+        This.timer = setInterval(function() {
+          This.schedule();
+        }, interval);
+      }
+      var now = Date.now();
+      var drawTime = This.drawTime || 0;
+      if (now - drawTime < interval) {
+        return;
+      }
+      This.drawTime = now;
+      var bufferSize = This.sampleRate / set2.fps;
+      var pcm = This.pcmData;
+      var pos = This.pcmPos;
+      var len = Math.max(0, Math.min(bufferSize, pcm.length - pos));
+      var sum = 0;
+      for (var i = 0; i < len; i++, pos++) {
+        sum += Math.abs(pcm[pos]);
+      }
+      This.pcmPos = pos;
+      if (len || !set2.keep) {
+        This.draw(Recorder2.PowerLevel(sum, len));
+      }
+      if (!len && now - This.inputTime > 1300) {
+        clearInterval(This.timer);
+        This.timer = 0;
+      }
+    },
+    draw: function(powerLevel) {
+      var This = this, set2 = This.set;
+      var ctx = This.ctx;
+      var scale = set2.scale;
+      var width = set2.width * scale;
+      var height = set2.height * scale;
+      var speedx = set2.speed / set2.fps;
+      var phase = This._phase -= speedx;
+      var phase2 = phase + speedx * set2.phase;
+      var amplitude = powerLevel / 100;
+      var path1 = This.genPath(2, amplitude, phase);
+      var path2 = This.genPath(1.8, amplitude, phase2);
+      ctx.clearRect(0, 0, width, height);
+      ctx.beginPath();
+      for (var i = 0, x = 0; x <= width; i++, x += scale) {
+        if (x == 0) {
+          ctx.moveTo(x, path1[i]);
+        } else {
+          ctx.lineTo(x, path1[i]);
+        }
+      }
+      i--;
+      for (var x = width - 1; x >= 0; i--, x -= scale) {
+        ctx.lineTo(x, path2[i]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = This.linearBg;
+      ctx.fill();
+      This.drawPath(path2, This.linear2);
+      This.drawPath(path1, This.linear1);
+    },
+    drawPath: function(path, linear) {
+      var This = this, set2 = This.set;
+      var ctx = This.ctx;
+      var scale = set2.scale;
+      var width = set2.width * scale;
+      ctx.beginPath();
+      for (var i = 0, x = 0; x <= width; i++, x += scale) {
+        if (x == 0) {
+          ctx.moveTo(x, path[i]);
+        } else {
+          ctx.lineTo(x, path[i]);
+        }
+      }
+      ctx.lineWidth = set2.lineWidth * scale;
+      ctx.strokeStyle = linear;
+      ctx.stroke();
+    }
+  };
+  Recorder2[ViewTxt] = WaveView;
+});
+var app = { exports: {} };
+(function(module2) {
+  (function(factory) {
+    var browser = typeof window == "object" && !!window.document;
+    var win = browser ? window : Object;
+    var rec = win.Recorder, ni = rec.i18n;
+    factory(win, rec, ni, ni.$T, browser);
+    if (module2.exports) {
+      module2.exports = win.RecordApp;
+    }
+  })(function(Export, Recorder2, i18n, $T, isBrowser) {
+    var App2 = {
+      LM: "2024-04-09 19:22",
+      Current: 0,
+      Platforms: {}
+    };
+    var Platforms = App2.Platforms;
+    var AppTxt = "RecordApp";
+    var ReqTxt = "RequestPermission";
+    var RegTxt = "RegisterPlatform";
+    var WApp2 = Export[AppTxt];
+    if (WApp2 && WApp2.LM == App2.LM) {
+      WApp2.CLog($T("uXtA::重复导入{1}", 0, AppTxt), 3);
+      return;
+    }
+    Export[AppTxt] = App2;
+    Recorder2[AppTxt] = App2;
+    App2.__SID_ = 0;
+    var SID = App2.__SID = function() {
+      return ++App2.__SID_;
+    };
+    var Sync = App2.__Sync = function(sid, tag, err) {
+      if (App2.__SID_ != sid) {
+        if (tag) {
+          CLog($T("kIBu::注意：因为并发调用了其他录音相关方法，当前 {1} 的调用结果已被丢弃且不会有回调", 0, tag) + (err ? ", error: " + err : ""), 3);
+        }
+        return false;
+      }
+      return true;
+    };
+    var CLog = function() {
+      var v = arguments;
+      v[0] = "[" + (CLog.Tag || AppTxt) + "][" + (App2.Current && App2.Current.Key || "?") + "]" + v[0];
+      Recorder2.CLog.apply(null, v);
+    };
+    App2.CLog = CLog;
+    App2[RegTxt] = function(key, config) {
+      config.Key = key;
+      if (Platforms[key]) {
+        CLog($T("ha2K::重复注册{1}", 0, key), 3);
+      }
+      Platforms[key] = config;
+    };
+    App2.__StopOnlyClearMsg = function() {
+      return $T("wpTL::仅清理资源");
+    };
+    var KeyH5 = "Default-H5", H5OpenSet = ReqTxt + "_H5OpenSet";
+    (function() {
+      var impl = {
+        Support: function(call) {
+          call(true);
+        },
+        CanProcess: function() {
+          return true;
+        }
+      };
+      App2[RegTxt](KeyH5, impl);
+      impl[ReqTxt] = function(sid, success, fail) {
+        var old = App2.__Rec;
+        if (old) {
+          old.close();
+          App2.__Rec = null;
+        }
+        h5Kill();
+        var h5Set = App2[H5OpenSet];
+        App2[H5OpenSet] = null;
+        var rec = Recorder2(h5Set || {});
+        rec.open(function() {
+          success();
+        }, fail);
+      };
+      var h5Kill = function() {
+        if (Recorder2.IsOpen()) {
+          CLog("kill open...");
+          var rec = Recorder2();
+          rec.open();
+          rec.close();
+        }
+      };
+      impl.Start = function(sid, set2, success, fail) {
+        var appRec = App2.__Rec;
+        if (appRec != null) {
+          appRec.stop();
+        }
+        App2.__Rec = appRec = Recorder2(set2);
+        appRec.appSet = set2;
+        appRec.dataType = "arraybuffer";
+        appRec.open(function() {
+          if (Sync(sid)) {
+            appRec.start();
+          }
+          success();
+        }, fail);
+      };
+      impl.Stop = function(sid, success, fail) {
+        var appRec = App2.__Rec;
+        var clearMsg = success ? "" : App2.__StopOnlyClearMsg();
+        if (!appRec) {
+          h5Kill();
+          fail($T("bpvP::未开始录音") + (clearMsg ? " (" + clearMsg + ")" : ""));
+          return;
+        }
+        var end = function() {
+          if (Sync(sid)) {
+            appRec.close();
+            for (var k in appRec.set) {
+              appRec.appSet[k] = appRec.set[k];
+            }
+          }
+        };
+        var stopFail = function(msg) {
+          end();
+          fail(msg);
+        };
+        if (!success) {
+          stopFail(clearMsg);
+          return;
+        }
+        appRec.stop(function(arrBuf, duration, mime) {
+          end();
+          success(arrBuf, duration, mime);
+        }, stopFail);
+      };
+    })();
+    App2.GetCurrentRecOrNull = function() {
+      return App2.__Rec || null;
+    };
+    App2.Pause = function() {
+      var cur = App2.Current, key = "Pause";
+      if (cur && cur[key]) {
+        if (cur[key]() !== false)
+          return;
+      }
+      var rec = App2.__Rec;
+      if (rec && canProc(key)) {
+        rec.pause();
+      }
+    };
+    App2.Resume = function() {
+      var cur = App2.Current, key = "Resume";
+      if (cur && cur[key]) {
+        if (cur[key]() !== false)
+          return;
+      }
+      var rec = App2.__Rec;
+      if (rec && canProc(key)) {
+        rec.resume();
+      }
+    };
+    var canProc = function(tag) {
+      var cur = App2.Current;
+      if (cur && cur.CanProcess())
+        return 1;
+      CLog($T("fLJD::当前环境不支持实时回调，无法进行{1}", 0, tag), 3);
+    };
+    App2.Install = function(success, fail) {
+      var cur = App2.Current;
+      if (cur) {
+        success && success();
+        return;
+      }
+      var reqs = App2.__reqs || (App2.__reqs = []);
+      reqs.push({ s: success, f: fail });
+      success = function() {
+        call("s", arguments);
+      };
+      fail = function() {
+        call("f", arguments);
+      };
+      var call = function(fn, args) {
+        var arr = [].concat(reqs);
+        reqs.length = 0;
+        for (var i = 0; i < arr.length; i++) {
+          var f2 = arr[i][fn];
+          f2 && f2.apply(null, args);
+        }
+      };
+      if (reqs.length > 1)
+        return;
+      var keys = [KeyH5], key;
+      for (var k in Platforms) {
+        if (k != KeyH5)
+          keys.push(k);
+      }
+      keys.reverse();
+      var initCur = function(idx) {
+        key = keys[idx];
+        cur = Platforms[key];
+        cur.Support(function(canUse) {
+          if (!canUse) {
+            return initCur(idx + 1);
+          }
+          if (cur.Install) {
+            cur.Install(initOk, fail);
+          } else {
+            initOk();
+          }
+        });
+      };
+      var initOk = function() {
+        App2.Current = cur;
+        CLog("Install platform: " + key);
+        success();
+      };
+      initCur(0);
+    };
+    App2[ReqTxt] = function(success, fail) {
+      var sid = SID(), tag = AppTxt + "." + ReqTxt;
+      var failCall = function(errMsg, isUserNotAllow) {
+        isUserNotAllow = !!isUserNotAllow;
+        var msg = errMsg + ", isUserNotAllow:" + isUserNotAllow;
+        if (!Sync(sid, tag, msg))
+          return;
+        CLog($T("YnzX::录音权限请求失败：") + msg, 1);
+        fail && fail(errMsg, isUserNotAllow);
+      };
+      CLog(ReqTxt + "...");
+      App2.Install(function() {
+        if (!Sync(sid, tag))
+          return;
+        var checkMsg = CheckH5();
+        if (checkMsg) {
+          failCall(checkMsg);
+          return;
+        }
+        App2.Current[ReqTxt](sid, function() {
+          if (!Sync(sid, tag))
+            return;
+          CLog(ReqTxt + " Success");
+          success && success();
+        }, failCall);
+      }, failCall);
+    };
+    var NeedReqMsg = function() {
+      return $T("nwKR::需先调用{1}", 0, ReqTxt);
+    };
+    var CheckH5 = function() {
+      var msg = "";
+      if (App2.Current.Key == KeyH5 && !isBrowser) {
+        msg = $T("citA::当前不是浏览器环境，需引入针对此平台的支持文件（{1}），或调用{2}自行实现接入", 0, "src/app-support/app-xxx-support.js", AppTxt + "." + RegTxt);
+      }
+      return msg;
+    };
+    App2.Start = function(set2, success, fail) {
+      var sid = SID(), tag = AppTxt + ".Start";
+      var failCall = function(msg) {
+        if (!Sync(sid, tag, msg))
+          return;
+        CLog($T("ecp9::开始录音失败：") + msg, 1);
+        fail && fail(msg);
+      };
+      CLog("Start...");
+      var cur = App2.Current;
+      if (!cur) {
+        failCall(NeedReqMsg());
+        return;
+      }
+      set2 || (set2 = {});
+      var obj = {
+        type: "mp3",
+        sampleRate: 16e3,
+        bitRate: 16,
+        onProcess: function() {
+        }
+      };
+      for (var k in obj) {
+        set2[k] || (set2[k] = obj[k]);
+      }
+      for (var k in Platforms) {
+        var pf = Platforms[k];
+        if (pf.AllStart_Clean) {
+          pf.AllStart_Clean(set2);
+        }
+      }
+      var checkMsg = false;
+      if (cur.Start_Check) {
+        checkMsg = cur.Start_Check(set2);
+      }
+      if (checkMsg === false) {
+        var checkRec = Recorder2(set2);
+        checkMsg = checkRec.envCheck({ envName: cur.Key, canProcess: cur.CanProcess() });
+        if (!checkMsg)
+          checkMsg = CheckH5();
+      }
+      if (checkMsg) {
+        failCall($T("EKmS::不能录音：") + checkMsg);
+        return;
+      }
+      App2._SRec = 0;
+      cur.Start(sid, set2, function() {
+        if (!Sync(sid, tag))
+          return;
+        CLog($T("k7Qo::已开始录音"), set2);
+        App2._STime = Date.now();
+        success && success();
+      }, failCall);
+    };
+    App2.Stop = function(success, fail) {
+      var sid = SID(), tag = AppTxt + ".Stop";
+      var failCall = function(msg) {
+        if (!Sync(sid, tag, msg))
+          return;
+        CLog($T("Douz::结束录音失败：") + msg, success ? 1 : 0);
+        try {
+          fail && fail(msg);
+        } finally {
+          clear2();
+        }
+      };
+      var clear2 = function() {
+        App2._SRec = App2.__Rec;
+        App2.__Rec = null;
+      };
+      CLog("Stop... " + $T("wqSH::和Start时差：{1}ms", 0, App2._STime ? Date.now() - App2._STime : -1) + " Recorder.LM:" + Recorder2.LM + " " + AppTxt + ".LM:" + App2.LM);
+      var t1 = Date.now();
+      var cur = App2.Current;
+      if (!cur) {
+        failCall(NeedReqMsg());
+        return;
+      }
+      cur.Stop(sid, !success ? null : function(arrayBuffer, duration, mime) {
+        if (!Sync(sid, tag))
+          return;
+        CLog($T("g3VX::结束录音 耗时{1}ms 音频时长{2}ms 文件大小{3}b {4}", 0, Date.now() - t1, duration, arrayBuffer.byteLength, mime));
+        try {
+          success(arrayBuffer, duration, mime);
+        } finally {
+          clear2();
+        }
+      }, failCall);
+    };
+  });
+})(app);
+var appExports = app.exports;
+const RecordApp = /* @__PURE__ */ getDefaultExportFromCjs(appExports);
+(function(factory) {
+  var browser = typeof window == "object" && !!window.document;
+  var win = browser ? window : Object;
+  var rec = win.Recorder, ni = rec.i18n;
+  factory(rec, ni, ni.$T, browser);
+})(function(Recorder2, i18n, $T, isBrowser) {
+  var IsWx = typeof wx$1 == "object" && !!wx$1.getRecorderManager;
+  var App2 = Recorder2.RecordApp;
+  var CLog = App2.CLog;
+  var platform = {
+    Support: function(call) {
+      if (IsWx && isBrowser) {
+        var win = window, doc = win.document, loc = win.location, body = doc.body;
+        if (loc && loc.href && loc.reload && body && body.appendChild) {
+          CLog("识别是浏览器但又检测到wx", 3);
+          call(false);
+          return;
+        }
+      }
+      call(IsWx);
+    },
+    CanProcess: function() {
+      return true;
+    }
+  };
+  App2.RegisterPlatform("miniProgram-wx", platform);
+  App2.MiniProgramWx_onShow = function() {
+    recOnShow();
+  };
+  platform.RequestPermission = function(sid, success, fail) {
+    requestPermission(success, fail);
+  };
+  platform.Start = function(sid, set2, success, fail) {
+    onRecFn.param = set2;
+    var rec = Recorder2(set2);
+    rec.set.disableEnvInFix = true;
+    rec.dataType = "arraybuffer";
+    onRecFn.rec = rec;
+    App2.__Rec = rec;
+    recStart(success, fail);
+  };
+  platform.Stop = function(sid, success, fail) {
+    clearCurMg();
+    var failCall = function(msg) {
+      if (App2.__Sync(sid)) {
+        onRecFn.rec = null;
+      }
+      fail(msg);
+    };
+    var rec = onRecFn.rec;
+    onRecFn.rec = null;
+    var clearMsg = success ? "" : App2.__StopOnlyClearMsg();
+    if (!rec) {
+      failCall("未开始录音" + (clearMsg ? " (" + clearMsg + ")" : ""));
+      return;
+    }
+    CLog("rec encode: pcm:" + rec.recSize + " srcSR:" + rec.srcSampleRate + " set:" + JSON.stringify(onRecFn.param));
+    var end = function() {
+      if (App2.__Sync(sid)) {
+        for (var k in rec.set) {
+          onRecFn.param[k] = rec.set[k];
+        }
+      }
+    };
+    if (!success) {
+      end();
+      failCall(clearMsg);
+      return;
+    }
+    rec.stop(function(arrBuf, duration, mime) {
+      end();
+      success(arrBuf, duration, mime);
+    }, function(msg) {
+      end();
+      failCall(msg);
+    });
+  };
+  var onRecFn = function(pcm, sampleRate) {
+    var rec = onRecFn.rec;
+    if (!rec) {
+      CLog("未开始录音，但收到wx PCM数据", 3);
+      return;
+    }
+    if (!rec._appStart) {
+      rec.envStart({
+        envName: platform.Key,
+        canProcess: platform.CanProcess()
+      }, sampleRate);
+    }
+    rec._appStart = 1;
+    var sum = 0;
+    for (var i = 0; i < pcm.length; i++) {
+      sum += Math.abs(pcm[i]);
+    }
+    rec.envIn(pcm, sum);
+  };
+  var hasPermission = false;
+  var requestPermission = function(success, fail) {
+    clearCurMg();
+    initSys();
+    if (hasPermission) {
+      success();
+      return;
+    }
+    var mg = wx$1.getRecorderManager(), next = 1;
+    mg.onStart(function() {
+      hasPermission = true;
+      if (next) {
+        next = 0;
+        stopMg(mg);
+        success();
+      }
+    });
+    mg.onError(function(res) {
+      var msg = "请求录音权限出现错误：" + res.errMsg;
+      CLog(msg + "。" + UserPermissionMsg, 1, res);
+      if (next) {
+        next = 0;
+        stopMg(mg);
+        fail(msg, true);
+      }
+    });
+    newStart("req", mg);
+  };
+  var UserPermissionMsg = "请自行检查wx.getSetting中的scope.record录音权限，如果用户拒绝了权限，请引导用户到小程序设置中授予录音权限。";
+  var curMg, mgStime = 0;
+  var clearCurMg = function() {
+    var old = curMg;
+    curMg = null;
+    if (old) {
+      stopMg(old);
+    }
+  };
+  var stopMg = function(mg) {
+    mgStime = Date.now();
+    mg.stop();
+  };
+  var newStart = function(tag, mg) {
+    var obj = {
+      duration: 6e5,
+      sampleRate: 48e3,
+      encodeBitRate: 32e4,
+      numberOfChannels: 1,
+      format: "PCM",
+      frameSize: isDev ? 1 : 4
+      //4=48/12
+    };
+    var set2 = onRecFn.param || {}, aec = (set2.audioTrackSet || {}).echoCancellation;
+    if (sys.platform == "android") {
+      var source = set2.android_audioSource, asVal = "";
+      if (source == null && aec)
+        source = 7;
+      if (source == null)
+        source = App2.Default_Android_AudioSource;
+      if (source == 1)
+        asVal = "mic";
+      if (source == 5)
+        asVal = "camcorder";
+      if (source == 6)
+        asVal = "voice_recognition";
+      if (source == 7)
+        asVal = "voice_communication";
+      if (asVal)
+        obj.audioSource = asVal;
+    }
+    if (aec) {
+      CLog("mg注意：iOS下无法配置回声消除，Android无此问题，建议都启用听筒播放避免回声：wx.setInnerAudioOption({speakerOn:false})", 3);
+    }
+    CLog("[" + tag + "]mg.start obj", obj);
+    mg.start(obj);
+  };
+  var recOnShow = function() {
+    if (curMg && curMg.__pause) {
+      CLog("mg onShow 录音开始恢复...", 3);
+      curMg.resume();
+    }
+  };
+  var recStart = function(success, fail) {
+    clearCurMg();
+    initSys();
+    devWebMInfo = {};
+    if (isDev) {
+      CLog("RecorderManager.onFrameRecorded 在开发工具中测试返回的是webm格式音频，将会尝试进行解码。开发工具中录音偶尔会非常卡，建议使用真机测试（各种奇奇怪怪的毛病就都正常了）", 3);
+    }
+    var startIsEnd = false, startCount = 1;
+    var startEnd = function(err) {
+      if (startIsEnd)
+        return;
+      startIsEnd = true;
+      if (err) {
+        clearCurMg();
+        fail(err);
+      } else {
+        success();
+      }
+    };
+    var mg = curMg = wx$1.getRecorderManager();
+    mg.onInterruptionEnd(function() {
+      if (mg != curMg)
+        return;
+      CLog("mg onInterruptionEnd 录音开始恢复...", 3);
+      mg.resume();
+    });
+    mg.onPause(function() {
+      if (mg != curMg)
+        return;
+      mg.__pause = Date.now();
+      CLog("mg onPause 录音被打断", 3);
+    });
+    mg.onResume(function() {
+      if (mg != curMg)
+        return;
+      var t = mg.__pause ? Date.now() - mg.__pause : 0, t2 = 0;
+      mg.__pause = 0;
+      if (t > 300) {
+        t2 = Math.min(1e3, t);
+        onRecFn(new Int16Array(48e3 / 1e3 * t2), 48e3);
+      }
+      CLog("mg onResume 恢复录音，填充了" + t2 + "ms静默", 3);
+    });
+    mg.onError(function(res) {
+      if (mg != curMg)
+        return;
+      var msg = res.errMsg, tag = "mg onError 开始录音出错：";
+      if (!startIsEnd && !mg._srt && /fail.+is.+recording/i.test(msg)) {
+        var st2 = 600 - (Date.now() - mgStime);
+        if (st2 > 0) {
+          st2 = Math.max(100, st2);
+          CLog(tag + "等待" + st2 + "ms重试", 3, res);
+          setTimeout(function() {
+            if (mg != curMg)
+              return;
+            mg._srt = 1;
+            CLog(tag + "正在重试", 3);
+            newStart("retry start", mg);
+          }, st2);
+          return;
+        }
+      }
+      CLog(startCount > 1 ? tag + "可能无法继续录音[" + startCount + "]。" + msg : tag + msg + "。" + UserPermissionMsg, 1, res);
+      startEnd("开始录音出错：" + msg);
+    });
+    mg.onStart(function() {
+      if (mg != curMg)
+        return;
+      CLog("mg onStart 已开始录音");
+      mg._srt = 0;
+      mg._st = Date.now();
+      startEnd();
+    });
+    mg.onStop(function(res) {
+      CLog("mg onStop 请勿尝试使用此原始结果中的文件路径（此原始文件的格式、采样率等和录音配置不相同）；如需本地文件：可在RecordApp.Stop回调中将得到的ArrayBuffer（二进制音频数据）用RecordApp.MiniProgramWx_WriteLocalFile接口保存到本地，即可得到有效路径。res:", res);
+      if (mg != curMg)
+        return;
+      if (!mg._st || Date.now() - mg._st < 600) {
+        CLog("mg onStop但已忽略", 3);
+        return;
+      }
+      CLog("mg onStop 已停止录音，正在重新开始录音...");
+      startCount++;
+      mg._st = 0;
+      newStart("restart", mg);
+    });
+    var start0 = function() {
+      mg.onFrameRecorded(function(res) {
+        if (mg != curMg)
+          return;
+        if (!startIsEnd)
+          CLog("mg onStart未触发，但收到了onFrameRecorded", 3);
+        startEnd();
+        var aBuf = res.frameBuffer;
+        if (!aBuf || !aBuf.byteLength) {
+          return;
+        }
+        if (isDev) {
+          devWebmDecode(new Uint8Array(aBuf));
+        } else {
+          onRecFn(new Int16Array(aBuf), 48e3);
+        }
+      });
+      newStart("start", mg);
+    };
+    var st = 600 - (Date.now() - mgStime);
+    if (st > 0) {
+      st = Math.max(100, st);
+      CLog("mg.start距stop太近需等待" + st + "ms", 3);
+      setTimeout(function() {
+        if (mg != curMg)
+          return;
+        start0();
+      }, st);
+    } else {
+      start0();
+    }
+  };
+  App2.MiniProgramWx_WriteLocalFile = function(fileName, buffer2, True, False) {
+    var set2 = fileName;
+    if (typeof set2 == "string")
+      set2 = { fileName };
+    fileName = set2.fileName;
+    var append = set2.append;
+    var seek_ = set2.seekOffset, seek = +seek_ || 0;
+    if (!seek_ && seek_ !== 0)
+      seek = -1;
+    var EnvUsr = wx$1.env.USER_DATA_PATH, savePath = fileName;
+    if (fileName.indexOf(EnvUsr) == -1)
+      savePath = EnvUsr + "/" + fileName;
+    var tasks = writeTasks[savePath] = writeTasks[savePath] || [];
+    var tk0 = tasks[0], tk = { a: set2, b: buffer2, c: True, d: False };
+    if (tk0 && tk0._r) {
+      CLog("wx文件等待写入" + savePath, 3);
+      set2._tk = 1;
+      tasks.push(tk);
+      return;
+    }
+    if (set2._tk)
+      CLog("wx文件继续写入" + savePath);
+    tasks.splice(0, 0, tk);
+    tk._r = 1;
+    var mg = wx$1.getFileSystemManager(), fd = 0;
+    var endCall = function() {
+      if (fd)
+        mg.close({ fd });
+      setTimeout(function() {
+        tasks.shift();
+        var tk2 = tasks.shift();
+        if (tk2) {
+          App2.MiniProgramWx_WriteLocalFile(tk2.a, tk2.b, tk2.c, tk2.d);
+        }
+      });
+    };
+    var okCall = function() {
+      endCall();
+      True && True(savePath);
+    };
+    var failCall = function(e2) {
+      endCall();
+      var msg = e2.errMsg || "-";
+      CLog("wx文件" + savePath + "写入出错：" + msg, 1);
+      False && False(msg);
+    };
+    if (seek > -1 || append) {
+      mg.open({
+        filePath: savePath,
+        flag: seek > -1 ? "r+" : "a",
+        success: function(res) {
+          fd = res.fd;
+          var opt = { fd, data: buffer2, success: okCall, fail: failCall };
+          if (seek > -1)
+            opt.position = seek;
+          mg.write(opt);
+        },
+        fail: failCall
+      });
+    } else {
+      mg.writeFile({
+        filePath: savePath,
+        encoding: "binary",
+        data: buffer2,
+        success: okCall,
+        fail: failCall
+      });
+    }
+  };
+  var writeTasks = {};
+  App2.MiniProgramWx_DeleteLocalFile = function(savePath, True, False) {
+    wx$1.getFileSystemManager().unlink({
+      filePath: savePath,
+      success: function() {
+        True && True();
+      },
+      fail: function(e2) {
+        False && False(e2.errMsg || "-");
+      }
+    });
+  };
+  var isDev, sys;
+  var initSys = function() {
+    if (sys)
+      return;
+    sys = wx$1.getSystemInfoSync();
+    isDev = sys.platform == "devtools" ? 1 : 0;
+    if (isDev) {
+      devWebCtx = wx$1.createWebAudioContext();
+    }
+  };
+  var devWebCtx, devWebMInfo;
+  var devWebmDecode = function(inBytes) {
+    var scope = devWebMInfo;
+    if (!scope.pos) {
+      scope.pos = [0];
+      scope.tracks = {};
+      scope.bytes = [];
+    }
+    var tracks = scope.tracks, position = [scope.pos[0]];
+    var endPos = function() {
+      scope.pos[0] = position[0];
+    };
+    var sBL = scope.bytes.length;
+    var bytes = new Uint8Array(sBL + inBytes.length);
+    bytes.set(scope.bytes);
+    bytes.set(inBytes, sBL);
+    scope.bytes = bytes;
+    var returnPCM = function() {
+      scope.bytes = [];
+      onRecFn(new Int16Array(bytes), 48e3);
+    };
+    if (scope.isNotWebM) {
+      returnPCM();
+      return;
+    }
+    if (!scope._ht) {
+      var headPos0 = 0;
+      for (var i = 0; i < bytes.length; i++) {
+        if (bytes[i] == 26 && bytes[i + 1] == 69 && bytes[i + 2] == 223 && bytes[i + 3] == 163) {
+          headPos0 = i;
+          position[0] = i + 4;
+          break;
+        }
+      }
+      if (!position[0]) {
+        if (bytes.length > 5 * 1024) {
+          CLog("未识别到WebM数据，开发工具可能已支持PCM", 3);
+          scope.isNotWebM = true;
+          returnPCM();
+        }
+        return;
+      }
+      readMatroskaBlock(bytes, position);
+      if (!BytesEq(readMatroskaVInt(bytes, position), [24, 83, 128, 103])) {
+        return;
+      }
+      readMatroskaVInt(bytes, position);
+      while (position[0] < bytes.length) {
+        var eid0 = readMatroskaVInt(bytes, position);
+        var bytes0 = readMatroskaBlock(bytes, position);
+        if (!bytes0)
+          return;
+        if (BytesEq(eid0, [22, 84, 174, 107])) {
+          scope._ht = bytes.slice(headPos0, position[0]);
+          CLog("WebM Tracks", tracks);
+          endPos();
+          break;
+        }
+      }
+    }
+    var datas = [], dataLen = 0;
+    while (position[0] < bytes.length) {
+      var p0 = position[0];
+      var eid1 = readMatroskaVInt(bytes, position);
+      var bytes1 = readMatroskaBlock(bytes, position);
+      if (!bytes1)
+        break;
+      if (BytesEq(eid1, [163])) {
+        var arr = bytes.slice(p0, position[0]);
+        dataLen += arr.length;
+        datas.push(arr);
+      }
+      endPos();
+    }
+    if (!dataLen) {
+      return;
+    }
+    var more = new Uint8Array(bytes.length - scope.pos[0]);
+    more.set(bytes.subarray(scope.pos[0]));
+    scope.bytes = more;
+    scope.pos[0] = 0;
+    var add2 = [31, 67, 182, 117, 1, 255, 255, 255, 255, 255, 255, 255];
+    add2.push(231, 129, 0);
+    dataLen += add2.length;
+    datas.splice(0, 0, add2);
+    dataLen += scope._ht.length;
+    datas.splice(0, 0, scope._ht);
+    var u8arr = new Uint8Array(dataLen);
+    for (var i = 0, i2 = 0; i < datas.length; i++) {
+      u8arr.set(datas[i], i2);
+      i2 += datas[i].length;
+    }
+    devWebCtx.decodeAudioData(u8arr.buffer, function(raw) {
+      var src = raw.getChannelData(0);
+      var pcm = new Int16Array(src.length);
+      for (var i3 = 0; i3 < src.length; i3++) {
+        var s2 = Math.max(-1, Math.min(1, src[i3]));
+        s2 = s2 < 0 ? s2 * 32768 : s2 * 32767;
+        pcm[i3] = s2;
+      }
+      onRecFn(pcm, raw.sampleRate);
+    }, function() {
+      CLog("WebM解码失败", 1);
+    });
+  };
+  var BytesEq = function(bytes1, bytes2) {
+    if (!bytes1 || bytes1.length != bytes2.length)
+      return false;
+    if (bytes1.length == 1)
+      return bytes1[0] == bytes2[0];
+    for (var i = 0; i < bytes1.length; i++) {
+      if (bytes1[i] != bytes2[i])
+        return false;
+    }
+    return true;
+  };
+  var BytesInt = function(bytes) {
+    var s2 = "";
+    for (var i = 0; i < bytes.length; i++) {
+      var n2 = bytes[i];
+      s2 += (n2 < 16 ? "0" : "") + n2.toString(16);
+    }
+    return parseInt(s2, 16) || 0;
+  };
+  var readMatroskaVInt = function(arr, pos, trim) {
+    var i = pos[0];
+    if (i >= arr.length)
+      return;
+    var b0 = arr[i], b2 = ("0000000" + b0.toString(2)).substr(-8);
+    var m = /^(0*1)(\d*)$/.exec(b2);
+    if (!m)
+      return;
+    var len = m[1].length, val = [];
+    if (i + len > arr.length)
+      return;
+    for (var i2 = 0; i2 < len; i2++) {
+      val[i2] = arr[i];
+      i++;
+    }
+    if (trim)
+      val[0] = parseInt(m[2] || "0", 2);
+    pos[0] = i;
+    return val;
+  };
+  var readMatroskaBlock = function(arr, pos) {
+    var lenVal = readMatroskaVInt(arr, pos, 1);
+    if (!lenVal)
+      return;
+    var len = BytesInt(lenVal);
+    var i = pos[0], val = [];
+    if (len < 2147483647) {
+      if (i + len > arr.length)
+        return;
+      for (var i2 = 0; i2 < len; i2++) {
+        val[i2] = arr[i];
+        i++;
+      }
+    }
+    pos[0] = i;
+    return val;
+  };
+});
+(function(factory) {
+  var browser = typeof window == "object" && !!window.document;
+  var win = browser ? window : Object;
+  var rec = win.Recorder, ni = rec.i18n;
+  factory(rec, ni, ni.$T, browser);
+})(function(Recorder2, i18n, $T, isBrowser) {
   var SampleS = "48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000";
   var BitS = "8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 192, 224, 256, 320";
   Recorder2.prototype.enc_mp3 = {
@@ -10720,13 +11959,13 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       Recorder2.CLog($T("eGB9::{1}不在mp3支持的取值范围：{2}", 0, "bitRate=" + bS, BitS), 3);
     }
     if ((" " + SampleS + ",").indexOf(" " + sS + ",") == -1) {
-      var arr = SampleS.split(", "), vs2 = [];
-      for (var i2 = 0; i2 < arr.length; i2++)
-        vs2.push({ v: +arr[i2], s: Math.abs(arr[i2] - sS) });
-      vs2.sort(function(a2, b2) {
-        return a2.s - b2.s;
+      var arr = SampleS.split(", "), vs = [];
+      for (var i = 0; i < arr.length; i++)
+        vs.push({ v: +arr[i], s: Math.abs(arr[i] - sS) });
+      vs.sort(function(a, b) {
+        return a.s - b.s;
       });
-      s2 = vs2[0].v;
+      s2 = vs[0].v;
       set2.sampleRate = s2;
       Recorder2.CLog($T("zLTa::sampleRate已更新为{1}，因为{2}不在mp3支持的取值范围：{3}", 0, s2, sS, SampleS), 3);
     }
@@ -11080,8 +12319,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
     var frameDurationFloat = frame / sampleRate * 1e3;
     var frameSize = Math.floor(frame * bitRate / 8 / sampleRate * 1e3);
     var hasPadding = 0, seek = 0;
-    for (var i2 = 0; i2 < mp3Buffers.length; i2++) {
-      var buf = mp3Buffers[i2];
+    for (var i = 0; i < mp3Buffers.length; i++) {
+      var buf = mp3Buffers[i];
       seek += buf.byteLength;
       if (seek >= frameSize + 3) {
         var buf8 = new Uint8Array(buf);
@@ -11121,18 +12360,18 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var size2 = num * meta.frameSize - (meta.hasPadding ? 1 : 0);
         length -= size2;
         var arr0 = 0, arrs = [];
-        for (var i2 = 0; i2 < mp3Buffers.length; i2++) {
-          var arr = mp3Buffers[i2];
+        for (var i = 0; i < mp3Buffers.length; i++) {
+          var arr = mp3Buffers[i];
           if (size2 <= 0) {
             break;
           }
           if (size2 >= arr.byteLength) {
             size2 -= arr.byteLength;
             arrs.push(arr);
-            mp3Buffers.splice(i2, 1);
-            i2--;
+            mp3Buffers.splice(i, 1);
+            i--;
           } else {
-            mp3Buffers[i2] = arr.slice(size2);
+            mp3Buffers[i] = arr.slice(size2);
             arr0 = arr;
             size2 = 0;
           }
@@ -11140,8 +12379,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var checkMeta = this.rm(mp3Buffers, length);
         if (!checkMeta) {
           arr0 && (mp3Buffers[0] = arr0);
-          for (var i2 = 0; i2 < arrs.length; i2++) {
-            mp3Buffers.splice(i2, 0, arrs[i2]);
+          for (var i = 0; i < arrs.length; i++) {
+            mp3Buffers.splice(i, 0, arrs[i]);
           }
           meta.err = "mp3 fix error: 已还原，错误原因不明";
         }
@@ -11210,11 +12449,11 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       var sz = args[0];
       args = args.slice(1);
-      var A2 = [];
-      for (var i2 = 0; i2 < sz; i2++) {
-        A2.push(new_float_n(args));
+      var A = [];
+      for (var i = 0; i < sz; i++) {
+        A.push(new_float_n(args));
       }
-      return A2;
+      return A;
     }
     function new_int_n(args) {
       if (args.length == 1) {
@@ -11222,11 +12461,11 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       var sz = args[0];
       args = args.slice(1);
-      var A2 = [];
-      for (var i2 = 0; i2 < sz; i2++) {
-        A2.push(new_int_n(args));
+      var A = [];
+      for (var i = 0; i < sz; i++) {
+        A.push(new_int_n(args));
       }
-      return A2;
+      return A;
     }
     function new_short_n(args) {
       if (args.length == 1) {
@@ -11234,11 +12473,11 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       var sz = args[0];
       args = args.slice(1);
-      var A2 = [];
-      for (var i2 = 0; i2 < sz; i2++) {
-        A2.push(new_short_n(args));
+      var A = [];
+      for (var i = 0; i < sz; i++) {
+        A.push(new_short_n(args));
       }
-      return A2;
+      return A;
     }
     function new_array_n(args) {
       if (args.length == 1) {
@@ -11246,21 +12485,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       var sz = args[0];
       args = args.slice(1);
-      var A2 = [];
-      for (var i2 = 0; i2 < sz; i2++) {
-        A2.push(new_array_n(args));
+      var A = [];
+      for (var i = 0; i < sz; i++) {
+        A.push(new_array_n(args));
       }
-      return A2;
+      return A;
     }
     var Arrays = {};
-    Arrays.fill = function(a2, fromIndex, toIndex, val) {
+    Arrays.fill = function(a, fromIndex, toIndex, val) {
       if (arguments.length == 2) {
-        for (var i2 = 0; i2 < a2.length; i2++) {
-          a2[i2] = arguments[1];
+        for (var i = 0; i < a.length; i++) {
+          a[i] = arguments[1];
         }
       } else {
-        for (var i2 = fromIndex; i2 < toIndex; i2++) {
-          a2[i2] = val;
+        for (var i = fromIndex; i < toIndex; i++) {
+          a[i] = val;
         }
       }
     };
@@ -11275,8 +12514,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
     Util.FAST_LOG10 = function(x) {
       return Math_log10(x);
     };
-    Util.FAST_LOG10_X = function(x, y2) {
-      return Math_log10(x) * y2;
+    Util.FAST_LOG10_X = function(x, y) {
+      return Math_log10(x) * y;
     };
     function ShortBlock(ordinal) {
       this.ordinal = ordinal;
@@ -11322,8 +12561,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         this.qupvt = _qupvt;
         qupvt = _qupvt;
       };
-      function Bits(b2) {
-        this.bits = 0 | b2;
+      function Bits(b) {
+        this.bits = 0 | b;
       }
       var subdv_table = [
         [0, 0],
@@ -11373,19 +12612,19 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         [6, 7]
         /* 22 bands */
       ];
-      function quantize_lines_xrpow_01(l2, istep, xr, xrPos, ix, ixPos) {
+      function quantize_lines_xrpow_01(l, istep, xr, xrPos, ix, ixPos) {
         var compareval0 = (1 - 0.4054) / istep;
-        l2 = l2 >> 1;
-        while (l2-- != 0) {
+        l = l >> 1;
+        while (l-- != 0) {
           ix[ixPos++] = compareval0 > xr[xrPos++] ? 0 : 1;
           ix[ixPos++] = compareval0 > xr[xrPos++] ? 0 : 1;
         }
       }
-      function quantize_lines_xrpow(l2, istep, xr, xrPos, ix, ixPos) {
-        l2 = l2 >> 1;
-        var remaining = l2 % 2;
-        l2 = l2 >> 1;
-        while (l2-- != 0) {
+      function quantize_lines_xrpow(l, istep, xr, xrPos, ix, ixPos) {
+        l = l >> 1;
+        var remaining = l % 2;
+        l = l >> 1;
+        while (l-- != 0) {
           var x0, x1, x2, x3;
           var rx0, rx1, rx2, rx3;
           x0 = xr[xrPos++] * istep;
@@ -11421,7 +12660,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       function quantize_xrpow(xp, pi, istep, codInfo, prevNoise) {
         var sfb;
         var sfbmax;
-        var j2 = 0;
+        var j = 0;
         var prev_data_use;
         var accumulate = 0;
         var accumulate01 = 0;
@@ -11458,14 +12697,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               abort();
             }
           } else {
-            var l2 = codInfo.width[sfb];
-            if (j2 + codInfo.width[sfb] > codInfo.max_nonzero_coeff) {
+            var l = codInfo.width[sfb];
+            if (j + codInfo.width[sfb] > codInfo.max_nonzero_coeff) {
               var usefullsize;
-              usefullsize = codInfo.max_nonzero_coeff - j2 + 1;
+              usefullsize = codInfo.max_nonzero_coeff - j + 1;
               Arrays.fill(pi, codInfo.max_nonzero_coeff, 576, 0);
-              l2 = usefullsize;
-              if (l2 < 0) {
-                l2 = 0;
+              l = usefullsize;
+              if (l < 0) {
+                l = 0;
               }
               sfb = sfbmax + 1;
             }
@@ -11491,7 +12730,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
                 acc_xp = xp;
                 acc_xpPos = xpPos;
               }
-              accumulate01 += l2;
+              accumulate01 += l;
             } else {
               if (accumulate01 != 0) {
                 quantize_lines_xrpow_01(
@@ -11508,9 +12747,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
                 acc_xp = xp;
                 acc_xpPos = xpPos;
               }
-              accumulate += l2;
+              accumulate += l;
             }
-            if (l2 <= 0) {
+            if (l <= 0) {
               if (accumulate01 != 0) {
                 abort();
               }
@@ -11523,7 +12762,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           if (sfb <= sfbmax) {
             iDataPos += codInfo.width[sfb];
             xpPos += codInfo.width[sfb];
-            j2 += codInfo.width[sfb];
+            j += codInfo.width[sfb];
           }
         }
         if (accumulate != 0) {
@@ -11560,7 +12799,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var sum = 0, sum2;
         do {
           var x = ix[ixPos++];
-          var y2 = ix[ixPos++];
+          var y = ix[ixPos++];
           if (x != 0) {
             if (x > 14) {
               x = 15;
@@ -11568,12 +12807,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             }
             x *= 16;
           }
-          if (y2 != 0) {
-            if (y2 > 14) {
-              y2 = 15;
+          if (y != 0) {
+            if (y > 14) {
+              y = 15;
               sum += linbits;
             }
-            x += y2;
+            x += y;
           }
           sum += Tables.largetbl[x];
         } while (ixPos < end);
@@ -11634,17 +12873,17 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           sum2 += hlen2[x];
           sum3 += hlen3[x];
         } while (ixPos < end);
-        var t2 = t1;
+        var t = t1;
         if (sum1 > sum2) {
           sum1 = sum2;
-          t2++;
+          t++;
         }
         if (sum1 > sum3) {
           sum1 = sum3;
-          t2 = t1 + 2;
+          t = t1 + 2;
         }
         s2.bits += sum1;
-        return t2;
+        return t;
       }
       var huf_tbl_noESC = [
         1,
@@ -11664,10 +12903,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         13
       ];
       function choose_table(ix, ixPos, endPos, s2) {
-        var max = ix_max(ix, ixPos, endPos);
-        switch (max) {
+        var max2 = ix_max(ix, ixPos, endPos);
+        switch (max2) {
           case 0:
-            return max;
+            return max2;
           case 1:
             return count_bit_noESC(ix, ixPos, endPos, s2);
           case 2:
@@ -11676,7 +12915,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               ix,
               ixPos,
               endPos,
-              huf_tbl_noESC[max - 1],
+              huf_tbl_noESC[max2 - 1],
               s2
             );
           case 4:
@@ -11695,23 +12934,23 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               ix,
               ixPos,
               endPos,
-              huf_tbl_noESC[max - 1],
+              huf_tbl_noESC[max2 - 1],
               s2
             );
           default:
-            if (max > QuantizePVT.IXMAX_VAL) {
+            if (max2 > QuantizePVT.IXMAX_VAL) {
               abort();
             }
-            max -= 15;
+            max2 -= 15;
             var choice2;
             for (choice2 = 24; choice2 < 32; choice2++) {
-              if (Tables.ht[choice2].linmax >= max) {
+              if (Tables.ht[choice2].linmax >= max2) {
                 break;
               }
             }
             var choice;
             for (choice = choice2 - 8; choice < 24; choice++) {
-              if (Tables.ht[choice].linmax >= max) {
+              if (Tables.ht[choice].linmax >= max2) {
                 break;
               }
             }
@@ -11720,21 +12959,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       this.noquant_count_bits = function(gfc, gi, prev_noise) {
         var ix = gi.l3_enc;
-        var i2 = Math.min(576, gi.max_nonzero_coeff + 2 >> 1 << 1);
+        var i = Math.min(576, gi.max_nonzero_coeff + 2 >> 1 << 1);
         if (prev_noise != null)
           prev_noise.sfb_count1 = 0;
-        for (; i2 > 1; i2 -= 2)
-          if ((ix[i2 - 1] | ix[i2 - 2]) != 0)
+        for (; i > 1; i -= 2)
+          if ((ix[i - 1] | ix[i - 2]) != 0)
             break;
-        gi.count1 = i2;
+        gi.count1 = i;
         var a1 = 0;
         var a2 = 0;
-        for (; i2 > 3; i2 -= 4) {
+        for (; i > 3; i -= 4) {
           var p2;
-          if (((ix[i2 - 1] | ix[i2 - 2] | ix[i2 - 3] | ix[i2 - 4]) & 2147483647) > 1) {
+          if (((ix[i - 1] | ix[i - 2] | ix[i - 3] | ix[i - 4]) & 2147483647) > 1) {
             break;
           }
-          p2 = ((ix[i2 - 4] * 2 + ix[i2 - 3]) * 2 + ix[i2 - 2]) * 2 + ix[i2 - 1];
+          p2 = ((ix[i - 4] * 2 + ix[i - 3]) * 2 + ix[i - 2]) * 2 + ix[i - 1];
           a1 += Tables.t32l[p2];
           a2 += Tables.t33l[p2];
         }
@@ -11745,8 +12984,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gi.count1table_select = 1;
         }
         gi.count1bits = bits;
-        gi.big_values = i2;
-        if (i2 == 0)
+        gi.big_values = i;
+        if (i == 0)
           return bits;
         if (gi.block_type == Encoder.SHORT_TYPE) {
           a1 = 3 * gfc.scalefac_band.s[3];
@@ -11754,26 +12993,26 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             a1 = gi.big_values;
           a2 = gi.big_values;
         } else if (gi.block_type == Encoder.NORM_TYPE) {
-          a1 = gi.region0_count = gfc.bv_scf[i2 - 2];
-          a2 = gi.region1_count = gfc.bv_scf[i2 - 1];
+          a1 = gi.region0_count = gfc.bv_scf[i - 2];
+          a2 = gi.region1_count = gfc.bv_scf[i - 1];
           a2 = gfc.scalefac_band.l[a1 + a2 + 2];
           a1 = gfc.scalefac_band.l[a1 + 1];
-          if (a2 < i2) {
+          if (a2 < i) {
             var bi = new Bits(bits);
-            gi.table_select[2] = choose_table(ix, a2, i2, bi);
+            gi.table_select[2] = choose_table(ix, a2, i, bi);
             bits = bi.bits;
           }
         } else {
           gi.region0_count = 7;
           gi.region1_count = Encoder.SBMAX_l - 1 - 7 - 1;
           a1 = gfc.scalefac_band.l[7 + 1];
-          a2 = i2;
+          a2 = i;
           if (a1 > a2) {
             a1 = a2;
           }
         }
-        a1 = Math.min(a1, i2);
-        a2 = Math.min(a2, i2);
+        a1 = Math.min(a1, i);
+        a2 = Math.min(a2, i);
         if (0 < a1) {
           var bi = new Bits(bits);
           gi.table_select[0] = choose_table(ix, 0, a1, bi);
@@ -11800,8 +13039,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       };
       this.count_bits = function(gfc, xr, gi, prev_noise) {
         var ix = gi.l3_enc;
-        var w2 = QuantizePVT.IXMAX_VAL / qupvt.IPOW20(gi.global_gain);
-        if (gi.xrpow_max > w2)
+        var w = QuantizePVT.IXMAX_VAL / qupvt.IPOW20(gi.global_gain);
+        if (gi.xrpow_max > w)
           return QuantizePVT.LARGE_BITS;
         quantize_xrpow(xr, ix, qupvt.IPOW20(gi.global_gain), gi, prev_noise);
         if ((gfc.substep_shaping & 2) != 0) {
@@ -11885,22 +13124,22 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             r1_tbl
           );
         }
-        var i2 = cod_info2.big_values;
-        if (i2 == 0 || (ix[i2 - 2] | ix[i2 - 1]) > 1)
+        var i = cod_info2.big_values;
+        if (i == 0 || (ix[i - 2] | ix[i - 1]) > 1)
           return;
-        i2 = gi.count1 + 2;
-        if (i2 > 576)
+        i = gi.count1 + 2;
+        if (i > 576)
           return;
         cod_info2.assign(gi);
-        cod_info2.count1 = i2;
+        cod_info2.count1 = i;
         var a1 = 0;
         var a2 = 0;
-        for (; i2 > cod_info2.big_values; i2 -= 4) {
-          var p2 = ((ix[i2 - 4] * 2 + ix[i2 - 3]) * 2 + ix[i2 - 2]) * 2 + ix[i2 - 1];
+        for (; i > cod_info2.big_values; i -= 4) {
+          var p2 = ((ix[i - 4] * 2 + ix[i - 3]) * 2 + ix[i - 2]) * 2 + ix[i - 1];
           a1 += Tables.t32l[p2];
           a2 += Tables.t33l[p2];
         }
-        cod_info2.big_values = i2;
+        cod_info2.big_values = i;
         cod_info2.count1table_select = 0;
         if (a1 > a2) {
           a1 = a2;
@@ -11921,17 +13160,17 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         else {
           cod_info2.part2_3_length = a1;
           a1 = gfc.scalefac_band.l[7 + 1];
-          if (a1 > i2) {
-            a1 = i2;
+          if (a1 > i) {
+            a1 = i;
           }
           if (a1 > 0) {
             var bi = new Bits(cod_info2.part2_3_length);
             cod_info2.table_select[0] = choose_table(ix, 0, a1, bi);
             cod_info2.part2_3_length = bi.bits;
           }
-          if (i2 > a1) {
+          if (i > a1) {
             var bi = new Bits(cod_info2.part2_3_length);
-            cod_info2.table_select[1] = choose_table(ix, a1, i2, bi);
+            cod_info2.table_select[1] = choose_table(ix, a1, i, bi);
             cod_info2.part2_3_length = bi.bits;
           }
           if (gi.part2_3_length > cod_info2.part2_3_length)
@@ -11948,16 +13187,16 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var sfb;
         var gi = l3_side.tt[1][ch];
         var g0 = l3_side.tt[0][ch];
-        for (var i2 = 0; i2 < Tables.scfsi_band.length - 1; i2++) {
-          for (sfb = Tables.scfsi_band[i2]; sfb < Tables.scfsi_band[i2 + 1]; sfb++) {
+        for (var i = 0; i < Tables.scfsi_band.length - 1; i++) {
+          for (sfb = Tables.scfsi_band[i]; sfb < Tables.scfsi_band[i + 1]; sfb++) {
             if (g0.scalefac[sfb] != gi.scalefac[sfb] && gi.scalefac[sfb] >= 0)
               break;
           }
-          if (sfb == Tables.scfsi_band[i2 + 1]) {
-            for (sfb = Tables.scfsi_band[i2]; sfb < Tables.scfsi_band[i2 + 1]; sfb++) {
+          if (sfb == Tables.scfsi_band[i + 1]) {
+            for (sfb = Tables.scfsi_band[i]; sfb < Tables.scfsi_band[i + 1]; sfb++) {
               gi.scalefac[sfb] = -1;
             }
-            l3_side.scfsi[ch][i2] = 1;
+            l3_side.scfsi[ch][i] = 1;
           }
         }
         var s1 = 0;
@@ -11978,29 +13217,29 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           if (s2 < gi.scalefac[sfb])
             s2 = gi.scalefac[sfb];
         }
-        for (var i2 = 0; i2 < 16; i2++) {
-          if (s1 < slen1_n[i2] && s2 < slen2_n[i2]) {
-            var c3 = slen1_tab[i2] * c1 + slen2_tab[i2] * c2;
-            if (gi.part2_length > c3) {
-              gi.part2_length = c3;
-              gi.scalefac_compress = i2;
+        for (var i = 0; i < 16; i++) {
+          if (s1 < slen1_n[i] && s2 < slen2_n[i]) {
+            var c = slen1_tab[i] * c1 + slen2_tab[i] * c2;
+            if (gi.part2_length > c) {
+              gi.part2_length = c;
+              gi.scalefac_compress = i;
             }
           }
         }
       }
       this.best_scalefac_store = function(gfc, gr, ch, l3_side) {
         var gi = l3_side.tt[gr][ch];
-        var sfb, i2, j2, l2;
+        var sfb, i, j, l;
         var recalc = 0;
-        j2 = 0;
+        j = 0;
         for (sfb = 0; sfb < gi.sfbmax; sfb++) {
           var width = gi.width[sfb];
-          j2 += width;
-          for (l2 = -width; l2 < 0; l2++) {
-            if (gi.l3_enc[l2 + j2] != 0)
+          j += width;
+          for (l = -width; l < 0; l++) {
+            if (gi.l3_enc[l + j] != 0)
               break;
           }
-          if (l2 == 0)
+          if (l == 0)
             gi.scalefac[sfb] = recalc = -2;
         }
         if (0 == gi.scalefac_scale && 0 == gi.preflag) {
@@ -12026,8 +13265,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             gi.preflag = recalc = 1;
           }
         }
-        for (i2 = 0; i2 < 4; i2++)
-          l3_side.scfsi[ch][i2] = 0;
+        for (i = 0; i < 4; i++)
+          l3_side.scfsi[ch][i] = 0;
         if (gfc.mode_gr == 2 && gr == 1 && l3_side.tt[0][ch].block_type != Encoder.SHORT_TYPE && l3_side.tt[1][ch].block_type != Encoder.SHORT_TYPE) {
           scfsi_calc(ch, l3_side);
           recalc = 0;
@@ -12146,21 +13385,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.scale_bitcount_lsf = function(gfc, cod_info) {
         var table_number, row_in_table, partition, nr_sfb, window2;
         var over;
-        var i2, sfb;
+        var i, sfb;
         var max_sfac = new_int(4);
         var scalefac = cod_info.scalefac;
         if (cod_info.preflag != 0)
           table_number = 2;
         else
           table_number = 0;
-        for (i2 = 0; i2 < 4; i2++)
-          max_sfac[i2] = 0;
+        for (i = 0; i < 4; i++)
+          max_sfac[i] = 0;
         if (cod_info.block_type == Encoder.SHORT_TYPE) {
           row_in_table = 1;
           var partition_table = qupvt.nr_of_sfb_block[table_number][row_in_table];
           for (sfb = 0, partition = 0; partition < 4; partition++) {
             nr_sfb = partition_table[partition] / 3;
-            for (i2 = 0; i2 < nr_sfb; i2++, sfb++)
+            for (i = 0; i < nr_sfb; i++, sfb++)
               for (window2 = 0; window2 < 3; window2++)
                 if (scalefac[sfb * 3 + window2] > max_sfac[partition])
                   max_sfac[partition] = scalefac[sfb * 3 + window2];
@@ -12170,7 +13409,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var partition_table = qupvt.nr_of_sfb_block[table_number][row_in_table];
           for (sfb = 0, partition = 0; partition < 4; partition++) {
             nr_sfb = partition_table[partition];
-            for (i2 = 0; i2 < nr_sfb; i2++, sfb++)
+            for (i = 0; i < nr_sfb; i++, sfb++)
               if (scalefac[sfb] > max_sfac[partition])
                 max_sfac[partition] = scalefac[sfb];
           }
@@ -12226,24 +13465,24 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         4
       ];
       this.huffman_init = function(gfc) {
-        for (var i2 = 2; i2 <= 576; i2 += 2) {
+        for (var i = 2; i <= 576; i += 2) {
           var scfb_anz = 0, bv_index;
-          while (gfc.scalefac_band.l[++scfb_anz] < i2)
+          while (gfc.scalefac_band.l[++scfb_anz] < i)
             ;
           bv_index = subdv_table[scfb_anz][0];
-          while (gfc.scalefac_band.l[bv_index + 1] > i2)
+          while (gfc.scalefac_band.l[bv_index + 1] > i)
             bv_index--;
           if (bv_index < 0) {
             bv_index = subdv_table[scfb_anz][0];
           }
-          gfc.bv_scf[i2 - 2] = bv_index;
+          gfc.bv_scf[i - 2] = bv_index;
           bv_index = subdv_table[scfb_anz][1];
-          while (gfc.scalefac_band.l[bv_index + gfc.bv_scf[i2 - 2] + 2] > i2)
+          while (gfc.scalefac_band.l[bv_index + gfc.bv_scf[i - 2] + 2] > i)
             bv_index--;
           if (bv_index < 0) {
             bv_index = subdv_table[scfb_anz][1];
           }
-          gfc.bv_scf[i2 - 1] = bv_index;
+          gfc.bv_scf[i - 1] = bv_index;
         }
       };
     }
@@ -12282,7 +13521,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.setModules = function(_lame) {
         lame = _lame;
       };
-      function apply_vbr_preset(gfp, a2, enforce) {
+      function apply_vbr_preset(gfp, a, enforce) {
         abort();
       }
       var abr_switch_map = [
@@ -12484,15 +13723,15 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       };
     }
     function Reservoir() {
-      var bs2;
+      var bs;
       this.setModules = function(_bs) {
-        bs2 = _bs;
+        bs = _bs;
       };
       this.ResvFrameBegin = function(gfp, mean_bits) {
         var gfc = gfp.internal_flags;
         var maxmp3buf;
         var l3_side = gfc.l3_side;
-        var frameLength = bs2.getframebits(gfp);
+        var frameLength = bs.getframebits(gfp);
         mean_bits.bits = (frameLength - gfc.sideinfo_len * 8) / gfc.mode_gr;
         var resvLimit = 8 * 256 * gfc.mode_gr - 8;
         if (gfp.brate > 320) {
@@ -12838,15 +14077,15 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         return crc;
       }
       this.updateMusicCRC = function(crc, buffer2, bufferPos, size2) {
-        for (var i2 = 0; i2 < size2; ++i2)
-          crc[0] = crcUpdateLookup(buffer2[bufferPos + i2], crc[0]);
+        for (var i = 0; i < size2; ++i)
+          crc[0] = crcUpdateLookup(buffer2[bufferPos + i], crc[0]);
       };
     }
-    BitStream.EQ = function(a2, b2) {
-      return Math.abs(a2) > Math.abs(b2) ? Math.abs(a2 - b2) <= Math.abs(a2) * 1e-6 : Math.abs(a2 - b2) <= Math.abs(b2) * 1e-6;
+    BitStream.EQ = function(a, b) {
+      return Math.abs(a) > Math.abs(b) ? Math.abs(a - b) <= Math.abs(a) * 1e-6 : Math.abs(a - b) <= Math.abs(b) * 1e-6;
     };
-    BitStream.NEQ = function(a2, b2) {
-      return !BitStream.EQ(a2, b2);
+    BitStream.NEQ = function(a, b) {
+      return !BitStream.EQ(a, b);
     };
     function BitStream() {
       var self2 = this;
@@ -12876,8 +14115,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         totbit += gfc.sideinfo_len * 8;
         gfc.w_ptr = gfc.w_ptr + 1 & LameInternalFlags.MAX_HEADER_BUF - 1;
       }
-      function putbits2(gfc, val, j2) {
-        while (j2 > 0) {
+      function putbits2(gfc, val, j) {
+        while (j > 0) {
           var k;
           if (bufBitIdx == 0) {
             bufBitIdx = 8;
@@ -12887,16 +14126,16 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             }
             buf[bufByteIdx] = 0;
           }
-          k = Math.min(j2, bufBitIdx);
-          j2 -= k;
+          k = Math.min(j, bufBitIdx);
+          j -= k;
           bufBitIdx -= k;
-          buf[bufByteIdx] |= val >> j2 << bufBitIdx;
+          buf[bufByteIdx] |= val >> j << bufBitIdx;
           totbit += k;
         }
       }
       function drain_into_ancillary(gfp, remainingBits) {
         var gfc = gfp.internal_flags;
-        var i2;
+        var i;
         if (remainingBits >= 8) {
           putbits2(gfc, 76, 8);
           remainingBits -= 8;
@@ -12916,9 +14155,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         if (remainingBits >= 32) {
           var version2 = ver.getLameShortVersion();
           if (remainingBits >= 32)
-            for (i2 = 0; i2 < version2.length && remainingBits >= 8; ++i2) {
+            for (i = 0; i < version2.length && remainingBits >= 8; ++i) {
               remainingBits -= 8;
-              putbits2(gfc, version2.charCodeAt(i2), 8);
+              putbits2(gfc, version2.charCodeAt(i), 8);
             }
         }
         for (; remainingBits >= 1; remainingBits -= 1) {
@@ -12926,12 +14165,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gfc.ancillary_flag ^= !gfp.disable_reservoir ? 1 : 0;
         }
       }
-      function writeheader(gfc, val, j2) {
+      function writeheader(gfc, val, j) {
         var ptr = gfc.header[gfc.h_ptr].ptr;
-        while (j2 > 0) {
-          var k = Math.min(j2, 8 - (ptr & 7));
-          j2 -= k;
-          gfc.header[gfc.h_ptr].buf[ptr >> 3] |= val >> j2 << 8 - (ptr & 7) - k;
+        while (j > 0) {
+          var k = Math.min(j, 8 - (ptr & 7));
+          j -= k;
+          gfc.header[gfc.h_ptr].buf[ptr >> 3] |= val >> j << 8 - (ptr & 7) - k;
           ptr += k;
         }
         gfc.header[gfc.h_ptr].ptr = ptr;
@@ -13066,35 +14305,35 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
       }
       function huffman_coder_count1(gfc, gi) {
-        var h2 = Tables.ht[gi.count1table_select + 32];
-        var i2, bits = 0;
+        var h = Tables.ht[gi.count1table_select + 32];
+        var i, bits = 0;
         var ix = gi.big_values;
         var xr = gi.big_values;
-        for (i2 = (gi.count1 - gi.big_values) / 4; i2 > 0; --i2) {
+        for (i = (gi.count1 - gi.big_values) / 4; i > 0; --i) {
           var huffbits = 0;
-          var p2 = 0, v2;
-          v2 = gi.l3_enc[ix + 0];
-          if (v2 != 0) {
+          var p2 = 0, v;
+          v = gi.l3_enc[ix + 0];
+          if (v != 0) {
             p2 += 8;
             if (gi.xr[xr + 0] < 0)
               huffbits++;
           }
-          v2 = gi.l3_enc[ix + 1];
-          if (v2 != 0) {
+          v = gi.l3_enc[ix + 1];
+          if (v != 0) {
             p2 += 4;
             huffbits *= 2;
             if (gi.xr[xr + 1] < 0)
               huffbits++;
           }
-          v2 = gi.l3_enc[ix + 2];
-          if (v2 != 0) {
+          v = gi.l3_enc[ix + 2];
+          if (v != 0) {
             p2 += 2;
             huffbits *= 2;
             if (gi.xr[xr + 2] < 0)
               huffbits++;
           }
-          v2 = gi.l3_enc[ix + 3];
-          if (v2 != 0) {
+          v = gi.l3_enc[ix + 3];
+          if (v != 0) {
             p2++;
             huffbits *= 2;
             if (gi.xr[xr + 3] < 0)
@@ -13102,26 +14341,26 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           }
           ix += 4;
           xr += 4;
-          putbits2(gfc, huffbits + h2.table[p2], h2.hlen[p2]);
-          bits += h2.hlen[p2];
+          putbits2(gfc, huffbits + h.table[p2], h.hlen[p2]);
+          bits += h.hlen[p2];
         }
         return bits;
       }
       function Huffmancode(gfc, tableindex, start, end, gi) {
-        var h2 = Tables.ht[tableindex];
+        var h = Tables.ht[tableindex];
         var bits = 0;
         if (0 == tableindex)
           return bits;
-        for (var i2 = start; i2 < end; i2 += 2) {
+        for (var i = start; i < end; i += 2) {
           var cbits = 0;
           var xbits = 0;
-          var linbits = h2.xlen;
-          var xlen = h2.xlen;
+          var linbits = h.xlen;
+          var xlen = h.xlen;
           var ext = 0;
-          var x1 = gi.l3_enc[i2];
-          var x2 = gi.l3_enc[i2 + 1];
+          var x1 = gi.l3_enc[i];
+          var x2 = gi.l3_enc[i + 1];
           if (x1 != 0) {
-            if (gi.xr[i2] < 0)
+            if (gi.xr[i] < 0)
               ext++;
             cbits--;
           }
@@ -13143,14 +14382,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           }
           if (x2 != 0) {
             ext <<= 1;
-            if (gi.xr[i2 + 1] < 0)
+            if (gi.xr[i + 1] < 0)
               ext++;
             cbits--;
           }
           x1 = x1 * xlen + x2;
           xbits -= cbits;
-          cbits += h2.hlen[x1];
-          putbits2(gfc, h2.table[x1], cbits);
+          cbits += h.hlen[x1];
+          putbits2(gfc, h.table[x1], cbits);
           putbits2(gfc, ext, xbits);
           bits += cbits + xbits;
         }
@@ -13174,10 +14413,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var bigvalues, bits;
         var region1Start, region2Start;
         bigvalues = gi.big_values;
-        var i2 = gi.region0_count + 1;
-        region1Start = gfc.scalefac_band.l[i2];
-        i2 += gi.region1_count + 1;
-        region2Start = gfc.scalefac_band.l[i2];
+        var i = gi.region0_count + 1;
+        region1Start = gfc.scalefac_band.l[i];
+        i += gi.region1_count + 1;
+        region2Start = gfc.scalefac_band.l[i];
         if (region1Start > bigvalues)
           region1Start = bigvalues;
         if (region2Start > bigvalues)
@@ -13235,7 +14474,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gr = 0;
           for (ch = 0; ch < gfc.channels_out; ch++) {
             var gi = l3_side.tt[gr][ch];
-            var i2, sfb_partition, scale_bits = 0;
+            var i, sfb_partition, scale_bits = 0;
             data_bits = 0;
             sfb = 0;
             sfb_partition = 0;
@@ -13243,7 +14482,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               for (; sfb_partition < 4; sfb_partition++) {
                 var sfbs = gi.sfb_partition_table[sfb_partition] / 3;
                 var slen = gi.slen[sfb_partition];
-                for (i2 = 0; i2 < sfbs; i2++, sfb++) {
+                for (i = 0; i < sfbs; i++, sfb++) {
                   putbits2(
                     gfc,
                     Math.max(gi.scalefac[sfb * 3 + 0], 0),
@@ -13267,7 +14506,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               for (; sfb_partition < 4; sfb_partition++) {
                 var sfbs = gi.sfb_partition_table[sfb_partition];
                 var slen = gi.slen[sfb_partition];
-                for (i2 = 0; i2 < sfbs; i2++, sfb++) {
+                for (i = 0; i < sfbs; i++, sfb++) {
                   putbits2(gfc, Math.max(gi.scalefac[sfb], 0), slen);
                   scale_bits += slen;
                 }
@@ -13343,9 +14582,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gfc.ResvSize = l3_side.main_data_begin * 8;
         }
         if (totbit > 1e9) {
-          var i2;
-          for (i2 = 0; i2 < LameInternalFlags.MAX_HEADER_BUF; ++i2)
-            gfc.header[i2].write_timing -= totbit;
+          var i;
+          for (i = 0; i < LameInternalFlags.MAX_HEADER_BUF; ++i)
+            gfc.header[i].write_timing -= totbit;
           totbit = 0;
         }
         return 0;
@@ -13383,9 +14622,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         totbit = 0;
       };
     }
-    function HuffCodeTab(len, max, tab, hl) {
+    function HuffCodeTab(len, max2, tab, hl) {
       this.xlen = len;
-      this.linmax = max;
+      this.linmax = max2;
       this.table = tab;
       this.hlen = hl;
     }
@@ -16979,7 +18218,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
     function CBRNewIterationLoop(_quantize) {
       var quantize = _quantize;
       this.quantize = quantize;
-      this.iteration_loop = function(gfp, pe2, ms_ener_ratio, ratio) {
+      this.iteration_loop = function(gfp, pe, ms_ener_ratio, ratio) {
         var gfc = gfp.internal_flags;
         var l3_xmin = new_float(L3Side.SFBMAX);
         var xrpow = new_float(576);
@@ -16992,7 +18231,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         for (var gr = 0; gr < gfc.mode_gr; gr++) {
           this.quantize.qupvt.on_pe(
             gfp,
-            pe2,
+            pe,
             targ_bits,
             mean_bits,
             gr,
@@ -17045,14 +18284,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.s = new_int(1 + Encoder.SBMAX_s);
       this.psfb21 = new_int(1 + Encoder.PSFB21);
       this.psfb12 = new_int(1 + Encoder.PSFB12);
-      var l2 = this.l;
+      var l = this.l;
       var s2 = this.s;
       if (arguments.length == 4) {
         this.arrL = arguments[0];
         this.arrS = arguments[1];
         this.arr21 = arguments[2];
         this.arr12 = arguments[3];
-        System.arraycopy(this.arrL, 0, l2, 0, Math.min(this.arrL.length, this.l.length));
+        System.arraycopy(this.arrL, 0, l, 0, Math.min(this.arrL.length, this.l.length));
         System.arraycopy(this.arrS, 0, s2, 0, Math.min(this.arrS.length, this.s.length));
         System.arraycopy(this.arr21, 0, this.psfb21, 0, Math.min(this.arr21.length, this.psfb21.length));
         System.arraycopy(this.arr12, 0, this.psfb12, 0, Math.min(this.arr12.length, this.psfb12.length));
@@ -17474,8 +18713,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var start = gfc.scalefac_band.l[sfb];
           var end = gfc.scalefac_band.l[sfb + 1];
           ATH_l[sfb] = Float.MAX_VALUE;
-          for (var i2 = start; i2 < end; i2++) {
-            var freq = i2 * samp_freq / (2 * 576);
+          for (var i = start; i < end; i++) {
+            var freq = i * samp_freq / (2 * 576);
             var ATH_f = ATHmdct(gfp, freq);
             ATH_l[sfb] = Math.min(ATH_l[sfb], ATH_f);
           }
@@ -17484,8 +18723,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var start = gfc.scalefac_band.psfb21[sfb];
           var end = gfc.scalefac_band.psfb21[sfb + 1];
           ATH_psfb21[sfb] = Float.MAX_VALUE;
-          for (var i2 = start; i2 < end; i2++) {
-            var freq = i2 * samp_freq / (2 * 576);
+          for (var i = start; i < end; i++) {
+            var freq = i * samp_freq / (2 * 576);
             var ATH_f = ATHmdct(gfp, freq);
             ATH_psfb21[sfb] = Math.min(ATH_psfb21[sfb], ATH_f);
           }
@@ -17494,8 +18733,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var start = gfc.scalefac_band.s[sfb];
           var end = gfc.scalefac_band.s[sfb + 1];
           ATH_s[sfb] = Float.MAX_VALUE;
-          for (var i2 = start; i2 < end; i2++) {
-            var freq = i2 * samp_freq / (2 * 192);
+          for (var i = start; i < end; i++) {
+            var freq = i * samp_freq / (2 * 192);
             var ATH_f = ATHmdct(gfp, freq);
             ATH_s[sfb] = Math.min(ATH_s[sfb], ATH_f);
           }
@@ -17505,8 +18744,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var start = gfc.scalefac_band.psfb12[sfb];
           var end = gfc.scalefac_band.psfb12[sfb + 1];
           ATH_psfb12[sfb] = Float.MAX_VALUE;
-          for (var i2 = start; i2 < end; i2++) {
-            var freq = i2 * samp_freq / (2 * 192);
+          for (var i = start; i < end; i++) {
+            var freq = i * samp_freq / (2 * 192);
             var ATH_f = ATHmdct(gfp, freq);
             ATH_psfb12[sfb] = Math.min(ATH_psfb12[sfb], ATH_f);
           }
@@ -17520,71 +18759,71 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.iteration_init = function(gfp) {
         var gfc = gfp.internal_flags;
         var l3_side = gfc.l3_side;
-        var i2;
+        var i;
         if (gfc.iteration_init_init == 0) {
           gfc.iteration_init_init = 1;
           l3_side.main_data_begin = 0;
           compute_ath(gfp);
           pow43[0] = 0;
-          for (i2 = 1; i2 < PRECALC_SIZE; i2++)
-            pow43[i2] = Math.pow(i2, 4 / 3);
-          for (i2 = 0; i2 < PRECALC_SIZE - 1; i2++)
-            adj43[i2] = i2 + 1 - Math.pow(
-              0.5 * (pow43[i2] + pow43[i2 + 1]),
+          for (i = 1; i < PRECALC_SIZE; i++)
+            pow43[i] = Math.pow(i, 4 / 3);
+          for (i = 0; i < PRECALC_SIZE - 1; i++)
+            adj43[i] = i + 1 - Math.pow(
+              0.5 * (pow43[i] + pow43[i + 1]),
               0.75
             );
-          adj43[i2] = 0.5;
-          for (i2 = 0; i2 < Q_MAX; i2++)
-            ipow20[i2] = Math.pow(2, (i2 - 210) * -0.1875);
-          for (i2 = 0; i2 <= Q_MAX + Q_MAX2; i2++)
-            pow20[i2] = Math.pow(2, (i2 - 210 - Q_MAX2) * 0.25);
+          adj43[i] = 0.5;
+          for (i = 0; i < Q_MAX; i++)
+            ipow20[i] = Math.pow(2, (i - 210) * -0.1875);
+          for (i = 0; i <= Q_MAX + Q_MAX2; i++)
+            pow20[i] = Math.pow(2, (i - 210 - Q_MAX2) * 0.25);
           tak.huffman_init(gfc);
           {
             var bass, alto, treble, sfb21;
-            i2 = gfp.exp_nspsytune >> 2 & 63;
-            if (i2 >= 32)
-              i2 -= 64;
-            bass = Math.pow(10, i2 / 4 / 10);
-            i2 = gfp.exp_nspsytune >> 8 & 63;
-            if (i2 >= 32)
-              i2 -= 64;
-            alto = Math.pow(10, i2 / 4 / 10);
-            i2 = gfp.exp_nspsytune >> 14 & 63;
-            if (i2 >= 32)
-              i2 -= 64;
-            treble = Math.pow(10, i2 / 4 / 10);
-            i2 = gfp.exp_nspsytune >> 20 & 63;
-            if (i2 >= 32)
-              i2 -= 64;
-            sfb21 = treble * Math.pow(10, i2 / 4 / 10);
-            for (i2 = 0; i2 < Encoder.SBMAX_l; i2++) {
+            i = gfp.exp_nspsytune >> 2 & 63;
+            if (i >= 32)
+              i -= 64;
+            bass = Math.pow(10, i / 4 / 10);
+            i = gfp.exp_nspsytune >> 8 & 63;
+            if (i >= 32)
+              i -= 64;
+            alto = Math.pow(10, i / 4 / 10);
+            i = gfp.exp_nspsytune >> 14 & 63;
+            if (i >= 32)
+              i -= 64;
+            treble = Math.pow(10, i / 4 / 10);
+            i = gfp.exp_nspsytune >> 20 & 63;
+            if (i >= 32)
+              i -= 64;
+            sfb21 = treble * Math.pow(10, i / 4 / 10);
+            for (i = 0; i < Encoder.SBMAX_l; i++) {
               var f2;
-              if (i2 <= 6)
+              if (i <= 6)
                 f2 = bass;
-              else if (i2 <= 13)
+              else if (i <= 13)
                 f2 = alto;
-              else if (i2 <= 20)
+              else if (i <= 20)
                 f2 = treble;
               else
                 f2 = sfb21;
-              gfc.nsPsy.longfact[i2] = f2;
+              gfc.nsPsy.longfact[i] = f2;
             }
-            for (i2 = 0; i2 < Encoder.SBMAX_s; i2++) {
+            for (i = 0; i < Encoder.SBMAX_s; i++) {
               var f2;
-              if (i2 <= 5)
+              if (i <= 5)
                 f2 = bass;
-              else if (i2 <= 10)
+              else if (i <= 10)
                 f2 = alto;
-              else if (i2 <= 11)
+              else if (i <= 11)
                 f2 = treble;
               else
                 f2 = sfb21;
-              gfc.nsPsy.shortfact[i2] = f2;
+              gfc.nsPsy.shortfact[i] = f2;
             }
           }
         }
       };
-      this.on_pe = function(gfp, pe2, targ_bits, mean_bits, gr, cbr) {
+      this.on_pe = function(gfp, pe, targ_bits, mean_bits, gr, cbr) {
         var gfc = gfp.internal_flags;
         var tbits = 0, bits;
         var add_bits = new_int(2);
@@ -17601,7 +18840,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             LameInternalFlags.MAX_BITS_PER_CHANNEL,
             tbits / gfc.channels_out
           );
-          add_bits[ch] = 0 | targ_bits[ch] * pe2[gr][ch] / 700 - targ_bits[ch];
+          add_bits[ch] = 0 | targ_bits[ch] * pe[gr][ch] / 700 - targ_bits[ch];
           if (add_bits[ch] > mean_bits * 3 / 4)
             add_bits[ch] = mean_bits * 3 / 4;
           if (add_bits[ch] < 0)
@@ -17630,25 +18869,25 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
         return max_bits;
       };
-      this.athAdjust = function(a2, x, athFloor) {
+      this.athAdjust = function(a, x, athFloor) {
         var o2 = 90.30873362;
         var p2 = 94.82444863;
-        var u2 = Util.FAST_LOG10_X(x, 10);
-        var v2 = a2 * a2;
-        var w2 = 0;
-        u2 -= athFloor;
-        if (v2 > 1e-20)
-          w2 = 1 + Util.FAST_LOG10_X(v2, 10 / o2);
-        if (w2 < 0)
-          w2 = 0;
-        u2 *= w2;
-        u2 += athFloor + o2 - p2;
-        return Math.pow(10, 0.1 * u2);
+        var u = Util.FAST_LOG10_X(x, 10);
+        var v = a * a;
+        var w = 0;
+        u -= athFloor;
+        if (v > 1e-20)
+          w = 1 + Util.FAST_LOG10_X(v, 10 / o2);
+        if (w < 0)
+          w = 0;
+        u *= w;
+        u += athFloor + o2 - p2;
+        return Math.pow(10, 0.1 * u);
       };
       this.calc_xmin = function(gfp, ratio, cod_info, pxmin) {
         var pxminPos = 0;
         var gfc = gfp.internal_flags;
-        var gsfb, j2 = 0, ath_over = 0;
+        var gsfb, j = 0, ath_over = 0;
         var ATH2 = gfc.ATH;
         var xr = cod_info.xr;
         var enable_athaa_fix = gfp.VBR == VbrMode.vbr_mtrh ? 1 : 0;
@@ -17659,7 +18898,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         for (gsfb = 0; gsfb < cod_info.psy_lmax; gsfb++) {
           var en0, xmin;
           var rh1, rh2;
-          var width, l2;
+          var width, l;
           if (gfp.VBR == VbrMode.vbr_rh || gfp.VBR == VbrMode.vbr_mtrh)
             xmin = athAdjust(ATH2.adjust, ATH2.l[gsfb], ATH2.floor);
           else
@@ -17667,19 +18906,19 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           width = cod_info.width[gsfb];
           rh1 = xmin / width;
           rh2 = DBL_EPSILON;
-          l2 = width >> 1;
+          l = width >> 1;
           en0 = 0;
           do {
             var xa, xb;
-            xa = xr[j2] * xr[j2];
+            xa = xr[j] * xr[j];
             en0 += xa;
             rh2 += xa < rh1 ? xa : rh1;
-            j2++;
-            xb = xr[j2] * xr[j2];
+            j++;
+            xb = xr[j] * xr[j];
             en0 += xb;
             rh2 += xb < rh1 ? xb : rh1;
-            j2++;
-          } while (--l2 > 0);
+            j++;
+          } while (--l > 0);
           if (en0 > xmin)
             ath_over++;
           if (gsfb == Encoder.SBPSY_l) {
@@ -17713,30 +18952,30 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
         cod_info.max_nonzero_coeff = max_nonzero;
         for (var sfb = cod_info.sfb_smin; gsfb < cod_info.psymax; sfb++, gsfb += 3) {
-          var width, b2;
+          var width, b;
           var tmpATH;
           if (gfp.VBR == VbrMode.vbr_rh || gfp.VBR == VbrMode.vbr_mtrh)
             tmpATH = athAdjust(ATH2.adjust, ATH2.s[sfb], ATH2.floor);
           else
             tmpATH = ATH2.adjust * ATH2.s[sfb];
           width = cod_info.width[gsfb];
-          for (b2 = 0; b2 < 3; b2++) {
+          for (b = 0; b < 3; b++) {
             var en0 = 0, xmin;
             var rh1, rh2;
-            var l2 = width >> 1;
+            var l = width >> 1;
             rh1 = tmpATH / width;
             rh2 = DBL_EPSILON;
             do {
               var xa, xb;
-              xa = xr[j2] * xr[j2];
+              xa = xr[j] * xr[j];
               en0 += xa;
               rh2 += xa < rh1 ? xa : rh1;
-              j2++;
-              xb = xr[j2] * xr[j2];
+              j++;
+              xb = xr[j] * xr[j];
               en0 += xb;
               rh2 += xb < rh1 ? xb : rh1;
-              j2++;
-            } while (--l2 > 0);
+              j++;
+            } while (--l > 0);
             if (en0 > tmpATH)
               ath_over++;
             if (sfb == Encoder.SBPSY_s) {
@@ -17747,10 +18986,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             else
               xmin = tmpATH;
             if (!gfp.ATHonly && !gfp.ATHshort) {
-              var e2 = ratio.en.s[sfb][b2];
+              var e2 = ratio.en.s[sfb][b];
               if (e2 > 0) {
                 var x;
-                x = en0 * ratio.thm.s[sfb][b2] * masking_lower / e2;
+                x = en0 * ratio.thm.s[sfb][b] * masking_lower / e2;
                 if (enable_athaa_fix != 0)
                   x *= gfc.nsPsy.shortfact[sfb];
                 if (xmin < x)
@@ -17771,58 +19010,58 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
         return ath_over;
       };
-      function StartLine(j2) {
-        this.s = j2;
+      function StartLine(j) {
+        this.s = j;
       }
-      this.calc_noise_core = function(cod_info, startline, l2, step) {
+      this.calc_noise_core = function(cod_info, startline, l, step) {
         var noise = 0;
-        var j2 = startline.s;
+        var j = startline.s;
         var ix = cod_info.l3_enc;
-        if (j2 > cod_info.count1) {
-          while (l2-- != 0) {
+        if (j > cod_info.count1) {
+          while (l-- != 0) {
             var temp;
-            temp = cod_info.xr[j2];
-            j2++;
+            temp = cod_info.xr[j];
+            j++;
             noise += temp * temp;
-            temp = cod_info.xr[j2];
-            j2++;
+            temp = cod_info.xr[j];
+            j++;
             noise += temp * temp;
           }
-        } else if (j2 > cod_info.big_values) {
+        } else if (j > cod_info.big_values) {
           var ix01 = new_float(2);
           ix01[0] = 0;
           ix01[1] = step;
-          while (l2-- != 0) {
+          while (l-- != 0) {
             var temp;
-            temp = Math.abs(cod_info.xr[j2]) - ix01[ix[j2]];
-            j2++;
+            temp = Math.abs(cod_info.xr[j]) - ix01[ix[j]];
+            j++;
             noise += temp * temp;
-            temp = Math.abs(cod_info.xr[j2]) - ix01[ix[j2]];
-            j2++;
+            temp = Math.abs(cod_info.xr[j]) - ix01[ix[j]];
+            j++;
             noise += temp * temp;
           }
         } else {
-          while (l2-- != 0) {
+          while (l-- != 0) {
             var temp;
-            temp = Math.abs(cod_info.xr[j2]) - pow43[ix[j2]] * step;
-            j2++;
+            temp = Math.abs(cod_info.xr[j]) - pow43[ix[j]] * step;
+            j++;
             noise += temp * temp;
-            temp = Math.abs(cod_info.xr[j2]) - pow43[ix[j2]] * step;
-            j2++;
+            temp = Math.abs(cod_info.xr[j]) - pow43[ix[j]] * step;
+            j++;
             noise += temp * temp;
           }
         }
-        startline.s = j2;
+        startline.s = j;
         return noise;
       };
       this.calc_noise = function(cod_info, l3_xmin, distort, res, prev_noise) {
         var distortPos = 0;
         var l3_xminPos = 0;
-        var sfb, l2, over = 0;
+        var sfb, l, over = 0;
         var over_noise_db = 0;
         var tot_noise_db = 0;
         var max_noise = -20;
-        var j2 = 0;
+        var j = 0;
         var scalefac = cod_info.scalefac;
         var scalefacPos = 0;
         res.over_SSD = 0;
@@ -17831,23 +19070,23 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var noise = 0;
           if (prev_noise != null && prev_noise.step[sfb] == s2) {
             noise = prev_noise.noise[sfb];
-            j2 += cod_info.width[sfb];
+            j += cod_info.width[sfb];
             distort[distortPos++] = noise / l3_xmin[l3_xminPos++];
             noise = prev_noise.noise_log[sfb];
           } else {
             var step = POW20(s2);
-            l2 = cod_info.width[sfb] >> 1;
-            if (j2 + cod_info.width[sfb] > cod_info.max_nonzero_coeff) {
+            l = cod_info.width[sfb] >> 1;
+            if (j + cod_info.width[sfb] > cod_info.max_nonzero_coeff) {
               var usefullsize;
-              usefullsize = cod_info.max_nonzero_coeff - j2 + 1;
+              usefullsize = cod_info.max_nonzero_coeff - j + 1;
               if (usefullsize > 0)
-                l2 = usefullsize >> 1;
+                l = usefullsize >> 1;
               else
-                l2 = 0;
+                l = 0;
             }
-            var sl = new StartLine(j2);
-            noise = this.calc_noise_core(cod_info, sl, l2, step);
-            j2 = sl.s;
+            var sl = new StartLine(j);
+            noise = this.calc_noise_core(cod_info, sl, l, step);
+            j = sl.s;
             if (prev_noise != null) {
               prev_noise.step[sfb] = s2;
               prev_noise.noise[sfb] = noise;
@@ -17977,12 +19216,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       };
       function init_xrpow_core(cod_info, xrpow, upper, sum) {
         sum = 0;
-        for (var i2 = 0; i2 <= upper; ++i2) {
-          var tmp = Math.abs(cod_info.xr[i2]);
+        for (var i = 0; i <= upper; ++i) {
+          var tmp = Math.abs(cod_info.xr[i]);
           sum += tmp;
-          xrpow[i2] = Math.sqrt(tmp * Math.sqrt(tmp));
-          if (xrpow[i2] > cod_info.xrpow_max)
-            cod_info.xrpow_max = xrpow[i2];
+          xrpow[i] = Math.sqrt(tmp * Math.sqrt(tmp));
+          if (xrpow[i] > cod_info.xrpow_max)
+            cod_info.xrpow_max = xrpow[i];
         }
         return sum;
       }
@@ -17993,11 +19232,11 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         Arrays.fill(xrpow, upper, 576, 0);
         sum = init_xrpow_core(cod_info, xrpow, upper, sum);
         if (sum > 1e-20) {
-          var j2 = 0;
+          var j = 0;
           if ((gfc.substep_shaping & 2) != 0)
-            j2 = 1;
-          for (var i2 = 0; i2 < cod_info.psymax; i2++)
-            gfc.pseudohalf[i2] = j2;
+            j = 1;
+          for (var i = 0; i < cod_info.psymax; i++)
+            gfc.pseudohalf[i] = j;
           return true;
         }
         Arrays.fill(cod_info.l3_enc, 0, 576, 0);
@@ -18018,9 +19257,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             );
             if (gfc.nsPsy.longfact[21] > 1e-12)
               ath21 *= gfc.nsPsy.longfact[21];
-            for (var j2 = end - 1; j2 >= start; j2--) {
-              if (Math.abs(xr[j2]) < ath21)
-                xr[j2] = 0;
+            for (var j = end - 1; j >= start; j--) {
+              if (Math.abs(xr[j]) < ath21)
+                xr[j] = 0;
               else {
                 stop = true;
                 break;
@@ -18040,9 +19279,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               );
               if (gfc.nsPsy.shortfact[12] > 1e-12)
                 ath12 *= gfc.nsPsy.shortfact[12];
-              for (var j2 = end - 1; j2 >= start; j2--) {
-                if (Math.abs(xr[j2]) < ath12)
-                  xr[j2] = 0;
+              for (var j = end - 1; j >= start; j--) {
+                if (Math.abs(xr[j]) < ath12)
+                  xr[j] = 0;
                 else {
                   stop = true;
                   break;
@@ -18098,18 +19337,18 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             var start = gfc.scalefac_band.s[sfb];
             var end = gfc.scalefac_band.s[sfb + 1];
             for (var window2 = 0; window2 < 3; window2++) {
-              for (var l2 = start; l2 < end; l2++) {
-                cod_info.xr[ix++] = ixwork[3 * l2 + window2];
+              for (var l = start; l < end; l++) {
+                cod_info.xr[ix++] = ixwork[3 * l + window2];
               }
             }
           }
-          var j2 = cod_info.sfb_lmax;
+          var j = cod_info.sfb_lmax;
           for (var sfb = cod_info.sfb_smin; sfb < Encoder.SBMAX_s; sfb++) {
-            cod_info.width[j2] = cod_info.width[j2 + 1] = cod_info.width[j2 + 2] = gfc.scalefac_band.s[sfb + 1] - gfc.scalefac_band.s[sfb];
-            cod_info.window[j2] = 0;
-            cod_info.window[j2 + 1] = 1;
-            cod_info.window[j2 + 2] = 2;
-            j2 += 3;
+            cod_info.width[j] = cod_info.width[j + 1] = cod_info.width[j + 2] = gfc.scalefac_band.s[sfb + 1] - gfc.scalefac_band.s[sfb];
+            cod_info.window[j] = 0;
+            cod_info.window[j + 1] = 1;
+            cod_info.window[j + 2] = 2;
+            j += 3;
           }
         }
         cod_info.count1bits = 0;
@@ -18259,21 +19498,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               trigger2 *= 0.95;
             break;
         }
-        var j2 = 0;
+        var j = 0;
         for (var sfb = 0; sfb < cod_info.sfbmax; sfb++) {
           var width = cod_info.width[sfb];
-          var l2;
-          j2 += width;
+          var l;
+          j += width;
           if (distort[sfb] < trigger2)
             continue;
           if ((gfc.substep_shaping & 2) != 0) {
             abort();
           }
           cod_info.scalefac[sfb]++;
-          for (l2 = -width; l2 < 0; l2++) {
-            xrpow[j2 + l2] *= ifqstep34;
-            if (xrpow[j2 + l2] > cod_info.xrpow_max)
-              cod_info.xrpow_max = xrpow[j2 + l2];
+          for (l = -width; l < 0; l++) {
+            xrpow[j + l] *= ifqstep34;
+            if (xrpow[j + l] > cod_info.xrpow_max)
+              cod_info.xrpow_max = xrpow[j + l];
           }
           if (gfc.noise_shaping_amp == 2)
             return;
@@ -18281,19 +19520,19 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       function inc_scalefac_scale(cod_info, xrpow) {
         var ifqstep34 = 1.2968395546510096;
-        var j2 = 0;
+        var j = 0;
         for (var sfb = 0; sfb < cod_info.sfbmax; sfb++) {
           var width = cod_info.width[sfb];
           var s2 = cod_info.scalefac[sfb];
           if (cod_info.preflag != 0)
             s2 += qupvt.pretab[sfb];
-          j2 += width;
+          j += width;
           if ((s2 & 1) != 0) {
             s2++;
-            for (var l2 = -width; l2 < 0; l2++) {
-              xrpow[j2 + l2] *= ifqstep34;
-              if (xrpow[j2 + l2] > cod_info.xrpow_max)
-                cod_info.xrpow_max = xrpow[j2 + l2];
+            for (var l = -width; l < 0; l++) {
+              xrpow[j + l] *= ifqstep34;
+              if (xrpow[j + l] > cod_info.xrpow_max)
+                cod_info.xrpow_max = xrpow[j + l];
             }
           }
           cod_info.scalefac[sfb] = s2 >> 1;
@@ -18324,7 +19563,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           if (cod_info.subblock_gain[window2] >= 7)
             return true;
           cod_info.subblock_gain[window2]++;
-          var j2 = gfc.scalefac_band.l[cod_info.sfb_lmax];
+          var j = gfc.scalefac_band.l[cod_info.sfb_lmax];
           for (sfb = cod_info.sfb_lmax + window2; sfb < cod_info.sfbmax; sfb += 3) {
             var amp;
             var width = cod_info.width[sfb];
@@ -18332,7 +19571,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             s3 = s3 - (4 >> cod_info.scalefac_scale);
             if (s3 >= 0) {
               scalefac[sfb] = s3;
-              j2 += width * 3;
+              j += width * 3;
               continue;
             }
             scalefac[sfb] = 0;
@@ -18340,21 +19579,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               var gain = 210 + (s3 << cod_info.scalefac_scale + 1);
               amp = qupvt.IPOW20(gain);
             }
-            j2 += width * (window2 + 1);
-            for (var l2 = -width; l2 < 0; l2++) {
-              xrpow[j2 + l2] *= amp;
-              if (xrpow[j2 + l2] > cod_info.xrpow_max)
-                cod_info.xrpow_max = xrpow[j2 + l2];
+            j += width * (window2 + 1);
+            for (var l = -width; l < 0; l++) {
+              xrpow[j + l] *= amp;
+              if (xrpow[j + l] > cod_info.xrpow_max)
+                cod_info.xrpow_max = xrpow[j + l];
             }
-            j2 += width * (3 - window2 - 1);
+            j += width * (3 - window2 - 1);
           }
           {
             var amp = qupvt.IPOW20(202);
-            j2 += cod_info.width[sfb] * (window2 + 1);
-            for (var l2 = -cod_info.width[sfb]; l2 < 0; l2++) {
-              xrpow[j2 + l2] *= amp;
-              if (xrpow[j2 + l2] > cod_info.xrpow_max)
-                cod_info.xrpow_max = xrpow[j2 + l2];
+            j += cod_info.width[sfb] * (window2 + 1);
+            for (var l = -cod_info.width[sfb]; l < 0; l++) {
+              xrpow[j + l] *= amp;
+              if (xrpow[j + l] > cod_info.xrpow_max)
+                cod_info.xrpow_max = xrpow[j + l];
             }
           }
         }
@@ -18974,7 +20213,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var tantab_l = win[Encoder.SHORT_TYPE];
       var cx = win[Encoder.SHORT_TYPE];
       var ca = win[Encoder.SHORT_TYPE];
-      var cs2 = win[Encoder.SHORT_TYPE];
+      var cs = win[Encoder.SHORT_TYPE];
       var order = [
         0,
         1,
@@ -19009,355 +20248,355 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         30,
         31
       ];
-      function window_subband(x1, x1Pos, a2) {
+      function window_subband(x1, x1Pos, a) {
         var wp = 10;
         var x2 = x1Pos + 238 - 14 - 286;
-        for (var i2 = -15; i2 < 0; i2++) {
-          var w2, s2, t2;
-          w2 = enwindow[wp + -10];
-          s2 = x1[x2 + -224] * w2;
-          t2 = x1[x1Pos + 224] * w2;
-          w2 = enwindow[wp + -9];
-          s2 += x1[x2 + -160] * w2;
-          t2 += x1[x1Pos + 160] * w2;
-          w2 = enwindow[wp + -8];
-          s2 += x1[x2 + -96] * w2;
-          t2 += x1[x1Pos + 96] * w2;
-          w2 = enwindow[wp + -7];
-          s2 += x1[x2 + -32] * w2;
-          t2 += x1[x1Pos + 32] * w2;
-          w2 = enwindow[wp + -6];
-          s2 += x1[x2 + 32] * w2;
-          t2 += x1[x1Pos + -32] * w2;
-          w2 = enwindow[wp + -5];
-          s2 += x1[x2 + 96] * w2;
-          t2 += x1[x1Pos + -96] * w2;
-          w2 = enwindow[wp + -4];
-          s2 += x1[x2 + 160] * w2;
-          t2 += x1[x1Pos + -160] * w2;
-          w2 = enwindow[wp + -3];
-          s2 += x1[x2 + 224] * w2;
-          t2 += x1[x1Pos + -224] * w2;
-          w2 = enwindow[wp + -2];
-          s2 += x1[x1Pos + -256] * w2;
-          t2 -= x1[x2 + 256] * w2;
-          w2 = enwindow[wp + -1];
-          s2 += x1[x1Pos + -192] * w2;
-          t2 -= x1[x2 + 192] * w2;
-          w2 = enwindow[wp + 0];
-          s2 += x1[x1Pos + -128] * w2;
-          t2 -= x1[x2 + 128] * w2;
-          w2 = enwindow[wp + 1];
-          s2 += x1[x1Pos + -64] * w2;
-          t2 -= x1[x2 + 64] * w2;
-          w2 = enwindow[wp + 2];
-          s2 += x1[x1Pos + 0] * w2;
-          t2 -= x1[x2 + 0] * w2;
-          w2 = enwindow[wp + 3];
-          s2 += x1[x1Pos + 64] * w2;
-          t2 -= x1[x2 + -64] * w2;
-          w2 = enwindow[wp + 4];
-          s2 += x1[x1Pos + 128] * w2;
-          t2 -= x1[x2 + -128] * w2;
-          w2 = enwindow[wp + 5];
-          s2 += x1[x1Pos + 192] * w2;
-          t2 -= x1[x2 + -192] * w2;
+        for (var i = -15; i < 0; i++) {
+          var w, s2, t;
+          w = enwindow[wp + -10];
+          s2 = x1[x2 + -224] * w;
+          t = x1[x1Pos + 224] * w;
+          w = enwindow[wp + -9];
+          s2 += x1[x2 + -160] * w;
+          t += x1[x1Pos + 160] * w;
+          w = enwindow[wp + -8];
+          s2 += x1[x2 + -96] * w;
+          t += x1[x1Pos + 96] * w;
+          w = enwindow[wp + -7];
+          s2 += x1[x2 + -32] * w;
+          t += x1[x1Pos + 32] * w;
+          w = enwindow[wp + -6];
+          s2 += x1[x2 + 32] * w;
+          t += x1[x1Pos + -32] * w;
+          w = enwindow[wp + -5];
+          s2 += x1[x2 + 96] * w;
+          t += x1[x1Pos + -96] * w;
+          w = enwindow[wp + -4];
+          s2 += x1[x2 + 160] * w;
+          t += x1[x1Pos + -160] * w;
+          w = enwindow[wp + -3];
+          s2 += x1[x2 + 224] * w;
+          t += x1[x1Pos + -224] * w;
+          w = enwindow[wp + -2];
+          s2 += x1[x1Pos + -256] * w;
+          t -= x1[x2 + 256] * w;
+          w = enwindow[wp + -1];
+          s2 += x1[x1Pos + -192] * w;
+          t -= x1[x2 + 192] * w;
+          w = enwindow[wp + 0];
+          s2 += x1[x1Pos + -128] * w;
+          t -= x1[x2 + 128] * w;
+          w = enwindow[wp + 1];
+          s2 += x1[x1Pos + -64] * w;
+          t -= x1[x2 + 64] * w;
+          w = enwindow[wp + 2];
+          s2 += x1[x1Pos + 0] * w;
+          t -= x1[x2 + 0] * w;
+          w = enwindow[wp + 3];
+          s2 += x1[x1Pos + 64] * w;
+          t -= x1[x2 + -64] * w;
+          w = enwindow[wp + 4];
+          s2 += x1[x1Pos + 128] * w;
+          t -= x1[x2 + -128] * w;
+          w = enwindow[wp + 5];
+          s2 += x1[x1Pos + 192] * w;
+          t -= x1[x2 + -192] * w;
           s2 *= enwindow[wp + 6];
-          w2 = t2 - s2;
-          a2[30 + i2 * 2] = t2 + s2;
-          a2[31 + i2 * 2] = enwindow[wp + 7] * w2;
+          w = t - s2;
+          a[30 + i * 2] = t + s2;
+          a[31 + i * 2] = enwindow[wp + 7] * w;
           wp += 18;
           x1Pos--;
           x2++;
         }
         {
-          var s2, t2, u2, v2;
-          t2 = x1[x1Pos + -16] * enwindow[wp + -10];
+          var s2, t, u, v;
+          t = x1[x1Pos + -16] * enwindow[wp + -10];
           s2 = x1[x1Pos + -32] * enwindow[wp + -2];
-          t2 += (x1[x1Pos + -48] - x1[x1Pos + 16]) * enwindow[wp + -9];
+          t += (x1[x1Pos + -48] - x1[x1Pos + 16]) * enwindow[wp + -9];
           s2 += x1[x1Pos + -96] * enwindow[wp + -1];
-          t2 += (x1[x1Pos + -80] + x1[x1Pos + 48]) * enwindow[wp + -8];
+          t += (x1[x1Pos + -80] + x1[x1Pos + 48]) * enwindow[wp + -8];
           s2 += x1[x1Pos + -160] * enwindow[wp + 0];
-          t2 += (x1[x1Pos + -112] - x1[x1Pos + 80]) * enwindow[wp + -7];
+          t += (x1[x1Pos + -112] - x1[x1Pos + 80]) * enwindow[wp + -7];
           s2 += x1[x1Pos + -224] * enwindow[wp + 1];
-          t2 += (x1[x1Pos + -144] + x1[x1Pos + 112]) * enwindow[wp + -6];
+          t += (x1[x1Pos + -144] + x1[x1Pos + 112]) * enwindow[wp + -6];
           s2 -= x1[x1Pos + 32] * enwindow[wp + 2];
-          t2 += (x1[x1Pos + -176] - x1[x1Pos + 144]) * enwindow[wp + -5];
+          t += (x1[x1Pos + -176] - x1[x1Pos + 144]) * enwindow[wp + -5];
           s2 -= x1[x1Pos + 96] * enwindow[wp + 3];
-          t2 += (x1[x1Pos + -208] + x1[x1Pos + 176]) * enwindow[wp + -4];
+          t += (x1[x1Pos + -208] + x1[x1Pos + 176]) * enwindow[wp + -4];
           s2 -= x1[x1Pos + 160] * enwindow[wp + 4];
-          t2 += (x1[x1Pos + -240] - x1[x1Pos + 208]) * enwindow[wp + -3];
+          t += (x1[x1Pos + -240] - x1[x1Pos + 208]) * enwindow[wp + -3];
           s2 -= x1[x1Pos + 224];
-          u2 = s2 - t2;
-          v2 = s2 + t2;
-          t2 = a2[14];
-          s2 = a2[15] - t2;
-          a2[31] = v2 + t2;
-          a2[30] = u2 + s2;
-          a2[15] = u2 - s2;
-          a2[14] = v2 - t2;
+          u = s2 - t;
+          v = s2 + t;
+          t = a[14];
+          s2 = a[15] - t;
+          a[31] = v + t;
+          a[30] = u + s2;
+          a[15] = u - s2;
+          a[14] = v - t;
         }
         {
           var xr;
-          xr = a2[28] - a2[0];
-          a2[0] += a2[28];
-          a2[28] = xr * enwindow[wp + -2 * 18 + 7];
-          xr = a2[29] - a2[1];
-          a2[1] += a2[29];
-          a2[29] = xr * enwindow[wp + -2 * 18 + 7];
-          xr = a2[26] - a2[2];
-          a2[2] += a2[26];
-          a2[26] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = a2[27] - a2[3];
-          a2[3] += a2[27];
-          a2[27] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = a2[24] - a2[4];
-          a2[4] += a2[24];
-          a2[24] = xr * enwindow[wp + -6 * 18 + 7];
-          xr = a2[25] - a2[5];
-          a2[5] += a2[25];
-          a2[25] = xr * enwindow[wp + -6 * 18 + 7];
-          xr = a2[22] - a2[6];
-          a2[6] += a2[22];
-          a2[22] = xr * Util.SQRT2;
-          xr = a2[23] - a2[7];
-          a2[7] += a2[23];
-          a2[23] = xr * Util.SQRT2 - a2[7];
-          a2[7] -= a2[6];
-          a2[22] -= a2[7];
-          a2[23] -= a2[22];
-          xr = a2[6];
-          a2[6] = a2[31] - xr;
-          a2[31] = a2[31] + xr;
-          xr = a2[7];
-          a2[7] = a2[30] - xr;
-          a2[30] = a2[30] + xr;
-          xr = a2[22];
-          a2[22] = a2[15] - xr;
-          a2[15] = a2[15] + xr;
-          xr = a2[23];
-          a2[23] = a2[14] - xr;
-          a2[14] = a2[14] + xr;
-          xr = a2[20] - a2[8];
-          a2[8] += a2[20];
-          a2[20] = xr * enwindow[wp + -10 * 18 + 7];
-          xr = a2[21] - a2[9];
-          a2[9] += a2[21];
-          a2[21] = xr * enwindow[wp + -10 * 18 + 7];
-          xr = a2[18] - a2[10];
-          a2[10] += a2[18];
-          a2[18] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = a2[19] - a2[11];
-          a2[11] += a2[19];
-          a2[19] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = a2[16] - a2[12];
-          a2[12] += a2[16];
-          a2[16] = xr * enwindow[wp + -14 * 18 + 7];
-          xr = a2[17] - a2[13];
-          a2[13] += a2[17];
-          a2[17] = xr * enwindow[wp + -14 * 18 + 7];
-          xr = -a2[20] + a2[24];
-          a2[20] += a2[24];
-          a2[24] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = -a2[21] + a2[25];
-          a2[21] += a2[25];
-          a2[25] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = a2[4] - a2[8];
-          a2[4] += a2[8];
-          a2[8] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = a2[5] - a2[9];
-          a2[5] += a2[9];
-          a2[9] = xr * enwindow[wp + -12 * 18 + 7];
-          xr = a2[0] - a2[12];
-          a2[0] += a2[12];
-          a2[12] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = a2[1] - a2[13];
-          a2[1] += a2[13];
-          a2[13] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = a2[16] - a2[28];
-          a2[16] += a2[28];
-          a2[28] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = -a2[17] + a2[29];
-          a2[17] += a2[29];
-          a2[29] = xr * enwindow[wp + -4 * 18 + 7];
-          xr = Util.SQRT2 * (a2[2] - a2[10]);
-          a2[2] += a2[10];
-          a2[10] = xr;
-          xr = Util.SQRT2 * (a2[3] - a2[11]);
-          a2[3] += a2[11];
-          a2[11] = xr;
-          xr = Util.SQRT2 * (-a2[18] + a2[26]);
-          a2[18] += a2[26];
-          a2[26] = xr - a2[18];
-          xr = Util.SQRT2 * (-a2[19] + a2[27]);
-          a2[19] += a2[27];
-          a2[27] = xr - a2[19];
-          xr = a2[2];
-          a2[19] -= a2[3];
-          a2[3] -= xr;
-          a2[2] = a2[31] - xr;
-          a2[31] += xr;
-          xr = a2[3];
-          a2[11] -= a2[19];
-          a2[18] -= xr;
-          a2[3] = a2[30] - xr;
-          a2[30] += xr;
-          xr = a2[18];
-          a2[27] -= a2[11];
-          a2[19] -= xr;
-          a2[18] = a2[15] - xr;
-          a2[15] += xr;
-          xr = a2[19];
-          a2[10] -= xr;
-          a2[19] = a2[14] - xr;
-          a2[14] += xr;
-          xr = a2[10];
-          a2[11] -= xr;
-          a2[10] = a2[23] - xr;
-          a2[23] += xr;
-          xr = a2[11];
-          a2[26] -= xr;
-          a2[11] = a2[22] - xr;
-          a2[22] += xr;
-          xr = a2[26];
-          a2[27] -= xr;
-          a2[26] = a2[7] - xr;
-          a2[7] += xr;
-          xr = a2[27];
-          a2[27] = a2[6] - xr;
-          a2[6] += xr;
-          xr = Util.SQRT2 * (a2[0] - a2[4]);
-          a2[0] += a2[4];
-          a2[4] = xr;
-          xr = Util.SQRT2 * (a2[1] - a2[5]);
-          a2[1] += a2[5];
-          a2[5] = xr;
-          xr = Util.SQRT2 * (a2[16] - a2[20]);
-          a2[16] += a2[20];
-          a2[20] = xr;
-          xr = Util.SQRT2 * (a2[17] - a2[21]);
-          a2[17] += a2[21];
-          a2[21] = xr;
-          xr = -Util.SQRT2 * (a2[8] - a2[12]);
-          a2[8] += a2[12];
-          a2[12] = xr - a2[8];
-          xr = -Util.SQRT2 * (a2[9] - a2[13]);
-          a2[9] += a2[13];
-          a2[13] = xr - a2[9];
-          xr = -Util.SQRT2 * (a2[25] - a2[29]);
-          a2[25] += a2[29];
-          a2[29] = xr - a2[25];
-          xr = -Util.SQRT2 * (a2[24] + a2[28]);
-          a2[24] -= a2[28];
-          a2[28] = xr - a2[24];
-          xr = a2[24] - a2[16];
-          a2[24] = xr;
-          xr = a2[20] - xr;
-          a2[20] = xr;
-          xr = a2[28] - xr;
-          a2[28] = xr;
-          xr = a2[25] - a2[17];
-          a2[25] = xr;
-          xr = a2[21] - xr;
-          a2[21] = xr;
-          xr = a2[29] - xr;
-          a2[29] = xr;
-          xr = a2[17] - a2[1];
-          a2[17] = xr;
-          xr = a2[9] - xr;
-          a2[9] = xr;
-          xr = a2[25] - xr;
-          a2[25] = xr;
-          xr = a2[5] - xr;
-          a2[5] = xr;
-          xr = a2[21] - xr;
-          a2[21] = xr;
-          xr = a2[13] - xr;
-          a2[13] = xr;
-          xr = a2[29] - xr;
-          a2[29] = xr;
-          xr = a2[1] - a2[0];
-          a2[1] = xr;
-          xr = a2[16] - xr;
-          a2[16] = xr;
-          xr = a2[17] - xr;
-          a2[17] = xr;
-          xr = a2[8] - xr;
-          a2[8] = xr;
-          xr = a2[9] - xr;
-          a2[9] = xr;
-          xr = a2[24] - xr;
-          a2[24] = xr;
-          xr = a2[25] - xr;
-          a2[25] = xr;
-          xr = a2[4] - xr;
-          a2[4] = xr;
-          xr = a2[5] - xr;
-          a2[5] = xr;
-          xr = a2[20] - xr;
-          a2[20] = xr;
-          xr = a2[21] - xr;
-          a2[21] = xr;
-          xr = a2[12] - xr;
-          a2[12] = xr;
-          xr = a2[13] - xr;
-          a2[13] = xr;
-          xr = a2[28] - xr;
-          a2[28] = xr;
-          xr = a2[29] - xr;
-          a2[29] = xr;
-          xr = a2[0];
-          a2[0] += a2[31];
-          a2[31] -= xr;
-          xr = a2[1];
-          a2[1] += a2[30];
-          a2[30] -= xr;
-          xr = a2[16];
-          a2[16] += a2[15];
-          a2[15] -= xr;
-          xr = a2[17];
-          a2[17] += a2[14];
-          a2[14] -= xr;
-          xr = a2[8];
-          a2[8] += a2[23];
-          a2[23] -= xr;
-          xr = a2[9];
-          a2[9] += a2[22];
-          a2[22] -= xr;
-          xr = a2[24];
-          a2[24] += a2[7];
-          a2[7] -= xr;
-          xr = a2[25];
-          a2[25] += a2[6];
-          a2[6] -= xr;
-          xr = a2[4];
-          a2[4] += a2[27];
-          a2[27] -= xr;
-          xr = a2[5];
-          a2[5] += a2[26];
-          a2[26] -= xr;
-          xr = a2[20];
-          a2[20] += a2[11];
-          a2[11] -= xr;
-          xr = a2[21];
-          a2[21] += a2[10];
-          a2[10] -= xr;
-          xr = a2[12];
-          a2[12] += a2[19];
-          a2[19] -= xr;
-          xr = a2[13];
-          a2[13] += a2[18];
-          a2[18] -= xr;
-          xr = a2[28];
-          a2[28] += a2[3];
-          a2[3] -= xr;
-          xr = a2[29];
-          a2[29] += a2[2];
-          a2[2] -= xr;
+          xr = a[28] - a[0];
+          a[0] += a[28];
+          a[28] = xr * enwindow[wp + -2 * 18 + 7];
+          xr = a[29] - a[1];
+          a[1] += a[29];
+          a[29] = xr * enwindow[wp + -2 * 18 + 7];
+          xr = a[26] - a[2];
+          a[2] += a[26];
+          a[26] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = a[27] - a[3];
+          a[3] += a[27];
+          a[27] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = a[24] - a[4];
+          a[4] += a[24];
+          a[24] = xr * enwindow[wp + -6 * 18 + 7];
+          xr = a[25] - a[5];
+          a[5] += a[25];
+          a[25] = xr * enwindow[wp + -6 * 18 + 7];
+          xr = a[22] - a[6];
+          a[6] += a[22];
+          a[22] = xr * Util.SQRT2;
+          xr = a[23] - a[7];
+          a[7] += a[23];
+          a[23] = xr * Util.SQRT2 - a[7];
+          a[7] -= a[6];
+          a[22] -= a[7];
+          a[23] -= a[22];
+          xr = a[6];
+          a[6] = a[31] - xr;
+          a[31] = a[31] + xr;
+          xr = a[7];
+          a[7] = a[30] - xr;
+          a[30] = a[30] + xr;
+          xr = a[22];
+          a[22] = a[15] - xr;
+          a[15] = a[15] + xr;
+          xr = a[23];
+          a[23] = a[14] - xr;
+          a[14] = a[14] + xr;
+          xr = a[20] - a[8];
+          a[8] += a[20];
+          a[20] = xr * enwindow[wp + -10 * 18 + 7];
+          xr = a[21] - a[9];
+          a[9] += a[21];
+          a[21] = xr * enwindow[wp + -10 * 18 + 7];
+          xr = a[18] - a[10];
+          a[10] += a[18];
+          a[18] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = a[19] - a[11];
+          a[11] += a[19];
+          a[19] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = a[16] - a[12];
+          a[12] += a[16];
+          a[16] = xr * enwindow[wp + -14 * 18 + 7];
+          xr = a[17] - a[13];
+          a[13] += a[17];
+          a[17] = xr * enwindow[wp + -14 * 18 + 7];
+          xr = -a[20] + a[24];
+          a[20] += a[24];
+          a[24] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = -a[21] + a[25];
+          a[21] += a[25];
+          a[25] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = a[4] - a[8];
+          a[4] += a[8];
+          a[8] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = a[5] - a[9];
+          a[5] += a[9];
+          a[9] = xr * enwindow[wp + -12 * 18 + 7];
+          xr = a[0] - a[12];
+          a[0] += a[12];
+          a[12] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = a[1] - a[13];
+          a[1] += a[13];
+          a[13] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = a[16] - a[28];
+          a[16] += a[28];
+          a[28] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = -a[17] + a[29];
+          a[17] += a[29];
+          a[29] = xr * enwindow[wp + -4 * 18 + 7];
+          xr = Util.SQRT2 * (a[2] - a[10]);
+          a[2] += a[10];
+          a[10] = xr;
+          xr = Util.SQRT2 * (a[3] - a[11]);
+          a[3] += a[11];
+          a[11] = xr;
+          xr = Util.SQRT2 * (-a[18] + a[26]);
+          a[18] += a[26];
+          a[26] = xr - a[18];
+          xr = Util.SQRT2 * (-a[19] + a[27]);
+          a[19] += a[27];
+          a[27] = xr - a[19];
+          xr = a[2];
+          a[19] -= a[3];
+          a[3] -= xr;
+          a[2] = a[31] - xr;
+          a[31] += xr;
+          xr = a[3];
+          a[11] -= a[19];
+          a[18] -= xr;
+          a[3] = a[30] - xr;
+          a[30] += xr;
+          xr = a[18];
+          a[27] -= a[11];
+          a[19] -= xr;
+          a[18] = a[15] - xr;
+          a[15] += xr;
+          xr = a[19];
+          a[10] -= xr;
+          a[19] = a[14] - xr;
+          a[14] += xr;
+          xr = a[10];
+          a[11] -= xr;
+          a[10] = a[23] - xr;
+          a[23] += xr;
+          xr = a[11];
+          a[26] -= xr;
+          a[11] = a[22] - xr;
+          a[22] += xr;
+          xr = a[26];
+          a[27] -= xr;
+          a[26] = a[7] - xr;
+          a[7] += xr;
+          xr = a[27];
+          a[27] = a[6] - xr;
+          a[6] += xr;
+          xr = Util.SQRT2 * (a[0] - a[4]);
+          a[0] += a[4];
+          a[4] = xr;
+          xr = Util.SQRT2 * (a[1] - a[5]);
+          a[1] += a[5];
+          a[5] = xr;
+          xr = Util.SQRT2 * (a[16] - a[20]);
+          a[16] += a[20];
+          a[20] = xr;
+          xr = Util.SQRT2 * (a[17] - a[21]);
+          a[17] += a[21];
+          a[21] = xr;
+          xr = -Util.SQRT2 * (a[8] - a[12]);
+          a[8] += a[12];
+          a[12] = xr - a[8];
+          xr = -Util.SQRT2 * (a[9] - a[13]);
+          a[9] += a[13];
+          a[13] = xr - a[9];
+          xr = -Util.SQRT2 * (a[25] - a[29]);
+          a[25] += a[29];
+          a[29] = xr - a[25];
+          xr = -Util.SQRT2 * (a[24] + a[28]);
+          a[24] -= a[28];
+          a[28] = xr - a[24];
+          xr = a[24] - a[16];
+          a[24] = xr;
+          xr = a[20] - xr;
+          a[20] = xr;
+          xr = a[28] - xr;
+          a[28] = xr;
+          xr = a[25] - a[17];
+          a[25] = xr;
+          xr = a[21] - xr;
+          a[21] = xr;
+          xr = a[29] - xr;
+          a[29] = xr;
+          xr = a[17] - a[1];
+          a[17] = xr;
+          xr = a[9] - xr;
+          a[9] = xr;
+          xr = a[25] - xr;
+          a[25] = xr;
+          xr = a[5] - xr;
+          a[5] = xr;
+          xr = a[21] - xr;
+          a[21] = xr;
+          xr = a[13] - xr;
+          a[13] = xr;
+          xr = a[29] - xr;
+          a[29] = xr;
+          xr = a[1] - a[0];
+          a[1] = xr;
+          xr = a[16] - xr;
+          a[16] = xr;
+          xr = a[17] - xr;
+          a[17] = xr;
+          xr = a[8] - xr;
+          a[8] = xr;
+          xr = a[9] - xr;
+          a[9] = xr;
+          xr = a[24] - xr;
+          a[24] = xr;
+          xr = a[25] - xr;
+          a[25] = xr;
+          xr = a[4] - xr;
+          a[4] = xr;
+          xr = a[5] - xr;
+          a[5] = xr;
+          xr = a[20] - xr;
+          a[20] = xr;
+          xr = a[21] - xr;
+          a[21] = xr;
+          xr = a[12] - xr;
+          a[12] = xr;
+          xr = a[13] - xr;
+          a[13] = xr;
+          xr = a[28] - xr;
+          a[28] = xr;
+          xr = a[29] - xr;
+          a[29] = xr;
+          xr = a[0];
+          a[0] += a[31];
+          a[31] -= xr;
+          xr = a[1];
+          a[1] += a[30];
+          a[30] -= xr;
+          xr = a[16];
+          a[16] += a[15];
+          a[15] -= xr;
+          xr = a[17];
+          a[17] += a[14];
+          a[14] -= xr;
+          xr = a[8];
+          a[8] += a[23];
+          a[23] -= xr;
+          xr = a[9];
+          a[9] += a[22];
+          a[22] -= xr;
+          xr = a[24];
+          a[24] += a[7];
+          a[7] -= xr;
+          xr = a[25];
+          a[25] += a[6];
+          a[6] -= xr;
+          xr = a[4];
+          a[4] += a[27];
+          a[27] -= xr;
+          xr = a[5];
+          a[5] += a[26];
+          a[26] -= xr;
+          xr = a[20];
+          a[20] += a[11];
+          a[11] -= xr;
+          xr = a[21];
+          a[21] += a[10];
+          a[10] -= xr;
+          xr = a[12];
+          a[12] += a[19];
+          a[19] -= xr;
+          xr = a[13];
+          a[13] += a[18];
+          a[18] -= xr;
+          xr = a[28];
+          a[28] += a[3];
+          a[3] -= xr;
+          xr = a[29];
+          a[29] += a[2];
+          a[2] -= xr;
         }
       }
       function mdct_short(inout, inoutPos) {
-        for (var l2 = 0; l2 < 3; l2++) {
+        for (var l = 0; l < 3; l++) {
           var tc0, tc1, tc2, ts0, ts1, ts2;
           ts0 = inout[inoutPos + 2 * 3] * win[Encoder.SHORT_TYPE][0] - inout[inoutPos + 5 * 3];
           tc0 = inout[inoutPos + 0 * 3] * win[Encoder.SHORT_TYPE][2] - inout[inoutPos + 3 * 3];
@@ -19383,7 +20622,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
       }
       function mdct_long(out, outPos, _in) {
-        var ct2, st2;
+        var ct, st;
         {
           var tc1, tc2, tc3, tc4, ts5, ts6, ts7, ts8;
           tc1 = _in[17] - _in[9];
@@ -19394,24 +20633,24 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           ts7 = _in[2] + _in[6];
           ts8 = _in[3] + _in[5];
           out[outPos + 17] = ts5 + ts7 - ts8 - (ts6 - _in[4]);
-          st2 = (ts5 + ts7 - ts8) * cx[12 + 7] + (ts6 - _in[4]);
-          ct2 = (tc1 - tc3 - tc4) * cx[12 + 6];
-          out[outPos + 5] = ct2 + st2;
-          out[outPos + 6] = ct2 - st2;
+          st = (ts5 + ts7 - ts8) * cx[12 + 7] + (ts6 - _in[4]);
+          ct = (tc1 - tc3 - tc4) * cx[12 + 6];
+          out[outPos + 5] = ct + st;
+          out[outPos + 6] = ct - st;
           tc2 = (_in[16] - _in[10]) * cx[12 + 6];
           ts6 = ts6 * cx[12 + 7] + _in[4];
-          ct2 = tc1 * cx[12 + 0] + tc2 + tc3 * cx[12 + 1] + tc4 * cx[12 + 2];
-          st2 = -ts5 * cx[12 + 4] + ts6 - ts7 * cx[12 + 5] + ts8 * cx[12 + 3];
-          out[outPos + 1] = ct2 + st2;
-          out[outPos + 2] = ct2 - st2;
-          ct2 = tc1 * cx[12 + 1] - tc2 - tc3 * cx[12 + 2] + tc4 * cx[12 + 0];
-          st2 = -ts5 * cx[12 + 5] + ts6 - ts7 * cx[12 + 3] + ts8 * cx[12 + 4];
-          out[outPos + 9] = ct2 + st2;
-          out[outPos + 10] = ct2 - st2;
-          ct2 = tc1 * cx[12 + 2] - tc2 + tc3 * cx[12 + 0] - tc4 * cx[12 + 1];
-          st2 = ts5 * cx[12 + 3] - ts6 + ts7 * cx[12 + 4] - ts8 * cx[12 + 5];
-          out[outPos + 13] = ct2 + st2;
-          out[outPos + 14] = ct2 - st2;
+          ct = tc1 * cx[12 + 0] + tc2 + tc3 * cx[12 + 1] + tc4 * cx[12 + 2];
+          st = -ts5 * cx[12 + 4] + ts6 - ts7 * cx[12 + 5] + ts8 * cx[12 + 3];
+          out[outPos + 1] = ct + st;
+          out[outPos + 2] = ct - st;
+          ct = tc1 * cx[12 + 1] - tc2 - tc3 * cx[12 + 2] + tc4 * cx[12 + 0];
+          st = -ts5 * cx[12 + 5] + ts6 - ts7 * cx[12 + 3] + ts8 * cx[12 + 4];
+          out[outPos + 9] = ct + st;
+          out[outPos + 10] = ct - st;
+          ct = tc1 * cx[12 + 2] - tc2 + tc3 * cx[12 + 0] - tc4 * cx[12 + 1];
+          st = ts5 * cx[12 + 3] - ts6 + ts7 * cx[12 + 4] - ts8 * cx[12 + 5];
+          out[outPos + 13] = ct + st;
+          out[outPos + 14] = ct - st;
         }
         {
           var ts1, ts2, ts3, ts4, tc5, tc6, tc7, tc8;
@@ -19423,24 +20662,24 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           tc7 = _in[15] + _in[11];
           tc8 = _in[14] + _in[12];
           out[outPos + 0] = tc5 + tc7 + tc8 + (tc6 + _in[13]);
-          ct2 = (tc5 + tc7 + tc8) * cx[12 + 7] - (tc6 + _in[13]);
-          st2 = (ts1 - ts3 + ts4) * cx[12 + 6];
-          out[outPos + 11] = ct2 + st2;
-          out[outPos + 12] = ct2 - st2;
+          ct = (tc5 + tc7 + tc8) * cx[12 + 7] - (tc6 + _in[13]);
+          st = (ts1 - ts3 + ts4) * cx[12 + 6];
+          out[outPos + 11] = ct + st;
+          out[outPos + 12] = ct - st;
           ts2 = (_in[7] - _in[1]) * cx[12 + 6];
           tc6 = _in[13] - tc6 * cx[12 + 7];
-          ct2 = tc5 * cx[12 + 3] - tc6 + tc7 * cx[12 + 4] + tc8 * cx[12 + 5];
-          st2 = ts1 * cx[12 + 2] + ts2 + ts3 * cx[12 + 0] + ts4 * cx[12 + 1];
-          out[outPos + 3] = ct2 + st2;
-          out[outPos + 4] = ct2 - st2;
-          ct2 = -tc5 * cx[12 + 5] + tc6 - tc7 * cx[12 + 3] - tc8 * cx[12 + 4];
-          st2 = ts1 * cx[12 + 1] + ts2 - ts3 * cx[12 + 2] - ts4 * cx[12 + 0];
-          out[outPos + 7] = ct2 + st2;
-          out[outPos + 8] = ct2 - st2;
-          ct2 = -tc5 * cx[12 + 4] + tc6 - tc7 * cx[12 + 5] - tc8 * cx[12 + 3];
-          st2 = ts1 * cx[12 + 0] - ts2 + ts3 * cx[12 + 1] - ts4 * cx[12 + 2];
-          out[outPos + 15] = ct2 + st2;
-          out[outPos + 16] = ct2 - st2;
+          ct = tc5 * cx[12 + 3] - tc6 + tc7 * cx[12 + 4] + tc8 * cx[12 + 5];
+          st = ts1 * cx[12 + 2] + ts2 + ts3 * cx[12 + 0] + ts4 * cx[12 + 1];
+          out[outPos + 3] = ct + st;
+          out[outPos + 4] = ct - st;
+          ct = -tc5 * cx[12 + 5] + tc6 - tc7 * cx[12 + 3] - tc8 * cx[12 + 4];
+          st = ts1 * cx[12 + 1] + ts2 - ts3 * cx[12 + 2] - ts4 * cx[12 + 0];
+          out[outPos + 7] = ct + st;
+          out[outPos + 8] = ct - st;
+          ct = -tc5 * cx[12 + 4] + tc6 - tc7 * cx[12 + 5] - tc8 * cx[12 + 3];
+          st = ts1 * cx[12 + 0] - ts2 + ts3 * cx[12 + 1] - ts4 * cx[12 + 2];
+          out[outPos + 15] = ct + st;
+          out[outPos + 16] = ct - st;
         }
       }
       this.mdct_sub48 = function(gfc, w0, w1) {
@@ -19482,23 +20721,23 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
                 }
                 if (type == Encoder.SHORT_TYPE) {
                   for (var k = -NS / 4; k < 0; k++) {
-                    var w2 = win[Encoder.SHORT_TYPE][k + 3];
-                    mdct_enc[mdct_encPos + k * 3 + 9] = band0[9 + k][order[band]] * w2 - band0[8 - k][order[band]];
-                    mdct_enc[mdct_encPos + k * 3 + 18] = band0[14 - k][order[band]] * w2 + band0[15 + k][order[band]];
-                    mdct_enc[mdct_encPos + k * 3 + 10] = band0[15 + k][order[band]] * w2 - band0[14 - k][order[band]];
-                    mdct_enc[mdct_encPos + k * 3 + 19] = band1[2 - k][order[band]] * w2 + band1[3 + k][order[band]];
-                    mdct_enc[mdct_encPos + k * 3 + 11] = band1[3 + k][order[band]] * w2 - band1[2 - k][order[band]];
-                    mdct_enc[mdct_encPos + k * 3 + 20] = band1[8 - k][order[band]] * w2 + band1[9 + k][order[band]];
+                    var w = win[Encoder.SHORT_TYPE][k + 3];
+                    mdct_enc[mdct_encPos + k * 3 + 9] = band0[9 + k][order[band]] * w - band0[8 - k][order[band]];
+                    mdct_enc[mdct_encPos + k * 3 + 18] = band0[14 - k][order[band]] * w + band0[15 + k][order[band]];
+                    mdct_enc[mdct_encPos + k * 3 + 10] = band0[15 + k][order[band]] * w - band0[14 - k][order[band]];
+                    mdct_enc[mdct_encPos + k * 3 + 19] = band1[2 - k][order[band]] * w + band1[3 + k][order[band]];
+                    mdct_enc[mdct_encPos + k * 3 + 11] = band1[3 + k][order[band]] * w - band1[2 - k][order[band]];
+                    mdct_enc[mdct_encPos + k * 3 + 20] = band1[8 - k][order[band]] * w + band1[9 + k][order[band]];
                   }
                   mdct_short(mdct_enc, mdct_encPos);
                 } else {
                   var work = new_float(18);
                   for (var k = -NL / 4; k < 0; k++) {
-                    var a2, b2;
-                    a2 = win[type][k + 27] * band1[k + 9][order[band]] + win[type][k + 36] * band1[8 - k][order[band]];
-                    b2 = win[type][k + 9] * band0[k + 9][order[band]] - win[type][k + 18] * band0[8 - k][order[band]];
-                    work[k + 9] = a2 - b2 * tantab_l[3 + k + 9];
-                    work[k + 18] = a2 * tantab_l[3 + k + 9] + b2;
+                    var a, b;
+                    a = win[type][k + 27] * band1[k + 9][order[band]] + win[type][k + 36] * band1[8 - k][order[band]];
+                    b = win[type][k + 9] * band0[k + 9][order[band]] - win[type][k + 18] * band0[8 - k][order[band]];
+                    work[k + 9] = a - b * tantab_l[3 + k + 9];
+                    work[k + 18] = a * tantab_l[3 + k + 9] + b;
                   }
                   mdct_long(mdct_enc, mdct_encPos, work);
                 }
@@ -19506,8 +20745,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
               if (type != Encoder.SHORT_TYPE && band != 0) {
                 for (var k = 7; k >= 0; --k) {
                   var bu, bd;
-                  bu = mdct_enc[mdct_encPos + k] * ca[20 + k] + mdct_enc[mdct_encPos + -1 - k] * cs2[28 + k];
-                  bd = mdct_enc[mdct_encPos + k] * cs2[28 + k] - mdct_enc[mdct_encPos + -1 - k] * ca[20 + k];
+                  bu = mdct_enc[mdct_encPos + k] * ca[20 + k] + mdct_enc[mdct_encPos + -1 - k] * cs[28 + k];
+                  bd = mdct_enc[mdct_encPos + k] * cs[28 + k] - mdct_enc[mdct_encPos + -1 - k] * ca[20 + k];
                   mdct_enc[mdct_encPos + -1 - k] = bu;
                   mdct_enc[mdct_encPos + k] = bd;
                 }
@@ -19517,11 +20756,11 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           wk = w1;
           wkPos = 286;
           if (gfc.mode_gr == 1) {
-            for (var i2 = 0; i2 < 18; i2++) {
+            for (var i = 0; i < 18; i++) {
               System.arraycopy(
-                gfc.sb_sample[ch][1][i2],
+                gfc.sb_sample[ch][1][i],
                 0,
-                gfc.sb_sample[ch][0][i2],
+                gfc.sb_sample[ch][0][i],
                 0,
                 32
               );
@@ -19572,12 +20811,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
     ];
     function Encoder() {
       var MPG_MD_MS_LR = Encoder.MPG_MD_MS_LR;
-      var bs2 = null;
+      var bs = null;
       this.psy = null;
       var psy = null;
       var vbr = null;
       this.setModules = function(_bs, _psy, _qupvt, _vbr) {
-        bs2 = _bs;
+        bs = _bs;
         this.psy = _psy;
         psy = _psy;
         vbr = _vbr;
@@ -19639,12 +20878,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
         for (gr = 0; gr < gfc.mode_gr; ++gr) {
           for (ch = 0; ch < gfc.channels_out; ++ch) {
-            var bt2 = gfc.l3_side.tt[gr][ch].block_type | 0;
+            var bt = gfc.l3_side.tt[gr][ch].block_type | 0;
             if (gfc.l3_side.tt[gr][ch].mixed_block_flag != 0)
-              bt2 = 4;
-            gfc.bitrate_blockType_Hist[gfc.bitrate_index][bt2]++;
+              bt = 4;
+            gfc.bitrate_blockType_Hist[gfc.bitrate_index][bt]++;
             gfc.bitrate_blockType_Hist[gfc.bitrate_index][5]++;
-            gfc.bitrate_blockType_Hist[15][bt2]++;
+            gfc.bitrate_blockType_Hist[15][bt]++;
             gfc.bitrate_blockType_Hist[15][5]++;
           }
         }
@@ -19653,20 +20892,20 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var gfc = gfp.internal_flags;
         var ch, gr;
         if (gfc.lame_encode_frame_init == 0) {
-          var i2, j2;
+          var i, j;
           var primebuff0 = new_float(286 + 1152 + 576);
           var primebuff1 = new_float(286 + 1152 + 576);
           gfc.lame_encode_frame_init = 1;
-          for (i2 = 0, j2 = 0; i2 < 286 + 576 * (1 + gfc.mode_gr); ++i2) {
-            if (i2 < 576 * gfc.mode_gr) {
-              primebuff0[i2] = 0;
+          for (i = 0, j = 0; i < 286 + 576 * (1 + gfc.mode_gr); ++i) {
+            if (i < 576 * gfc.mode_gr) {
+              primebuff0[i] = 0;
               if (gfc.channels_out == 2)
-                primebuff1[i2] = 0;
+                primebuff1[i] = 0;
             } else {
-              primebuff0[i2] = inbuf[0][j2];
+              primebuff0[i] = inbuf[0][j];
               if (gfc.channels_out == 2)
-                primebuff1[i2] = inbuf[1][j2];
-              ++j2;
+                primebuff1[i] = inbuf[1][j];
+              ++j;
             }
           }
           for (gr = 0; gr < gfc.mode_gr; gr++) {
@@ -19694,7 +20933,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var gfc = gfp.internal_flags;
         var tot_ener = new_float_n([2, 4]);
         var ms_ener_ratio = [0.5, 0.5];
-        var pe2 = [[0, 0], [0, 0]];
+        var pe = [[0, 0], [0, 0]];
         var pe_MS = [[0, 0], [0, 0]];
         var pe_use;
         var ch, gr;
@@ -19728,7 +20967,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
                 gr,
                 masking_LR,
                 masking_MS,
-                pe2[gr],
+                pe[gr],
                 pe_MS[gr],
                 tot_ener[gr],
                 blocktype
@@ -19761,24 +21000,24 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           pe_use = pe_MS;
         } else {
           masking = masking_LR;
-          pe_use = pe2;
+          pe_use = pe;
         }
         if (gfp.analysis && gfc.pinfo != null) {
           abort();
         }
         if (gfp.VBR == VbrMode.vbr_off || gfp.VBR == VbrMode.vbr_abr) {
-          var i2;
+          var i;
           var f2;
-          for (i2 = 0; i2 < 18; i2++)
-            gfc.nsPsy.pefirbuf[i2] = gfc.nsPsy.pefirbuf[i2 + 1];
+          for (i = 0; i < 18; i++)
+            gfc.nsPsy.pefirbuf[i] = gfc.nsPsy.pefirbuf[i + 1];
           f2 = 0;
           for (gr = 0; gr < gfc.mode_gr; gr++)
             for (ch = 0; ch < gfc.channels_out; ch++)
               f2 += pe_use[gr][ch];
           gfc.nsPsy.pefirbuf[18] = f2;
           f2 = gfc.nsPsy.pefirbuf[9];
-          for (i2 = 0; i2 < 9; i2++)
-            f2 += (gfc.nsPsy.pefirbuf[i2] + gfc.nsPsy.pefirbuf[18 - i2]) * Encoder.fircoef[i2];
+          for (i = 0; i < 9; i++)
+            f2 += (gfc.nsPsy.pefirbuf[i] + gfc.nsPsy.pefirbuf[18 - i]) * Encoder.fircoef[i];
           f2 = 670 * 5 * gfc.mode_gr * gfc.channels_out / f2;
           for (gr = 0; gr < gfc.mode_gr; gr++) {
             for (ch = 0; ch < gfc.channels_out; ch++) {
@@ -19787,8 +21026,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           }
         }
         gfc.iteration_loop.iteration_loop(gfp, pe_use, ms_ener_ratio, masking);
-        bs2.format_bitstream(gfp);
-        mp3count = bs2.copy_buffer(gfc, mp3buf, mp3bufPos, mp3buf_size, 1);
+        bs.format_bitstream(gfp);
+        mp3count = bs.copy_buffer(gfc, mp3buf, mp3bufPos, mp3buf_size, 1);
         if (gfp.bWriteVbrTag)
           vbr.addVbrFrame(gfp);
         if (gfp.analysis && gfc.pinfo != null) {
@@ -19828,9 +21067,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var self2 = this;
       this.assign = function(iii_psy_xmin) {
         System.arraycopy(iii_psy_xmin.l, 0, self2.l, 0, Encoder.SBMAX_l);
-        for (var i2 = 0; i2 < Encoder.SBMAX_s; i2++) {
-          for (var j2 = 0; j2 < 3; j2++) {
-            self2.s[i2][j2] = iii_psy_xmin.s[i2][j2];
+        for (var i = 0; i < Encoder.SBMAX_s; i++) {
+          for (var j = 0; j < 3; j++) {
+            self2.s[i][j] = iii_psy_xmin.s[i][j];
           }
         }
       };
@@ -19969,14 +21208,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.in_buffer_0 = null;
       this.in_buffer_1 = null;
       this.iteration_loop = null;
-      for (var i2 = 0; i2 < this.en.length; i2++) {
-        this.en[i2] = new III_psy_xmin();
+      for (var i = 0; i < this.en.length; i++) {
+        this.en[i] = new III_psy_xmin();
       }
-      for (var i2 = 0; i2 < this.thm.length; i2++) {
-        this.thm[i2] = new III_psy_xmin();
+      for (var i = 0; i < this.thm.length; i++) {
+        this.thm[i] = new III_psy_xmin();
       }
-      for (var i2 = 0; i2 < this.header.length; i2++) {
-        this.header[i2] = new Header();
+      for (var i = 0; i < this.header.length; i++) {
+        this.header[i] = new Header();
       }
     }
     function FFT() {
@@ -20002,7 +21241,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         k4 = 4;
         do {
           var s1, c1;
-          var i2, k1, k2, k3, kx;
+          var i, k1, k2, k3, kx;
           kx = k4 >> 1;
           k1 = k4;
           k2 = k4 << 1;
@@ -20033,38 +21272,38 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           } while (fi < fn);
           c1 = costab[tri + 0];
           s1 = costab[tri + 1];
-          for (i2 = 1; i2 < kx; i2++) {
+          for (i = 1; i < kx; i++) {
             var c2, s2;
             c2 = 1 - 2 * s1 * s1;
             s2 = 2 * s1 * c1;
-            fi = fzPos + i2;
-            gi = fzPos + k1 - i2;
+            fi = fzPos + i;
+            gi = fzPos + k1 - i;
             do {
-              var a2, b2, g0, f0, f1, g1, f2, g2, f3, g3;
-              b2 = s2 * fz[fi + k1] - c2 * fz[gi + k1];
-              a2 = c2 * fz[fi + k1] + s2 * fz[gi + k1];
-              f1 = fz[fi + 0] - a2;
-              f0 = fz[fi + 0] + a2;
-              g1 = fz[gi + 0] - b2;
-              g0 = fz[gi + 0] + b2;
-              b2 = s2 * fz[fi + k3] - c2 * fz[gi + k3];
-              a2 = c2 * fz[fi + k3] + s2 * fz[gi + k3];
-              f3 = fz[fi + k2] - a2;
-              f2 = fz[fi + k2] + a2;
-              g3 = fz[gi + k2] - b2;
-              g2 = fz[gi + k2] + b2;
-              b2 = s1 * f2 - c1 * g3;
-              a2 = c1 * f2 + s1 * g3;
-              fz[fi + k2] = f0 - a2;
-              fz[fi + 0] = f0 + a2;
-              fz[gi + k3] = g1 - b2;
-              fz[gi + k1] = g1 + b2;
-              b2 = c1 * g2 - s1 * f3;
-              a2 = s1 * g2 + c1 * f3;
-              fz[gi + k2] = g0 - a2;
-              fz[gi + 0] = g0 + a2;
-              fz[fi + k3] = f1 - b2;
-              fz[fi + k1] = f1 + b2;
+              var a, b, g0, f0, f1, g1, f2, g2, f3, g3;
+              b = s2 * fz[fi + k1] - c2 * fz[gi + k1];
+              a = c2 * fz[fi + k1] + s2 * fz[gi + k1];
+              f1 = fz[fi + 0] - a;
+              f0 = fz[fi + 0] + a;
+              g1 = fz[gi + 0] - b;
+              g0 = fz[gi + 0] + b;
+              b = s2 * fz[fi + k3] - c2 * fz[gi + k3];
+              a = c2 * fz[fi + k3] + s2 * fz[gi + k3];
+              f3 = fz[fi + k2] - a;
+              f2 = fz[fi + k2] + a;
+              g3 = fz[gi + k2] - b;
+              g2 = fz[gi + k2] + b;
+              b = s1 * f2 - c1 * g3;
+              a = c1 * f2 + s1 * g3;
+              fz[fi + k2] = f0 - a;
+              fz[fi + 0] = f0 + a;
+              fz[gi + k3] = g1 - b;
+              fz[gi + k1] = g1 + b;
+              b = c1 * g2 - s1 * f3;
+              a = s1 * g2 + c1 * f3;
+              fz[gi + k2] = g0 - a;
+              fz[gi + 0] = g0 + a;
+              fz[fi + k3] = f1 - b;
+              fz[fi + k1] = f1 + b;
               gi += k4;
               fi += k4;
             } while (fi < fn);
@@ -20206,81 +21445,81 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         254
       ];
       this.fft_short = function(gfc, x_real, chn, buffer2, bufPos) {
-        for (var b2 = 0; b2 < 3; b2++) {
+        for (var b = 0; b < 3; b++) {
           var x = Encoder.BLKSIZE_s / 2;
-          var k = 65535 & 576 / 3 * (b2 + 1);
-          var j2 = Encoder.BLKSIZE_s / 8 - 1;
+          var k = 65535 & 576 / 3 * (b + 1);
+          var j = Encoder.BLKSIZE_s / 8 - 1;
           do {
-            var f0, f1, f2, f3, w2;
-            var i2 = rv_tbl[j2 << 2] & 255;
-            f0 = window_s[i2] * buffer2[chn][bufPos + i2 + k];
-            w2 = window_s[127 - i2] * buffer2[chn][bufPos + i2 + k + 128];
-            f1 = f0 - w2;
-            f0 = f0 + w2;
-            f2 = window_s[i2 + 64] * buffer2[chn][bufPos + i2 + k + 64];
-            w2 = window_s[63 - i2] * buffer2[chn][bufPos + i2 + k + 192];
-            f3 = f2 - w2;
-            f2 = f2 + w2;
+            var f0, f1, f2, f3, w;
+            var i = rv_tbl[j << 2] & 255;
+            f0 = window_s[i] * buffer2[chn][bufPos + i + k];
+            w = window_s[127 - i] * buffer2[chn][bufPos + i + k + 128];
+            f1 = f0 - w;
+            f0 = f0 + w;
+            f2 = window_s[i + 64] * buffer2[chn][bufPos + i + k + 64];
+            w = window_s[63 - i] * buffer2[chn][bufPos + i + k + 192];
+            f3 = f2 - w;
+            f2 = f2 + w;
             x -= 4;
-            x_real[b2][x + 0] = f0 + f2;
-            x_real[b2][x + 2] = f0 - f2;
-            x_real[b2][x + 1] = f1 + f3;
-            x_real[b2][x + 3] = f1 - f3;
-            f0 = window_s[i2 + 1] * buffer2[chn][bufPos + i2 + k + 1];
-            w2 = window_s[126 - i2] * buffer2[chn][bufPos + i2 + k + 129];
-            f1 = f0 - w2;
-            f0 = f0 + w2;
-            f2 = window_s[i2 + 65] * buffer2[chn][bufPos + i2 + k + 65];
-            w2 = window_s[62 - i2] * buffer2[chn][bufPos + i2 + k + 193];
-            f3 = f2 - w2;
-            f2 = f2 + w2;
-            x_real[b2][x + Encoder.BLKSIZE_s / 2 + 0] = f0 + f2;
-            x_real[b2][x + Encoder.BLKSIZE_s / 2 + 2] = f0 - f2;
-            x_real[b2][x + Encoder.BLKSIZE_s / 2 + 1] = f1 + f3;
-            x_real[b2][x + Encoder.BLKSIZE_s / 2 + 3] = f1 - f3;
-          } while (--j2 >= 0);
-          fht(x_real[b2], x, Encoder.BLKSIZE_s / 2);
+            x_real[b][x + 0] = f0 + f2;
+            x_real[b][x + 2] = f0 - f2;
+            x_real[b][x + 1] = f1 + f3;
+            x_real[b][x + 3] = f1 - f3;
+            f0 = window_s[i + 1] * buffer2[chn][bufPos + i + k + 1];
+            w = window_s[126 - i] * buffer2[chn][bufPos + i + k + 129];
+            f1 = f0 - w;
+            f0 = f0 + w;
+            f2 = window_s[i + 65] * buffer2[chn][bufPos + i + k + 65];
+            w = window_s[62 - i] * buffer2[chn][bufPos + i + k + 193];
+            f3 = f2 - w;
+            f2 = f2 + w;
+            x_real[b][x + Encoder.BLKSIZE_s / 2 + 0] = f0 + f2;
+            x_real[b][x + Encoder.BLKSIZE_s / 2 + 2] = f0 - f2;
+            x_real[b][x + Encoder.BLKSIZE_s / 2 + 1] = f1 + f3;
+            x_real[b][x + Encoder.BLKSIZE_s / 2 + 3] = f1 - f3;
+          } while (--j >= 0);
+          fht(x_real[b], x, Encoder.BLKSIZE_s / 2);
         }
       };
-      this.fft_long = function(gfc, y2, chn, buffer2, bufPos) {
+      this.fft_long = function(gfc, y, chn, buffer2, bufPos) {
         var jj = Encoder.BLKSIZE / 8 - 1;
         var x = Encoder.BLKSIZE / 2;
         do {
-          var f0, f1, f2, f3, w2;
-          var i2 = rv_tbl[jj] & 255;
-          f0 = window2[i2] * buffer2[chn][bufPos + i2];
-          w2 = window2[i2 + 512] * buffer2[chn][bufPos + i2 + 512];
-          f1 = f0 - w2;
-          f0 = f0 + w2;
-          f2 = window2[i2 + 256] * buffer2[chn][bufPos + i2 + 256];
-          w2 = window2[i2 + 768] * buffer2[chn][bufPos + i2 + 768];
-          f3 = f2 - w2;
-          f2 = f2 + w2;
+          var f0, f1, f2, f3, w;
+          var i = rv_tbl[jj] & 255;
+          f0 = window2[i] * buffer2[chn][bufPos + i];
+          w = window2[i + 512] * buffer2[chn][bufPos + i + 512];
+          f1 = f0 - w;
+          f0 = f0 + w;
+          f2 = window2[i + 256] * buffer2[chn][bufPos + i + 256];
+          w = window2[i + 768] * buffer2[chn][bufPos + i + 768];
+          f3 = f2 - w;
+          f2 = f2 + w;
           x -= 4;
-          y2[x + 0] = f0 + f2;
-          y2[x + 2] = f0 - f2;
-          y2[x + 1] = f1 + f3;
-          y2[x + 3] = f1 - f3;
-          f0 = window2[i2 + 1] * buffer2[chn][bufPos + i2 + 1];
-          w2 = window2[i2 + 513] * buffer2[chn][bufPos + i2 + 513];
-          f1 = f0 - w2;
-          f0 = f0 + w2;
-          f2 = window2[i2 + 257] * buffer2[chn][bufPos + i2 + 257];
-          w2 = window2[i2 + 769] * buffer2[chn][bufPos + i2 + 769];
-          f3 = f2 - w2;
-          f2 = f2 + w2;
-          y2[x + Encoder.BLKSIZE / 2 + 0] = f0 + f2;
-          y2[x + Encoder.BLKSIZE / 2 + 2] = f0 - f2;
-          y2[x + Encoder.BLKSIZE / 2 + 1] = f1 + f3;
-          y2[x + Encoder.BLKSIZE / 2 + 3] = f1 - f3;
+          y[x + 0] = f0 + f2;
+          y[x + 2] = f0 - f2;
+          y[x + 1] = f1 + f3;
+          y[x + 3] = f1 - f3;
+          f0 = window2[i + 1] * buffer2[chn][bufPos + i + 1];
+          w = window2[i + 513] * buffer2[chn][bufPos + i + 513];
+          f1 = f0 - w;
+          f0 = f0 + w;
+          f2 = window2[i + 257] * buffer2[chn][bufPos + i + 257];
+          w = window2[i + 769] * buffer2[chn][bufPos + i + 769];
+          f3 = f2 - w;
+          f2 = f2 + w;
+          y[x + Encoder.BLKSIZE / 2 + 0] = f0 + f2;
+          y[x + Encoder.BLKSIZE / 2 + 2] = f0 - f2;
+          y[x + Encoder.BLKSIZE / 2 + 1] = f1 + f3;
+          y[x + Encoder.BLKSIZE / 2 + 3] = f1 - f3;
         } while (--jj >= 0);
-        fht(y2, x, Encoder.BLKSIZE / 2);
+        fht(y, x, Encoder.BLKSIZE / 2);
       };
       this.init_fft = function(gfc) {
-        for (var i2 = 0; i2 < Encoder.BLKSIZE; i2++)
-          window2[i2] = 0.42 - 0.5 * Math.cos(2 * Math.PI * (i2 + 0.5) / Encoder.BLKSIZE) + 0.08 * Math.cos(4 * Math.PI * (i2 + 0.5) / Encoder.BLKSIZE);
-        for (var i2 = 0; i2 < Encoder.BLKSIZE_s / 2; i2++)
-          window_s[i2] = 0.5 * (1 - Math.cos(2 * Math.PI * (i2 + 0.5) / Encoder.BLKSIZE_s));
+        for (var i = 0; i < Encoder.BLKSIZE; i++)
+          window2[i] = 0.42 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / Encoder.BLKSIZE) + 0.08 * Math.cos(4 * Math.PI * (i + 0.5) / Encoder.BLKSIZE);
+        for (var i = 0; i < Encoder.BLKSIZE_s / 2; i++)
+          window_s[i] = 0.5 * (1 - Math.cos(2 * Math.PI * (i + 0.5) / Encoder.BLKSIZE_s));
       };
     }
     function PsyModel() {
@@ -20301,8 +21540,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var LN_TO_LOG10 = 0.2302585093;
       function psycho_loudness_approx(energy, gfc) {
         var loudness_power = 0;
-        for (var i2 = 0; i2 < Encoder.BLKSIZE / 2; ++i2)
-          loudness_power += energy[i2] * gfc.ATH.eql_w[i2];
+        for (var i = 0; i < Encoder.BLKSIZE / 2; ++i)
+          loudness_power += energy[i] * gfc.ATH.eql_w[i];
         loudness_power *= VO_SCALE;
         return loudness_power;
       }
@@ -20317,26 +21556,26 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         fftenergy[0] = /*fix NON_LINEAR_SCALE_ENERGY*/
         wsamp_l[wsamp_lPos + 0][0];
         fftenergy[0] *= fftenergy[0];
-        for (var j2 = Encoder.BLKSIZE / 2 - 1; j2 >= 0; --j2) {
-          var re2 = wsamp_l[wsamp_lPos + 0][Encoder.BLKSIZE / 2 - j2];
-          var im = wsamp_l[wsamp_lPos + 0][Encoder.BLKSIZE / 2 + j2];
-          fftenergy[Encoder.BLKSIZE / 2 - j2] = /*fix NON_LINEAR_SCALE_ENERGY*/
-          (re2 * re2 + im * im) * 0.5;
+        for (var j = Encoder.BLKSIZE / 2 - 1; j >= 0; --j) {
+          var re = wsamp_l[wsamp_lPos + 0][Encoder.BLKSIZE / 2 - j];
+          var im = wsamp_l[wsamp_lPos + 0][Encoder.BLKSIZE / 2 + j];
+          fftenergy[Encoder.BLKSIZE / 2 - j] = /*fix NON_LINEAR_SCALE_ENERGY*/
+          (re * re + im * im) * 0.5;
         }
-        for (var b2 = 2; b2 >= 0; --b2) {
-          fftenergy_s[b2][0] = wsamp_s[wsamp_sPos + 0][b2][0];
-          fftenergy_s[b2][0] *= fftenergy_s[b2][0];
-          for (var j2 = Encoder.BLKSIZE_s / 2 - 1; j2 >= 0; --j2) {
-            var re2 = wsamp_s[wsamp_sPos + 0][b2][Encoder.BLKSIZE_s / 2 - j2];
-            var im = wsamp_s[wsamp_sPos + 0][b2][Encoder.BLKSIZE_s / 2 + j2];
-            fftenergy_s[b2][Encoder.BLKSIZE_s / 2 - j2] = /*fix NON_LINEAR_SCALE_ENERGY*/
-            (re2 * re2 + im * im) * 0.5;
+        for (var b = 2; b >= 0; --b) {
+          fftenergy_s[b][0] = wsamp_s[wsamp_sPos + 0][b][0];
+          fftenergy_s[b][0] *= fftenergy_s[b][0];
+          for (var j = Encoder.BLKSIZE_s / 2 - 1; j >= 0; --j) {
+            var re = wsamp_s[wsamp_sPos + 0][b][Encoder.BLKSIZE_s / 2 - j];
+            var im = wsamp_s[wsamp_sPos + 0][b][Encoder.BLKSIZE_s / 2 + j];
+            fftenergy_s[b][Encoder.BLKSIZE_s / 2 - j] = /*fix NON_LINEAR_SCALE_ENERGY*/
+            (re * re + im * im) * 0.5;
           }
         }
         {
           var totalenergy = 0;
-          for (var j2 = 11; j2 < Encoder.HBLKSIZE; j2++)
-            totalenergy += fftenergy[j2];
+          for (var j = 11; j < Encoder.HBLKSIZE; j++)
+            totalenergy += fftenergy[j];
           gfc.tot_ener[chn] = totalenergy;
         }
         if (gfp.analysis) {
@@ -20424,7 +21663,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         1.11084 * 1.11084,
         1.03826 * 1.03826
       ];
-      function mask_add(m1, m2, kk, b2, gfc, shortblock) {
+      function mask_add(m1, m2, kk, b, gfc, shortblock) {
         var ratio;
         if (m2 > m1) {
           if (m2 < m1 * ma_max_i2)
@@ -20437,14 +21676,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           ratio = m1 / m2;
         }
         m1 += m2;
-        if (b2 + 3 <= 3 + 3) {
+        if (b + 3 <= 3 + 3) {
           if (ratio >= ma_max_i1) {
             return m1;
           }
-          var i2 = 0 | Util.FAST_LOG10_X(ratio, 16);
-          return m1 * table2[i2];
+          var i = 0 | Util.FAST_LOG10_X(ratio, 16);
+          return m1 * table2[i];
         }
-        var i2 = 0 | Util.FAST_LOG10_X(ratio, 16);
+        var i = 0 | Util.FAST_LOG10_X(ratio, 16);
         if (shortblock != 0) {
           m2 = gfc.ATH.cb_s[kk] * gfc.ATH.adjust;
         } else {
@@ -20454,45 +21693,45 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           if (m1 > m2) {
             var f2, r2;
             f2 = 1;
-            if (i2 <= 13)
-              f2 = table3[i2];
+            if (i <= 13)
+              f2 = table3[i];
             r2 = Util.FAST_LOG10_X(m1 / m2, 10 / 15);
-            return m1 * ((table1[i2] - f2) * r2 + f2);
+            return m1 * ((table1[i] - f2) * r2 + f2);
           }
-          if (i2 > 13)
+          if (i > 13)
             return m1;
-          return m1 * table3[i2];
+          return m1 * table3[i];
         }
-        return m1 * table1[i2];
+        return m1 * table1[i];
       }
       function convert_partition2scalefac_s(gfc, eb, thr, chn, sblock) {
-        var sb, b2;
+        var sb, b;
         var enn = 0;
         var thmm = 0;
-        for (sb = b2 = 0; sb < Encoder.SBMAX_s; ++b2, ++sb) {
+        for (sb = b = 0; sb < Encoder.SBMAX_s; ++b, ++sb) {
           var bo_s_sb = gfc.bo_s[sb];
           var npart_s = gfc.npart_s;
           var b_lim = bo_s_sb < npart_s ? bo_s_sb : npart_s;
-          while (b2 < b_lim) {
-            enn += eb[b2];
-            thmm += thr[b2];
-            b2++;
+          while (b < b_lim) {
+            enn += eb[b];
+            thmm += thr[b];
+            b++;
           }
           gfc.en[chn].s[sb][sblock] = enn;
           gfc.thm[chn].s[sb][sblock] = thmm;
-          if (b2 >= npart_s) {
+          if (b >= npart_s) {
             ++sb;
             break;
           }
           {
             var w_curr = gfc.PSY.bo_s_weight[sb];
             var w_next = 1 - w_curr;
-            enn = w_curr * eb[b2];
-            thmm = w_curr * thr[b2];
+            enn = w_curr * eb[b];
+            thmm = w_curr * thr[b];
             gfc.en[chn].s[sb][sblock] += enn;
             gfc.thm[chn].s[sb][sblock] += thmm;
-            enn = w_next * eb[b2];
-            thmm = w_next * thr[b2];
+            enn = w_next * eb[b];
+            thmm = w_next * thr[b];
           }
         }
         for (; sb < Encoder.SBMAX_s; ++sb) {
@@ -20501,33 +21740,33 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
       }
       function convert_partition2scalefac_l(gfc, eb, thr, chn) {
-        var sb, b2;
+        var sb, b;
         var enn = 0;
         var thmm = 0;
-        for (sb = b2 = 0; sb < Encoder.SBMAX_l; ++b2, ++sb) {
+        for (sb = b = 0; sb < Encoder.SBMAX_l; ++b, ++sb) {
           var bo_l_sb = gfc.bo_l[sb];
           var npart_l = gfc.npart_l;
           var b_lim = bo_l_sb < npart_l ? bo_l_sb : npart_l;
-          while (b2 < b_lim) {
-            enn += eb[b2];
-            thmm += thr[b2];
-            b2++;
+          while (b < b_lim) {
+            enn += eb[b];
+            thmm += thr[b];
+            b++;
           }
           gfc.en[chn].l[sb] = enn;
           gfc.thm[chn].l[sb] = thmm;
-          if (b2 >= npart_l) {
+          if (b >= npart_l) {
             ++sb;
             break;
           }
           {
             var w_curr = gfc.PSY.bo_l_weight[sb];
             var w_next = 1 - w_curr;
-            enn = w_curr * eb[b2];
-            thmm = w_curr * thr[b2];
+            enn = w_curr * eb[b];
+            thmm = w_curr * thr[b];
             gfc.en[chn].l[sb] += enn;
             gfc.thm[chn].l[sb] += thmm;
-            enn = w_next * eb[b2];
-            thmm = w_next * thr[b2];
+            enn = w_next * eb[b];
+            thmm = w_next * thr[b];
           }
         }
         for (; sb < Encoder.SBMAX_l; ++sb) {
@@ -20537,40 +21776,40 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       function compute_masking_s(gfp, fftenergy_s, eb, thr, chn, sblock) {
         var gfc = gfp.internal_flags;
-        var j2, b2;
-        for (b2 = j2 = 0; b2 < gfc.npart_s; ++b2) {
+        var j, b;
+        for (b = j = 0; b < gfc.npart_s; ++b) {
           var ebb = 0;
-          var n2 = gfc.numlines_s[b2];
-          for (var i2 = 0; i2 < n2; ++i2, ++j2) {
-            var el = fftenergy_s[sblock][j2];
+          var n2 = gfc.numlines_s[b];
+          for (var i = 0; i < n2; ++i, ++j) {
+            var el = fftenergy_s[sblock][j];
             ebb += el;
           }
-          eb[b2] = ebb;
+          eb[b] = ebb;
         }
-        for (j2 = b2 = 0; b2 < gfc.npart_s; b2++) {
-          var kk = gfc.s3ind_s[b2][0];
-          var ecb = gfc.s3_ss[j2++] * eb[kk];
+        for (j = b = 0; b < gfc.npart_s; b++) {
+          var kk = gfc.s3ind_s[b][0];
+          var ecb = gfc.s3_ss[j++] * eb[kk];
           ++kk;
-          while (kk <= gfc.s3ind_s[b2][1]) {
-            ecb += gfc.s3_ss[j2] * eb[kk];
-            ++j2;
+          while (kk <= gfc.s3ind_s[b][1]) {
+            ecb += gfc.s3_ss[j] * eb[kk];
+            ++j;
             ++kk;
           }
           {
-            var x = rpelev_s * gfc.nb_s1[chn][b2];
-            thr[b2] = Math.min(ecb, x);
+            var x = rpelev_s * gfc.nb_s1[chn][b];
+            thr[b] = Math.min(ecb, x);
           }
           if (gfc.blocktype_old[chn & 1] == Encoder.SHORT_TYPE) {
-            var x = rpelev2_s * gfc.nb_s2[chn][b2];
-            var y2 = thr[b2];
-            thr[b2] = Math.min(x, y2);
+            var x = rpelev2_s * gfc.nb_s2[chn][b];
+            var y = thr[b];
+            thr[b] = Math.min(x, y);
           }
-          gfc.nb_s2[chn][b2] = gfc.nb_s1[chn][b2];
-          gfc.nb_s1[chn][b2] = ecb;
+          gfc.nb_s2[chn][b] = gfc.nb_s1[chn][b];
+          gfc.nb_s1[chn][b] = ecb;
         }
-        for (; b2 <= Encoder.CBANDS; ++b2) {
-          eb[b2] = 0;
-          thr[b2] = 0;
+        for (; b <= Encoder.CBANDS; ++b) {
+          eb[b] = 0;
+          thr[b] = 0;
         }
       }
       function block_type_set(gfp, uselongblock, blocktype_d, blocktype) {
@@ -20598,14 +21837,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gfc.blocktype_old[chn] = blocktype[chn];
         }
       }
-      function NS_INTERP(x, y2, r2) {
+      function NS_INTERP(x, y, r2) {
         if (r2 >= 1) {
           return x;
         }
         if (r2 <= 0)
-          return y2;
-        if (y2 > 0) {
-          return Math.pow(x / y2, r2) * y2;
+          return y;
+        if (y > 0) {
+          return Math.pow(x / y, r2) * y;
         }
         return 0;
       }
@@ -20631,12 +21870,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             var thm = mr.thm.s[sb][sblock];
             if (thm > 0) {
               var x = thm * masking_lower;
-              var en2 = mr.en.s[sb][sblock];
-              if (en2 > x) {
-                if (en2 > x * 1e10) {
+              var en = mr.en.s[sb][sblock];
+              if (en > x) {
+                if (en > x * 1e10) {
                   pe_s += regcoef_s[sb] * (10 * LOG10);
                 } else {
-                  pe_s += regcoef_s[sb] * Util.FAST_LOG10(en2 / x);
+                  pe_s += regcoef_s[sb] * Util.FAST_LOG10(en / x);
                 }
               }
             }
@@ -20674,79 +21913,79 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var thm = mr.thm.l[sb];
           if (thm > 0) {
             var x = thm * masking_lower;
-            var en2 = mr.en.l[sb];
-            if (en2 > x) {
-              if (en2 > x * 1e10) {
+            var en = mr.en.l[sb];
+            if (en > x) {
+              if (en > x * 1e10) {
                 pe_l += regcoef_l[sb] * (10 * LOG10);
               } else {
-                pe_l += regcoef_l[sb] * Util.FAST_LOG10(en2 / x);
+                pe_l += regcoef_l[sb] * Util.FAST_LOG10(en / x);
               }
             }
           }
         }
         return pe_l;
       }
-      function calc_energy(gfc, fftenergy, eb, max, avg) {
-        var b2, j2;
-        for (b2 = j2 = 0; b2 < gfc.npart_l; ++b2) {
-          var ebb = 0, m2 = 0;
-          var i2;
-          for (i2 = 0; i2 < gfc.numlines_l[b2]; ++i2, ++j2) {
-            var el = fftenergy[j2];
+      function calc_energy(gfc, fftenergy, eb, max2, avg) {
+        var b, j;
+        for (b = j = 0; b < gfc.npart_l; ++b) {
+          var ebb = 0, m = 0;
+          var i;
+          for (i = 0; i < gfc.numlines_l[b]; ++i, ++j) {
+            var el = fftenergy[j];
             ebb += el;
-            if (m2 < el)
-              m2 = el;
+            if (m < el)
+              m = el;
           }
-          eb[b2] = ebb;
-          max[b2] = m2;
-          avg[b2] = ebb * gfc.rnumlines_l[b2];
+          eb[b] = ebb;
+          max2[b] = m;
+          avg[b] = ebb * gfc.rnumlines_l[b];
         }
       }
-      function calc_mask_index_l(gfc, max, avg, mask_idx) {
+      function calc_mask_index_l(gfc, max2, avg, mask_idx) {
         var last_tab_entry = tab.length - 1;
-        var b2 = 0;
-        var a2 = avg[b2] + avg[b2 + 1];
-        if (a2 > 0) {
-          var m2 = max[b2];
-          if (m2 < max[b2 + 1])
-            m2 = max[b2 + 1];
-          a2 = 20 * (m2 * 2 - a2) / (a2 * (gfc.numlines_l[b2] + gfc.numlines_l[b2 + 1] - 1));
-          var k = 0 | a2;
+        var b = 0;
+        var a = avg[b] + avg[b + 1];
+        if (a > 0) {
+          var m = max2[b];
+          if (m < max2[b + 1])
+            m = max2[b + 1];
+          a = 20 * (m * 2 - a) / (a * (gfc.numlines_l[b] + gfc.numlines_l[b + 1] - 1));
+          var k = 0 | a;
           if (k > last_tab_entry)
             k = last_tab_entry;
-          mask_idx[b2] = k;
+          mask_idx[b] = k;
         } else {
-          mask_idx[b2] = 0;
+          mask_idx[b] = 0;
         }
-        for (b2 = 1; b2 < gfc.npart_l - 1; b2++) {
-          a2 = avg[b2 - 1] + avg[b2] + avg[b2 + 1];
-          if (a2 > 0) {
-            var m2 = max[b2 - 1];
-            if (m2 < max[b2])
-              m2 = max[b2];
-            if (m2 < max[b2 + 1])
-              m2 = max[b2 + 1];
-            a2 = 20 * (m2 * 3 - a2) / (a2 * (gfc.numlines_l[b2 - 1] + gfc.numlines_l[b2] + gfc.numlines_l[b2 + 1] - 1));
-            var k = 0 | a2;
+        for (b = 1; b < gfc.npart_l - 1; b++) {
+          a = avg[b - 1] + avg[b] + avg[b + 1];
+          if (a > 0) {
+            var m = max2[b - 1];
+            if (m < max2[b])
+              m = max2[b];
+            if (m < max2[b + 1])
+              m = max2[b + 1];
+            a = 20 * (m * 3 - a) / (a * (gfc.numlines_l[b - 1] + gfc.numlines_l[b] + gfc.numlines_l[b + 1] - 1));
+            var k = 0 | a;
             if (k > last_tab_entry)
               k = last_tab_entry;
-            mask_idx[b2] = k;
+            mask_idx[b] = k;
           } else {
-            mask_idx[b2] = 0;
+            mask_idx[b] = 0;
           }
         }
-        a2 = avg[b2 - 1] + avg[b2];
-        if (a2 > 0) {
-          var m2 = max[b2 - 1];
-          if (m2 < max[b2])
-            m2 = max[b2];
-          a2 = 20 * (m2 * 2 - a2) / (a2 * (gfc.numlines_l[b2 - 1] + gfc.numlines_l[b2] - 1));
-          var k = 0 | a2;
+        a = avg[b - 1] + avg[b];
+        if (a > 0) {
+          var m = max2[b - 1];
+          if (m < max2[b])
+            m = max2[b];
+          a = 20 * (m * 2 - a) / (a * (gfc.numlines_l[b - 1] + gfc.numlines_l[b] - 1));
+          var k = 0 | a;
           if (k > last_tab_entry)
             k = last_tab_entry;
-          mask_idx[b2] = k;
+          mask_idx[b] = k;
         } else {
-          mask_idx[b2] = 0;
+          mask_idx[b] = 0;
         }
       }
       var fircoef = [
@@ -20770,7 +22009,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var thr = new_float(Encoder.CBANDS + 2);
         var blocktype = new_int(2), uselongblock = new_int(2);
         var numchn, chn;
-        var b2, i2, j2, k;
+        var b, i, j, k;
         var sb, sblock;
         var ns_hpfsmpl = new_float_n([2, 576]);
         var pcfact;
@@ -20788,15 +22027,15 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         for (chn = 0; chn < gfc.channels_out; chn++) {
           var firbuf = buffer2[chn];
           var firbufPos = bufPos + 576 - 350 - NSFIRLEN + 192;
-          for (i2 = 0; i2 < 576; i2++) {
+          for (i = 0; i < 576; i++) {
             var sum1, sum2;
-            sum1 = firbuf[firbufPos + i2 + 10];
+            sum1 = firbuf[firbufPos + i + 10];
             sum2 = 0;
-            for (j2 = 0; j2 < (NSFIRLEN - 1) / 2 - 1; j2 += 2) {
-              sum1 += fircoef[j2] * (firbuf[firbufPos + i2 + j2] + firbuf[firbufPos + i2 + NSFIRLEN - j2]);
-              sum2 += fircoef[j2 + 1] * (firbuf[firbufPos + i2 + j2 + 1] + firbuf[firbufPos + i2 + NSFIRLEN - j2 - 1]);
+            for (j = 0; j < (NSFIRLEN - 1) / 2 - 1; j += 2) {
+              sum1 += fircoef[j] * (firbuf[firbufPos + i + j] + firbuf[firbufPos + i + NSFIRLEN - j]);
+              sum2 += fircoef[j + 1] * (firbuf[firbufPos + i + j + 1] + firbuf[firbufPos + i + NSFIRLEN - j - 1]);
             }
-            ns_hpfsmpl[chn][i2] = sum1 + sum2;
+            ns_hpfsmpl[chn][i] = sum1 + sum2;
           }
           masking_ratio[gr_out][chn].en.assign(gfc.en[chn]);
           masking_ratio[gr_out][chn].thm.assign(gfc.thm[chn]);
@@ -20812,14 +22051,14 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var attack_intensity = new_float(12);
           var ns_uselongblock = 1;
           var attackThreshold;
-          var max = new_float(Encoder.CBANDS), avg = new_float(Encoder.CBANDS);
+          var max2 = new_float(Encoder.CBANDS), avg = new_float(Encoder.CBANDS);
           var ns_attacks = [0, 0, 0, 0];
           var fftenergy = new_float(Encoder.HBLKSIZE);
           var fftenergy_s = new_float_n([3, Encoder.HBLKSIZE_s]);
-          for (i2 = 0; i2 < 3; i2++) {
-            en_subshort[i2] = gfc.nsPsy.last_en_subshort[chn][i2 + 6];
-            attack_intensity[i2] = en_subshort[i2] / gfc.nsPsy.last_en_subshort[chn][i2 + 4];
-            en_short[0] += en_subshort[i2];
+          for (i = 0; i < 3; i++) {
+            en_subshort[i] = gfc.nsPsy.last_en_subshort[chn][i + 6];
+            attack_intensity[i] = en_subshort[i] / gfc.nsPsy.last_en_subshort[chn][i + 4];
+            en_short[0] += en_subshort[i];
           }
           if (chn == 2) {
             abort();
@@ -20827,40 +22066,40 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           {
             var pf = ns_hpfsmpl[chn & 1];
             var pfPos = 0;
-            for (i2 = 0; i2 < 9; i2++) {
+            for (i = 0; i < 9; i++) {
               var pfe = pfPos + 576 / 9;
               var p2 = 1;
               for (; pfPos < pfe; pfPos++)
                 if (p2 < Math.abs(pf[pfPos]))
                   p2 = Math.abs(pf[pfPos]);
-              gfc.nsPsy.last_en_subshort[chn][i2] = en_subshort[i2 + 3] = p2;
-              en_short[1 + i2 / 3] += p2;
-              if (p2 > en_subshort[i2 + 3 - 2]) {
-                p2 = p2 / en_subshort[i2 + 3 - 2];
-              } else if (en_subshort[i2 + 3 - 2] > p2 * 10) {
-                p2 = en_subshort[i2 + 3 - 2] / (p2 * 10);
+              gfc.nsPsy.last_en_subshort[chn][i] = en_subshort[i + 3] = p2;
+              en_short[1 + i / 3] += p2;
+              if (p2 > en_subshort[i + 3 - 2]) {
+                p2 = p2 / en_subshort[i + 3 - 2];
+              } else if (en_subshort[i + 3 - 2] > p2 * 10) {
+                p2 = en_subshort[i + 3 - 2] / (p2 * 10);
               } else
                 p2 = 0;
-              attack_intensity[i2 + 3] = p2;
+              attack_intensity[i + 3] = p2;
             }
           }
           if (gfp.analysis) {
             abort();
           }
           attackThreshold = chn == 3 ? gfc.nsPsy.attackthre_s : gfc.nsPsy.attackthre;
-          for (i2 = 0; i2 < 12; i2++)
-            if (0 == ns_attacks[i2 / 3] && attack_intensity[i2] > attackThreshold)
-              ns_attacks[i2 / 3] = i2 % 3 + 1;
-          for (i2 = 1; i2 < 4; i2++) {
+          for (i = 0; i < 12; i++)
+            if (0 == ns_attacks[i / 3] && attack_intensity[i] > attackThreshold)
+              ns_attacks[i / 3] = i % 3 + 1;
+          for (i = 1; i < 4; i++) {
             var ratio;
-            if (en_short[i2 - 1] > en_short[i2]) {
-              ratio = en_short[i2 - 1] / en_short[i2];
+            if (en_short[i - 1] > en_short[i]) {
+              ratio = en_short[i - 1] / en_short[i];
             } else {
-              ratio = en_short[i2] / en_short[i2 - 1];
+              ratio = en_short[i] / en_short[i - 1];
             }
             if (ratio < 1.7) {
-              ns_attacks[i2] = 0;
-              if (i2 == 1)
+              ns_attacks[i] = 0;
+              if (i == 1)
                 ns_attacks[0] = 0;
             }
           }
@@ -20896,8 +22135,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             buffer2,
             bufPos
           );
-          calc_energy(gfc, fftenergy, eb_l, max, avg);
-          calc_mask_index_l(gfc, max, avg, mask_idx_l);
+          calc_energy(gfc, fftenergy, eb_l, max2, avg);
+          calc_mask_index_l(gfc, max2, avg, mask_idx_l);
           for (sblock = 0; sblock < 3; sblock++) {
             var enn, thmm;
             compute_masking_s(gfp, fftenergy_s, eb_s, thr, chn, sblock);
@@ -20943,37 +22182,37 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gfc.nsPsy.lastAttacks[chn] = ns_attacks[2];
           k = 0;
           {
-            for (b2 = 0; b2 < gfc.npart_l; b2++) {
-              var kk = gfc.s3ind[b2][0];
+            for (b = 0; b < gfc.npart_l; b++) {
+              var kk = gfc.s3ind[b][0];
               var eb2 = eb_l[kk] * tab[mask_idx_l[kk]];
               var ecb = gfc.s3_ll[k++] * eb2;
-              while (++kk <= gfc.s3ind[b2][1]) {
+              while (++kk <= gfc.s3ind[b][1]) {
                 eb2 = eb_l[kk] * tab[mask_idx_l[kk]];
                 ecb = mask_add(
                   ecb,
                   gfc.s3_ll[k++] * eb2,
                   kk,
-                  kk - b2,
+                  kk - b,
                   gfc,
                   0
                 );
               }
               ecb *= 0.158489319246111;
               if (gfc.blocktype_old[chn & 1] == Encoder.SHORT_TYPE)
-                thr[b2] = ecb;
+                thr[b] = ecb;
               else
-                thr[b2] = NS_INTERP(
-                  Math.min(ecb, Math.min(rpelev * gfc.nb_1[chn][b2], rpelev2 * gfc.nb_2[chn][b2])),
+                thr[b] = NS_INTERP(
+                  Math.min(ecb, Math.min(rpelev * gfc.nb_1[chn][b], rpelev2 * gfc.nb_2[chn][b])),
                   ecb,
                   pcfact
                 );
-              gfc.nb_2[chn][b2] = gfc.nb_1[chn][b2];
-              gfc.nb_1[chn][b2] = ecb;
+              gfc.nb_2[chn][b] = gfc.nb_1[chn][b];
+              gfc.nb_1[chn][b] = ecb;
             }
           }
-          for (; b2 <= Encoder.CBANDS; ++b2) {
-            eb_l[b2] = 0;
-            thr[b2] = 0;
+          for (; b <= Encoder.CBANDS; ++b) {
+            eb_l[b] = 0;
+            thr[b] = 0;
           }
           convert_partition2scalefac_l(gfc, eb_l, thr, chn);
         }
@@ -21036,42 +22275,42 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         var b_frq = new_float(Encoder.CBANDS + 1);
         var sample_freq_frac = sfreq / (sbmax > 15 ? 2 * 576 : 2 * 192);
         var partition = new_int(Encoder.HBLKSIZE);
-        var i2;
+        var i;
         sfreq /= blksize;
-        var j2 = 0;
+        var j = 0;
         var ni = 0;
-        for (i2 = 0; i2 < Encoder.CBANDS; i2++) {
+        for (i = 0; i < Encoder.CBANDS; i++) {
           var bark1;
-          var j22;
-          bark1 = freq2bark(sfreq * j2);
-          b_frq[i2] = sfreq * j2;
-          for (j22 = j2; freq2bark(sfreq * j22) - bark1 < DELBARK && j22 <= blksize / 2; j22++)
+          var j2;
+          bark1 = freq2bark(sfreq * j);
+          b_frq[i] = sfreq * j;
+          for (j2 = j; freq2bark(sfreq * j2) - bark1 < DELBARK && j2 <= blksize / 2; j2++)
             ;
-          numlines[i2] = j22 - j2;
-          ni = i2 + 1;
-          while (j2 < j22) {
-            partition[j2++] = i2;
+          numlines[i] = j2 - j;
+          ni = i + 1;
+          while (j < j2) {
+            partition[j++] = i;
           }
-          if (j2 > blksize / 2) {
-            j2 = blksize / 2;
-            ++i2;
+          if (j > blksize / 2) {
+            j = blksize / 2;
+            ++i;
             break;
           }
         }
-        b_frq[i2] = sfreq * j2;
+        b_frq[i] = sfreq * j;
         for (var sfb = 0; sfb < sbmax; sfb++) {
-          var i1, i22, start, end;
+          var i1, i2, start, end;
           var arg;
           start = scalepos[sfb];
           end = scalepos[sfb + 1];
           i1 = 0 | Math.floor(0.5 + deltafreq * (start - 0.5));
           if (i1 < 0)
             i1 = 0;
-          i22 = 0 | Math.floor(0.5 + deltafreq * (end - 0.5));
-          if (i22 > blksize / 2)
-            i22 = blksize / 2;
-          bm[sfb] = (partition[i1] + partition[i22]) / 2;
-          bo[sfb] = partition[i22];
+          i2 = 0 | Math.floor(0.5 + deltafreq * (end - 0.5));
+          if (i2 > blksize / 2)
+            i2 = blksize / 2;
+          bm[sfb] = (partition[i1] + partition[i2]) / 2;
+          bo[sfb] = partition[i2];
           var f_tmp = sample_freq_frac * end;
           bo_w[sfb] = (f_tmp - b_frq[bo[sfb]]) / (b_frq[bo[sfb] + 1] - b_frq[bo[sfb]]);
           if (bo_w[sfb] < 0) {
@@ -21088,52 +22327,52 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             1.25 * (1 - Math.cos(Math.PI * arg)) - 2.5
           );
         }
-        j2 = 0;
+        j = 0;
         for (var k = 0; k < ni; k++) {
-          var w2 = numlines[k];
+          var w = numlines[k];
           var bark1, bark2;
-          bark1 = freq2bark(sfreq * j2);
-          bark2 = freq2bark(sfreq * (j2 + w2 - 1));
+          bark1 = freq2bark(sfreq * j);
+          bark2 = freq2bark(sfreq * (j + w - 1));
           bval[k] = 0.5 * (bark1 + bark2);
-          bark1 = freq2bark(sfreq * (j2 - 0.5));
-          bark2 = freq2bark(sfreq * (j2 + w2 - 0.5));
+          bark1 = freq2bark(sfreq * (j - 0.5));
+          bark2 = freq2bark(sfreq * (j + w - 0.5));
           bval_width[k] = bark2 - bark1;
-          j2 += w2;
+          j += w;
         }
         return ni;
       }
       function init_s3_values(s3ind, npart, bval, bval_width, norm, use_old_s3) {
         var s3 = new_float_n([Encoder.CBANDS, Encoder.CBANDS]);
-        var j2;
+        var j;
         var numberOfNoneZero = 0;
         if (use_old_s3) {
-          for (var i2 = 0; i2 < npart; i2++) {
-            for (j2 = 0; j2 < npart; j2++) {
-              var v2 = s3_func(bval[i2] - bval[j2]) * bval_width[j2];
-              s3[i2][j2] = v2 * norm[i2];
+          for (var i = 0; i < npart; i++) {
+            for (j = 0; j < npart; j++) {
+              var v = s3_func(bval[i] - bval[j]) * bval_width[j];
+              s3[i][j] = v * norm[i];
             }
           }
         } else {
           abort();
         }
-        for (var i2 = 0; i2 < npart; i2++) {
-          for (j2 = 0; j2 < npart; j2++) {
-            if (s3[i2][j2] > 0)
+        for (var i = 0; i < npart; i++) {
+          for (j = 0; j < npart; j++) {
+            if (s3[i][j] > 0)
               break;
           }
-          s3ind[i2][0] = j2;
-          for (j2 = npart - 1; j2 > 0; j2--) {
-            if (s3[i2][j2] > 0)
+          s3ind[i][0] = j;
+          for (j = npart - 1; j > 0; j--) {
+            if (s3[i][j] > 0)
               break;
           }
-          s3ind[i2][1] = j2;
-          numberOfNoneZero += s3ind[i2][1] - s3ind[i2][0] + 1;
+          s3ind[i][1] = j;
+          numberOfNoneZero += s3ind[i][1] - s3ind[i][0] + 1;
         }
         var p2 = new_float(numberOfNoneZero);
         var k = 0;
-        for (var i2 = 0; i2 < npart; i2++)
-          for (j2 = s3ind[i2][0]; j2 <= s3ind[i2][1]; j2++)
-            p2[k++] = s3[i2][j2];
+        for (var i = 0; i < npart; i++)
+          for (j = s3ind[i][0]; j <= s3ind[i][1]; j++)
+            p2[k++] = s3[i][j];
         return p2;
       }
       function stereo_demask(f2) {
@@ -21146,7 +22385,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       this.psymodel_init = function(gfp) {
         var gfc = gfp.internal_flags;
-        var i2;
+        var i;
         var useOldS3 = true;
         var bvl_a = 13, bvl_b = 24;
         var snr_l_a = 0, snr_l_b = 0;
@@ -21176,25 +22415,25 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         }
         gfc.ms_ener_ratio_old = 0.25;
         gfc.blocktype_old[0] = gfc.blocktype_old[1] = Encoder.NORM_TYPE;
-        for (i2 = 0; i2 < 4; ++i2) {
-          for (var j2 = 0; j2 < Encoder.CBANDS; ++j2) {
-            gfc.nb_1[i2][j2] = 1e20;
-            gfc.nb_2[i2][j2] = 1e20;
-            gfc.nb_s1[i2][j2] = gfc.nb_s2[i2][j2] = 1;
+        for (i = 0; i < 4; ++i) {
+          for (var j = 0; j < Encoder.CBANDS; ++j) {
+            gfc.nb_1[i][j] = 1e20;
+            gfc.nb_2[i][j] = 1e20;
+            gfc.nb_s1[i][j] = gfc.nb_s2[i][j] = 1;
           }
           for (var sb = 0; sb < Encoder.SBMAX_l; sb++) {
-            gfc.en[i2].l[sb] = 1e20;
-            gfc.thm[i2].l[sb] = 1e20;
+            gfc.en[i].l[sb] = 1e20;
+            gfc.thm[i].l[sb] = 1e20;
           }
-          for (var j2 = 0; j2 < 3; ++j2) {
+          for (var j = 0; j < 3; ++j) {
             for (var sb = 0; sb < Encoder.SBMAX_s; sb++) {
-              gfc.en[i2].s[sb][j2] = 1e20;
-              gfc.thm[i2].s[sb][j2] = 1e20;
+              gfc.en[i].s[sb][j] = 1e20;
+              gfc.thm[i].s[sb][j] = 1e20;
             }
-            gfc.nsPsy.lastAttacks[i2] = 0;
+            gfc.nsPsy.lastAttacks[i] = 0;
           }
-          for (var j2 = 0; j2 < 9; j2++)
-            gfc.nsPsy.last_en_subshort[i2][j2] = 10;
+          for (var j = 0; j < 9; j++)
+            gfc.nsPsy.last_en_subshort[i][j] = 10;
         }
         gfc.loudness_sq_save[0] = gfc.loudness_sq_save[1] = 0;
         gfc.npart_l = init_numline(
@@ -21211,16 +22450,16 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           Encoder.BLKSIZE / (2 * 576),
           Encoder.SBMAX_l
         );
-        for (i2 = 0; i2 < gfc.npart_l; i2++) {
+        for (i = 0; i < gfc.npart_l; i++) {
           var snr = snr_l_a;
-          if (bval[i2] >= bvl_a) {
-            snr = snr_l_b * (bval[i2] - bvl_a) / (bvl_b - bvl_a) + snr_l_a * (bvl_b - bval[i2]) / (bvl_b - bvl_a);
+          if (bval[i] >= bvl_a) {
+            snr = snr_l_b * (bval[i] - bvl_a) / (bvl_b - bvl_a) + snr_l_a * (bvl_b - bval[i]) / (bvl_b - bvl_a);
           }
-          norm[i2] = Math.pow(10, snr / 10);
-          if (gfc.numlines_l[i2] > 0) {
-            gfc.rnumlines_l[i2] = 1 / gfc.numlines_l[i2];
+          norm[i] = Math.pow(10, snr / 10);
+          if (gfc.numlines_l[i] > 0) {
+            gfc.rnumlines_l[i] = 1 / gfc.numlines_l[i];
           } else {
-            gfc.rnumlines_l[i2] = 0;
+            gfc.rnumlines_l[i] = 0;
           }
         }
         gfc.s3_ll = init_s3_values(
@@ -21231,21 +22470,21 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           norm,
           useOldS3
         );
-        var j2 = 0;
-        for (i2 = 0; i2 < gfc.npart_l; i2++) {
+        var j = 0;
+        for (i = 0; i < gfc.npart_l; i++) {
           var x;
           x = Float.MAX_VALUE;
-          for (var k = 0; k < gfc.numlines_l[i2]; k++, j2++) {
-            var freq = sfreq * j2 / (1e3 * Encoder.BLKSIZE);
+          for (var k = 0; k < gfc.numlines_l[i]; k++, j++) {
+            var freq = sfreq * j / (1e3 * Encoder.BLKSIZE);
             var level;
             level = this.ATHformula(freq * 1e3, gfp) - 20;
             level = Math.pow(10, 0.1 * level);
-            level *= gfc.numlines_l[i2];
+            level *= gfc.numlines_l[i];
             if (x > level)
               x = level;
           }
-          gfc.ATH.cb_l[i2] = x;
-          x = -20 + bval[i2] * 20 / 10;
+          gfc.ATH.cb_l[i] = x;
+          x = -20 + bval[i] * 20 / 10;
           if (x > 6) {
             x = 100;
           }
@@ -21253,7 +22492,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             x = -15;
           }
           x -= 8;
-          gfc.minval_l[i2] = Math.pow(10, x / 10) * gfc.numlines_l[i2];
+          gfc.minval_l[i] = Math.pow(10, x / 10) * gfc.numlines_l[i];
         }
         gfc.npart_s = init_numline(
           gfc.numlines_s,
@@ -21269,37 +22508,37 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           Encoder.BLKSIZE_s / (2 * 192),
           Encoder.SBMAX_s
         );
-        j2 = 0;
-        for (i2 = 0; i2 < gfc.npart_s; i2++) {
+        j = 0;
+        for (i = 0; i < gfc.npart_s; i++) {
           var x;
           var snr = snr_s_a;
-          if (bval[i2] >= bvl_a) {
-            snr = snr_s_b * (bval[i2] - bvl_a) / (bvl_b - bvl_a) + snr_s_a * (bvl_b - bval[i2]) / (bvl_b - bvl_a);
+          if (bval[i] >= bvl_a) {
+            snr = snr_s_b * (bval[i] - bvl_a) / (bvl_b - bvl_a) + snr_s_a * (bvl_b - bval[i]) / (bvl_b - bvl_a);
           }
-          norm[i2] = Math.pow(10, snr / 10);
+          norm[i] = Math.pow(10, snr / 10);
           x = Float.MAX_VALUE;
-          for (var k = 0; k < gfc.numlines_s[i2]; k++, j2++) {
-            var freq = sfreq * j2 / (1e3 * Encoder.BLKSIZE_s);
+          for (var k = 0; k < gfc.numlines_s[i]; k++, j++) {
+            var freq = sfreq * j / (1e3 * Encoder.BLKSIZE_s);
             var level;
             level = this.ATHformula(freq * 1e3, gfp) - 20;
             level = Math.pow(10, 0.1 * level);
-            level *= gfc.numlines_s[i2];
+            level *= gfc.numlines_s[i];
             if (x > level)
               x = level;
           }
-          gfc.ATH.cb_s[i2] = x;
-          x = -7 + bval[i2] * 7 / 12;
-          if (bval[i2] > 12) {
+          gfc.ATH.cb_s[i] = x;
+          x = -7 + bval[i] * 7 / 12;
+          if (bval[i] > 12) {
             x *= 1 + Math.log(1 + x) * 3.1;
           }
-          if (bval[i2] < 12) {
+          if (bval[i] < 12) {
             x *= 1 + Math.log(1 - x) * 2.3;
           }
           if (x < -15) {
             x = -15;
           }
           x -= 8;
-          gfc.minval_s[i2] = Math.pow(10, x / 10) * gfc.numlines_s[i2];
+          gfc.minval_s[i] = Math.pow(10, x / 10) * gfc.numlines_s[i];
         }
         gfc.s3_ss = init_s3_values(
           gfc.s3ind_s,
@@ -21320,9 +22559,9 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           if (Math.abs(gfp.msfix) > 0)
             msfix = gfp.msfix;
           gfp.msfix = msfix;
-          for (var b2 = 0; b2 < gfc.npart_l; b2++)
-            if (gfc.s3ind[b2][1] > gfc.npart_l - 1)
-              gfc.s3ind[b2][1] = gfc.npart_l - 1;
+          for (var b = 0; b < gfc.npart_l; b++)
+            if (gfc.s3ind[b][1] > gfc.npart_l - 1)
+              gfc.s3ind[b][1] = gfc.npart_l - 1;
         }
         var frame_duration = 576 * gfc.mode_gr / sfreq;
         gfc.ATH.decay = Math.pow(10, -12 / 10 * frame_duration);
@@ -21333,45 +22572,45 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           var freq_inc = gfp.out_samplerate / Encoder.BLKSIZE;
           var eql_balance = 0;
           freq = 0;
-          for (i2 = 0; i2 < Encoder.BLKSIZE / 2; ++i2) {
+          for (i = 0; i < Encoder.BLKSIZE / 2; ++i) {
             freq += freq_inc;
-            gfc.ATH.eql_w[i2] = 1 / Math.pow(10, this.ATHformula(freq, gfp) / 10);
-            eql_balance += gfc.ATH.eql_w[i2];
+            gfc.ATH.eql_w[i] = 1 / Math.pow(10, this.ATHformula(freq, gfp) / 10);
+            eql_balance += gfc.ATH.eql_w[i];
           }
           eql_balance = 1 / eql_balance;
-          for (i2 = Encoder.BLKSIZE / 2; --i2 >= 0; ) {
-            gfc.ATH.eql_w[i2] *= eql_balance;
+          for (i = Encoder.BLKSIZE / 2; --i >= 0; ) {
+            gfc.ATH.eql_w[i] *= eql_balance;
           }
         }
         {
-          for (var b2 = j2 = 0; b2 < gfc.npart_s; ++b2) {
-            for (i2 = 0; i2 < gfc.numlines_s[b2]; ++i2) {
-              ++j2;
+          for (var b = j = 0; b < gfc.npart_s; ++b) {
+            for (i = 0; i < gfc.numlines_s[b]; ++i) {
+              ++j;
             }
           }
-          for (var b2 = j2 = 0; b2 < gfc.npart_l; ++b2) {
-            for (i2 = 0; i2 < gfc.numlines_l[b2]; ++i2) {
-              ++j2;
+          for (var b = j = 0; b < gfc.npart_l; ++b) {
+            for (i = 0; i < gfc.numlines_l[b]; ++i) {
+              ++j;
             }
           }
         }
-        j2 = 0;
-        for (i2 = 0; i2 < gfc.npart_l; i2++) {
-          var freq = sfreq * (j2 + gfc.numlines_l[i2] / 2) / (1 * Encoder.BLKSIZE);
-          gfc.mld_cb_l[i2] = stereo_demask(freq);
-          j2 += gfc.numlines_l[i2];
+        j = 0;
+        for (i = 0; i < gfc.npart_l; i++) {
+          var freq = sfreq * (j + gfc.numlines_l[i] / 2) / (1 * Encoder.BLKSIZE);
+          gfc.mld_cb_l[i] = stereo_demask(freq);
+          j += gfc.numlines_l[i];
         }
-        for (; i2 < Encoder.CBANDS; ++i2) {
-          gfc.mld_cb_l[i2] = 1;
+        for (; i < Encoder.CBANDS; ++i) {
+          gfc.mld_cb_l[i] = 1;
         }
-        j2 = 0;
-        for (i2 = 0; i2 < gfc.npart_s; i2++) {
-          var freq = sfreq * (j2 + gfc.numlines_s[i2] / 2) / (1 * Encoder.BLKSIZE_s);
-          gfc.mld_cb_s[i2] = stereo_demask(freq);
-          j2 += gfc.numlines_s[i2];
+        j = 0;
+        for (i = 0; i < gfc.npart_s; i++) {
+          var freq = sfreq * (j + gfc.numlines_s[i] / 2) / (1 * Encoder.BLKSIZE_s);
+          gfc.mld_cb_s[i] = stereo_demask(freq);
+          j += gfc.numlines_s[i];
         }
-        for (; i2 < Encoder.CBANDS; ++i2) {
-          gfc.mld_cb_s[i2] = 1;
+        for (; i < Encoder.CBANDS; ++i) {
+          gfc.mld_cb_s[i] = 1;
         }
         return 0;
       };
@@ -21432,7 +22671,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var LAME_MAXMP3BUFFER = 16384 + LAME_MAXALBUMART;
       Lame.LAME_MAXMP3BUFFER = LAME_MAXMP3BUFFER;
       var ga;
-      var bs2;
+      var bs;
       var p2;
       var qupvt;
       var qu;
@@ -21442,13 +22681,13 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       this.enc = new Encoder();
       this.setModules = function(_ga, _bs, _p, _qupvt, _qu, _vbr, _ver, _id3, _mpglib) {
         ga = _ga;
-        bs2 = _bs;
+        bs = _bs;
         p2 = _p;
         qupvt = _qupvt;
         qu = _qu;
         vbr = _vbr;
         id3 = _id3;
-        this.enc.setModules(bs2, psy, qupvt, vbr);
+        this.enc.setModules(bs, psy, qupvt, vbr);
       };
       function PSY() {
         this.mask_adjust = 0;
@@ -21561,12 +22800,12 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         upper_range = 16;
         lower_range_kbps = full_bitrate_table[16];
         lower_range = 16;
-        for (var b2 = 0; b2 < 16; b2++) {
-          if (Math.max(bitrate, full_bitrate_table[b2 + 1]) != bitrate) {
-            upper_range_kbps = full_bitrate_table[b2 + 1];
-            upper_range = b2 + 1;
-            lower_range_kbps = full_bitrate_table[b2];
-            lower_range = b2;
+        for (var b = 0; b < 16; b++) {
+          if (Math.max(bitrate, full_bitrate_table[b + 1]) != bitrate) {
+            upper_range_kbps = full_bitrate_table[b + 1];
+            upper_range = b + 1;
+            lower_range_kbps = full_bitrate_table[b];
+            lower_range = b;
             break;
           }
         }
@@ -21613,10 +22852,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         if (samplerate < 16e3)
           version2 = 2;
         var bitrate = Tables.bitrate_table[version2][1];
-        for (var i2 = 2; i2 <= 14; i2++) {
-          if (Tables.bitrate_table[version2][i2] > 0) {
-            if (Math.abs(Tables.bitrate_table[version2][i2] - bRate) < Math.abs(bitrate - bRate))
-              bitrate = Tables.bitrate_table[version2][i2];
+        for (var i = 2; i <= 14; i++) {
+          if (Tables.bitrate_table[version2][i] > 0) {
+            if (Math.abs(Tables.bitrate_table[version2][i] - bRate) < Math.abs(bitrate - bRate))
+              bitrate = Tables.bitrate_table[version2][i];
           }
         }
         return bitrate;
@@ -21624,10 +22863,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       function BitrateIndex(bRate, version2, samplerate) {
         if (samplerate < 16e3)
           version2 = 2;
-        for (var i2 = 0; i2 <= 14; i2++) {
-          if (Tables.bitrate_table[version2][i2] > 0) {
-            if (Tables.bitrate_table[version2][i2] == bRate) {
-              return i2;
+        for (var i = 0; i <= 14; i++) {
+          if (Tables.bitrate_table[version2][i] > 0) {
+            if (Tables.bitrate_table[version2][i] == bRate) {
+              return i;
             }
           }
         }
@@ -22011,22 +23250,22 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           gfp.bWriteVbrTag = false;
         if (gfc.pinfo != null)
           gfp.bWriteVbrTag = false;
-        bs2.init_bit_stream_w(gfc);
-        var j2 = gfc.samplerate_index + 3 * gfp.version + 6 * (gfp.out_samplerate < 16e3 ? 1 : 0);
-        for (var i2 = 0; i2 < Encoder.SBMAX_l + 1; i2++)
-          gfc.scalefac_band.l[i2] = qupvt.sfBandIndex[j2].l[i2];
-        for (var i2 = 0; i2 < Encoder.PSFB21 + 1; i2++) {
+        bs.init_bit_stream_w(gfc);
+        var j = gfc.samplerate_index + 3 * gfp.version + 6 * (gfp.out_samplerate < 16e3 ? 1 : 0);
+        for (var i = 0; i < Encoder.SBMAX_l + 1; i++)
+          gfc.scalefac_band.l[i] = qupvt.sfBandIndex[j].l[i];
+        for (var i = 0; i < Encoder.PSFB21 + 1; i++) {
           var size2 = (gfc.scalefac_band.l[22] - gfc.scalefac_band.l[21]) / Encoder.PSFB21;
-          var start = gfc.scalefac_band.l[21] + i2 * size2;
-          gfc.scalefac_band.psfb21[i2] = start;
+          var start = gfc.scalefac_band.l[21] + i * size2;
+          gfc.scalefac_band.psfb21[i] = start;
         }
         gfc.scalefac_band.psfb21[Encoder.PSFB21] = 576;
-        for (var i2 = 0; i2 < Encoder.SBMAX_s + 1; i2++)
-          gfc.scalefac_band.s[i2] = qupvt.sfBandIndex[j2].s[i2];
-        for (var i2 = 0; i2 < Encoder.PSFB12 + 1; i2++) {
+        for (var i = 0; i < Encoder.SBMAX_s + 1; i++)
+          gfc.scalefac_band.s[i] = qupvt.sfBandIndex[j].s[i];
+        for (var i = 0; i < Encoder.PSFB12 + 1; i++) {
           var size2 = (gfc.scalefac_band.s[13] - gfc.scalefac_band.s[12]) / Encoder.PSFB12;
-          var start = gfc.scalefac_band.s[12] + i2 * size2;
-          gfc.scalefac_band.psfb12[i2] = start;
+          var start = gfc.scalefac_band.s[12] + i * size2;
+          gfc.scalefac_band.psfb12[i] = start;
         }
         gfc.scalefac_band.psfb12[Encoder.PSFB12] = 192;
         if (gfp.version == 1)
@@ -22209,8 +23448,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         mp3buffer_size_remaining = mp3buffer_size - mp3count;
         if (mp3buffer_size == 0)
           mp3buffer_size_remaining = 0;
-        bs2.flush_bitstream(gfp);
-        imp3 = bs2.copy_buffer(
+        bs.flush_bitstream(gfp);
+        imp3 = bs.copy_buffer(
           gfc,
           mp3buffer,
           mp3bufferPos,
@@ -22240,10 +23479,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         update_inbuffer_size(gfc, nsamples);
         in_buffer[0] = gfc.in_buffer_0;
         in_buffer[1] = gfc.in_buffer_1;
-        for (var i2 = 0; i2 < nsamples; i2++) {
-          in_buffer[0][i2] = buffer_l[i2];
+        for (var i = 0; i < nsamples; i++) {
+          in_buffer[0][i] = buffer_l[i];
           if (gfc.channels_in > 1)
-            in_buffer[1][i2] = buffer_r[i2];
+            in_buffer[1][i] = buffer_r[i];
         }
         return lame_encode_buffer_sample(
           gfp,
@@ -22262,7 +23501,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       }
       function lame_encode_buffer_sample(gfp, buffer_l, buffer_r, nsamples, mp3buf, mp3bufPos, mp3buf_size) {
         var gfc = gfp.internal_flags;
-        var mp3size = 0, ret, i2, ch, mf_needed;
+        var mp3size = 0, ret, i, ch, mf_needed;
         var mp3out;
         var mfbuf = [null, null];
         var in_buffer = [null, null];
@@ -22270,7 +23509,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
           return -3;
         if (nsamples == 0)
           return 0;
-        mp3out = bs2.copy_buffer(gfc, mp3buf, mp3bufPos, mp3buf_size, 0);
+        mp3out = bs.copy_buffer(gfc, mp3buf, mp3bufPos, mp3buf_size, 0);
         if (mp3out < 0)
           return mp3out;
         mp3bufPos += mp3out;
@@ -22278,20 +23517,20 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         in_buffer[0] = buffer_l;
         in_buffer[1] = buffer_r;
         if (BitStream.NEQ(gfp.scale, 0) && BitStream.NEQ(gfp.scale, 1)) {
-          for (i2 = 0; i2 < nsamples; ++i2) {
-            in_buffer[0][i2] *= gfp.scale;
+          for (i = 0; i < nsamples; ++i) {
+            in_buffer[0][i] *= gfp.scale;
             if (gfc.channels_out == 2)
-              in_buffer[1][i2] *= gfp.scale;
+              in_buffer[1][i] *= gfp.scale;
           }
         }
         if (BitStream.NEQ(gfp.scale_left, 0) && BitStream.NEQ(gfp.scale_left, 1)) {
-          for (i2 = 0; i2 < nsamples; ++i2) {
-            in_buffer[0][i2] *= gfp.scale_left;
+          for (i = 0; i < nsamples; ++i) {
+            in_buffer[0][i] *= gfp.scale_left;
           }
         }
         if (BitStream.NEQ(gfp.scale_right, 0) && BitStream.NEQ(gfp.scale_right, 1)) {
-          for (i2 = 0; i2 < nsamples; ++i2) {
-            in_buffer[1][i2] *= gfp.scale_right;
+          for (i = 0; i < nsamples; ++i) {
+            in_buffer[1][i] *= gfp.scale_right;
           }
         }
         if (gfp.num_channels == 2 && gfc.channels_out == 1) {
@@ -22358,8 +23597,8 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
             gfc.mf_size -= gfp.framesize;
             gfc.mf_samples_to_encode -= gfp.framesize;
             for (ch = 0; ch < gfc.channels_out; ch++)
-              for (i2 = 0; i2 < gfc.mf_size; i2++)
-                mfbuf[ch][i2] = mfbuf[ch][i2 + gfp.framesize];
+              for (i = 0; i < gfc.mf_size; i++)
+                mfbuf[ch][i] = mfbuf[ch][i + gfp.framesize];
           }
         }
         return mp3size;
@@ -22387,10 +23626,10 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
         } else {
           io.n_out = Math.min(gfp.framesize, nsamples);
           io.n_in = io.n_out;
-          for (var i2 = 0; i2 < io.n_out; ++i2) {
-            mfbuf[0][gfc.mf_size + i2] = in_buffer[0][in_bufferPos + i2];
+          for (var i = 0; i < io.n_out; ++i) {
+            mfbuf[0][gfc.mf_size + i] = in_buffer[0][in_bufferPos + i];
             if (gfc.channels_out == 2)
-              mfbuf[1][gfc.mf_size + i2] = in_buffer[1][in_bufferPos + i2];
+              mfbuf[1][gfc.mf_size + i] = in_buffer[1][in_bufferPos + i];
           }
         }
       }
@@ -22416,7 +23655,7 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var lame = new Lame();
       var gaud = new GetAudio();
       var ga = new GainAnalysis();
-      var bs2 = new BitStream();
+      var bs = new BitStream();
       var p2 = new Presets();
       var qupvt = new QuantizePVT();
       var qu = new Quantize();
@@ -22425,19 +23664,19 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
       var id3 = new ID3Tag();
       var rv = new Reservoir();
       var tak = new Takehiro();
-      var parse = new Parse();
+      var parse2 = new Parse();
       var mpg = new MPGLib();
-      lame.setModules(ga, bs2, p2, qupvt, qu, vbr, ver, id3, mpg);
-      bs2.setModules(ga, mpg, ver, vbr);
-      id3.setModules(bs2, ver);
+      lame.setModules(ga, bs, p2, qupvt, qu, vbr, ver, id3, mpg);
+      bs.setModules(ga, mpg, ver, vbr);
+      id3.setModules(bs, ver);
       p2.setModules(lame);
-      qu.setModules(bs2, rv, qupvt, tak);
+      qu.setModules(bs, rv, qupvt, tak);
       qupvt.setModules(tak, rv, lame.enc.psy);
-      rv.setModules(bs2);
+      rv.setModules(bs);
       tak.setModules(qupvt);
-      vbr.setModules(lame, bs2, ver);
-      gaud.setModules(parse, mpg);
-      parse.setModules(ver, id3, p2);
+      vbr.setModules(lame, bs, ver);
+      gaud.setModules(parse2, mpg);
+      parse2.setModules(ver, id3, p2);
       var gfp = lame.lame_init();
       gfp.num_channels = channels;
       gfp.in_samplerate = samplerate;
@@ -22475,4051 +23714,10600 @@ const Recorder = /* @__PURE__ */ getDefaultExportFromCjs(recorderCoreExports);
   lamejs();
   Recorder2.lamejs = lamejs;
 });
-(function(factory) {
-  var browser = typeof window == "object" && !!window.document;
-  var win = browser ? window : Object;
-  var rec = win.Recorder, ni = rec.i18n;
-  factory(rec, ni, ni.$T, browser);
-})(function(Recorder2, i18n, $T, isBrowser) {
-  Recorder2.prototype.enc_wav = {
-    stable: true,
-    fast: true,
-    getTestMsg: function() {
-      return $T("gPSE::支持位数8位、16位（填在比特率里面），采样率取值无限制；此编码器仅在pcm数据前加了一个44字节的wav头，编码出来的16位wav文件去掉开头的44字节即可得到pcm（注：其他wav编码器可能不是44字节）");
-    }
-  };
-  var NormalizeSet = function(set2) {
-    var bS = set2.bitRate, b2 = bS == 8 ? 8 : 16;
-    if (bS != b2)
-      Recorder2.CLog($T("wyw9::WAV Info: 不支持{1}位，已更新成{2}位", 0, bS, b2), 3);
-    set2.bitRate = b2;
-  };
-  Recorder2.prototype.wav = function(res, True, False) {
-    var This = this, set2 = This.set;
-    NormalizeSet(set2);
-    var size2 = res.length, sampleRate = set2.sampleRate, bitRate = set2.bitRate;
-    var dataLength = size2 * (bitRate / 8);
-    var header = Recorder2.wav_header(1, 1, sampleRate, bitRate, dataLength);
-    var offset = header.length;
-    var bytes = new Uint8Array(offset + dataLength);
-    bytes.set(header);
-    if (bitRate == 8) {
-      for (var i2 = 0; i2 < size2; i2++) {
-        var val = (res[i2] >> 8) + 128;
-        bytes[offset++] = val;
-      }
-    } else {
-      bytes = new Int16Array(bytes.buffer);
-      bytes.set(res, offset / 2);
-    }
-    True(bytes.buffer, "audio/wav");
-  };
-  Recorder2.wav_header = function(format, numCh, sampleRate, bitRate, dataLength) {
-    var extSize = format == 1 ? 0 : 2;
-    var buffer2 = new ArrayBuffer(44 + extSize);
-    var data = new DataView(buffer2);
-    var offset = 0;
-    var writeString = function(str) {
-      for (var i2 = 0; i2 < str.length; i2++, offset++) {
-        data.setUint8(offset, str.charCodeAt(i2));
-      }
-    };
-    var write16 = function(v2) {
-      data.setUint16(offset, v2, true);
-      offset += 2;
-    };
-    var write32 = function(v2) {
-      data.setUint32(offset, v2, true);
-      offset += 4;
-    };
-    writeString("RIFF");
-    write32(36 + extSize + dataLength);
-    writeString("WAVE");
-    writeString("fmt ");
-    write32(16 + extSize);
-    write16(format);
-    write16(numCh);
-    write32(sampleRate);
-    write32(sampleRate * (numCh * bitRate / 8));
-    write16(numCh * bitRate / 8);
-    write16(bitRate);
-    if (format != 1) {
-      write16(0);
-    }
-    writeString("data");
-    write32(dataLength);
-    return new Uint8Array(buffer2);
-  };
-});
-(function(factory) {
-  var browser = typeof window == "object" && !!window.document;
-  var win = browser ? window : Object;
-  var rec = win.Recorder, ni = rec.i18n;
-  factory(rec, ni, ni.$T, browser);
-})(function(Recorder2, i18n, $T, isBrowser) {
-  var WaveView = function(set2) {
-    return new fn(set2);
-  };
-  var ViewTxt = "WaveView";
-  var fn = function(set2) {
-    var This = this;
-    var o2 = {
-      /*
-      		elem:"css selector" //自动显示到dom，并以此dom大小为显示大小
-      			//或者配置显示大小，手动把waveviewObj.elem显示到别的地方
-      		,width:0 //显示宽度
-      		,height:0 //显示高度
-      		
-      H5环境以上配置二选一
-      		
-      		compatibleCanvas: CanvasObject //提供一个兼容H5的canvas对象，需支持getContext("2d")，支持设置width、height，支持drawImage(canvas,...)
-      		,width:0 //canvas显示宽度
-      		,height:0 //canvas显示高度
-      非H5环境使用以上配置
-      		*/
-      scale: 2,
-      speed: 9,
-      phase: 21.8,
-      fps: 20,
-      keep: true,
-      lineWidth: 3,
-      linear1: [0, "rgba(150,96,238,1)", 0.2, "rgba(170,79,249,1)", 1, "rgba(53,199,253,1)"],
-      linear2: [0, "rgba(209,130,255,0.6)", 1, "rgba(53,199,255,0.6)"],
-      linearBg: [0, "rgba(255,255,255,0.2)", 1, "rgba(54,197,252,0.2)"]
-      //背景渐变色，从上到下
-    };
-    for (var k in set2) {
-      o2[k] = set2[k];
-    }
-    This.set = set2 = o2;
-    var cCanvas = "compatibleCanvas";
-    if (set2[cCanvas]) {
-      var canvas = This.canvas = set2[cCanvas];
-    } else {
-      if (!isBrowser)
-        throw new Error($T.G("NonBrowser-1", [ViewTxt]));
-      var elem = set2.elem;
-      if (elem) {
-        if (typeof elem == "string") {
-          elem = document.querySelector(elem);
-        } else if (elem.length) {
-          elem = elem[0];
-        }
-      }
-      if (elem) {
-        set2.width = elem.offsetWidth;
-        set2.height = elem.offsetHeight;
-      }
-      var thisElem = This.elem = document.createElement("div");
-      thisElem.style.fontSize = 0;
-      thisElem.innerHTML = '<canvas style="width:100%;height:100%;"/>';
-      var canvas = This.canvas = thisElem.querySelector("canvas");
-      if (elem) {
-        elem.innerHTML = "";
-        elem.appendChild(thisElem);
-      }
-    }
-    var scale = set2.scale;
-    var width = set2.width * scale;
-    var height = set2.height * scale;
-    if (!width || !height) {
-      throw new Error($T.G("IllegalArgs-1", [ViewTxt + " width=0 height=0"]));
-    }
-    canvas.width = width;
-    canvas.height = height;
-    var ctx = This.ctx = canvas.getContext("2d");
-    This.linear1 = This.genLinear(ctx, width, set2.linear1);
-    This.linear2 = This.genLinear(ctx, width, set2.linear2);
-    This.linearBg = This.genLinear(ctx, height, set2.linearBg, true);
-    This._phase = 0;
-  };
-  fn.prototype = WaveView.prototype = {
-    genLinear: function(ctx, size2, colors, top) {
-      var rtv = ctx.createLinearGradient(0, 0, top ? 0 : size2, top ? size2 : 0);
-      for (var i2 = 0; i2 < colors.length; ) {
-        rtv.addColorStop(colors[i2++], colors[i2++]);
-      }
-      return rtv;
-    },
-    genPath: function(frequency, amplitude, phase) {
-      var rtv = [];
-      var This = this, set2 = This.set;
-      var scale = set2.scale;
-      var width = set2.width * scale;
-      var maxAmplitude = set2.height * scale / 2;
-      for (var x = 0; x <= width; x += scale) {
-        var scaling = (1 + Math.cos(Math.PI + x / width * 2 * Math.PI)) / 2;
-        var y2 = scaling * maxAmplitude * amplitude * Math.sin(2 * Math.PI * (x / width) * frequency + phase) + maxAmplitude;
-        rtv.push(y2);
-      }
-      return rtv;
-    },
-    input: function(pcmData, powerLevel, sampleRate) {
-      var This = this;
-      This.sampleRate = sampleRate;
-      This.pcmData = pcmData;
-      This.pcmPos = 0;
-      This.inputTime = Date.now();
-      This.schedule();
-    },
-    schedule: function() {
-      var This = this, set2 = This.set;
-      var interval = Math.floor(1e3 / set2.fps);
-      if (!This.timer) {
-        This.timer = setInterval(function() {
-          This.schedule();
-        }, interval);
-      }
-      var now = Date.now();
-      var drawTime = This.drawTime || 0;
-      if (now - drawTime < interval) {
-        return;
-      }
-      This.drawTime = now;
-      var bufferSize = This.sampleRate / set2.fps;
-      var pcm = This.pcmData;
-      var pos = This.pcmPos;
-      var len = Math.max(0, Math.min(bufferSize, pcm.length - pos));
-      var sum = 0;
-      for (var i2 = 0; i2 < len; i2++, pos++) {
-        sum += Math.abs(pcm[pos]);
-      }
-      This.pcmPos = pos;
-      if (len || !set2.keep) {
-        This.draw(Recorder2.PowerLevel(sum, len));
-      }
-      if (!len && now - This.inputTime > 1300) {
-        clearInterval(This.timer);
-        This.timer = 0;
-      }
-    },
-    draw: function(powerLevel) {
-      var This = this, set2 = This.set;
-      var ctx = This.ctx;
-      var scale = set2.scale;
-      var width = set2.width * scale;
-      var height = set2.height * scale;
-      var speedx = set2.speed / set2.fps;
-      var phase = This._phase -= speedx;
-      var phase2 = phase + speedx * set2.phase;
-      var amplitude = powerLevel / 100;
-      var path1 = This.genPath(2, amplitude, phase);
-      var path2 = This.genPath(1.8, amplitude, phase2);
-      ctx.clearRect(0, 0, width, height);
-      ctx.beginPath();
-      for (var i2 = 0, x = 0; x <= width; i2++, x += scale) {
-        if (x == 0) {
-          ctx.moveTo(x, path1[i2]);
-        } else {
-          ctx.lineTo(x, path1[i2]);
-        }
-      }
-      i2--;
-      for (var x = width - 1; x >= 0; i2--, x -= scale) {
-        ctx.lineTo(x, path2[i2]);
-      }
-      ctx.closePath();
-      ctx.fillStyle = This.linearBg;
-      ctx.fill();
-      This.drawPath(path2, This.linear2);
-      This.drawPath(path1, This.linear1);
-    },
-    drawPath: function(path, linear) {
-      var This = this, set2 = This.set;
-      var ctx = This.ctx;
-      var scale = set2.scale;
-      var width = set2.width * scale;
-      ctx.beginPath();
-      for (var i2 = 0, x = 0; x <= width; i2++, x += scale) {
-        if (x == 0) {
-          ctx.moveTo(x, path[i2]);
-        } else {
-          ctx.lineTo(x, path[i2]);
-        }
-      }
-      ctx.lineWidth = set2.lineWidth * scale;
-      ctx.strokeStyle = linear;
-      ctx.stroke();
-    }
-  };
-  Recorder2[ViewTxt] = WaveView;
-});
-var app = { exports: {} };
-(function(module2) {
-  (function(factory) {
-    var browser = typeof window == "object" && !!window.document;
-    var win = browser ? window : Object;
-    var rec = win.Recorder, ni = rec.i18n;
-    factory(win, rec, ni, ni.$T, browser);
-    if (module2.exports) {
-      module2.exports = win.RecordApp;
-    }
-  })(function(Export, Recorder2, i18n, $T, isBrowser) {
-    var App2 = {
-      LM: "2024-04-09 19:22",
-      Current: 0,
-      Platforms: {}
-    };
-    var Platforms = App2.Platforms;
-    var AppTxt = "RecordApp";
-    var ReqTxt = "RequestPermission";
-    var RegTxt = "RegisterPlatform";
-    var WApp2 = Export[AppTxt];
-    if (WApp2 && WApp2.LM == App2.LM) {
-      WApp2.CLog($T("uXtA::重复导入{1}", 0, AppTxt), 3);
-      return;
-    }
-    Export[AppTxt] = App2;
-    Recorder2[AppTxt] = App2;
-    App2.__SID_ = 0;
-    var SID = App2.__SID = function() {
-      return ++App2.__SID_;
-    };
-    var Sync = App2.__Sync = function(sid, tag, err) {
-      if (App2.__SID_ != sid) {
-        if (tag) {
-          CLog($T("kIBu::注意：因为并发调用了其他录音相关方法，当前 {1} 的调用结果已被丢弃且不会有回调", 0, tag) + (err ? ", error: " + err : ""), 3);
-        }
-        return false;
-      }
-      return true;
-    };
-    var CLog = function() {
-      var v2 = arguments;
-      v2[0] = "[" + (CLog.Tag || AppTxt) + "][" + (App2.Current && App2.Current.Key || "?") + "]" + v2[0];
-      Recorder2.CLog.apply(null, v2);
-    };
-    App2.CLog = CLog;
-    App2[RegTxt] = function(key, config) {
-      config.Key = key;
-      if (Platforms[key]) {
-        CLog($T("ha2K::重复注册{1}", 0, key), 3);
-      }
-      Platforms[key] = config;
-    };
-    App2.__StopOnlyClearMsg = function() {
-      return $T("wpTL::仅清理资源");
-    };
-    var KeyH5 = "Default-H5", H5OpenSet = ReqTxt + "_H5OpenSet";
-    (function() {
-      var impl = {
-        Support: function(call) {
-          call(true);
-        },
-        CanProcess: function() {
-          return true;
-        }
-      };
-      App2[RegTxt](KeyH5, impl);
-      impl[ReqTxt] = function(sid, success, fail) {
-        var old = App2.__Rec;
-        if (old) {
-          old.close();
-          App2.__Rec = null;
-        }
-        h5Kill();
-        var h5Set = App2[H5OpenSet];
-        App2[H5OpenSet] = null;
-        var rec = Recorder2(h5Set || {});
-        rec.open(function() {
-          success();
-        }, fail);
-      };
-      var h5Kill = function() {
-        if (Recorder2.IsOpen()) {
-          CLog("kill open...");
-          var rec = Recorder2();
-          rec.open();
-          rec.close();
-        }
-      };
-      impl.Start = function(sid, set2, success, fail) {
-        var appRec = App2.__Rec;
-        if (appRec != null) {
-          appRec.stop();
-        }
-        App2.__Rec = appRec = Recorder2(set2);
-        appRec.appSet = set2;
-        appRec.dataType = "arraybuffer";
-        appRec.open(function() {
-          if (Sync(sid)) {
-            appRec.start();
-          }
-          success();
-        }, fail);
-      };
-      impl.Stop = function(sid, success, fail) {
-        var appRec = App2.__Rec;
-        var clearMsg = success ? "" : App2.__StopOnlyClearMsg();
-        if (!appRec) {
-          h5Kill();
-          fail($T("bpvP::未开始录音") + (clearMsg ? " (" + clearMsg + ")" : ""));
-          return;
-        }
-        var end = function() {
-          if (Sync(sid)) {
-            appRec.close();
-            for (var k in appRec.set) {
-              appRec.appSet[k] = appRec.set[k];
-            }
-          }
-        };
-        var stopFail = function(msg) {
-          end();
-          fail(msg);
-        };
-        if (!success) {
-          stopFail(clearMsg);
-          return;
-        }
-        appRec.stop(function(arrBuf, duration, mime) {
-          end();
-          success(arrBuf, duration, mime);
-        }, stopFail);
-      };
-    })();
-    App2.GetCurrentRecOrNull = function() {
-      return App2.__Rec || null;
-    };
-    App2.Pause = function() {
-      var cur = App2.Current, key = "Pause";
-      if (cur && cur[key]) {
-        if (cur[key]() !== false)
-          return;
-      }
-      var rec = App2.__Rec;
-      if (rec && canProc(key)) {
-        rec.pause();
-      }
-    };
-    App2.Resume = function() {
-      var cur = App2.Current, key = "Resume";
-      if (cur && cur[key]) {
-        if (cur[key]() !== false)
-          return;
-      }
-      var rec = App2.__Rec;
-      if (rec && canProc(key)) {
-        rec.resume();
-      }
-    };
-    var canProc = function(tag) {
-      var cur = App2.Current;
-      if (cur && cur.CanProcess())
-        return 1;
-      CLog($T("fLJD::当前环境不支持实时回调，无法进行{1}", 0, tag), 3);
-    };
-    App2.Install = function(success, fail) {
-      var cur = App2.Current;
-      if (cur) {
-        success && success();
-        return;
-      }
-      var reqs = App2.__reqs || (App2.__reqs = []);
-      reqs.push({ s: success, f: fail });
-      success = function() {
-        call("s", arguments);
-      };
-      fail = function() {
-        call("f", arguments);
-      };
-      var call = function(fn, args) {
-        var arr = [].concat(reqs);
-        reqs.length = 0;
-        for (var i2 = 0; i2 < arr.length; i2++) {
-          var f2 = arr[i2][fn];
-          f2 && f2.apply(null, args);
-        }
-      };
-      if (reqs.length > 1)
-        return;
-      var keys = [KeyH5], key;
-      for (var k in Platforms) {
-        if (k != KeyH5)
-          keys.push(k);
-      }
-      keys.reverse();
-      var initCur = function(idx) {
-        key = keys[idx];
-        cur = Platforms[key];
-        cur.Support(function(canUse) {
-          if (!canUse) {
-            return initCur(idx + 1);
-          }
-          if (cur.Install) {
-            cur.Install(initOk, fail);
-          } else {
-            initOk();
-          }
-        });
-      };
-      var initOk = function() {
-        App2.Current = cur;
-        CLog("Install platform: " + key);
-        success();
-      };
-      initCur(0);
-    };
-    App2[ReqTxt] = function(success, fail) {
-      var sid = SID(), tag = AppTxt + "." + ReqTxt;
-      var failCall = function(errMsg, isUserNotAllow) {
-        isUserNotAllow = !!isUserNotAllow;
-        var msg = errMsg + ", isUserNotAllow:" + isUserNotAllow;
-        if (!Sync(sid, tag, msg))
-          return;
-        CLog($T("YnzX::录音权限请求失败：") + msg, 1);
-        fail && fail(errMsg, isUserNotAllow);
-      };
-      CLog(ReqTxt + "...");
-      App2.Install(function() {
-        if (!Sync(sid, tag))
-          return;
-        var checkMsg = CheckH5();
-        if (checkMsg) {
-          failCall(checkMsg);
-          return;
-        }
-        App2.Current[ReqTxt](sid, function() {
-          if (!Sync(sid, tag))
-            return;
-          CLog(ReqTxt + " Success");
-          success && success();
-        }, failCall);
-      }, failCall);
-    };
-    var NeedReqMsg = function() {
-      return $T("nwKR::需先调用{1}", 0, ReqTxt);
-    };
-    var CheckH5 = function() {
-      var msg = "";
-      if (App2.Current.Key == KeyH5 && !isBrowser) {
-        msg = $T("citA::当前不是浏览器环境，需引入针对此平台的支持文件（{1}），或调用{2}自行实现接入", 0, "src/app-support/app-xxx-support.js", AppTxt + "." + RegTxt);
-      }
-      return msg;
-    };
-    App2.Start = function(set2, success, fail) {
-      var sid = SID(), tag = AppTxt + ".Start";
-      var failCall = function(msg) {
-        if (!Sync(sid, tag, msg))
-          return;
-        CLog($T("ecp9::开始录音失败：") + msg, 1);
-        fail && fail(msg);
-      };
-      CLog("Start...");
-      var cur = App2.Current;
-      if (!cur) {
-        failCall(NeedReqMsg());
-        return;
-      }
-      set2 || (set2 = {});
-      var obj = {
-        type: "mp3",
-        sampleRate: 16e3,
-        bitRate: 16,
-        onProcess: function() {
-        }
-      };
-      for (var k in obj) {
-        set2[k] || (set2[k] = obj[k]);
-      }
-      for (var k in Platforms) {
-        var pf = Platforms[k];
-        if (pf.AllStart_Clean) {
-          pf.AllStart_Clean(set2);
-        }
-      }
-      var checkMsg = false;
-      if (cur.Start_Check) {
-        checkMsg = cur.Start_Check(set2);
-      }
-      if (checkMsg === false) {
-        var checkRec = Recorder2(set2);
-        checkMsg = checkRec.envCheck({ envName: cur.Key, canProcess: cur.CanProcess() });
-        if (!checkMsg)
-          checkMsg = CheckH5();
-      }
-      if (checkMsg) {
-        failCall($T("EKmS::不能录音：") + checkMsg);
-        return;
-      }
-      App2._SRec = 0;
-      cur.Start(sid, set2, function() {
-        if (!Sync(sid, tag))
-          return;
-        CLog($T("k7Qo::已开始录音"), set2);
-        App2._STime = Date.now();
-        success && success();
-      }, failCall);
-    };
-    App2.Stop = function(success, fail) {
-      var sid = SID(), tag = AppTxt + ".Stop";
-      var failCall = function(msg) {
-        if (!Sync(sid, tag, msg))
-          return;
-        CLog($T("Douz::结束录音失败：") + msg, success ? 1 : 0);
-        try {
-          fail && fail(msg);
-        } finally {
-          clear2();
-        }
-      };
-      var clear2 = function() {
-        App2._SRec = App2.__Rec;
-        App2.__Rec = null;
-      };
-      CLog("Stop... " + $T("wqSH::和Start时差：{1}ms", 0, App2._STime ? Date.now() - App2._STime : -1) + " Recorder.LM:" + Recorder2.LM + " " + AppTxt + ".LM:" + App2.LM);
-      var t1 = Date.now();
-      var cur = App2.Current;
-      if (!cur) {
-        failCall(NeedReqMsg());
-        return;
-      }
-      cur.Stop(sid, !success ? null : function(arrayBuffer, duration, mime) {
-        if (!Sync(sid, tag))
-          return;
-        CLog($T("g3VX::结束录音 耗时{1}ms 音频时长{2}ms 文件大小{3}b {4}", 0, Date.now() - t1, duration, arrayBuffer.byteLength, mime));
-        try {
-          success(arrayBuffer, duration, mime);
-        } finally {
-          clear2();
-        }
-      }, failCall);
-    };
-  });
-})(app);
-var appExports = app.exports;
-const RecordApp = /* @__PURE__ */ getDefaultExportFromCjs(appExports);
-(function(factory) {
-  var browser = typeof window == "object" && !!window.document;
-  var win = browser ? window : Object;
-  var rec = win.Recorder, ni = rec.i18n;
-  factory(rec, ni, ni.$T, browser);
-})(function(Recorder2, i18n, $T, isBrowser) {
-  var IsWx = typeof wx$1 == "object" && !!wx$1.getRecorderManager;
-  var App2 = Recorder2.RecordApp;
-  var CLog = App2.CLog;
-  var platform = {
-    Support: function(call) {
-      if (IsWx && isBrowser) {
-        var win = window, doc = win.document, loc = win.location, body = doc.body;
-        if (loc && loc.href && loc.reload && body && body.appendChild) {
-          CLog("识别是浏览器但又检测到wx", 3);
-          call(false);
-          return;
-        }
-      }
-      call(IsWx);
-    },
-    CanProcess: function() {
-      return true;
-    }
-  };
-  App2.RegisterPlatform("miniProgram-wx", platform);
-  App2.MiniProgramWx_onShow = function() {
-    recOnShow();
-  };
-  platform.RequestPermission = function(sid, success, fail) {
-    requestPermission(success, fail);
-  };
-  platform.Start = function(sid, set2, success, fail) {
-    onRecFn.param = set2;
-    var rec = Recorder2(set2);
-    rec.set.disableEnvInFix = true;
-    rec.dataType = "arraybuffer";
-    onRecFn.rec = rec;
-    App2.__Rec = rec;
-    recStart(success, fail);
-  };
-  platform.Stop = function(sid, success, fail) {
-    clearCurMg();
-    var failCall = function(msg) {
-      if (App2.__Sync(sid)) {
-        onRecFn.rec = null;
-      }
-      fail(msg);
-    };
-    var rec = onRecFn.rec;
-    onRecFn.rec = null;
-    var clearMsg = success ? "" : App2.__StopOnlyClearMsg();
-    if (!rec) {
-      failCall("未开始录音" + (clearMsg ? " (" + clearMsg + ")" : ""));
-      return;
-    }
-    CLog("rec encode: pcm:" + rec.recSize + " srcSR:" + rec.srcSampleRate + " set:" + JSON.stringify(onRecFn.param));
-    var end = function() {
-      if (App2.__Sync(sid)) {
-        for (var k in rec.set) {
-          onRecFn.param[k] = rec.set[k];
-        }
-      }
-    };
-    if (!success) {
-      end();
-      failCall(clearMsg);
-      return;
-    }
-    rec.stop(function(arrBuf, duration, mime) {
-      end();
-      success(arrBuf, duration, mime);
-    }, function(msg) {
-      end();
-      failCall(msg);
-    });
-  };
-  var onRecFn = function(pcm, sampleRate) {
-    var rec = onRecFn.rec;
-    if (!rec) {
-      CLog("未开始录音，但收到wx PCM数据", 3);
-      return;
-    }
-    if (!rec._appStart) {
-      rec.envStart({
-        envName: platform.Key,
-        canProcess: platform.CanProcess()
-      }, sampleRate);
-    }
-    rec._appStart = 1;
-    var sum = 0;
-    for (var i2 = 0; i2 < pcm.length; i2++) {
-      sum += Math.abs(pcm[i2]);
-    }
-    rec.envIn(pcm, sum);
-  };
-  var hasPermission = false;
-  var requestPermission = function(success, fail) {
-    clearCurMg();
-    initSys();
-    if (hasPermission) {
-      success();
-      return;
-    }
-    var mg = wx$1.getRecorderManager(), next = 1;
-    mg.onStart(function() {
-      hasPermission = true;
-      if (next) {
-        next = 0;
-        stopMg(mg);
-        success();
-      }
-    });
-    mg.onError(function(res) {
-      var msg = "请求录音权限出现错误：" + res.errMsg;
-      CLog(msg + "。" + UserPermissionMsg, 1, res);
-      if (next) {
-        next = 0;
-        stopMg(mg);
-        fail(msg, true);
-      }
-    });
-    newStart("req", mg);
-  };
-  var UserPermissionMsg = "请自行检查wx.getSetting中的scope.record录音权限，如果用户拒绝了权限，请引导用户到小程序设置中授予录音权限。";
-  var curMg, mgStime = 0;
-  var clearCurMg = function() {
-    var old = curMg;
-    curMg = null;
-    if (old) {
-      stopMg(old);
-    }
-  };
-  var stopMg = function(mg) {
-    mgStime = Date.now();
-    mg.stop();
-  };
-  var newStart = function(tag, mg) {
-    var obj = {
-      duration: 6e5,
-      sampleRate: 48e3,
-      encodeBitRate: 32e4,
-      numberOfChannels: 1,
-      format: "PCM",
-      frameSize: isDev ? 1 : 4
-      //4=48/12
-    };
-    var set2 = onRecFn.param || {}, aec = (set2.audioTrackSet || {}).echoCancellation;
-    if (sys.platform == "android") {
-      var source = set2.android_audioSource, asVal = "";
-      if (source == null && aec)
-        source = 7;
-      if (source == null)
-        source = App2.Default_Android_AudioSource;
-      if (source == 1)
-        asVal = "mic";
-      if (source == 5)
-        asVal = "camcorder";
-      if (source == 6)
-        asVal = "voice_recognition";
-      if (source == 7)
-        asVal = "voice_communication";
-      if (asVal)
-        obj.audioSource = asVal;
-    }
-    if (aec) {
-      CLog("mg注意：iOS下无法配置回声消除，Android无此问题，建议都启用听筒播放避免回声：wx.setInnerAudioOption({speakerOn:false})", 3);
-    }
-    CLog("[" + tag + "]mg.start obj", obj);
-    mg.start(obj);
-  };
-  var recOnShow = function() {
-    if (curMg && curMg.__pause) {
-      CLog("mg onShow 录音开始恢复...", 3);
-      curMg.resume();
-    }
-  };
-  var recStart = function(success, fail) {
-    clearCurMg();
-    initSys();
-    devWebMInfo = {};
-    if (isDev) {
-      CLog("RecorderManager.onFrameRecorded 在开发工具中测试返回的是webm格式音频，将会尝试进行解码。开发工具中录音偶尔会非常卡，建议使用真机测试（各种奇奇怪怪的毛病就都正常了）", 3);
-    }
-    var startIsEnd = false, startCount = 1;
-    var startEnd = function(err) {
-      if (startIsEnd)
-        return;
-      startIsEnd = true;
-      if (err) {
-        clearCurMg();
-        fail(err);
-      } else {
-        success();
-      }
-    };
-    var mg = curMg = wx$1.getRecorderManager();
-    mg.onInterruptionEnd(function() {
-      if (mg != curMg)
-        return;
-      CLog("mg onInterruptionEnd 录音开始恢复...", 3);
-      mg.resume();
-    });
-    mg.onPause(function() {
-      if (mg != curMg)
-        return;
-      mg.__pause = Date.now();
-      CLog("mg onPause 录音被打断", 3);
-    });
-    mg.onResume(function() {
-      if (mg != curMg)
-        return;
-      var t2 = mg.__pause ? Date.now() - mg.__pause : 0, t22 = 0;
-      mg.__pause = 0;
-      if (t2 > 300) {
-        t22 = Math.min(1e3, t2);
-        onRecFn(new Int16Array(48e3 / 1e3 * t22), 48e3);
-      }
-      CLog("mg onResume 恢复录音，填充了" + t22 + "ms静默", 3);
-    });
-    mg.onError(function(res) {
-      if (mg != curMg)
-        return;
-      var msg = res.errMsg, tag = "mg onError 开始录音出错：";
-      if (!startIsEnd && !mg._srt && /fail.+is.+recording/i.test(msg)) {
-        var st3 = 600 - (Date.now() - mgStime);
-        if (st3 > 0) {
-          st3 = Math.max(100, st3);
-          CLog(tag + "等待" + st3 + "ms重试", 3, res);
-          setTimeout(function() {
-            if (mg != curMg)
-              return;
-            mg._srt = 1;
-            CLog(tag + "正在重试", 3);
-            newStart("retry start", mg);
-          }, st3);
-          return;
-        }
-      }
-      CLog(startCount > 1 ? tag + "可能无法继续录音[" + startCount + "]。" + msg : tag + msg + "。" + UserPermissionMsg, 1, res);
-      startEnd("开始录音出错：" + msg);
-    });
-    mg.onStart(function() {
-      if (mg != curMg)
-        return;
-      CLog("mg onStart 已开始录音");
-      mg._srt = 0;
-      mg._st = Date.now();
-      startEnd();
-    });
-    mg.onStop(function(res) {
-      CLog("mg onStop 请勿尝试使用此原始结果中的文件路径（此原始文件的格式、采样率等和录音配置不相同）；如需本地文件：可在RecordApp.Stop回调中将得到的ArrayBuffer（二进制音频数据）用RecordApp.MiniProgramWx_WriteLocalFile接口保存到本地，即可得到有效路径。res:", res);
-      if (mg != curMg)
-        return;
-      if (!mg._st || Date.now() - mg._st < 600) {
-        CLog("mg onStop但已忽略", 3);
-        return;
-      }
-      CLog("mg onStop 已停止录音，正在重新开始录音...");
-      startCount++;
-      mg._st = 0;
-      newStart("restart", mg);
-    });
-    var start0 = function() {
-      mg.onFrameRecorded(function(res) {
-        if (mg != curMg)
-          return;
-        if (!startIsEnd)
-          CLog("mg onStart未触发，但收到了onFrameRecorded", 3);
-        startEnd();
-        var aBuf = res.frameBuffer;
-        if (!aBuf || !aBuf.byteLength) {
-          return;
-        }
-        if (isDev) {
-          devWebmDecode(new Uint8Array(aBuf));
-        } else {
-          onRecFn(new Int16Array(aBuf), 48e3);
-        }
-      });
-      newStart("start", mg);
-    };
-    var st2 = 600 - (Date.now() - mgStime);
-    if (st2 > 0) {
-      st2 = Math.max(100, st2);
-      CLog("mg.start距stop太近需等待" + st2 + "ms", 3);
-      setTimeout(function() {
-        if (mg != curMg)
-          return;
-        start0();
-      }, st2);
-    } else {
-      start0();
-    }
-  };
-  App2.MiniProgramWx_WriteLocalFile = function(fileName, buffer2, True, False) {
-    var set2 = fileName;
-    if (typeof set2 == "string")
-      set2 = { fileName };
-    fileName = set2.fileName;
-    var append = set2.append;
-    var seek_ = set2.seekOffset, seek = +seek_ || 0;
-    if (!seek_ && seek_ !== 0)
-      seek = -1;
-    var EnvUsr = wx$1.env.USER_DATA_PATH, savePath = fileName;
-    if (fileName.indexOf(EnvUsr) == -1)
-      savePath = EnvUsr + "/" + fileName;
-    var tasks = writeTasks[savePath] = writeTasks[savePath] || [];
-    var tk0 = tasks[0], tk = { a: set2, b: buffer2, c: True, d: False };
-    if (tk0 && tk0._r) {
-      CLog("wx文件等待写入" + savePath, 3);
-      set2._tk = 1;
-      tasks.push(tk);
-      return;
-    }
-    if (set2._tk)
-      CLog("wx文件继续写入" + savePath);
-    tasks.splice(0, 0, tk);
-    tk._r = 1;
-    var mg = wx$1.getFileSystemManager(), fd = 0;
-    var endCall = function() {
-      if (fd)
-        mg.close({ fd });
-      setTimeout(function() {
-        tasks.shift();
-        var tk2 = tasks.shift();
-        if (tk2) {
-          App2.MiniProgramWx_WriteLocalFile(tk2.a, tk2.b, tk2.c, tk2.d);
-        }
-      });
-    };
-    var okCall = function() {
-      endCall();
-      True && True(savePath);
-    };
-    var failCall = function(e2) {
-      endCall();
-      var msg = e2.errMsg || "-";
-      CLog("wx文件" + savePath + "写入出错：" + msg, 1);
-      False && False(msg);
-    };
-    if (seek > -1 || append) {
-      mg.open({
-        filePath: savePath,
-        flag: seek > -1 ? "r+" : "a",
-        success: function(res) {
-          fd = res.fd;
-          var opt = { fd, data: buffer2, success: okCall, fail: failCall };
-          if (seek > -1)
-            opt.position = seek;
-          mg.write(opt);
-        },
-        fail: failCall
-      });
-    } else {
-      mg.writeFile({
-        filePath: savePath,
-        encoding: "binary",
-        data: buffer2,
-        success: okCall,
-        fail: failCall
-      });
-    }
-  };
-  var writeTasks = {};
-  App2.MiniProgramWx_DeleteLocalFile = function(savePath, True, False) {
-    wx$1.getFileSystemManager().unlink({
-      filePath: savePath,
-      success: function() {
-        True && True();
-      },
-      fail: function(e2) {
-        False && False(e2.errMsg || "-");
-      }
-    });
-  };
-  var isDev, sys;
-  var initSys = function() {
-    if (sys)
-      return;
-    sys = wx$1.getSystemInfoSync();
-    isDev = sys.platform == "devtools" ? 1 : 0;
-    if (isDev) {
-      devWebCtx = wx$1.createWebAudioContext();
-    }
-  };
-  var devWebCtx, devWebMInfo;
-  var devWebmDecode = function(inBytes) {
-    var scope = devWebMInfo;
-    if (!scope.pos) {
-      scope.pos = [0];
-      scope.tracks = {};
-      scope.bytes = [];
-    }
-    var tracks = scope.tracks, position = [scope.pos[0]];
-    var endPos = function() {
-      scope.pos[0] = position[0];
-    };
-    var sBL = scope.bytes.length;
-    var bytes = new Uint8Array(sBL + inBytes.length);
-    bytes.set(scope.bytes);
-    bytes.set(inBytes, sBL);
-    scope.bytes = bytes;
-    var returnPCM = function() {
-      scope.bytes = [];
-      onRecFn(new Int16Array(bytes), 48e3);
-    };
-    if (scope.isNotWebM) {
-      returnPCM();
-      return;
-    }
-    if (!scope._ht) {
-      var headPos0 = 0;
-      for (var i2 = 0; i2 < bytes.length; i2++) {
-        if (bytes[i2] == 26 && bytes[i2 + 1] == 69 && bytes[i2 + 2] == 223 && bytes[i2 + 3] == 163) {
-          headPos0 = i2;
-          position[0] = i2 + 4;
-          break;
-        }
-      }
-      if (!position[0]) {
-        if (bytes.length > 5 * 1024) {
-          CLog("未识别到WebM数据，开发工具可能已支持PCM", 3);
-          scope.isNotWebM = true;
-          returnPCM();
-        }
-        return;
-      }
-      readMatroskaBlock(bytes, position);
-      if (!BytesEq(readMatroskaVInt(bytes, position), [24, 83, 128, 103])) {
-        return;
-      }
-      readMatroskaVInt(bytes, position);
-      while (position[0] < bytes.length) {
-        var eid0 = readMatroskaVInt(bytes, position);
-        var bytes0 = readMatroskaBlock(bytes, position);
-        if (!bytes0)
-          return;
-        if (BytesEq(eid0, [22, 84, 174, 107])) {
-          scope._ht = bytes.slice(headPos0, position[0]);
-          CLog("WebM Tracks", tracks);
-          endPos();
-          break;
-        }
-      }
-    }
-    var datas = [], dataLen = 0;
-    while (position[0] < bytes.length) {
-      var p0 = position[0];
-      var eid1 = readMatroskaVInt(bytes, position);
-      var bytes1 = readMatroskaBlock(bytes, position);
-      if (!bytes1)
-        break;
-      if (BytesEq(eid1, [163])) {
-        var arr = bytes.slice(p0, position[0]);
-        dataLen += arr.length;
-        datas.push(arr);
-      }
-      endPos();
-    }
-    if (!dataLen) {
-      return;
-    }
-    var more = new Uint8Array(bytes.length - scope.pos[0]);
-    more.set(bytes.subarray(scope.pos[0]));
-    scope.bytes = more;
-    scope.pos[0] = 0;
-    var add2 = [31, 67, 182, 117, 1, 255, 255, 255, 255, 255, 255, 255];
-    add2.push(231, 129, 0);
-    dataLen += add2.length;
-    datas.splice(0, 0, add2);
-    dataLen += scope._ht.length;
-    datas.splice(0, 0, scope._ht);
-    var u8arr = new Uint8Array(dataLen);
-    for (var i2 = 0, i22 = 0; i2 < datas.length; i2++) {
-      u8arr.set(datas[i2], i22);
-      i22 += datas[i2].length;
-    }
-    devWebCtx.decodeAudioData(u8arr.buffer, function(raw) {
-      var src = raw.getChannelData(0);
-      var pcm = new Int16Array(src.length);
-      for (var i3 = 0; i3 < src.length; i3++) {
-        var s2 = Math.max(-1, Math.min(1, src[i3]));
-        s2 = s2 < 0 ? s2 * 32768 : s2 * 32767;
-        pcm[i3] = s2;
-      }
-      onRecFn(pcm, raw.sampleRate);
-    }, function() {
-      CLog("WebM解码失败", 1);
-    });
-  };
-  var BytesEq = function(bytes1, bytes2) {
-    if (!bytes1 || bytes1.length != bytes2.length)
-      return false;
-    if (bytes1.length == 1)
-      return bytes1[0] == bytes2[0];
-    for (var i2 = 0; i2 < bytes1.length; i2++) {
-      if (bytes1[i2] != bytes2[i2])
-        return false;
-    }
-    return true;
-  };
-  var BytesInt = function(bytes) {
-    var s2 = "";
-    for (var i2 = 0; i2 < bytes.length; i2++) {
-      var n2 = bytes[i2];
-      s2 += (n2 < 16 ? "0" : "") + n2.toString(16);
-    }
-    return parseInt(s2, 16) || 0;
-  };
-  var readMatroskaVInt = function(arr, pos, trim) {
-    var i2 = pos[0];
-    if (i2 >= arr.length)
-      return;
-    var b0 = arr[i2], b2 = ("0000000" + b0.toString(2)).substr(-8);
-    var m2 = /^(0*1)(\d*)$/.exec(b2);
-    if (!m2)
-      return;
-    var len = m2[1].length, val = [];
-    if (i2 + len > arr.length)
-      return;
-    for (var i22 = 0; i22 < len; i22++) {
-      val[i22] = arr[i2];
-      i2++;
-    }
-    if (trim)
-      val[0] = parseInt(m2[2] || "0", 2);
-    pos[0] = i2;
-    return val;
-  };
-  var readMatroskaBlock = function(arr, pos) {
-    var lenVal = readMatroskaVInt(arr, pos, 1);
-    if (!lenVal)
-      return;
-    var len = BytesInt(lenVal);
-    var i2 = pos[0], val = [];
-    if (len < 2147483647) {
-      if (i2 + len > arr.length)
-        return;
-      for (var i22 = 0; i22 < len; i22++) {
-        val[i22] = arr[i2];
-        i2++;
-      }
-    }
-    pos[0] = i2;
-    return val;
-  };
-});
-const easycom = {
-  autoscan: true,
-  custom: {
-    "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-    "^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-    "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
-  }
-};
-const pages = [
-  {
-    path: "pages/list/index",
-    style: {
-      navigationBarTitleText: "",
-      navigationStyle: "custom"
-    }
-  },
-  {
-    path: "pages/index/index",
-    style: {
-      navigationBarTitleText: "",
-      navigationStyle: "custom"
-    }
-  },
-  {
-    path: "pages/list/detail",
-    style: {
-      navigationBarTitleText: "",
-      navigationStyle: "custom"
-    }
-  }
-];
-const globalStyle = {
-  navigationBarTextStyle: "black",
-  navigationBarTitleText: "uni-app",
-  navigationBarBackgroundColor: "#F8F8F8",
-  backgroundColor: "#F8F8F8"
-};
-const uniIdRouter = {};
-const e = {
-  easycom,
-  pages,
-  globalStyle,
-  uniIdRouter
-};
-var define_process_env_UNI_SECURE_NETWORK_CONFIG_default = [];
-function t(e2) {
-  return e2 && e2.__esModule && Object.prototype.hasOwnProperty.call(e2, "default") ? e2.default : e2;
-}
-function n(e2, t2, n2) {
-  return e2(n2 = { path: t2, exports: {}, require: function(e3, t3) {
-    return function() {
-      throw new Error("Dynamic requires are not currently supported by @rollup/plugin-commonjs");
-    }(null == t3 && n2.path);
-  } }, n2.exports), n2.exports;
-}
-var s = n(function(e2, t2) {
-  var n2;
-  e2.exports = (n2 = n2 || function(e3, t3) {
-    var n3 = Object.create || /* @__PURE__ */ function() {
-      function e4() {
-      }
-      return function(t4) {
-        var n4;
-        return e4.prototype = t4, n4 = new e4(), e4.prototype = null, n4;
-      };
-    }(), s2 = {}, r2 = s2.lib = {}, i2 = r2.Base = { extend: function(e4) {
-      var t4 = n3(this);
-      return e4 && t4.mixIn(e4), t4.hasOwnProperty("init") && this.init !== t4.init || (t4.init = function() {
-        t4.$super.init.apply(this, arguments);
-      }), t4.init.prototype = t4, t4.$super = this, t4;
-    }, create: function() {
-      var e4 = this.extend();
-      return e4.init.apply(e4, arguments), e4;
-    }, init: function() {
-    }, mixIn: function(e4) {
-      for (var t4 in e4)
-        e4.hasOwnProperty(t4) && (this[t4] = e4[t4]);
-      e4.hasOwnProperty("toString") && (this.toString = e4.toString);
-    }, clone: function() {
-      return this.init.prototype.extend(this);
-    } }, o2 = r2.WordArray = i2.extend({ init: function(e4, n4) {
-      e4 = this.words = e4 || [], this.sigBytes = n4 != t3 ? n4 : 4 * e4.length;
-    }, toString: function(e4) {
-      return (e4 || c2).stringify(this);
-    }, concat: function(e4) {
-      var t4 = this.words, n4 = e4.words, s3 = this.sigBytes, r3 = e4.sigBytes;
-      if (this.clamp(), s3 % 4)
-        for (var i3 = 0; i3 < r3; i3++) {
-          var o3 = n4[i3 >>> 2] >>> 24 - i3 % 4 * 8 & 255;
-          t4[s3 + i3 >>> 2] |= o3 << 24 - (s3 + i3) % 4 * 8;
-        }
-      else
-        for (i3 = 0; i3 < r3; i3 += 4)
-          t4[s3 + i3 >>> 2] = n4[i3 >>> 2];
-      return this.sigBytes += r3, this;
-    }, clamp: function() {
-      var t4 = this.words, n4 = this.sigBytes;
-      t4[n4 >>> 2] &= 4294967295 << 32 - n4 % 4 * 8, t4.length = e3.ceil(n4 / 4);
-    }, clone: function() {
-      var e4 = i2.clone.call(this);
-      return e4.words = this.words.slice(0), e4;
-    }, random: function(t4) {
-      for (var n4, s3 = [], r3 = function(t5) {
-        t5 = t5;
-        var n5 = 987654321, s4 = 4294967295;
-        return function() {
-          var r4 = ((n5 = 36969 * (65535 & n5) + (n5 >> 16) & s4) << 16) + (t5 = 18e3 * (65535 & t5) + (t5 >> 16) & s4) & s4;
-          return r4 /= 4294967296, (r4 += 0.5) * (e3.random() > 0.5 ? 1 : -1);
-        };
-      }, i3 = 0; i3 < t4; i3 += 4) {
-        var a3 = r3(4294967296 * (n4 || e3.random()));
-        n4 = 987654071 * a3(), s3.push(4294967296 * a3() | 0);
-      }
-      return new o2.init(s3, t4);
-    } }), a2 = s2.enc = {}, c2 = a2.Hex = { stringify: function(e4) {
-      for (var t4 = e4.words, n4 = e4.sigBytes, s3 = [], r3 = 0; r3 < n4; r3++) {
-        var i3 = t4[r3 >>> 2] >>> 24 - r3 % 4 * 8 & 255;
-        s3.push((i3 >>> 4).toString(16)), s3.push((15 & i3).toString(16));
-      }
-      return s3.join("");
-    }, parse: function(e4) {
-      for (var t4 = e4.length, n4 = [], s3 = 0; s3 < t4; s3 += 2)
-        n4[s3 >>> 3] |= parseInt(e4.substr(s3, 2), 16) << 24 - s3 % 8 * 4;
-      return new o2.init(n4, t4 / 2);
-    } }, u2 = a2.Latin1 = { stringify: function(e4) {
-      for (var t4 = e4.words, n4 = e4.sigBytes, s3 = [], r3 = 0; r3 < n4; r3++) {
-        var i3 = t4[r3 >>> 2] >>> 24 - r3 % 4 * 8 & 255;
-        s3.push(String.fromCharCode(i3));
-      }
-      return s3.join("");
-    }, parse: function(e4) {
-      for (var t4 = e4.length, n4 = [], s3 = 0; s3 < t4; s3++)
-        n4[s3 >>> 2] |= (255 & e4.charCodeAt(s3)) << 24 - s3 % 4 * 8;
-      return new o2.init(n4, t4);
-    } }, h2 = a2.Utf8 = { stringify: function(e4) {
-      try {
-        return decodeURIComponent(escape(u2.stringify(e4)));
-      } catch (e5) {
-        throw new Error("Malformed UTF-8 data");
-      }
-    }, parse: function(e4) {
-      return u2.parse(unescape(encodeURIComponent(e4)));
-    } }, l2 = r2.BufferedBlockAlgorithm = i2.extend({ reset: function() {
-      this._data = new o2.init(), this._nDataBytes = 0;
-    }, _append: function(e4) {
-      "string" == typeof e4 && (e4 = h2.parse(e4)), this._data.concat(e4), this._nDataBytes += e4.sigBytes;
-    }, _process: function(t4) {
-      var n4 = this._data, s3 = n4.words, r3 = n4.sigBytes, i3 = this.blockSize, a3 = r3 / (4 * i3), c3 = (a3 = t4 ? e3.ceil(a3) : e3.max((0 | a3) - this._minBufferSize, 0)) * i3, u3 = e3.min(4 * c3, r3);
-      if (c3) {
-        for (var h3 = 0; h3 < c3; h3 += i3)
-          this._doProcessBlock(s3, h3);
-        var l3 = s3.splice(0, c3);
-        n4.sigBytes -= u3;
-      }
-      return new o2.init(l3, u3);
-    }, clone: function() {
-      var e4 = i2.clone.call(this);
-      return e4._data = this._data.clone(), e4;
-    }, _minBufferSize: 0 });
-    r2.Hasher = l2.extend({ cfg: i2.extend(), init: function(e4) {
-      this.cfg = this.cfg.extend(e4), this.reset();
-    }, reset: function() {
-      l2.reset.call(this), this._doReset();
-    }, update: function(e4) {
-      return this._append(e4), this._process(), this;
-    }, finalize: function(e4) {
-      return e4 && this._append(e4), this._doFinalize();
-    }, blockSize: 16, _createHelper: function(e4) {
-      return function(t4, n4) {
-        return new e4.init(n4).finalize(t4);
-      };
-    }, _createHmacHelper: function(e4) {
-      return function(t4, n4) {
-        return new d2.HMAC.init(e4, n4).finalize(t4);
-      };
-    } });
-    var d2 = s2.algo = {};
-    return s2;
-  }(Math), n2);
-}), r = s, i = (n(function(e2, t2) {
-  var n2;
-  e2.exports = (n2 = r, function(e3) {
-    var t3 = n2, s2 = t3.lib, r2 = s2.WordArray, i2 = s2.Hasher, o2 = t3.algo, a2 = [];
-    !function() {
-      for (var t4 = 0; t4 < 64; t4++)
-        a2[t4] = 4294967296 * e3.abs(e3.sin(t4 + 1)) | 0;
-    }();
-    var c2 = o2.MD5 = i2.extend({ _doReset: function() {
-      this._hash = new r2.init([1732584193, 4023233417, 2562383102, 271733878]);
-    }, _doProcessBlock: function(e4, t4) {
-      for (var n3 = 0; n3 < 16; n3++) {
-        var s3 = t4 + n3, r3 = e4[s3];
-        e4[s3] = 16711935 & (r3 << 8 | r3 >>> 24) | 4278255360 & (r3 << 24 | r3 >>> 8);
-      }
-      var i3 = this._hash.words, o3 = e4[t4 + 0], c3 = e4[t4 + 1], p2 = e4[t4 + 2], f2 = e4[t4 + 3], g2 = e4[t4 + 4], m2 = e4[t4 + 5], y2 = e4[t4 + 6], _2 = e4[t4 + 7], w2 = e4[t4 + 8], v2 = e4[t4 + 9], I2 = e4[t4 + 10], S2 = e4[t4 + 11], b2 = e4[t4 + 12], k2 = e4[t4 + 13], T2 = e4[t4 + 14], A2 = e4[t4 + 15], P2 = i3[0], C2 = i3[1], x2 = i3[2], O2 = i3[3];
-      P2 = u2(P2, C2, x2, O2, o3, 7, a2[0]), O2 = u2(O2, P2, C2, x2, c3, 12, a2[1]), x2 = u2(x2, O2, P2, C2, p2, 17, a2[2]), C2 = u2(C2, x2, O2, P2, f2, 22, a2[3]), P2 = u2(P2, C2, x2, O2, g2, 7, a2[4]), O2 = u2(O2, P2, C2, x2, m2, 12, a2[5]), x2 = u2(x2, O2, P2, C2, y2, 17, a2[6]), C2 = u2(C2, x2, O2, P2, _2, 22, a2[7]), P2 = u2(P2, C2, x2, O2, w2, 7, a2[8]), O2 = u2(O2, P2, C2, x2, v2, 12, a2[9]), x2 = u2(x2, O2, P2, C2, I2, 17, a2[10]), C2 = u2(C2, x2, O2, P2, S2, 22, a2[11]), P2 = u2(P2, C2, x2, O2, b2, 7, a2[12]), O2 = u2(O2, P2, C2, x2, k2, 12, a2[13]), x2 = u2(x2, O2, P2, C2, T2, 17, a2[14]), P2 = h2(P2, C2 = u2(C2, x2, O2, P2, A2, 22, a2[15]), x2, O2, c3, 5, a2[16]), O2 = h2(O2, P2, C2, x2, y2, 9, a2[17]), x2 = h2(x2, O2, P2, C2, S2, 14, a2[18]), C2 = h2(C2, x2, O2, P2, o3, 20, a2[19]), P2 = h2(P2, C2, x2, O2, m2, 5, a2[20]), O2 = h2(O2, P2, C2, x2, I2, 9, a2[21]), x2 = h2(x2, O2, P2, C2, A2, 14, a2[22]), C2 = h2(C2, x2, O2, P2, g2, 20, a2[23]), P2 = h2(P2, C2, x2, O2, v2, 5, a2[24]), O2 = h2(O2, P2, C2, x2, T2, 9, a2[25]), x2 = h2(x2, O2, P2, C2, f2, 14, a2[26]), C2 = h2(C2, x2, O2, P2, w2, 20, a2[27]), P2 = h2(P2, C2, x2, O2, k2, 5, a2[28]), O2 = h2(O2, P2, C2, x2, p2, 9, a2[29]), x2 = h2(x2, O2, P2, C2, _2, 14, a2[30]), P2 = l2(P2, C2 = h2(C2, x2, O2, P2, b2, 20, a2[31]), x2, O2, m2, 4, a2[32]), O2 = l2(O2, P2, C2, x2, w2, 11, a2[33]), x2 = l2(x2, O2, P2, C2, S2, 16, a2[34]), C2 = l2(C2, x2, O2, P2, T2, 23, a2[35]), P2 = l2(P2, C2, x2, O2, c3, 4, a2[36]), O2 = l2(O2, P2, C2, x2, g2, 11, a2[37]), x2 = l2(x2, O2, P2, C2, _2, 16, a2[38]), C2 = l2(C2, x2, O2, P2, I2, 23, a2[39]), P2 = l2(P2, C2, x2, O2, k2, 4, a2[40]), O2 = l2(O2, P2, C2, x2, o3, 11, a2[41]), x2 = l2(x2, O2, P2, C2, f2, 16, a2[42]), C2 = l2(C2, x2, O2, P2, y2, 23, a2[43]), P2 = l2(P2, C2, x2, O2, v2, 4, a2[44]), O2 = l2(O2, P2, C2, x2, b2, 11, a2[45]), x2 = l2(x2, O2, P2, C2, A2, 16, a2[46]), P2 = d2(P2, C2 = l2(C2, x2, O2, P2, p2, 23, a2[47]), x2, O2, o3, 6, a2[48]), O2 = d2(O2, P2, C2, x2, _2, 10, a2[49]), x2 = d2(x2, O2, P2, C2, T2, 15, a2[50]), C2 = d2(C2, x2, O2, P2, m2, 21, a2[51]), P2 = d2(P2, C2, x2, O2, b2, 6, a2[52]), O2 = d2(O2, P2, C2, x2, f2, 10, a2[53]), x2 = d2(x2, O2, P2, C2, I2, 15, a2[54]), C2 = d2(C2, x2, O2, P2, c3, 21, a2[55]), P2 = d2(P2, C2, x2, O2, w2, 6, a2[56]), O2 = d2(O2, P2, C2, x2, A2, 10, a2[57]), x2 = d2(x2, O2, P2, C2, y2, 15, a2[58]), C2 = d2(C2, x2, O2, P2, k2, 21, a2[59]), P2 = d2(P2, C2, x2, O2, g2, 6, a2[60]), O2 = d2(O2, P2, C2, x2, S2, 10, a2[61]), x2 = d2(x2, O2, P2, C2, p2, 15, a2[62]), C2 = d2(C2, x2, O2, P2, v2, 21, a2[63]), i3[0] = i3[0] + P2 | 0, i3[1] = i3[1] + C2 | 0, i3[2] = i3[2] + x2 | 0, i3[3] = i3[3] + O2 | 0;
-    }, _doFinalize: function() {
-      var t4 = this._data, n3 = t4.words, s3 = 8 * this._nDataBytes, r3 = 8 * t4.sigBytes;
-      n3[r3 >>> 5] |= 128 << 24 - r3 % 32;
-      var i3 = e3.floor(s3 / 4294967296), o3 = s3;
-      n3[15 + (r3 + 64 >>> 9 << 4)] = 16711935 & (i3 << 8 | i3 >>> 24) | 4278255360 & (i3 << 24 | i3 >>> 8), n3[14 + (r3 + 64 >>> 9 << 4)] = 16711935 & (o3 << 8 | o3 >>> 24) | 4278255360 & (o3 << 24 | o3 >>> 8), t4.sigBytes = 4 * (n3.length + 1), this._process();
-      for (var a3 = this._hash, c3 = a3.words, u3 = 0; u3 < 4; u3++) {
-        var h3 = c3[u3];
-        c3[u3] = 16711935 & (h3 << 8 | h3 >>> 24) | 4278255360 & (h3 << 24 | h3 >>> 8);
-      }
-      return a3;
-    }, clone: function() {
-      var e4 = i2.clone.call(this);
-      return e4._hash = this._hash.clone(), e4;
-    } });
-    function u2(e4, t4, n3, s3, r3, i3, o3) {
-      var a3 = e4 + (t4 & n3 | ~t4 & s3) + r3 + o3;
-      return (a3 << i3 | a3 >>> 32 - i3) + t4;
-    }
-    function h2(e4, t4, n3, s3, r3, i3, o3) {
-      var a3 = e4 + (t4 & s3 | n3 & ~s3) + r3 + o3;
-      return (a3 << i3 | a3 >>> 32 - i3) + t4;
-    }
-    function l2(e4, t4, n3, s3, r3, i3, o3) {
-      var a3 = e4 + (t4 ^ n3 ^ s3) + r3 + o3;
-      return (a3 << i3 | a3 >>> 32 - i3) + t4;
-    }
-    function d2(e4, t4, n3, s3, r3, i3, o3) {
-      var a3 = e4 + (n3 ^ (t4 | ~s3)) + r3 + o3;
-      return (a3 << i3 | a3 >>> 32 - i3) + t4;
-    }
-    t3.MD5 = i2._createHelper(c2), t3.HmacMD5 = i2._createHmacHelper(c2);
-  }(Math), n2.MD5);
-}), n(function(e2, t2) {
-  var n2;
-  e2.exports = (n2 = r, void function() {
-    var e3 = n2, t3 = e3.lib.Base, s2 = e3.enc.Utf8;
-    e3.algo.HMAC = t3.extend({ init: function(e4, t4) {
-      e4 = this._hasher = new e4.init(), "string" == typeof t4 && (t4 = s2.parse(t4));
-      var n3 = e4.blockSize, r2 = 4 * n3;
-      t4.sigBytes > r2 && (t4 = e4.finalize(t4)), t4.clamp();
-      for (var i2 = this._oKey = t4.clone(), o2 = this._iKey = t4.clone(), a2 = i2.words, c2 = o2.words, u2 = 0; u2 < n3; u2++)
-        a2[u2] ^= 1549556828, c2[u2] ^= 909522486;
-      i2.sigBytes = o2.sigBytes = r2, this.reset();
-    }, reset: function() {
-      var e4 = this._hasher;
-      e4.reset(), e4.update(this._iKey);
-    }, update: function(e4) {
-      return this._hasher.update(e4), this;
-    }, finalize: function(e4) {
-      var t4 = this._hasher, n3 = t4.finalize(e4);
-      return t4.reset(), t4.finalize(this._oKey.clone().concat(n3));
-    } });
-  }());
-}), n(function(e2, t2) {
-  e2.exports = r.HmacMD5;
-})), o = n(function(e2, t2) {
-  e2.exports = r.enc.Utf8;
-}), a = n(function(e2, t2) {
-  var n2;
-  e2.exports = (n2 = r, function() {
-    var e3 = n2, t3 = e3.lib.WordArray;
-    function s2(e4, n3, s3) {
-      for (var r2 = [], i2 = 0, o2 = 0; o2 < n3; o2++)
-        if (o2 % 4) {
-          var a2 = s3[e4.charCodeAt(o2 - 1)] << o2 % 4 * 2, c2 = s3[e4.charCodeAt(o2)] >>> 6 - o2 % 4 * 2;
-          r2[i2 >>> 2] |= (a2 | c2) << 24 - i2 % 4 * 8, i2++;
-        }
-      return t3.create(r2, i2);
-    }
-    e3.enc.Base64 = { stringify: function(e4) {
-      var t4 = e4.words, n3 = e4.sigBytes, s3 = this._map;
-      e4.clamp();
-      for (var r2 = [], i2 = 0; i2 < n3; i2 += 3)
-        for (var o2 = (t4[i2 >>> 2] >>> 24 - i2 % 4 * 8 & 255) << 16 | (t4[i2 + 1 >>> 2] >>> 24 - (i2 + 1) % 4 * 8 & 255) << 8 | t4[i2 + 2 >>> 2] >>> 24 - (i2 + 2) % 4 * 8 & 255, a2 = 0; a2 < 4 && i2 + 0.75 * a2 < n3; a2++)
-          r2.push(s3.charAt(o2 >>> 6 * (3 - a2) & 63));
-      var c2 = s3.charAt(64);
-      if (c2)
-        for (; r2.length % 4; )
-          r2.push(c2);
-      return r2.join("");
-    }, parse: function(e4) {
-      var t4 = e4.length, n3 = this._map, r2 = this._reverseMap;
-      if (!r2) {
-        r2 = this._reverseMap = [];
-        for (var i2 = 0; i2 < n3.length; i2++)
-          r2[n3.charCodeAt(i2)] = i2;
-      }
-      var o2 = n3.charAt(64);
-      if (o2) {
-        var a2 = e4.indexOf(o2);
-        -1 !== a2 && (t4 = a2);
-      }
-      return s2(e4, t4, r2);
-    }, _map: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=" };
-  }(), n2.enc.Base64);
-});
-const c = "FUNCTION", u = "OBJECT", h = "CLIENT_DB", l = "pending", d = "fulfilled", p = "rejected";
-function f(e2) {
-  return Object.prototype.toString.call(e2).slice(8, -1).toLowerCase();
-}
-function g(e2) {
-  return "object" === f(e2);
-}
-function m(e2) {
-  return "function" == typeof e2;
-}
-function y(e2) {
-  return function() {
-    try {
-      return e2.apply(e2, arguments);
-    } catch (e3) {
-      console.error(e3);
-    }
-  };
-}
-const _ = "REJECTED", w = "NOT_PENDING";
-class v {
-  constructor({ createPromise: e2, retryRule: t2 = _ } = {}) {
-    this.createPromise = e2, this.status = null, this.promise = null, this.retryRule = t2;
-  }
-  get needRetry() {
-    if (!this.status)
-      return true;
-    switch (this.retryRule) {
-      case _:
-        return this.status === p;
-      case w:
-        return this.status !== l;
-    }
-  }
-  exec() {
-    return this.needRetry ? (this.status = l, this.promise = this.createPromise().then((e2) => (this.status = d, Promise.resolve(e2)), (e2) => (this.status = p, Promise.reject(e2))), this.promise) : this.promise;
-  }
-}
-function I(e2) {
-  return e2 && "string" == typeof e2 ? JSON.parse(e2) : e2;
-}
-const S = true, b = "mp-weixin", T = I(define_process_env_UNI_SECURE_NETWORK_CONFIG_default), A = b, P = I(""), C = I("[]") || [];
-let O = "";
-try {
-  O = "__UNI__55AF6D4";
-} catch (e2) {
-}
-let L = {};
-function R(e2, t2 = {}) {
-  var n2, s2;
-  return n2 = L, s2 = e2, Object.prototype.hasOwnProperty.call(n2, s2) || (L[e2] = t2), L[e2];
-}
-const N = ["invoke", "success", "fail", "complete"], D = R("_globalUniCloudInterceptor");
-function M(e2, t2) {
-  D[e2] || (D[e2] = {}), g(t2) && Object.keys(t2).forEach((n2) => {
-    N.indexOf(n2) > -1 && function(e3, t3, n3) {
-      let s2 = D[e3][t3];
-      s2 || (s2 = D[e3][t3] = []), -1 === s2.indexOf(n3) && m(n3) && s2.push(n3);
-    }(e2, n2, t2[n2]);
-  });
-}
-function q(e2, t2) {
-  D[e2] || (D[e2] = {}), g(t2) ? Object.keys(t2).forEach((n2) => {
-    N.indexOf(n2) > -1 && function(e3, t3, n3) {
-      const s2 = D[e3][t3];
-      if (!s2)
-        return;
-      const r2 = s2.indexOf(n3);
-      r2 > -1 && s2.splice(r2, 1);
-    }(e2, n2, t2[n2]);
-  }) : delete D[e2];
-}
-function K(e2, t2) {
-  return e2 && 0 !== e2.length ? e2.reduce((e3, n2) => e3.then(() => n2(t2)), Promise.resolve()) : Promise.resolve();
-}
-function F(e2, t2) {
-  return D[e2] && D[e2][t2] || [];
-}
-function j(e2) {
-  M("callObject", e2);
-}
-const $ = R("_globalUniCloudListener"), B = "response", W = "needLogin", H = "refreshToken", J = "clientdb", z = "cloudfunction", V = "cloudobject";
-function G(e2) {
-  return $[e2] || ($[e2] = []), $[e2];
-}
-function Y(e2, t2) {
-  const n2 = G(e2);
-  n2.includes(t2) || n2.push(t2);
-}
-function Q(e2, t2) {
-  const n2 = G(e2), s2 = n2.indexOf(t2);
-  -1 !== s2 && n2.splice(s2, 1);
-}
-function X(e2, t2) {
-  const n2 = G(e2);
-  for (let e3 = 0; e3 < n2.length; e3++) {
-    (0, n2[e3])(t2);
-  }
-}
-let Z, ee = false;
-function te() {
-  return Z || (Z = new Promise((e2) => {
-    ee && e2(), function t2() {
-      if ("function" == typeof getCurrentPages) {
-        const t3 = getCurrentPages();
-        t3 && t3[0] && (ee = true, e2());
-      }
-      ee || setTimeout(() => {
-        t2();
-      }, 30);
-    }();
-  }), Z);
-}
-function ne(e2) {
-  const t2 = {};
-  for (const n2 in e2) {
-    const s2 = e2[n2];
-    m(s2) && (t2[n2] = y(s2));
-  }
-  return t2;
-}
-class se extends Error {
-  constructor(e2) {
-    super(e2.message), this.errMsg = e2.message || e2.errMsg || "unknown system error", this.code = this.errCode = e2.code || e2.errCode || "SYSTEM_ERROR", this.errSubject = this.subject = e2.subject || e2.errSubject, this.cause = e2.cause, this.requestId = e2.requestId;
-  }
-  toJson(e2 = 0) {
-    if (!(e2 >= 10))
-      return e2++, { errCode: this.errCode, errMsg: this.errMsg, errSubject: this.errSubject, cause: this.cause && this.cause.toJson ? this.cause.toJson(e2) : this.cause };
-  }
-}
-var re = { request: (e2) => index.request(e2), uploadFile: (e2) => index.uploadFile(e2), setStorageSync: (e2, t2) => index.setStorageSync(e2, t2), getStorageSync: (e2) => index.getStorageSync(e2), removeStorageSync: (e2) => index.removeStorageSync(e2), clearStorageSync: () => index.clearStorageSync(), connectSocket: (e2) => index.connectSocket(e2) };
-function ie(e2) {
-  return e2 && ie(e2.__v_raw) || e2;
-}
-function oe() {
-  return { token: re.getStorageSync("uni_id_token") || re.getStorageSync("uniIdToken"), tokenExpired: re.getStorageSync("uni_id_token_expired") };
-}
-function ae({ token: e2, tokenExpired: t2 } = {}) {
-  e2 && re.setStorageSync("uni_id_token", e2), t2 && re.setStorageSync("uni_id_token_expired", t2);
-}
-let ce, ue;
-function he() {
-  return ce || (ce = index.getSystemInfoSync()), ce;
-}
-function le() {
-  let e2, t2;
-  try {
-    if (index.getLaunchOptionsSync) {
-      if (index.getLaunchOptionsSync.toString().indexOf("not yet implemented") > -1)
-        return;
-      const { scene: n2, channel: s2 } = index.getLaunchOptionsSync();
-      e2 = s2, t2 = n2;
-    }
-  } catch (e3) {
-  }
-  return { channel: e2, scene: t2 };
-}
-let de = {};
-function pe() {
-  const e2 = index.getLocale && index.getLocale() || "en";
-  if (ue)
-    return { ...de, ...ue, locale: e2, LOCALE: e2 };
-  const t2 = he(), { deviceId: n2, osName: s2, uniPlatform: r2, appId: i2 } = t2, o2 = ["appId", "appLanguage", "appName", "appVersion", "appVersionCode", "appWgtVersion", "browserName", "browserVersion", "deviceBrand", "deviceId", "deviceModel", "deviceType", "osName", "osVersion", "romName", "romVersion", "ua", "hostName", "hostVersion", "uniPlatform", "uniRuntimeVersion", "uniRuntimeVersionCode", "uniCompilerVersion", "uniCompilerVersionCode"];
-  for (const e3 in t2)
-    Object.hasOwnProperty.call(t2, e3) && -1 === o2.indexOf(e3) && delete t2[e3];
-  return ue = { PLATFORM: r2, OS: s2, APPID: i2, DEVICEID: n2, ...le(), ...t2 }, { ...de, ...ue, locale: e2, LOCALE: e2 };
-}
-var fe = { sign: function(e2, t2) {
-  let n2 = "";
-  return Object.keys(e2).sort().forEach(function(t3) {
-    e2[t3] && (n2 = n2 + "&" + t3 + "=" + e2[t3]);
-  }), n2 = n2.slice(1), i(n2, t2).toString();
-}, wrappedRequest: function(e2, t2) {
-  return new Promise((n2, s2) => {
-    t2(Object.assign(e2, { complete(e3) {
-      e3 || (e3 = {});
-      const t3 = e3.data && e3.data.header && e3.data.header["x-serverless-request-id"] || e3.header && e3.header["request-id"];
-      if (!e3.statusCode || e3.statusCode >= 400) {
-        const n3 = e3.data && e3.data.error && e3.data.error.code || "SYS_ERR", r3 = e3.data && e3.data.error && e3.data.error.message || e3.errMsg || "request:fail";
-        return s2(new se({ code: n3, message: r3, requestId: t3 }));
-      }
-      const r2 = e3.data;
-      if (r2.error)
-        return s2(new se({ code: r2.error.code, message: r2.error.message, requestId: t3 }));
-      r2.result = r2.data, r2.requestId = t3, delete r2.data, n2(r2);
-    } }));
-  });
-}, toBase64: function(e2) {
-  return a.stringify(o.parse(e2));
-} };
-var ge = class {
-  constructor(e2) {
-    ["spaceId", "clientSecret"].forEach((t2) => {
-      if (!Object.prototype.hasOwnProperty.call(e2, t2))
-        throw new Error(`${t2} required`);
-    }), this.config = Object.assign({}, { endpoint: 0 === e2.spaceId.indexOf("mp-") ? "https://api.next.bspapp.com" : "https://api.bspapp.com" }, e2), this.config.provider = "aliyun", this.config.requestUrl = this.config.endpoint + "/client", this.config.envType = this.config.envType || "public", this.config.accessTokenKey = "access_token_" + this.config.spaceId, this.adapter = re, this._getAccessTokenPromiseHub = new v({ createPromise: () => this.requestAuth(this.setupRequest({ method: "serverless.auth.user.anonymousAuthorize", params: "{}" }, "auth")).then((e3) => {
-      if (!e3.result || !e3.result.accessToken)
-        throw new se({ code: "AUTH_FAILED", message: "获取accessToken失败" });
-      this.setAccessToken(e3.result.accessToken);
-    }), retryRule: w });
-  }
-  get hasAccessToken() {
-    return !!this.accessToken;
-  }
-  setAccessToken(e2) {
-    this.accessToken = e2;
-  }
-  requestWrapped(e2) {
-    return fe.wrappedRequest(e2, this.adapter.request);
-  }
-  requestAuth(e2) {
-    return this.requestWrapped(e2);
-  }
-  request(e2, t2) {
-    return Promise.resolve().then(() => this.hasAccessToken ? t2 ? this.requestWrapped(e2) : this.requestWrapped(e2).catch((t3) => new Promise((e3, n2) => {
-      !t3 || "GATEWAY_INVALID_TOKEN" !== t3.code && "InvalidParameter.InvalidToken" !== t3.code ? n2(t3) : e3();
-    }).then(() => this.getAccessToken()).then(() => {
-      const t4 = this.rebuildRequest(e2);
-      return this.request(t4, true);
-    })) : this.getAccessToken().then(() => {
-      const t3 = this.rebuildRequest(e2);
-      return this.request(t3, true);
-    }));
-  }
-  rebuildRequest(e2) {
-    const t2 = Object.assign({}, e2);
-    return t2.data.token = this.accessToken, t2.header["x-basement-token"] = this.accessToken, t2.header["x-serverless-sign"] = fe.sign(t2.data, this.config.clientSecret), t2;
-  }
-  setupRequest(e2, t2) {
-    const n2 = Object.assign({}, e2, { spaceId: this.config.spaceId, timestamp: Date.now() }), s2 = { "Content-Type": "application/json" };
-    return "auth" !== t2 && (n2.token = this.accessToken, s2["x-basement-token"] = this.accessToken), s2["x-serverless-sign"] = fe.sign(n2, this.config.clientSecret), { url: this.config.requestUrl, method: "POST", data: n2, dataType: "json", header: s2 };
-  }
-  getAccessToken() {
-    return this._getAccessTokenPromiseHub.exec();
-  }
-  async authorize() {
-    await this.getAccessToken();
-  }
-  callFunction(e2) {
-    const t2 = { method: "serverless.function.runtime.invoke", params: JSON.stringify({ functionTarget: e2.name, functionArgs: e2.data || {} }) };
-    return this.request({ ...this.setupRequest(t2), timeout: e2.timeout });
-  }
-  getOSSUploadOptionsFromPath(e2) {
-    const t2 = { method: "serverless.file.resource.generateProximalSign", params: JSON.stringify(e2) };
-    return this.request(this.setupRequest(t2));
-  }
-  uploadFileToOSS({ url: e2, formData: t2, name: n2, filePath: s2, fileType: r2, onUploadProgress: i2 }) {
-    return new Promise((o2, a2) => {
-      const c2 = this.adapter.uploadFile({ url: e2, formData: t2, name: n2, filePath: s2, fileType: r2, header: { "X-OSS-server-side-encrpytion": "AES256" }, success(e3) {
-        e3 && e3.statusCode < 400 ? o2(e3) : a2(new se({ code: "UPLOAD_FAILED", message: "文件上传失败" }));
-      }, fail(e3) {
-        a2(new se({ code: e3.code || "UPLOAD_FAILED", message: e3.message || e3.errMsg || "文件上传失败" }));
-      } });
-      "function" == typeof i2 && c2 && "function" == typeof c2.onProgressUpdate && c2.onProgressUpdate((e3) => {
-        i2({ loaded: e3.totalBytesSent, total: e3.totalBytesExpectedToSend });
-      });
-    });
-  }
-  reportOSSUpload(e2) {
-    const t2 = { method: "serverless.file.resource.report", params: JSON.stringify(e2) };
-    return this.request(this.setupRequest(t2));
-  }
-  async uploadFile({ filePath: e2, cloudPath: t2, fileType: n2 = "image", cloudPathAsRealPath: s2 = false, onUploadProgress: r2, config: i2 }) {
-    if ("string" !== f(t2))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath必须为字符串类型" });
-    if (!(t2 = t2.trim()))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath不可为空" });
-    if (/:\/\//.test(t2))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath不合法" });
-    const o2 = i2 && i2.envType || this.config.envType;
-    if (s2 && ("/" !== t2[0] && (t2 = "/" + t2), t2.indexOf("\\") > -1))
-      throw new se({ code: "INVALID_PARAM", message: "使用cloudPath作为路径时，cloudPath不可包含“\\”" });
-    const a2 = (await this.getOSSUploadOptionsFromPath({ env: o2, filename: s2 ? t2.split("/").pop() : t2, fileId: s2 ? t2 : void 0 })).result, c2 = "https://" + a2.cdnDomain + "/" + a2.ossPath, { securityToken: u2, accessKeyId: h2, signature: l2, host: d2, ossPath: p2, id: g2, policy: m2, ossCallbackUrl: y2 } = a2, _2 = { "Cache-Control": "max-age=2592000", "Content-Disposition": "attachment", OSSAccessKeyId: h2, Signature: l2, host: d2, id: g2, key: p2, policy: m2, success_action_status: 200 };
-    if (u2 && (_2["x-oss-security-token"] = u2), y2) {
-      const e3 = JSON.stringify({ callbackUrl: y2, callbackBody: JSON.stringify({ fileId: g2, spaceId: this.config.spaceId }), callbackBodyType: "application/json" });
-      _2.callback = fe.toBase64(e3);
-    }
-    const w2 = { url: "https://" + a2.host, formData: _2, fileName: "file", name: "file", filePath: e2, fileType: n2 };
-    if (await this.uploadFileToOSS(Object.assign({}, w2, { onUploadProgress: r2 })), y2)
-      return { success: true, filePath: e2, fileID: c2 };
-    if ((await this.reportOSSUpload({ id: g2 })).success)
-      return { success: true, filePath: e2, fileID: c2 };
-    throw new se({ code: "UPLOAD_FAILED", message: "文件上传失败" });
-  }
-  getTempFileURL({ fileList: e2 } = {}) {
-    return new Promise((t2, n2) => {
-      Array.isArray(e2) && 0 !== e2.length || n2(new se({ code: "INVALID_PARAM", message: "fileList的元素必须是非空的字符串" })), t2({ fileList: e2.map((e3) => ({ fileID: e3, tempFileURL: e3 })) });
-    });
-  }
-  async getFileInfo({ fileList: e2 } = {}) {
-    if (!Array.isArray(e2) || 0 === e2.length)
-      throw new se({ code: "INVALID_PARAM", message: "fileList的元素必须是非空的字符串" });
-    const t2 = { method: "serverless.file.resource.info", params: JSON.stringify({ id: e2.map((e3) => e3.split("?")[0]).join(",") }) };
-    return { fileList: (await this.request(this.setupRequest(t2))).result };
-  }
-};
-var me = { init(e2) {
-  const t2 = new ge(e2), n2 = { signInAnonymously: function() {
-    return t2.authorize();
-  }, getLoginState: function() {
-    return Promise.resolve(false);
-  } };
-  return t2.auth = function() {
-    return n2;
-  }, t2.customAuth = t2.auth, t2;
-} };
-const ye = "undefined" != typeof location && "http:" === location.protocol ? "http:" : "https:";
-var _e;
-!function(e2) {
-  e2.local = "local", e2.none = "none", e2.session = "session";
-}(_e || (_e = {}));
-var we = function() {
-}, ve = n(function(e2, t2) {
-  var n2;
-  e2.exports = (n2 = r, function(e3) {
-    var t3 = n2, s2 = t3.lib, r2 = s2.WordArray, i2 = s2.Hasher, o2 = t3.algo, a2 = [], c2 = [];
-    !function() {
-      function t4(t5) {
-        for (var n4 = e3.sqrt(t5), s4 = 2; s4 <= n4; s4++)
-          if (!(t5 % s4))
-            return false;
-        return true;
-      }
-      function n3(e4) {
-        return 4294967296 * (e4 - (0 | e4)) | 0;
-      }
-      for (var s3 = 2, r3 = 0; r3 < 64; )
-        t4(s3) && (r3 < 8 && (a2[r3] = n3(e3.pow(s3, 0.5))), c2[r3] = n3(e3.pow(s3, 1 / 3)), r3++), s3++;
-    }();
-    var u2 = [], h2 = o2.SHA256 = i2.extend({ _doReset: function() {
-      this._hash = new r2.init(a2.slice(0));
-    }, _doProcessBlock: function(e4, t4) {
-      for (var n3 = this._hash.words, s3 = n3[0], r3 = n3[1], i3 = n3[2], o3 = n3[3], a3 = n3[4], h3 = n3[5], l2 = n3[6], d2 = n3[7], p2 = 0; p2 < 64; p2++) {
-        if (p2 < 16)
-          u2[p2] = 0 | e4[t4 + p2];
-        else {
-          var f2 = u2[p2 - 15], g2 = (f2 << 25 | f2 >>> 7) ^ (f2 << 14 | f2 >>> 18) ^ f2 >>> 3, m2 = u2[p2 - 2], y2 = (m2 << 15 | m2 >>> 17) ^ (m2 << 13 | m2 >>> 19) ^ m2 >>> 10;
-          u2[p2] = g2 + u2[p2 - 7] + y2 + u2[p2 - 16];
-        }
-        var _2 = s3 & r3 ^ s3 & i3 ^ r3 & i3, w2 = (s3 << 30 | s3 >>> 2) ^ (s3 << 19 | s3 >>> 13) ^ (s3 << 10 | s3 >>> 22), v2 = d2 + ((a3 << 26 | a3 >>> 6) ^ (a3 << 21 | a3 >>> 11) ^ (a3 << 7 | a3 >>> 25)) + (a3 & h3 ^ ~a3 & l2) + c2[p2] + u2[p2];
-        d2 = l2, l2 = h3, h3 = a3, a3 = o3 + v2 | 0, o3 = i3, i3 = r3, r3 = s3, s3 = v2 + (w2 + _2) | 0;
-      }
-      n3[0] = n3[0] + s3 | 0, n3[1] = n3[1] + r3 | 0, n3[2] = n3[2] + i3 | 0, n3[3] = n3[3] + o3 | 0, n3[4] = n3[4] + a3 | 0, n3[5] = n3[5] + h3 | 0, n3[6] = n3[6] + l2 | 0, n3[7] = n3[7] + d2 | 0;
-    }, _doFinalize: function() {
-      var t4 = this._data, n3 = t4.words, s3 = 8 * this._nDataBytes, r3 = 8 * t4.sigBytes;
-      return n3[r3 >>> 5] |= 128 << 24 - r3 % 32, n3[14 + (r3 + 64 >>> 9 << 4)] = e3.floor(s3 / 4294967296), n3[15 + (r3 + 64 >>> 9 << 4)] = s3, t4.sigBytes = 4 * n3.length, this._process(), this._hash;
-    }, clone: function() {
-      var e4 = i2.clone.call(this);
-      return e4._hash = this._hash.clone(), e4;
-    } });
-    t3.SHA256 = i2._createHelper(h2), t3.HmacSHA256 = i2._createHmacHelper(h2);
-  }(Math), n2.SHA256);
-}), Ie = ve, Se = n(function(e2, t2) {
-  e2.exports = r.HmacSHA256;
-});
-const be = () => {
-  let e2;
-  if (!Promise) {
-    e2 = () => {
-    }, e2.promise = {};
-    const t3 = () => {
-      throw new se({ message: 'Your Node runtime does support ES6 Promises. Set "global.Promise" to your preferred implementation of promises.' });
-    };
-    return Object.defineProperty(e2.promise, "then", { get: t3 }), Object.defineProperty(e2.promise, "catch", { get: t3 }), e2;
-  }
-  const t2 = new Promise((t3, n2) => {
-    e2 = (e3, s2) => e3 ? n2(e3) : t3(s2);
-  });
-  return e2.promise = t2, e2;
-};
-function ke(e2) {
-  return void 0 === e2;
-}
-function Te(e2) {
-  return "[object Null]" === Object.prototype.toString.call(e2);
-}
-function Ae(e2 = "") {
-  return e2.replace(/([\s\S]+)\s+(请前往云开发AI小助手查看问题：.*)/, "$1");
-}
-function Pe(e2 = 32) {
-  const t2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", n2 = t2.length;
-  let s2 = "";
-  for (let r2 = 0; r2 < e2; r2++)
-    s2 += t2.charAt(Math.floor(Math.random() * n2));
-  return s2;
-}
-var Ce;
-function xe(e2) {
-  const t2 = (n2 = e2, "[object Array]" === Object.prototype.toString.call(n2) ? e2 : [e2]);
-  var n2;
-  for (const e3 of t2) {
-    const { isMatch: t3, genAdapter: n3, runtime: s2 } = e3;
-    if (t3())
-      return { adapter: n3(), runtime: s2 };
-  }
-}
-!function(e2) {
-  e2.WEB = "web", e2.WX_MP = "wx_mp";
-}(Ce || (Ce = {}));
-const Oe = { adapter: null, runtime: void 0 }, Ee = ["anonymousUuidKey"];
-class Le extends we {
+class InterceptorManager {
   constructor() {
-    super(), Oe.adapter.root.tcbObject || (Oe.adapter.root.tcbObject = {});
+    __publicField(this, "handlers", []);
   }
-  setItem(e2, t2) {
-    Oe.adapter.root.tcbObject[e2] = t2;
-  }
-  getItem(e2) {
-    return Oe.adapter.root.tcbObject[e2];
-  }
-  removeItem(e2) {
-    delete Oe.adapter.root.tcbObject[e2];
-  }
-  clear() {
-    delete Oe.adapter.root.tcbObject;
-  }
-}
-function Re(e2, t2) {
-  switch (e2) {
-    case "local":
-      return t2.localStorage || new Le();
-    case "none":
-      return new Le();
-    default:
-      return t2.sessionStorage || new Le();
-  }
-}
-class Ue {
-  constructor(e2) {
-    if (!this._storage) {
-      this._persistence = Oe.adapter.primaryStorage || e2.persistence, this._storage = Re(this._persistence, Oe.adapter);
-      const t2 = `access_token_${e2.env}`, n2 = `access_token_expire_${e2.env}`, s2 = `refresh_token_${e2.env}`, r2 = `anonymous_uuid_${e2.env}`, i2 = `login_type_${e2.env}`, o2 = "device_id", a2 = `token_type_${e2.env}`, c2 = `user_info_${e2.env}`;
-      this.keys = { accessTokenKey: t2, accessTokenExpireKey: n2, refreshTokenKey: s2, anonymousUuidKey: r2, loginTypeKey: i2, userInfoKey: c2, deviceIdKey: o2, tokenTypeKey: a2 };
-    }
-  }
-  updatePersistence(e2) {
-    if (e2 === this._persistence)
-      return;
-    const t2 = "local" === this._persistence;
-    this._persistence = e2;
-    const n2 = Re(e2, Oe.adapter);
-    for (const e3 in this.keys) {
-      const s2 = this.keys[e3];
-      if (t2 && Ee.includes(e3))
-        continue;
-      const r2 = this._storage.getItem(s2);
-      ke(r2) || Te(r2) || (n2.setItem(s2, r2), this._storage.removeItem(s2));
-    }
-    this._storage = n2;
-  }
-  setStore(e2, t2, n2) {
-    if (!this._storage)
-      return;
-    const s2 = { version: n2 || "localCachev1", content: t2 }, r2 = JSON.stringify(s2);
-    try {
-      this._storage.setItem(e2, r2);
-    } catch (e3) {
-      throw e3;
-    }
-  }
-  getStore(e2, t2) {
-    try {
-      if (!this._storage)
-        return;
-    } catch (e3) {
-      return "";
-    }
-    t2 = t2 || "localCachev1";
-    const n2 = this._storage.getItem(e2);
-    if (!n2)
-      return "";
-    if (n2.indexOf(t2) >= 0) {
-      return JSON.parse(n2).content;
-    }
-    return "";
-  }
-  removeStore(e2) {
-    this._storage.removeItem(e2);
-  }
-}
-const Ne = {}, De = {};
-function Me(e2) {
-  return Ne[e2];
-}
-class qe {
-  constructor(e2, t2) {
-    this.data = t2 || null, this.name = e2;
-  }
-}
-class Ke extends qe {
-  constructor(e2, t2) {
-    super("error", { error: e2, data: t2 }), this.error = e2;
-  }
-}
-const Fe = new class {
-  constructor() {
-    this._listeners = {};
-  }
-  on(e2, t2) {
-    return function(e3, t3, n2) {
-      n2[e3] = n2[e3] || [], n2[e3].push(t3);
-    }(e2, t2, this._listeners), this;
-  }
-  off(e2, t2) {
-    return function(e3, t3, n2) {
-      if (n2 && n2[e3]) {
-        const s2 = n2[e3].indexOf(t3);
-        -1 !== s2 && n2[e3].splice(s2, 1);
-      }
-    }(e2, t2, this._listeners), this;
-  }
-  fire(e2, t2) {
-    if (e2 instanceof Ke)
-      return console.error(e2.error), this;
-    const n2 = "string" == typeof e2 ? new qe(e2, t2 || {}) : e2;
-    const s2 = n2.name;
-    if (this._listens(s2)) {
-      n2.target = this;
-      const e3 = this._listeners[s2] ? [...this._listeners[s2]] : [];
-      for (const t3 of e3)
-        t3.call(this, n2);
-    }
-    return this;
-  }
-  _listens(e2) {
-    return this._listeners[e2] && this._listeners[e2].length > 0;
-  }
-}();
-function je(e2, t2) {
-  Fe.on(e2, t2);
-}
-function $e(e2, t2 = {}) {
-  Fe.fire(e2, t2);
-}
-function Be(e2, t2) {
-  Fe.off(e2, t2);
-}
-const We = "loginStateChanged", He = "loginStateExpire", Je = "loginTypeChanged", ze = "anonymousConverted", Ve = "refreshAccessToken";
-var Ge;
-!function(e2) {
-  e2.ANONYMOUS = "ANONYMOUS", e2.WECHAT = "WECHAT", e2.WECHAT_PUBLIC = "WECHAT-PUBLIC", e2.WECHAT_OPEN = "WECHAT-OPEN", e2.CUSTOM = "CUSTOM", e2.EMAIL = "EMAIL", e2.USERNAME = "USERNAME", e2.NULL = "NULL";
-}(Ge || (Ge = {}));
-class Ye {
-  constructor() {
-    this._fnPromiseMap = /* @__PURE__ */ new Map();
-  }
-  async run(e2, t2) {
-    let n2 = this._fnPromiseMap.get(e2);
-    return n2 || (n2 = new Promise(async (n3, s2) => {
-      try {
-        await this._runIdlePromise();
-        const s3 = t2();
-        n3(await s3);
-      } catch (e3) {
-        s2(e3);
-      } finally {
-        this._fnPromiseMap.delete(e2);
-      }
-    }), this._fnPromiseMap.set(e2, n2)), n2;
-  }
-  _runIdlePromise() {
-    return Promise.resolve();
-  }
-}
-class Qe {
-  constructor(e2) {
-    this._singlePromise = new Ye(), this._cache = Me(e2.env), this._baseURL = `https://${e2.env}.ap-shanghai.tcb-api.tencentcloudapi.com`, this._reqClass = new Oe.adapter.reqClass({ timeout: e2.timeout, timeoutMsg: `请求在${e2.timeout / 1e3}s内未完成，已中断`, restrictedMethods: ["post"] });
-  }
-  _getDeviceId() {
-    if (this._deviceID)
-      return this._deviceID;
-    const { deviceIdKey: e2 } = this._cache.keys;
-    let t2 = this._cache.getStore(e2);
-    return "string" == typeof t2 && t2.length >= 16 && t2.length <= 48 || (t2 = Pe(), this._cache.setStore(e2, t2)), this._deviceID = t2, t2;
-  }
-  async _request(e2, t2, n2 = {}) {
-    const s2 = { "x-request-id": Pe(), "x-device-id": this._getDeviceId() };
-    if (n2.withAccessToken) {
-      const { tokenTypeKey: e3 } = this._cache.keys, t3 = await this.getAccessToken(), n3 = this._cache.getStore(e3);
-      s2.authorization = `${n3} ${t3}`;
-    }
-    return this._reqClass["get" === n2.method ? "get" : "post"]({ url: `${this._baseURL}${e2}`, data: t2, headers: s2 });
-  }
-  async _fetchAccessToken() {
-    const { loginTypeKey: e2, accessTokenKey: t2, accessTokenExpireKey: n2, tokenTypeKey: s2 } = this._cache.keys, r2 = this._cache.getStore(e2);
-    if (r2 && r2 !== Ge.ANONYMOUS)
-      throw new se({ code: "INVALID_OPERATION", message: "非匿名登录不支持刷新 access token" });
-    const i2 = await this._singlePromise.run("fetchAccessToken", async () => (await this._request("/auth/v1/signin/anonymously", {}, { method: "post" })).data), { access_token: o2, expires_in: a2, token_type: c2 } = i2;
-    return this._cache.setStore(s2, c2), this._cache.setStore(t2, o2), this._cache.setStore(n2, Date.now() + 1e3 * a2), o2;
-  }
-  isAccessTokenExpired(e2, t2) {
-    let n2 = true;
-    return e2 && t2 && (n2 = t2 < Date.now()), n2;
-  }
-  async getAccessToken() {
-    const { accessTokenKey: e2, accessTokenExpireKey: t2 } = this._cache.keys, n2 = this._cache.getStore(e2), s2 = this._cache.getStore(t2);
-    return this.isAccessTokenExpired(n2, s2) ? this._fetchAccessToken() : n2;
-  }
-  async refreshAccessToken() {
-    const { accessTokenKey: e2, accessTokenExpireKey: t2, loginTypeKey: n2 } = this._cache.keys;
-    return this._cache.removeStore(e2), this._cache.removeStore(t2), this._cache.setStore(n2, Ge.ANONYMOUS), this.getAccessToken();
-  }
-  async getUserInfo() {
-    return this._singlePromise.run("getUserInfo", async () => (await this._request("/auth/v1/user/me", {}, { withAccessToken: true, method: "get" })).data);
-  }
-}
-const Xe = ["auth.getJwt", "auth.logout", "auth.signInWithTicket", "auth.signInAnonymously", "auth.signIn", "auth.fetchAccessTokenWithRefreshToken", "auth.signUpWithEmailAndPassword", "auth.activateEndUserMail", "auth.sendPasswordResetEmail", "auth.resetPasswordWithToken", "auth.isUsernameRegistered"], Ze = { "X-SDK-Version": "1.3.5" };
-function et(e2, t2, n2) {
-  const s2 = e2[t2];
-  e2[t2] = function(t3) {
-    const r2 = {}, i2 = {};
-    n2.forEach((n3) => {
-      const { data: s3, headers: o3 } = n3.call(e2, t3);
-      Object.assign(r2, s3), Object.assign(i2, o3);
+  use(fulfilled, rejected) {
+    this.handlers.push({
+      fulfilled,
+      rejected
     });
-    const o2 = t3.data;
-    return o2 && (() => {
-      var e3;
-      if (e3 = o2, "[object FormData]" !== Object.prototype.toString.call(e3))
-        t3.data = { ...o2, ...r2 };
-      else
-        for (const e4 in r2)
-          o2.append(e4, r2[e4]);
-    })(), t3.headers = { ...t3.headers || {}, ...i2 }, s2.call(e2, t3);
-  };
-}
-function tt$1() {
-  const e2 = Math.random().toString(16).slice(2);
-  return { data: { seqId: e2 }, headers: { ...Ze, "x-seqid": e2 } };
-}
-class nt {
-  constructor(e2 = {}) {
-    var t2;
-    this.config = e2, this._reqClass = new Oe.adapter.reqClass({ timeout: this.config.timeout, timeoutMsg: `请求在${this.config.timeout / 1e3}s内未完成，已中断`, restrictedMethods: ["post"] }), this._cache = Me(this.config.env), this._localCache = (t2 = this.config.env, De[t2]), this.oauth = new Qe(this.config), et(this._reqClass, "post", [tt$1]), et(this._reqClass, "upload", [tt$1]), et(this._reqClass, "download", [tt$1]);
+    return this.handlers.length - 1;
   }
-  async post(e2) {
-    return await this._reqClass.post(e2);
-  }
-  async upload(e2) {
-    return await this._reqClass.upload(e2);
-  }
-  async download(e2) {
-    return await this._reqClass.download(e2);
-  }
-  async refreshAccessToken() {
-    let e2, t2;
-    this._refreshAccessTokenPromise || (this._refreshAccessTokenPromise = this._refreshAccessToken());
-    try {
-      e2 = await this._refreshAccessTokenPromise;
-    } catch (e3) {
-      t2 = e3;
+  eject(id) {
+    if (this.handlers[id]) {
+      this.handlers[id] = null;
     }
-    if (this._refreshAccessTokenPromise = null, this._shouldRefreshAccessTokenHook = null, t2)
-      throw t2;
-    return e2;
   }
-  async _refreshAccessToken() {
-    const { accessTokenKey: e2, accessTokenExpireKey: t2, refreshTokenKey: n2, loginTypeKey: s2, anonymousUuidKey: r2 } = this._cache.keys;
-    this._cache.removeStore(e2), this._cache.removeStore(t2);
-    let i2 = this._cache.getStore(n2);
-    if (!i2)
-      throw new se({ message: "未登录CloudBase" });
-    const o2 = { refresh_token: i2 }, a2 = await this.request("auth.fetchAccessTokenWithRefreshToken", o2);
-    if (a2.data.code) {
-      const { code: e3 } = a2.data;
-      if ("SIGN_PARAM_INVALID" === e3 || "REFRESH_TOKEN_EXPIRED" === e3 || "INVALID_REFRESH_TOKEN" === e3) {
-        if (this._cache.getStore(s2) === Ge.ANONYMOUS && "INVALID_REFRESH_TOKEN" === e3) {
-          const e4 = this._cache.getStore(r2), t3 = this._cache.getStore(n2), s3 = await this.send("auth.signInAnonymously", { anonymous_uuid: e4, refresh_token: t3 });
-          return this.setRefreshToken(s3.refresh_token), this._refreshAccessToken();
-        }
-        $e(He), this._cache.removeStore(n2);
+  forEach(fn, reverse = false) {
+    if (reverse) {
+      for (let i = this.handlers.length - 1; i >= 0; i--) {
+        this.handlers[i] !== null && fn(this.handlers[i]);
       }
-      throw new se({ code: a2.data.code, message: `刷新access token失败：${a2.data.code}` });
-    }
-    if (a2.data.access_token)
-      return $e(Ve), this._cache.setStore(e2, a2.data.access_token), this._cache.setStore(t2, a2.data.access_token_expire + Date.now()), { accessToken: a2.data.access_token, accessTokenExpire: a2.data.access_token_expire };
-    a2.data.refresh_token && (this._cache.removeStore(n2), this._cache.setStore(n2, a2.data.refresh_token), this._refreshAccessToken());
-  }
-  async getAccessToken() {
-    const { accessTokenKey: e2, accessTokenExpireKey: t2, refreshTokenKey: n2 } = this._cache.keys;
-    if (!this._cache.getStore(n2))
-      throw new se({ message: "refresh token不存在，登录状态异常" });
-    let s2 = this._cache.getStore(e2), r2 = this._cache.getStore(t2), i2 = true;
-    return this._shouldRefreshAccessTokenHook && !await this._shouldRefreshAccessTokenHook(s2, r2) && (i2 = false), (!s2 || !r2 || r2 < Date.now()) && i2 ? this.refreshAccessToken() : { accessToken: s2, accessTokenExpire: r2 };
-  }
-  async request(e2, t2, n2) {
-    const s2 = `x-tcb-trace_${this.config.env}`;
-    let r2 = "application/x-www-form-urlencoded";
-    const i2 = { action: e2, env: this.config.env, dataVersion: "2019-08-16", ...t2 };
-    let o2;
-    if (-1 === Xe.indexOf(e2) && (this._cache.keys, i2.access_token = await this.oauth.getAccessToken()), "storage.uploadFile" === e2) {
-      o2 = new FormData();
-      for (let e3 in o2)
-        o2.hasOwnProperty(e3) && void 0 !== o2[e3] && o2.append(e3, i2[e3]);
-      r2 = "multipart/form-data";
     } else {
-      r2 = "application/json", o2 = {};
-      for (let e3 in i2)
-        void 0 !== i2[e3] && (o2[e3] = i2[e3]);
-    }
-    let a2 = { headers: { "content-type": r2 } };
-    n2 && n2.timeout && (a2.timeout = n2.timeout), n2 && n2.onUploadProgress && (a2.onUploadProgress = n2.onUploadProgress);
-    const c2 = this._localCache.getStore(s2);
-    c2 && (a2.headers["X-TCB-Trace"] = c2);
-    const { parse: u2, inQuery: h2, search: l2 } = t2;
-    let d2 = { env: this.config.env };
-    u2 && (d2.parse = true), h2 && (d2 = { ...h2, ...d2 });
-    let p2 = function(e3, t3, n3 = {}) {
-      const s3 = /\?/.test(t3);
-      let r3 = "";
-      for (let e4 in n3)
-        "" === r3 ? !s3 && (t3 += "?") : r3 += "&", r3 += `${e4}=${encodeURIComponent(n3[e4])}`;
-      return /^http(s)?\:\/\//.test(t3 += r3) ? t3 : `${e3}${t3}`;
-    }(ye, "//tcb-api.tencentcloudapi.com/web", d2);
-    l2 && (p2 += l2);
-    const f2 = await this.post({ url: p2, data: o2, ...a2 }), g2 = f2.header && f2.header["x-tcb-trace"];
-    if (g2 && this._localCache.setStore(s2, g2), 200 !== Number(f2.status) && 200 !== Number(f2.statusCode) || !f2.data)
-      throw new se({ code: "NETWORK_ERROR", message: "network request error" });
-    return f2;
-  }
-  async send(e2, t2 = {}, n2 = {}) {
-    const s2 = await this.request(e2, t2, { ...n2, onUploadProgress: t2.onUploadProgress });
-    if (("ACCESS_TOKEN_DISABLED" === s2.data.code || "ACCESS_TOKEN_EXPIRED" === s2.data.code) && -1 === Xe.indexOf(e2)) {
-      await this.oauth.refreshAccessToken();
-      const s3 = await this.request(e2, t2, { ...n2, onUploadProgress: t2.onUploadProgress });
-      if (s3.data.code)
-        throw new se({ code: s3.data.code, message: Ae(s3.data.message) });
-      return s3.data;
-    }
-    if (s2.data.code)
-      throw new se({ code: s2.data.code, message: Ae(s2.data.message) });
-    return s2.data;
-  }
-  setRefreshToken(e2) {
-    const { accessTokenKey: t2, accessTokenExpireKey: n2, refreshTokenKey: s2 } = this._cache.keys;
-    this._cache.removeStore(t2), this._cache.removeStore(n2), this._cache.setStore(s2, e2);
-  }
-}
-const st = {};
-function rt(e2) {
-  return st[e2];
-}
-class it {
-  constructor(e2) {
-    this.config = e2, this._cache = Me(e2.env), this._request = rt(e2.env);
-  }
-  setRefreshToken(e2) {
-    const { accessTokenKey: t2, accessTokenExpireKey: n2, refreshTokenKey: s2 } = this._cache.keys;
-    this._cache.removeStore(t2), this._cache.removeStore(n2), this._cache.setStore(s2, e2);
-  }
-  setAccessToken(e2, t2) {
-    const { accessTokenKey: n2, accessTokenExpireKey: s2 } = this._cache.keys;
-    this._cache.setStore(n2, e2), this._cache.setStore(s2, t2);
-  }
-  async refreshUserInfo() {
-    const { data: e2 } = await this._request.send("auth.getUserInfo", {});
-    return this.setLocalUserInfo(e2), e2;
-  }
-  setLocalUserInfo(e2) {
-    const { userInfoKey: t2 } = this._cache.keys;
-    this._cache.setStore(t2, e2);
-  }
-}
-class ot {
-  constructor(e2) {
-    if (!e2)
-      throw new se({ code: "PARAM_ERROR", message: "envId is not defined" });
-    this._envId = e2, this._cache = Me(this._envId), this._request = rt(this._envId), this.setUserInfo();
-  }
-  linkWithTicket(e2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "ticket must be string" });
-    return this._request.send("auth.linkWithTicket", { ticket: e2 });
-  }
-  linkWithRedirect(e2) {
-    e2.signInWithRedirect();
-  }
-  updatePassword(e2, t2) {
-    return this._request.send("auth.updatePassword", { oldPassword: t2, newPassword: e2 });
-  }
-  updateEmail(e2) {
-    return this._request.send("auth.updateEmail", { newEmail: e2 });
-  }
-  updateUsername(e2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "username must be a string" });
-    return this._request.send("auth.updateUsername", { username: e2 });
-  }
-  async getLinkedUidList() {
-    const { data: e2 } = await this._request.send("auth.getLinkedUidList", {});
-    let t2 = false;
-    const { users: n2 } = e2;
-    return n2.forEach((e3) => {
-      e3.wxOpenId && e3.wxPublicId && (t2 = true);
-    }), { users: n2, hasPrimaryUid: t2 };
-  }
-  setPrimaryUid(e2) {
-    return this._request.send("auth.setPrimaryUid", { uid: e2 });
-  }
-  unlink(e2) {
-    return this._request.send("auth.unlink", { platform: e2 });
-  }
-  async update(e2) {
-    const { nickName: t2, gender: n2, avatarUrl: s2, province: r2, country: i2, city: o2 } = e2, { data: a2 } = await this._request.send("auth.updateUserInfo", { nickName: t2, gender: n2, avatarUrl: s2, province: r2, country: i2, city: o2 });
-    this.setLocalUserInfo(a2);
-  }
-  async refresh() {
-    const e2 = await this._request.oauth.getUserInfo();
-    return this.setLocalUserInfo(e2), e2;
-  }
-  setUserInfo() {
-    const { userInfoKey: e2 } = this._cache.keys, t2 = this._cache.getStore(e2);
-    ["uid", "loginType", "openid", "wxOpenId", "wxPublicId", "unionId", "qqMiniOpenId", "email", "hasPassword", "customUserId", "nickName", "gender", "avatarUrl"].forEach((e3) => {
-      this[e3] = t2[e3];
-    }), this.location = { country: t2.country, province: t2.province, city: t2.city };
-  }
-  setLocalUserInfo(e2) {
-    const { userInfoKey: t2 } = this._cache.keys;
-    this._cache.setStore(t2, e2), this.setUserInfo();
-  }
-}
-class at {
-  constructor(e2) {
-    if (!e2)
-      throw new se({ code: "PARAM_ERROR", message: "envId is not defined" });
-    this._cache = Me(e2);
-    const { refreshTokenKey: t2, accessTokenKey: n2, accessTokenExpireKey: s2 } = this._cache.keys, r2 = this._cache.getStore(t2), i2 = this._cache.getStore(n2), o2 = this._cache.getStore(s2);
-    this.credential = { refreshToken: r2, accessToken: i2, accessTokenExpire: o2 }, this.user = new ot(e2);
-  }
-  get isAnonymousAuth() {
-    return this.loginType === Ge.ANONYMOUS;
-  }
-  get isCustomAuth() {
-    return this.loginType === Ge.CUSTOM;
-  }
-  get isWeixinAuth() {
-    return this.loginType === Ge.WECHAT || this.loginType === Ge.WECHAT_OPEN || this.loginType === Ge.WECHAT_PUBLIC;
-  }
-  get loginType() {
-    return this._cache.getStore(this._cache.keys.loginTypeKey);
-  }
-}
-class ct extends it {
-  async signIn() {
-    this._cache.updatePersistence("local"), await this._request.oauth.getAccessToken(), $e(We), $e(Je, { env: this.config.env, loginType: Ge.ANONYMOUS, persistence: "local" });
-    const e2 = new at(this.config.env);
-    return await e2.user.refresh(), e2;
-  }
-  async linkAndRetrieveDataWithTicket(e2) {
-    const { anonymousUuidKey: t2, refreshTokenKey: n2 } = this._cache.keys, s2 = this._cache.getStore(t2), r2 = this._cache.getStore(n2), i2 = await this._request.send("auth.linkAndRetrieveDataWithTicket", { anonymous_uuid: s2, refresh_token: r2, ticket: e2 });
-    if (i2.refresh_token)
-      return this._clearAnonymousUUID(), this.setRefreshToken(i2.refresh_token), await this._request.refreshAccessToken(), $e(ze, { env: this.config.env }), $e(Je, { loginType: Ge.CUSTOM, persistence: "local" }), { credential: { refreshToken: i2.refresh_token } };
-    throw new se({ message: "匿名转化失败" });
-  }
-  _setAnonymousUUID(e2) {
-    const { anonymousUuidKey: t2, loginTypeKey: n2 } = this._cache.keys;
-    this._cache.removeStore(t2), this._cache.setStore(t2, e2), this._cache.setStore(n2, Ge.ANONYMOUS);
-  }
-  _clearAnonymousUUID() {
-    this._cache.removeStore(this._cache.keys.anonymousUuidKey);
-  }
-}
-class ut extends it {
-  async signIn(e2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "ticket must be a string" });
-    const { refreshTokenKey: t2 } = this._cache.keys, n2 = await this._request.send("auth.signInWithTicket", { ticket: e2, refresh_token: this._cache.getStore(t2) || "" });
-    if (n2.refresh_token)
-      return this.setRefreshToken(n2.refresh_token), await this._request.refreshAccessToken(), $e(We), $e(Je, { env: this.config.env, loginType: Ge.CUSTOM, persistence: this.config.persistence }), await this.refreshUserInfo(), new at(this.config.env);
-    throw new se({ message: "自定义登录失败" });
-  }
-}
-class ht extends it {
-  async signIn(e2, t2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "email must be a string" });
-    const { refreshTokenKey: n2 } = this._cache.keys, s2 = await this._request.send("auth.signIn", { loginType: "EMAIL", email: e2, password: t2, refresh_token: this._cache.getStore(n2) || "" }), { refresh_token: r2, access_token: i2, access_token_expire: o2 } = s2;
-    if (r2)
-      return this.setRefreshToken(r2), i2 && o2 ? this.setAccessToken(i2, o2) : await this._request.refreshAccessToken(), await this.refreshUserInfo(), $e(We), $e(Je, { env: this.config.env, loginType: Ge.EMAIL, persistence: this.config.persistence }), new at(this.config.env);
-    throw s2.code ? new se({ code: s2.code, message: `邮箱登录失败: ${s2.message}` }) : new se({ message: "邮箱登录失败" });
-  }
-  async activate(e2) {
-    return this._request.send("auth.activateEndUserMail", { token: e2 });
-  }
-  async resetPasswordWithToken(e2, t2) {
-    return this._request.send("auth.resetPasswordWithToken", { token: e2, newPassword: t2 });
-  }
-}
-class lt extends it {
-  async signIn(e2, t2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "username must be a string" });
-    "string" != typeof t2 && (t2 = "", console.warn("password is empty"));
-    const { refreshTokenKey: n2 } = this._cache.keys, s2 = await this._request.send("auth.signIn", { loginType: Ge.USERNAME, username: e2, password: t2, refresh_token: this._cache.getStore(n2) || "" }), { refresh_token: r2, access_token_expire: i2, access_token: o2 } = s2;
-    if (r2)
-      return this.setRefreshToken(r2), o2 && i2 ? this.setAccessToken(o2, i2) : await this._request.refreshAccessToken(), await this.refreshUserInfo(), $e(We), $e(Je, { env: this.config.env, loginType: Ge.USERNAME, persistence: this.config.persistence }), new at(this.config.env);
-    throw s2.code ? new se({ code: s2.code, message: `用户名密码登录失败: ${s2.message}` }) : new se({ message: "用户名密码登录失败" });
-  }
-}
-class dt {
-  constructor(e2) {
-    this.config = e2, this._cache = Me(e2.env), this._request = rt(e2.env), this._onAnonymousConverted = this._onAnonymousConverted.bind(this), this._onLoginTypeChanged = this._onLoginTypeChanged.bind(this), je(Je, this._onLoginTypeChanged);
-  }
-  get currentUser() {
-    const e2 = this.hasLoginState();
-    return e2 && e2.user || null;
-  }
-  get loginType() {
-    return this._cache.getStore(this._cache.keys.loginTypeKey);
-  }
-  anonymousAuthProvider() {
-    return new ct(this.config);
-  }
-  customAuthProvider() {
-    return new ut(this.config);
-  }
-  emailAuthProvider() {
-    return new ht(this.config);
-  }
-  usernameAuthProvider() {
-    return new lt(this.config);
-  }
-  async signInAnonymously() {
-    return new ct(this.config).signIn();
-  }
-  async signInWithEmailAndPassword(e2, t2) {
-    return new ht(this.config).signIn(e2, t2);
-  }
-  signInWithUsernameAndPassword(e2, t2) {
-    return new lt(this.config).signIn(e2, t2);
-  }
-  async linkAndRetrieveDataWithTicket(e2) {
-    this._anonymousAuthProvider || (this._anonymousAuthProvider = new ct(this.config)), je(ze, this._onAnonymousConverted);
-    return await this._anonymousAuthProvider.linkAndRetrieveDataWithTicket(e2);
-  }
-  async signOut() {
-    if (this.loginType === Ge.ANONYMOUS)
-      throw new se({ message: "匿名用户不支持登出操作" });
-    const { refreshTokenKey: e2, accessTokenKey: t2, accessTokenExpireKey: n2 } = this._cache.keys, s2 = this._cache.getStore(e2);
-    if (!s2)
-      return;
-    const r2 = await this._request.send("auth.logout", { refresh_token: s2 });
-    return this._cache.removeStore(e2), this._cache.removeStore(t2), this._cache.removeStore(n2), $e(We), $e(Je, { env: this.config.env, loginType: Ge.NULL, persistence: this.config.persistence }), r2;
-  }
-  async signUpWithEmailAndPassword(e2, t2) {
-    return this._request.send("auth.signUpWithEmailAndPassword", { email: e2, password: t2 });
-  }
-  async sendPasswordResetEmail(e2) {
-    return this._request.send("auth.sendPasswordResetEmail", { email: e2 });
-  }
-  onLoginStateChanged(e2) {
-    je(We, () => {
-      const t3 = this.hasLoginState();
-      e2.call(this, t3);
-    });
-    const t2 = this.hasLoginState();
-    e2.call(this, t2);
-  }
-  onLoginStateExpired(e2) {
-    je(He, e2.bind(this));
-  }
-  onAccessTokenRefreshed(e2) {
-    je(Ve, e2.bind(this));
-  }
-  onAnonymousConverted(e2) {
-    je(ze, e2.bind(this));
-  }
-  onLoginTypeChanged(e2) {
-    je(Je, () => {
-      const t2 = this.hasLoginState();
-      e2.call(this, t2);
-    });
-  }
-  async getAccessToken() {
-    return { accessToken: (await this._request.getAccessToken()).accessToken, env: this.config.env };
-  }
-  hasLoginState() {
-    const { accessTokenKey: e2, accessTokenExpireKey: t2 } = this._cache.keys, n2 = this._cache.getStore(e2), s2 = this._cache.getStore(t2);
-    return this._request.oauth.isAccessTokenExpired(n2, s2) ? null : new at(this.config.env);
-  }
-  async isUsernameRegistered(e2) {
-    if ("string" != typeof e2)
-      throw new se({ code: "PARAM_ERROR", message: "username must be a string" });
-    const { data: t2 } = await this._request.send("auth.isUsernameRegistered", { username: e2 });
-    return t2 && t2.isRegistered;
-  }
-  getLoginState() {
-    return Promise.resolve(this.hasLoginState());
-  }
-  async signInWithTicket(e2) {
-    return new ut(this.config).signIn(e2);
-  }
-  shouldRefreshAccessToken(e2) {
-    this._request._shouldRefreshAccessTokenHook = e2.bind(this);
-  }
-  getUserInfo() {
-    return this._request.send("auth.getUserInfo", {}).then((e2) => e2.code ? e2 : { ...e2.data, requestId: e2.seqId });
-  }
-  getAuthHeader() {
-    const { refreshTokenKey: e2, accessTokenKey: t2 } = this._cache.keys, n2 = this._cache.getStore(e2);
-    return { "x-cloudbase-credentials": this._cache.getStore(t2) + "/@@/" + n2 };
-  }
-  _onAnonymousConverted(e2) {
-    const { env: t2 } = e2.data;
-    t2 === this.config.env && this._cache.updatePersistence(this.config.persistence);
-  }
-  _onLoginTypeChanged(e2) {
-    const { loginType: t2, persistence: n2, env: s2 } = e2.data;
-    s2 === this.config.env && (this._cache.updatePersistence(n2), this._cache.setStore(this._cache.keys.loginTypeKey, t2));
-  }
-}
-const pt = function(e2, t2) {
-  t2 = t2 || be();
-  const n2 = rt(this.config.env), { cloudPath: s2, filePath: r2, onUploadProgress: i2, fileType: o2 = "image" } = e2;
-  return n2.send("storage.getUploadMetadata", { path: s2 }).then((e3) => {
-    const { data: { url: a2, authorization: c2, token: u2, fileId: h2, cosFileId: l2 }, requestId: d2 } = e3, p2 = { key: s2, signature: c2, "x-cos-meta-fileid": l2, success_action_status: "201", "x-cos-security-token": u2 };
-    n2.upload({ url: a2, data: p2, file: r2, name: s2, fileType: o2, onUploadProgress: i2 }).then((e4) => {
-      201 === e4.statusCode ? t2(null, { fileID: h2, requestId: d2 }) : t2(new se({ code: "STORAGE_REQUEST_FAIL", message: `STORAGE_REQUEST_FAIL: ${e4.data}` }));
-    }).catch((e4) => {
-      t2(e4);
-    });
-  }).catch((e3) => {
-    t2(e3);
-  }), t2.promise;
-}, ft = function(e2, t2) {
-  t2 = t2 || be();
-  const n2 = rt(this.config.env), { cloudPath: s2 } = e2;
-  return n2.send("storage.getUploadMetadata", { path: s2 }).then((e3) => {
-    t2(null, e3);
-  }).catch((e3) => {
-    t2(e3);
-  }), t2.promise;
-}, gt = function({ fileList: e2 }, t2) {
-  if (t2 = t2 || be(), !e2 || !Array.isArray(e2))
-    return { code: "INVALID_PARAM", message: "fileList必须是非空的数组" };
-  for (let t3 of e2)
-    if (!t3 || "string" != typeof t3)
-      return { code: "INVALID_PARAM", message: "fileList的元素必须是非空的字符串" };
-  const n2 = { fileid_list: e2 };
-  return rt(this.config.env).send("storage.batchDeleteFile", n2).then((e3) => {
-    e3.code ? t2(null, e3) : t2(null, { fileList: e3.data.delete_list, requestId: e3.requestId });
-  }).catch((e3) => {
-    t2(e3);
-  }), t2.promise;
-}, mt = function({ fileList: e2 }, t2) {
-  t2 = t2 || be(), e2 && Array.isArray(e2) || t2(null, { code: "INVALID_PARAM", message: "fileList必须是非空的数组" });
-  let n2 = [];
-  for (let s3 of e2)
-    "object" == typeof s3 ? (s3.hasOwnProperty("fileID") && s3.hasOwnProperty("maxAge") || t2(null, { code: "INVALID_PARAM", message: "fileList的元素必须是包含fileID和maxAge的对象" }), n2.push({ fileid: s3.fileID, max_age: s3.maxAge })) : "string" == typeof s3 ? n2.push({ fileid: s3 }) : t2(null, { code: "INVALID_PARAM", message: "fileList的元素必须是字符串" });
-  const s2 = { file_list: n2 };
-  return rt(this.config.env).send("storage.batchGetDownloadUrl", s2).then((e3) => {
-    e3.code ? t2(null, e3) : t2(null, { fileList: e3.data.download_list, requestId: e3.requestId });
-  }).catch((e3) => {
-    t2(e3);
-  }), t2.promise;
-}, yt = async function({ fileID: e2 }, t2) {
-  const n2 = (await mt.call(this, { fileList: [{ fileID: e2, maxAge: 600 }] })).fileList[0];
-  if ("SUCCESS" !== n2.code)
-    return t2 ? t2(n2) : new Promise((e3) => {
-      e3(n2);
-    });
-  const s2 = rt(this.config.env);
-  let r2 = n2.download_url;
-  if (r2 = encodeURI(r2), !t2)
-    return s2.download({ url: r2 });
-  t2(await s2.download({ url: r2 }));
-}, _t = function({ name: e2, data: t2, query: n2, parse: s2, search: r2, timeout: i2 }, o2) {
-  const a2 = o2 || be();
-  let c2;
-  try {
-    c2 = t2 ? JSON.stringify(t2) : "";
-  } catch (e3) {
-    return Promise.reject(e3);
-  }
-  if (!e2)
-    return Promise.reject(new se({ code: "PARAM_ERROR", message: "函数名不能为空" }));
-  const u2 = { inQuery: n2, parse: s2, search: r2, function_name: e2, request_data: c2 };
-  return rt(this.config.env).send("functions.invokeFunction", u2, { timeout: i2 }).then((e3) => {
-    if (e3.code)
-      a2(null, e3);
-    else {
-      let t3 = e3.data.response_data;
-      if (s2)
-        a2(null, { result: t3, requestId: e3.requestId });
-      else
-        try {
-          t3 = JSON.parse(e3.data.response_data), a2(null, { result: t3, requestId: e3.requestId });
-        } catch (e4) {
-          a2(new se({ message: "response data must be json" }));
-        }
-    }
-    return a2.promise;
-  }).catch((e3) => {
-    a2(e3);
-  }), a2.promise;
-}, wt = { timeout: 15e3, persistence: "session" }, vt = {};
-class It {
-  constructor(e2) {
-    this.config = e2 || this.config, this.authObj = void 0;
-  }
-  init(e2) {
-    switch (Oe.adapter || (this.requestClient = new Oe.adapter.reqClass({ timeout: e2.timeout || 5e3, timeoutMsg: `请求在${(e2.timeout || 5e3) / 1e3}s内未完成，已中断` })), this.config = { ...wt, ...e2 }, true) {
-      case this.config.timeout > 6e5:
-        console.warn("timeout大于可配置上限[10分钟]，已重置为上限数值"), this.config.timeout = 6e5;
-        break;
-      case this.config.timeout < 100:
-        console.warn("timeout小于可配置下限[100ms]，已重置为下限数值"), this.config.timeout = 100;
-    }
-    return new It(this.config);
-  }
-  auth({ persistence: e2 } = {}) {
-    if (this.authObj)
-      return this.authObj;
-    const t2 = e2 || Oe.adapter.primaryStorage || wt.persistence;
-    var n2;
-    return t2 !== this.config.persistence && (this.config.persistence = t2), function(e3) {
-      const { env: t3 } = e3;
-      Ne[t3] = new Ue(e3), De[t3] = new Ue({ ...e3, persistence: "local" });
-    }(this.config), n2 = this.config, st[n2.env] = new nt(n2), this.authObj = new dt(this.config), this.authObj;
-  }
-  on(e2, t2) {
-    return je.apply(this, [e2, t2]);
-  }
-  off(e2, t2) {
-    return Be.apply(this, [e2, t2]);
-  }
-  callFunction(e2, t2) {
-    return _t.apply(this, [e2, t2]);
-  }
-  deleteFile(e2, t2) {
-    return gt.apply(this, [e2, t2]);
-  }
-  getTempFileURL(e2, t2) {
-    return mt.apply(this, [e2, t2]);
-  }
-  downloadFile(e2, t2) {
-    return yt.apply(this, [e2, t2]);
-  }
-  uploadFile(e2, t2) {
-    return pt.apply(this, [e2, t2]);
-  }
-  getUploadMetadata(e2, t2) {
-    return ft.apply(this, [e2, t2]);
-  }
-  registerExtension(e2) {
-    vt[e2.name] = e2;
-  }
-  async invokeExtension(e2, t2) {
-    const n2 = vt[e2];
-    if (!n2)
-      throw new se({ message: `扩展${e2} 必须先注册` });
-    return await n2.invoke(t2, this);
-  }
-  useAdapters(e2) {
-    const { adapter: t2, runtime: n2 } = xe(e2) || {};
-    t2 && (Oe.adapter = t2), n2 && (Oe.runtime = n2);
-  }
-}
-var St = new It();
-function bt(e2, t2, n2) {
-  void 0 === n2 && (n2 = {});
-  var s2 = /\?/.test(t2), r2 = "";
-  for (var i2 in n2)
-    "" === r2 ? !s2 && (t2 += "?") : r2 += "&", r2 += i2 + "=" + encodeURIComponent(n2[i2]);
-  return /^http(s)?:\/\//.test(t2 += r2) ? t2 : "" + e2 + t2;
-}
-class kt {
-  get(e2) {
-    const { url: t2, data: n2, headers: s2, timeout: r2 } = e2;
-    return new Promise((e3, i2) => {
-      re.request({ url: bt("https:", t2), data: n2, method: "GET", header: s2, timeout: r2, success(t3) {
-        e3(t3);
-      }, fail(e4) {
-        i2(e4);
-      } });
-    });
-  }
-  post(e2) {
-    const { url: t2, data: n2, headers: s2, timeout: r2 } = e2;
-    return new Promise((e3, i2) => {
-      re.request({ url: bt("https:", t2), data: n2, method: "POST", header: s2, timeout: r2, success(t3) {
-        e3(t3);
-      }, fail(e4) {
-        i2(e4);
-      } });
-    });
-  }
-  upload(e2) {
-    return new Promise((t2, n2) => {
-      const { url: s2, file: r2, data: i2, headers: o2, fileType: a2 } = e2, c2 = re.uploadFile({ url: bt("https:", s2), name: "file", formData: Object.assign({}, i2), filePath: r2, fileType: a2, header: o2, success(e3) {
-        const n3 = { statusCode: e3.statusCode, data: e3.data || {} };
-        200 === e3.statusCode && i2.success_action_status && (n3.statusCode = parseInt(i2.success_action_status, 10)), t2(n3);
-      }, fail(e3) {
-        n2(new Error(e3.errMsg || "uploadFile:fail"));
-      } });
-      "function" == typeof e2.onUploadProgress && c2 && "function" == typeof c2.onProgressUpdate && c2.onProgressUpdate((t3) => {
-        e2.onUploadProgress({ loaded: t3.totalBytesSent, total: t3.totalBytesExpectedToSend });
-      });
-    });
-  }
-}
-const Tt = { setItem(e2, t2) {
-  re.setStorageSync(e2, t2);
-}, getItem: (e2) => re.getStorageSync(e2), removeItem(e2) {
-  re.removeStorageSync(e2);
-}, clear() {
-  re.clearStorageSync();
-} };
-var At = { genAdapter: function() {
-  return { root: {}, reqClass: kt, localStorage: Tt, primaryStorage: "local" };
-}, isMatch: function() {
-  return true;
-}, runtime: "uni_app" };
-St.useAdapters(At);
-const Pt = St, Ct = Pt.init;
-Pt.init = function(e2) {
-  e2.env = e2.spaceId;
-  const t2 = Ct.call(this, e2);
-  t2.config.provider = "tencent", t2.config.spaceId = e2.spaceId;
-  const n2 = t2.auth;
-  return t2.auth = function(e3) {
-    const t3 = n2.call(this, e3);
-    return ["linkAndRetrieveDataWithTicket", "signInAnonymously", "signOut", "getAccessToken", "getLoginState", "signInWithTicket", "getUserInfo"].forEach((e4) => {
-      var n3;
-      t3[e4] = (n3 = t3[e4], function(e5) {
-        e5 = e5 || {};
-        const { success: t4, fail: s2, complete: r2 } = ne(e5);
-        if (!(t4 || s2 || r2))
-          return n3.call(this, e5);
-        n3.call(this, e5).then((e6) => {
-          t4 && t4(e6), r2 && r2(e6);
-        }, (e6) => {
-          s2 && s2(e6), r2 && r2(e6);
-        });
-      }).bind(t3);
-    }), t3;
-  }, t2.customAuth = t2.auth, t2;
-};
-var xt = Pt;
-async function Ot(e2, t2) {
-  const n2 = `http://${e2}:${t2}/system/ping`;
-  try {
-    const e3 = await (s2 = { url: n2, timeout: 500 }, new Promise((e4, t3) => {
-      re.request({ ...s2, success(t4) {
-        e4(t4);
-      }, fail(e5) {
-        t3(e5);
-      } });
-    }));
-    return !(!e3.data || 0 !== e3.data.code);
-  } catch (e3) {
-    return false;
-  }
-  var s2;
-}
-async function Et(e2, t2) {
-  let n2;
-  for (let s2 = 0; s2 < e2.length; s2++) {
-    const r2 = e2[s2];
-    if (await Ot(r2, t2)) {
-      n2 = r2;
-      break;
-    }
-  }
-  return { address: n2, port: t2 };
-}
-const Lt = { "serverless.file.resource.generateProximalSign": "storage/generate-proximal-sign", "serverless.file.resource.report": "storage/report", "serverless.file.resource.delete": "storage/delete", "serverless.file.resource.getTempFileURL": "storage/get-temp-file-url" };
-var Rt = class {
-  constructor(e2) {
-    if (["spaceId", "clientSecret"].forEach((t2) => {
-      if (!Object.prototype.hasOwnProperty.call(e2, t2))
-        throw new Error(`${t2} required`);
-    }), !e2.endpoint)
-      throw new Error("集群空间未配置ApiEndpoint，配置后需要重新关联服务空间后生效");
-    this.config = Object.assign({}, e2), this.config.provider = "dcloud", this.config.requestUrl = this.config.endpoint + "/client", this.config.envType = this.config.envType || "public", this.adapter = re;
-  }
-  async request(e2, t2 = true) {
-    const n2 = t2;
-    return e2 = n2 ? await this.setupLocalRequest(e2) : this.setupRequest(e2), Promise.resolve().then(() => n2 ? this.requestLocal(e2) : fe.wrappedRequest(e2, this.adapter.request));
-  }
-  requestLocal(e2) {
-    return new Promise((t2, n2) => {
-      this.adapter.request(Object.assign(e2, { complete(e3) {
-        if (e3 || (e3 = {}), !e3.statusCode || e3.statusCode >= 400) {
-          const t3 = e3.data && e3.data.code || "SYS_ERR", s2 = e3.data && e3.data.message || "request:fail";
-          return n2(new se({ code: t3, message: s2 }));
-        }
-        t2({ success: true, result: e3.data });
-      } }));
-    });
-  }
-  setupRequest(e2) {
-    const t2 = Object.assign({}, e2, { spaceId: this.config.spaceId, timestamp: Date.now() }), n2 = { "Content-Type": "application/json" };
-    n2["x-serverless-sign"] = fe.sign(t2, this.config.clientSecret);
-    const s2 = pe();
-    n2["x-client-info"] = encodeURIComponent(JSON.stringify(s2));
-    const { token: r2 } = oe();
-    return n2["x-client-token"] = r2, { url: this.config.requestUrl, method: "POST", data: t2, dataType: "json", header: JSON.parse(JSON.stringify(n2)) };
-  }
-  async setupLocalRequest(e2) {
-    const t2 = pe(), { token: n2 } = oe(), s2 = Object.assign({}, e2, { spaceId: this.config.spaceId, timestamp: Date.now(), clientInfo: t2, token: n2 }), { address: r2, servePort: i2 } = this.__dev__ && this.__dev__.debugInfo || {}, { address: o2 } = await Et(r2, i2);
-    return { url: `http://${o2}:${i2}/${Lt[e2.method]}`, method: "POST", data: s2, dataType: "json", header: JSON.parse(JSON.stringify({ "Content-Type": "application/json" })) };
-  }
-  callFunction(e2) {
-    const t2 = { method: "serverless.function.runtime.invoke", params: JSON.stringify({ functionTarget: e2.name, functionArgs: e2.data || {} }) };
-    return this.request(t2, false);
-  }
-  getUploadFileOptions(e2) {
-    const t2 = { method: "serverless.file.resource.generateProximalSign", params: JSON.stringify(e2) };
-    return this.request(t2);
-  }
-  reportUploadFile(e2) {
-    const t2 = { method: "serverless.file.resource.report", params: JSON.stringify(e2) };
-    return this.request(t2);
-  }
-  uploadFile({ filePath: e2, cloudPath: t2, fileType: n2 = "image", onUploadProgress: s2 }) {
-    if (!t2)
-      throw new se({ code: "CLOUDPATH_REQUIRED", message: "cloudPath不可为空" });
-    let r2;
-    return this.getUploadFileOptions({ cloudPath: t2 }).then((t3) => {
-      const { url: i2, formData: o2, name: a2 } = t3.result;
-      return r2 = t3.result.fileUrl, new Promise((t4, r3) => {
-        const c2 = this.adapter.uploadFile({ url: i2, formData: o2, name: a2, filePath: e2, fileType: n2, success(e3) {
-          e3 && e3.statusCode < 400 ? t4(e3) : r3(new se({ code: "UPLOAD_FAILED", message: "文件上传失败" }));
-        }, fail(e3) {
-          r3(new se({ code: e3.code || "UPLOAD_FAILED", message: e3.message || e3.errMsg || "文件上传失败" }));
-        } });
-        "function" == typeof s2 && c2 && "function" == typeof c2.onProgressUpdate && c2.onProgressUpdate((e3) => {
-          s2({ loaded: e3.totalBytesSent, total: e3.totalBytesExpectedToSend });
-        });
-      });
-    }).then(() => this.reportUploadFile({ cloudPath: t2 })).then((t3) => new Promise((n3, s3) => {
-      t3.success ? n3({ success: true, filePath: e2, fileID: r2 }) : s3(new se({ code: "UPLOAD_FAILED", message: "文件上传失败" }));
-    }));
-  }
-  deleteFile({ fileList: e2 }) {
-    const t2 = { method: "serverless.file.resource.delete", params: JSON.stringify({ fileList: e2 }) };
-    return this.request(t2).then((e3) => {
-      if (e3.success)
-        return e3.result;
-      throw new se({ code: "DELETE_FILE_FAILED", message: "删除文件失败" });
-    });
-  }
-  getTempFileURL({ fileList: e2, maxAge: t2 } = {}) {
-    if (!Array.isArray(e2) || 0 === e2.length)
-      throw new se({ code: "INVALID_PARAM", message: "fileList的元素必须是非空的字符串" });
-    const n2 = { method: "serverless.file.resource.getTempFileURL", params: JSON.stringify({ fileList: e2, maxAge: t2 }) };
-    return this.request(n2).then((e3) => {
-      if (e3.success)
-        return { fileList: e3.result.fileList.map((e4) => ({ fileID: e4.fileID, tempFileURL: e4.tempFileURL })) };
-      throw new se({ code: "GET_TEMP_FILE_URL_FAILED", message: "获取临时文件链接失败" });
-    });
-  }
-};
-var Ut = { init(e2) {
-  const t2 = new Rt(e2), n2 = { signInAnonymously: function() {
-    return Promise.resolve();
-  }, getLoginState: function() {
-    return Promise.resolve(false);
-  } };
-  return t2.auth = function() {
-    return n2;
-  }, t2.customAuth = t2.auth, t2;
-} }, Nt = n(function(e2, t2) {
-  e2.exports = r.enc.Hex;
-});
-function Dt() {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(e2) {
-    var t2 = 16 * Math.random() | 0;
-    return ("x" === e2 ? t2 : 3 & t2 | 8).toString(16);
-  });
-}
-function Mt(e2 = "", t2 = {}) {
-  const { data: n2, functionName: s2, method: r2, headers: i2, signHeaderKeys: o2 = [], config: a2 } = t2, c2 = String(Date.now()), u2 = Dt(), h2 = Object.assign({}, i2, { "x-from-app-id": a2.spaceAppId, "x-from-env-id": a2.spaceId, "x-to-env-id": a2.spaceId, "x-from-instance-id": c2, "x-from-function-name": s2, "x-client-timestamp": c2, "x-alipay-source": "client", "x-request-id": u2, "x-alipay-callid": u2, "x-trace-id": u2 }), l2 = ["x-from-app-id", "x-from-env-id", "x-to-env-id", "x-from-instance-id", "x-from-function-name", "x-client-timestamp"].concat(o2), [d2 = "", p2 = ""] = e2.split("?") || [], f2 = function(e3) {
-    const t3 = e3.signedHeaders.join(";"), n3 = e3.signedHeaders.map((t4) => `${t4.toLowerCase()}:${e3.headers[t4]}
-`).join(""), s3 = Ie(e3.body).toString(Nt), r3 = `${e3.method.toUpperCase()}
-${e3.path}
-${e3.query}
-${n3}
-${t3}
-${s3}
-`, i3 = Ie(r3).toString(Nt), o3 = `HMAC-SHA256
-${e3.timestamp}
-${i3}
-`, a3 = Se(o3, e3.secretKey).toString(Nt);
-    return `HMAC-SHA256 Credential=${e3.secretId}, SignedHeaders=${t3}, Signature=${a3}`;
-  }({ path: d2, query: p2, method: r2, headers: h2, timestamp: c2, body: JSON.stringify(n2), secretId: a2.accessKey, secretKey: a2.secretKey, signedHeaders: l2.sort() });
-  return { url: `${a2.endpoint}${e2}`, headers: Object.assign({}, h2, { Authorization: f2 }) };
-}
-function qt({ url: e2, data: t2, method: n2 = "POST", headers: s2 = {}, timeout: r2 }) {
-  return new Promise((i2, o2) => {
-    re.request({ url: e2, method: n2, data: "object" == typeof t2 ? JSON.stringify(t2) : t2, header: s2, dataType: "json", timeout: r2, complete: (e3 = {}) => {
-      const t3 = s2["x-trace-id"] || "";
-      if (!e3.statusCode || e3.statusCode >= 400) {
-        const { message: n3, errMsg: s3, trace_id: r3 } = e3.data || {};
-        return o2(new se({ code: "SYS_ERR", message: n3 || s3 || "request:fail", requestId: r3 || t3 }));
+      for (let i = 0, l = this.handlers.length; i < l; i++) {
+        this.handlers[i] !== null && fn(this.handlers[i]);
       }
-      i2({ status: e3.statusCode, data: e3.data, headers: e3.header, requestId: t3 });
-    } });
-  });
-}
-function Kt(e2, t2) {
-  const { path: n2, data: s2, method: r2 = "GET" } = e2, { url: i2, headers: o2 } = Mt(n2, { functionName: "", data: s2, method: r2, headers: { "x-alipay-cloud-mode": "oss", "x-data-api-type": "oss", "x-expire-timestamp": Date.now() + 6e4 }, signHeaderKeys: ["x-data-api-type", "x-expire-timestamp"], config: t2 });
-  return qt({ url: i2, data: s2, method: r2, headers: o2 }).then((e3) => {
-    const t3 = e3.data || {};
-    if (!t3.success)
-      throw new se({ code: e3.errCode, message: e3.errMsg, requestId: e3.requestId });
-    return t3.data || {};
-  }).catch((e3) => {
-    throw new se({ code: e3.errCode, message: e3.errMsg, requestId: e3.requestId });
-  });
-}
-function Ft(e2 = "") {
-  const t2 = e2.trim().replace(/^cloud:\/\//, ""), n2 = t2.indexOf("/");
-  if (n2 <= 0)
-    throw new se({ code: "INVALID_PARAM", message: "fileID不合法" });
-  const s2 = t2.substring(0, n2), r2 = t2.substring(n2 + 1);
-  return s2 !== this.config.spaceId && console.warn("file ".concat(e2, " does not belong to env ").concat(this.config.spaceId)), r2;
-}
-function jt(e2 = "") {
-  return "cloud://".concat(this.config.spaceId, "/").concat(e2.replace(/^\/+/, ""));
-}
-class $t {
-  constructor(e2) {
-    this.config = e2;
-  }
-  signedURL(e2, t2 = {}) {
-    const n2 = `/ws/function/${e2}`, s2 = this.config.wsEndpoint.replace(/^ws(s)?:\/\//, ""), r2 = Object.assign({}, t2, { accessKeyId: this.config.accessKey, signatureNonce: Dt(), timestamp: "" + Date.now() }), i2 = [n2, ["accessKeyId", "authorization", "signatureNonce", "timestamp"].sort().map(function(e3) {
-      return r2[e3] ? "".concat(e3, "=").concat(r2[e3]) : null;
-    }).filter(Boolean).join("&"), `host:${s2}`].join("\n"), o2 = ["HMAC-SHA256", Ie(i2).toString(Nt)].join("\n"), a2 = Se(o2, this.config.secretKey).toString(Nt), c2 = Object.keys(r2).map((e3) => `${e3}=${encodeURIComponent(r2[e3])}`).join("&");
-    return `${this.config.wsEndpoint}${n2}?${c2}&signature=${a2}`;
-  }
-}
-var Bt = class {
-  constructor(e2) {
-    if (["spaceId", "spaceAppId", "accessKey", "secretKey"].forEach((t2) => {
-      if (!Object.prototype.hasOwnProperty.call(e2, t2))
-        throw new Error(`${t2} required`);
-    }), e2.endpoint) {
-      if ("string" != typeof e2.endpoint)
-        throw new Error("endpoint must be string");
-      if (!/^https:\/\//.test(e2.endpoint))
-        throw new Error("endpoint must start with https://");
-      e2.endpoint = e2.endpoint.replace(/\/$/, "");
     }
-    this.config = Object.assign({}, e2, { endpoint: e2.endpoint || `https://${e2.spaceId}.api-hz.cloudbasefunction.cn`, wsEndpoint: e2.wsEndpoint || `wss://${e2.spaceId}.api-hz.cloudbasefunction.cn` }), this._websocket = new $t(this.config);
-  }
-  callFunction(e2) {
-    return function(e3, t2) {
-      const { name: n2, data: s2, async: r2 = false, timeout: i2 } = e3, o2 = "POST", a2 = { "x-to-function-name": n2 };
-      r2 && (a2["x-function-invoke-type"] = "async");
-      const { url: c2, headers: u2 } = Mt("/functions/invokeFunction", { functionName: n2, data: s2, method: o2, headers: a2, signHeaderKeys: ["x-to-function-name"], config: t2 });
-      return qt({ url: c2, data: s2, method: o2, headers: u2, timeout: i2 }).then((e4) => {
-        let t3 = 0;
-        if (r2) {
-          const n3 = e4.data || {};
-          t3 = "200" === n3.errCode ? 0 : n3.errCode, e4.data = n3.data || {}, e4.errMsg = n3.errMsg;
-        }
-        if (0 !== t3)
-          throw new se({ code: t3, message: e4.errMsg, requestId: e4.requestId });
-        return { errCode: t3, success: 0 === t3, requestId: e4.requestId, result: e4.data };
-      }).catch((e4) => {
-        throw new se({ code: e4.errCode, message: e4.errMsg, requestId: e4.requestId });
-      });
-    }(e2, this.config);
-  }
-  uploadFileToOSS({ url: e2, filePath: t2, fileType: n2, formData: s2, onUploadProgress: r2 }) {
-    return new Promise((i2, o2) => {
-      const a2 = re.uploadFile({ url: e2, filePath: t2, fileType: n2, formData: s2, name: "file", success(e3) {
-        e3 && e3.statusCode < 400 ? i2(e3) : o2(new se({ code: "UPLOAD_FAILED", message: "文件上传失败" }));
-      }, fail(e3) {
-        o2(new se({ code: e3.code || "UPLOAD_FAILED", message: e3.message || e3.errMsg || "文件上传失败" }));
-      } });
-      "function" == typeof r2 && a2 && "function" == typeof a2.onProgressUpdate && a2.onProgressUpdate((e3) => {
-        r2({ loaded: e3.totalBytesSent, total: e3.totalBytesExpectedToSend });
-      });
-    });
-  }
-  async uploadFile({ filePath: e2, cloudPath: t2 = "", fileType: n2 = "image", onUploadProgress: s2 }) {
-    if ("string" !== f(t2))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath必须为字符串类型" });
-    if (!(t2 = t2.trim()))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath不可为空" });
-    if (/:\/\//.test(t2))
-      throw new se({ code: "INVALID_PARAM", message: "cloudPath不合法" });
-    const r2 = await Kt({ path: "/".concat(t2.replace(/^\//, ""), "?post_url") }, this.config), { file_id: i2, upload_url: o2, form_data: a2 } = r2, c2 = a2 && a2.reduce((e3, t3) => (e3[t3.key] = t3.value, e3), {});
-    return this.uploadFileToOSS({ url: o2, filePath: e2, fileType: n2, formData: c2, onUploadProgress: s2 }).then(() => ({ fileID: i2 }));
-  }
-  async getTempFileURL({ fileList: e2 }) {
-    return new Promise((t2, n2) => {
-      (!e2 || e2.length < 0) && t2({ code: "INVALID_PARAM", message: "fileList不能为空数组" }), e2.length > 50 && t2({ code: "INVALID_PARAM", message: "fileList数组长度不能超过50" });
-      const s2 = [];
-      for (const n3 of e2) {
-        let e3;
-        "string" !== f(n3) && t2({ code: "INVALID_PARAM", message: "fileList的元素必须是非空的字符串" });
-        try {
-          e3 = Ft.call(this, n3);
-        } catch (t3) {
-          console.warn(t3.errCode, t3.errMsg), e3 = n3;
-        }
-        s2.push({ file_id: e3, expire: 600 });
-      }
-      Kt({ path: "/?download_url", data: { file_list: s2 }, method: "POST" }, this.config).then((e3) => {
-        const { file_list: n3 = [] } = e3;
-        t2({ fileList: n3.map((e4) => ({ fileID: jt.call(this, e4.file_id), tempFileURL: e4.download_url })) });
-      }).catch((e3) => n2(e3));
-    });
-  }
-  async connectWebSocket(e2) {
-    const { name: t2, query: n2 } = e2;
-    return re.connectSocket({ url: this._websocket.signedURL(t2, n2), complete: () => {
-    } });
-  }
-};
-var Wt = { init: (e2) => {
-  e2.provider = "alipay";
-  const t2 = new Bt(e2);
-  return t2.auth = function() {
-    return { signInAnonymously: function() {
-      return Promise.resolve();
-    }, getLoginState: function() {
-      return Promise.resolve(true);
-    } };
-  }, t2;
-} };
-function Ht({ data: e2 }) {
-  let t2;
-  t2 = pe();
-  const n2 = JSON.parse(JSON.stringify(e2 || {}));
-  if (Object.assign(n2, { clientInfo: t2 }), !n2.uniIdToken) {
-    const { token: e3 } = oe();
-    e3 && (n2.uniIdToken = e3);
-  }
-  return n2;
-}
-async function Jt(e2 = {}) {
-  await this.__dev__.initLocalNetwork();
-  const { localAddress: t2, localPort: n2 } = this.__dev__, s2 = { aliyun: "aliyun", tencent: "tcb", alipay: "alipay", dcloud: "dcloud" }[this.config.provider], r2 = this.config.spaceId, i2 = `http://${t2}:${n2}/system/check-function`, o2 = `http://${t2}:${n2}/cloudfunctions/${e2.name}`;
-  return new Promise((t3, n3) => {
-    re.request({ method: "POST", url: i2, data: { name: e2.name, platform: A, provider: s2, spaceId: r2 }, timeout: 3e3, success(e3) {
-      t3(e3);
-    }, fail() {
-      t3({ data: { code: "NETWORK_ERROR", message: "连接本地调试服务失败，请检查客户端是否和主机在同一局域网下，自动切换为已部署的云函数。" } });
-    } });
-  }).then(({ data: e3 } = {}) => {
-    const { code: t3, message: n3 } = e3 || {};
-    return { code: 0 === t3 ? 0 : t3 || "SYS_ERR", message: n3 || "SYS_ERR" };
-  }).then(({ code: t3, message: n3 }) => {
-    if (0 !== t3) {
-      switch (t3) {
-        case "MODULE_ENCRYPTED":
-          console.error(`此云函数（${e2.name}）依赖加密公共模块不可本地调试，自动切换为云端已部署的云函数`);
-          break;
-        case "FUNCTION_ENCRYPTED":
-          console.error(`此云函数（${e2.name}）已加密不可本地调试，自动切换为云端已部署的云函数`);
-          break;
-        case "ACTION_ENCRYPTED":
-          console.error(n3 || "需要访问加密的uni-clientDB-action，自动切换为云端环境");
-          break;
-        case "NETWORK_ERROR":
-          console.error(n3 || "连接本地调试服务失败，请检查客户端是否和主机在同一局域网下");
-          break;
-        case "SWITCH_TO_CLOUD":
-          break;
-        default: {
-          const e3 = `检测本地调试服务出现错误：${n3}，请检查网络环境或重启客户端再试`;
-          throw console.error(e3), new Error(e3);
-        }
-      }
-      return this._callCloudFunction(e2);
-    }
-    return new Promise((t4, n4) => {
-      const r3 = Ht.call(this, { data: e2.data });
-      re.request({ method: "POST", url: o2, data: { provider: s2, platform: A, param: r3 }, timeout: e2.timeout, success: ({ statusCode: e3, data: s3 } = {}) => !e3 || e3 >= 400 ? n4(new se({ code: s3.code || "SYS_ERR", message: s3.message || "request:fail" })) : t4({ result: s3 }), fail(e3) {
-        n4(new se({ code: e3.code || e3.errCode || "SYS_ERR", message: e3.message || e3.errMsg || "request:fail" }));
-      } });
-    });
-  });
-}
-const zt = [{ rule: /fc_function_not_found|FUNCTION_NOT_FOUND/, content: "，云函数[{functionName}]在云端不存在，请检查此云函数名称是否正确以及该云函数是否已上传到服务空间", mode: "append" }];
-var Vt = /[\\^$.*+?()[\]{}|]/g, Gt = RegExp(Vt.source);
-function Yt(e2, t2, n2) {
-  return e2.replace(new RegExp((s2 = t2) && Gt.test(s2) ? s2.replace(Vt, "\\$&") : s2, "g"), n2);
-  var s2;
-}
-const Xt = "request", Zt = "response", en = "both";
-const Mn = { code: 2e4, message: "System error" }, qn = { code: 20101, message: "Invalid client" };
-function jn(e2) {
-  const { errSubject: t2, subject: n2, errCode: s2, errMsg: r2, code: i2, message: o2, cause: a2 } = e2 || {};
-  return new se({ subject: t2 || n2 || "uni-secure-network", code: s2 || i2 || Mn.code, message: r2 || o2, cause: a2 });
-}
-let Bn;
-function Vn({ secretType: e2 } = {}) {
-  return e2 === Xt || e2 === Zt || e2 === en;
-}
-function Gn({ name: e2, data: t2 = {} } = {}) {
-  return "app" === A;
-}
-function Yn({ provider: e2, spaceId: t2, functionName: n2 } = {}) {
-  const { appId: s2, uniPlatform: r2, osName: i2 } = he();
-  let o2 = r2;
-  "app" === r2 && (o2 = i2);
-  const a2 = function({ provider: e3, spaceId: t3 } = {}) {
-    const n3 = T;
-    if (!n3)
-      return {};
-    e3 = /* @__PURE__ */ function(e4) {
-      return "tencent" === e4 ? "tcb" : e4;
-    }(e3);
-    const s3 = n3.find((n4) => n4.provider === e3 && n4.spaceId === t3);
-    return s3 && s3.config;
-  }({ provider: e2, spaceId: t2 });
-  if (!a2 || !a2.accessControl || !a2.accessControl.enable)
-    return false;
-  const c2 = a2.accessControl.function || {}, u2 = Object.keys(c2);
-  if (0 === u2.length)
-    return true;
-  const h2 = function(e3, t3) {
-    let n3, s3, r3;
-    for (let i3 = 0; i3 < e3.length; i3++) {
-      const o3 = e3[i3];
-      o3 !== t3 ? "*" !== o3 ? o3.split(",").map((e4) => e4.trim()).indexOf(t3) > -1 && (s3 = o3) : r3 = o3 : n3 = o3;
-    }
-    return n3 || s3 || r3;
-  }(u2, n2);
-  if (!h2)
-    return false;
-  if ((c2[h2] || []).find((e3 = {}) => e3.appId === s2 && (e3.platform || "").toLowerCase() === o2.toLowerCase()))
-    return true;
-  throw console.error(`此应用[appId: ${s2}, platform: ${o2}]不在云端配置的允许访问的应用列表内，参考：https://uniapp.dcloud.net.cn/uniCloud/secure-network.html#verify-client`), jn(qn);
-}
-function Qn({ functionName: e2, result: t2, logPvd: n2 }) {
-  if (this.__dev__.debugLog && t2 && t2.requestId) {
-    const s2 = JSON.stringify({ spaceId: this.config.spaceId, functionName: e2, requestId: t2.requestId });
-    console.log(`[${n2}-request]${s2}[/${n2}-request]`);
   }
 }
-function Xn(e2) {
-  const t2 = e2.callFunction, n2 = function(n3) {
-    const s2 = n3.name;
-    n3.data = Ht.call(e2, { data: n3.data });
-    const r2 = { aliyun: "aliyun", tencent: "tcb", tcb: "tcb", alipay: "alipay", dcloud: "dcloud" }[this.config.provider], i2 = Vn(n3), o2 = Gn(n3), a2 = i2 || o2;
-    return t2.call(this, n3).then((e3) => (e3.errCode = 0, !a2 && Qn.call(this, { functionName: s2, result: e3, logPvd: r2 }), Promise.resolve(e3)), (e3) => (!a2 && Qn.call(this, { functionName: s2, result: e3, logPvd: r2 }), e3 && e3.message && (e3.message = function({ message: e4 = "", extraInfo: t3 = {}, formatter: n4 = [] } = {}) {
-      for (let s3 = 0; s3 < n4.length; s3++) {
-        const { rule: r3, content: i3, mode: o3 } = n4[s3], a3 = e4.match(r3);
-        if (!a3)
-          continue;
-        let c2 = i3;
-        for (let e5 = 1; e5 < a3.length; e5++)
-          c2 = Yt(c2, `{$${e5}}`, a3[e5]);
-        for (const e5 in t3)
-          c2 = Yt(c2, `{${e5}}`, t3[e5]);
-        return "replace" === o3 ? c2 : e4 + c2;
-      }
-      return e4;
-    }({ message: `[${n3.name}]: ${e3.message}`, formatter: zt, extraInfo: { functionName: s2 } })), Promise.reject(e3)));
-  };
-  e2.callFunction = function(t3) {
-    const { provider: s2, spaceId: r2 } = e2.config, i2 = t3.name;
-    let o2, a2;
-    if (t3.data = t3.data || {}, e2.__dev__.debugInfo && !e2.__dev__.debugInfo.forceRemote && C ? (e2._callCloudFunction || (e2._callCloudFunction = n2, e2._callLocalFunction = Jt), o2 = Jt) : o2 = n2, o2 = o2.bind(e2), Gn(t3))
-      ;
-    else if (function({ name: e3, data: t4 = {} }) {
-      return "uni-id-co" === e3 && "secureNetworkHandshakeByWeixin" === t4.method;
-    }(t3))
-      a2 = o2.call(e2, t3);
-    else if (Vn(t3)) {
-      a2 = new Bn({ secretType: t3.secretType, uniCloudIns: e2 }).wrapEncryptDataCallFunction(n2.bind(e2))(t3);
-    } else if (Yn({ provider: s2, spaceId: r2, functionName: i2 })) {
-      a2 = new Bn({ secretType: t3.secretType, uniCloudIns: e2 }).wrapVerifyClientCallFunction(n2.bind(e2))(t3);
-    } else
-      a2 = o2(t3);
-    return Object.defineProperty(a2, "result", { get: () => (console.warn("当前返回结果为Promise类型，不可直接访问其result属性，详情请参考：https://uniapp.dcloud.net.cn/uniCloud/faq?id=promise"), {}) }), a2.then((e3) => ("undefined" != typeof UTSJSONObject && "undefined" != typeof UTS && (e3.result = UTS.JSON.parse(JSON.stringify(e3.result))), e3));
-  };
+const _toString = Object.prototype.toString;
+function isArray(val) {
+  return _toString.call(val) === "[object Array]";
 }
-Bn = class {
-  constructor() {
-    throw jn({ message: `Platform ${A} is not enabled, please check whether secure network module is enabled in your manifest.json` });
-  }
-};
-const Zn = Symbol("CLIENT_DB_INTERNAL");
-function es(e2, t2) {
-  return e2.then = "DoNotReturnProxyWithAFunctionNamedThen", e2._internalType = Zn, e2.inspect = null, e2.__v_raw = void 0, new Proxy(e2, { get(e3, n2, s2) {
-    if ("_uniClient" === n2)
-      return null;
-    if ("symbol" == typeof n2)
-      return e3[n2];
-    if (n2 in e3 || "string" != typeof n2) {
-      const t3 = e3[n2];
-      return "function" == typeof t3 ? t3.bind(e3) : t3;
-    }
-    return t2.get(e3, n2, s2);
-  } });
+function isPlainObject(val) {
+  return _toString.call(val) === "[object Object]";
 }
-function ts(e2) {
-  return { on: (t2, n2) => {
-    e2[t2] = e2[t2] || [], e2[t2].indexOf(n2) > -1 || e2[t2].push(n2);
-  }, off: (t2, n2) => {
-    e2[t2] = e2[t2] || [];
-    const s2 = e2[t2].indexOf(n2);
-    -1 !== s2 && e2[t2].splice(s2, 1);
-  } };
-}
-const ns = ["db.Geo", "db.command", "command.aggregate"];
-function ss(e2, t2) {
-  return ns.indexOf(`${e2}.${t2}`) > -1;
-}
-function rs(e2) {
-  switch (f(e2 = ie(e2))) {
-    case "array":
-      return e2.map((e3) => rs(e3));
-    case "object":
-      return e2._internalType === Zn || Object.keys(e2).forEach((t2) => {
-        e2[t2] = rs(e2[t2]);
-      }), e2;
-    case "regexp":
-      return { $regexp: { source: e2.source, flags: e2.flags } };
-    case "date":
-      return { $date: e2.toISOString() };
-    default:
-      return e2;
-  }
-}
-function is(e2) {
-  return e2 && e2.content && e2.content.$method;
-}
-class os {
-  constructor(e2, t2, n2) {
-    this.content = e2, this.prevStage = t2 || null, this.udb = null, this._database = n2;
-  }
-  toJSON() {
-    let e2 = this;
-    const t2 = [e2.content];
-    for (; e2.prevStage; )
-      e2 = e2.prevStage, t2.push(e2.content);
-    return { $db: t2.reverse().map((e3) => ({ $method: e3.$method, $param: rs(e3.$param) })) };
-  }
-  toString() {
-    return JSON.stringify(this.toJSON());
-  }
-  getAction() {
-    const e2 = this.toJSON().$db.find((e3) => "action" === e3.$method);
-    return e2 && e2.$param && e2.$param[0];
-  }
-  getCommand() {
-    return { $db: this.toJSON().$db.filter((e2) => "action" !== e2.$method) };
-  }
-  get isAggregate() {
-    let e2 = this;
-    for (; e2; ) {
-      const t2 = is(e2), n2 = is(e2.prevStage);
-      if ("aggregate" === t2 && "collection" === n2 || "pipeline" === t2)
-        return true;
-      e2 = e2.prevStage;
-    }
-    return false;
-  }
-  get isCommand() {
-    let e2 = this;
-    for (; e2; ) {
-      if ("command" === is(e2))
-        return true;
-      e2 = e2.prevStage;
-    }
-    return false;
-  }
-  get isAggregateCommand() {
-    let e2 = this;
-    for (; e2; ) {
-      const t2 = is(e2), n2 = is(e2.prevStage);
-      if ("aggregate" === t2 && "command" === n2)
-        return true;
-      e2 = e2.prevStage;
-    }
-    return false;
-  }
-  getNextStageFn(e2) {
-    const t2 = this;
-    return function() {
-      return as({ $method: e2, $param: rs(Array.from(arguments)) }, t2, t2._database);
-    };
-  }
-  get count() {
-    return this.isAggregate ? this.getNextStageFn("count") : function() {
-      return this._send("count", Array.from(arguments));
-    };
-  }
-  get remove() {
-    return this.isCommand ? this.getNextStageFn("remove") : function() {
-      return this._send("remove", Array.from(arguments));
-    };
-  }
-  get() {
-    return this._send("get", Array.from(arguments));
-  }
-  get add() {
-    return this.isCommand ? this.getNextStageFn("add") : function() {
-      return this._send("add", Array.from(arguments));
-    };
-  }
-  update() {
-    return this._send("update", Array.from(arguments));
-  }
-  end() {
-    return this._send("end", Array.from(arguments));
-  }
-  get set() {
-    return this.isCommand ? this.getNextStageFn("set") : function() {
-      throw new Error("JQL禁止使用set方法");
-    };
-  }
-  _send(e2, t2) {
-    const n2 = this.getAction(), s2 = this.getCommand();
-    if (s2.$db.push({ $method: e2, $param: rs(t2) }), S) {
-      const e3 = s2.$db.find((e4) => "collection" === e4.$method), t3 = e3 && e3.$param;
-      t3 && 1 === t3.length && "string" == typeof e3.$param[0] && e3.$param[0].indexOf(",") > -1 && console.warn("检测到使用JQL语法联表查询时，未使用getTemp先过滤主表数据，在主表数据量大的情况下可能会查询缓慢。\n- 如何优化请参考此文档：https://uniapp.dcloud.net.cn/uniCloud/jql?id=lookup-with-temp \n- 如果主表数据量很小请忽略此信息，项目发行时不会出现此提示。");
-    }
-    return this._database._callCloudFunction({ action: n2, command: s2 });
-  }
-}
-function as(e2, t2, n2) {
-  return es(new os(e2, t2, n2), { get(e3, t3) {
-    let s2 = "db";
-    return e3 && e3.content && (s2 = e3.content.$method), ss(s2, t3) ? as({ $method: t3 }, e3, n2) : function() {
-      return as({ $method: t3, $param: rs(Array.from(arguments)) }, e3, n2);
-    };
-  } });
-}
-function cs({ path: e2, method: t2 }) {
-  return class {
-    constructor() {
-      this.param = Array.from(arguments);
-    }
-    toJSON() {
-      return { $newDb: [...e2.map((e3) => ({ $method: e3 })), { $method: t2, $param: this.param }] };
-    }
-    toString() {
-      return JSON.stringify(this.toJSON());
-    }
-  };
-}
-function us(e2, t2 = {}) {
-  return es(new e2(t2), { get: (e3, t3) => ss("db", t3) ? as({ $method: t3 }, null, e3) : function() {
-    return as({ $method: t3, $param: rs(Array.from(arguments)) }, null, e3);
-  } });
-}
-class hs extends class {
-  constructor({ uniClient: e2 = {}, isJQL: t2 = false } = {}) {
-    this._uniClient = e2, this._authCallBacks = {}, this._dbCallBacks = {}, e2._isDefault && (this._dbCallBacks = R("_globalUniCloudDatabaseCallback")), t2 || (this.auth = ts(this._authCallBacks)), this._isJQL = t2, Object.assign(this, ts(this._dbCallBacks)), this.env = es({}, { get: (e3, t3) => ({ $env: t3 }) }), this.Geo = es({}, { get: (e3, t3) => cs({ path: ["Geo"], method: t3 }) }), this.serverDate = cs({ path: [], method: "serverDate" }), this.RegExp = cs({ path: [], method: "RegExp" });
-  }
-  getCloudEnv(e2) {
-    if ("string" != typeof e2 || !e2.trim())
-      throw new Error("getCloudEnv参数错误");
-    return { $env: e2.replace("$cloudEnv_", "") };
-  }
-  _callback(e2, t2) {
-    const n2 = this._dbCallBacks;
-    n2[e2] && n2[e2].forEach((e3) => {
-      e3(...t2);
-    });
-  }
-  _callbackAuth(e2, t2) {
-    const n2 = this._authCallBacks;
-    n2[e2] && n2[e2].forEach((e3) => {
-      e3(...t2);
-    });
-  }
-  multiSend() {
-    const e2 = Array.from(arguments), t2 = e2.map((e3) => {
-      const t3 = e3.getAction(), n2 = e3.getCommand();
-      if ("getTemp" !== n2.$db[n2.$db.length - 1].$method)
-        throw new Error("multiSend只支持子命令内使用getTemp");
-      return { action: t3, command: n2 };
-    });
-    return this._callCloudFunction({ multiCommand: t2, queryList: e2 });
-  }
-} {
-  _parseResult(e2) {
-    return this._isJQL ? e2.result : e2;
-  }
-  _callCloudFunction({ action: e2, command: t2, multiCommand: n2, queryList: s2 }) {
-    function r2(e3, t3) {
-      if (n2 && s2)
-        for (let n3 = 0; n3 < s2.length; n3++) {
-          const r3 = s2[n3];
-          r3.udb && "function" == typeof r3.udb.setResult && (t3 ? r3.udb.setResult(t3) : r3.udb.setResult(e3.result.dataList[n3]));
-        }
-    }
-    const i2 = this, o2 = this._isJQL ? "databaseForJQL" : "database";
-    function a2(e3) {
-      return i2._callback("error", [e3]), K(F(o2, "fail"), e3).then(() => K(F(o2, "complete"), e3)).then(() => (r2(null, e3), X(B, { type: J, content: e3 }), Promise.reject(e3)));
-    }
-    const c2 = K(F(o2, "invoke")), u2 = this._uniClient;
-    return c2.then(() => u2.callFunction({ name: "DCloud-clientDB", type: h, data: { action: e2, command: t2, multiCommand: n2 } })).then((e3) => {
-      const { code: t3, message: n3, token: s3, tokenExpired: c3, systemInfo: u3 = [] } = e3.result;
-      if (u3)
-        for (let e4 = 0; e4 < u3.length; e4++) {
-          const { level: t4, message: n4, detail: s4 } = u3[e4], r3 = console[t4] || console.log;
-          let i3 = "[System Info]" + n4;
-          s4 && (i3 = `${i3}
-详细信息：${s4}`), r3(i3);
-        }
-      if (t3) {
-        return a2(new se({ code: t3, message: n3, requestId: e3.requestId }));
-      }
-      e3.result.errCode = e3.result.errCode || e3.result.code, e3.result.errMsg = e3.result.errMsg || e3.result.message, s3 && c3 && (ae({ token: s3, tokenExpired: c3 }), this._callbackAuth("refreshToken", [{ token: s3, tokenExpired: c3 }]), this._callback("refreshToken", [{ token: s3, tokenExpired: c3 }]), X(H, { token: s3, tokenExpired: c3 }));
-      const h2 = [{ prop: "affectedDocs", tips: "affectedDocs不再推荐使用，请使用inserted/deleted/updated/data.length替代" }, { prop: "code", tips: "code不再推荐使用，请使用errCode替代" }, { prop: "message", tips: "message不再推荐使用，请使用errMsg替代" }];
-      for (let t4 = 0; t4 < h2.length; t4++) {
-        const { prop: n4, tips: s4 } = h2[t4];
-        if (n4 in e3.result) {
-          const t5 = e3.result[n4];
-          Object.defineProperty(e3.result, n4, { get: () => (console.warn(s4), t5) });
-        }
-      }
-      return function(e4) {
-        return K(F(o2, "success"), e4).then(() => K(F(o2, "complete"), e4)).then(() => {
-          r2(e4, null);
-          const t4 = i2._parseResult(e4);
-          return X(B, { type: J, content: t4 }), Promise.resolve(t4);
-        });
-      }(e3);
-    }, (e3) => {
-      /fc_function_not_found|FUNCTION_NOT_FOUND/g.test(e3.message) && console.warn("clientDB未初始化，请在web控制台保存一次schema以开启clientDB");
-      return a2(new se({ code: e3.code || "SYSTEM_ERROR", message: e3.message, requestId: e3.requestId }));
-    });
-  }
-}
-const ls = "token无效，跳转登录页面", ds = "token过期，跳转登录页面", ps = { TOKEN_INVALID_TOKEN_EXPIRED: ds, TOKEN_INVALID_INVALID_CLIENTID: ls, TOKEN_INVALID: ls, TOKEN_INVALID_WRONG_TOKEN: ls, TOKEN_INVALID_ANONYMOUS_USER: ls }, fs = { "uni-id-token-expired": ds, "uni-id-check-token-failed": ls, "uni-id-token-not-exist": ls, "uni-id-check-device-feature-failed": ls };
-function gs(e2, t2) {
-  let n2 = "";
-  return n2 = e2 ? `${e2}/${t2}` : t2, n2.replace(/^\//, "");
-}
-function ms(e2 = [], t2 = "") {
-  const n2 = [], s2 = [];
-  return e2.forEach((e3) => {
-    true === e3.needLogin ? n2.push(gs(t2, e3.path)) : false === e3.needLogin && s2.push(gs(t2, e3.path));
-  }), { needLoginPage: n2, notNeedLoginPage: s2 };
-}
-function ys(e2) {
-  return e2.split("?")[0].replace(/^\//, "");
-}
-function _s() {
-  return function(e2) {
-    let t2 = e2 && e2.$page && e2.$page.fullPath || "";
-    return t2 ? ("/" !== t2.charAt(0) && (t2 = "/" + t2), t2) : t2;
-  }(function() {
-    const e2 = getCurrentPages();
-    return e2[e2.length - 1];
-  }());
-}
-function ws() {
-  return ys(_s());
-}
-function vs(e2 = "", t2 = {}) {
-  if (!e2)
-    return false;
-  if (!(t2 && t2.list && t2.list.length))
-    return false;
-  const n2 = t2.list, s2 = ys(e2);
-  return n2.some((e3) => e3.pagePath === s2);
-}
-const Is = !!e.uniIdRouter;
-const { loginPage: Ss, routerNeedLogin: bs, resToLogin: ks$1, needLoginPage: Ts, notNeedLoginPage: As, loginPageInTabBar: Ps } = function({ pages: t2 = [], subPackages: n2 = [], uniIdRouter: s2 = {}, tabBar: r2 = {} } = e) {
-  const { loginPage: i2, needLogin: o2 = [], resToLogin: a2 = true } = s2, { needLoginPage: c2, notNeedLoginPage: u2 } = ms(t2), { needLoginPage: h2, notNeedLoginPage: l2 } = function(e2 = []) {
-    const t3 = [], n3 = [];
-    return e2.forEach((e3) => {
-      const { root: s3, pages: r3 = [] } = e3, { needLoginPage: i3, notNeedLoginPage: o3 } = ms(r3, s3);
-      t3.push(...i3), n3.push(...o3);
-    }), { needLoginPage: t3, notNeedLoginPage: n3 };
-  }(n2);
-  return { loginPage: i2, routerNeedLogin: o2, resToLogin: a2, needLoginPage: [...c2, ...h2], notNeedLoginPage: [...u2, ...l2], loginPageInTabBar: vs(i2, r2) };
-}();
-if (Ts.indexOf(Ss) > -1)
-  throw new Error(`Login page [${Ss}] should not be "needLogin", please check your pages.json`);
-function Cs(e2) {
-  const t2 = ws();
-  if ("/" === e2.charAt(0))
-    return e2;
-  const [n2, s2] = e2.split("?"), r2 = n2.replace(/^\//, "").split("/"), i2 = t2.split("/");
-  i2.pop();
-  for (let e3 = 0; e3 < r2.length; e3++) {
-    const t3 = r2[e3];
-    ".." === t3 ? i2.pop() : "." !== t3 && i2.push(t3);
-  }
-  return "" === i2[0] && i2.shift(), "/" + i2.join("/") + (s2 ? "?" + s2 : "");
-}
-function xs(e2) {
-  const t2 = ys(Cs(e2));
-  return !(As.indexOf(t2) > -1) && (Ts.indexOf(t2) > -1 || bs.some((t3) => function(e3, t4) {
-    return new RegExp(t4).test(e3);
-  }(e2, t3)));
-}
-function Os({ redirect: e2 }) {
-  const t2 = ys(e2), n2 = ys(Ss);
-  return ws() !== n2 && t2 !== n2;
-}
-function Es({ api: e2, redirect: t2 } = {}) {
-  if (!t2 || !Os({ redirect: t2 }))
+function forEach(obj, fn) {
+  if (obj === null || obj === void 0)
     return;
-  const n2 = function(e3, t3) {
-    return "/" !== e3.charAt(0) && (e3 = "/" + e3), t3 ? e3.indexOf("?") > -1 ? e3 + `&uniIdRedirectUrl=${encodeURIComponent(t3)}` : e3 + `?uniIdRedirectUrl=${encodeURIComponent(t3)}` : e3;
-  }(Ss, t2);
-  Ps ? "navigateTo" !== e2 && "redirectTo" !== e2 || (e2 = "switchTab") : "switchTab" === e2 && (e2 = "navigateTo");
-  const s2 = { navigateTo: index.navigateTo, redirectTo: index.redirectTo, switchTab: index.switchTab, reLaunch: index.reLaunch };
-  setTimeout(() => {
-    s2[e2]({ url: n2 });
-  }, 0);
-}
-function Ls({ url: e2 } = {}) {
-  const t2 = { abortLoginPageJump: false, autoToLoginPage: false }, n2 = function() {
-    const { token: e3, tokenExpired: t3 } = oe();
-    let n3;
-    if (e3) {
-      if (t3 < Date.now()) {
-        const e4 = "uni-id-token-expired";
-        n3 = { errCode: e4, errMsg: fs[e4] };
+  if (typeof obj !== "object")
+    obj = [obj];
+  if (isArray(obj)) {
+    for (let i = 0, l = obj.length; i < l; i++) {
+      fn.call(null, obj[i], i, obj);
+    }
+  } else {
+    for (const k in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) {
+        fn.call(null, obj[k], k, obj);
       }
-    } else {
-      const e4 = "uni-id-check-token-failed";
-      n3 = { errCode: e4, errMsg: fs[e4] };
     }
-    return n3;
-  }();
-  if (xs(e2) && n2) {
-    n2.uniIdRedirectUrl = e2;
-    if (G(W).length > 0)
-      return setTimeout(() => {
-        X(W, n2);
-      }, 0), t2.abortLoginPageJump = true, t2;
-    t2.autoToLoginPage = true;
-  }
-  return t2;
-}
-function Rs() {
-  !function() {
-    const e3 = _s(), { abortLoginPageJump: t2, autoToLoginPage: n2 } = Ls({ url: e3 });
-    t2 || n2 && Es({ api: "redirectTo", redirect: e3 });
-  }();
-  const e2 = ["navigateTo", "redirectTo", "reLaunch", "switchTab"];
-  for (let t2 = 0; t2 < e2.length; t2++) {
-    const n2 = e2[t2];
-    index.addInterceptor(n2, { invoke(e3) {
-      const { abortLoginPageJump: t3, autoToLoginPage: s2 } = Ls({ url: e3.url });
-      return t3 ? e3 : s2 ? (Es({ api: n2, redirect: Cs(e3.url) }), false) : e3;
-    } });
   }
 }
-function Us() {
-  this.onResponse((e2) => {
-    const { type: t2, content: n2 } = e2;
-    let s2 = false;
-    switch (t2) {
-      case "cloudobject":
-        s2 = function(e3) {
-          if ("object" != typeof e3)
-            return false;
-          const { errCode: t3 } = e3 || {};
-          return t3 in fs;
-        }(n2);
-        break;
-      case "clientdb":
-        s2 = function(e3) {
-          if ("object" != typeof e3)
-            return false;
-          const { errCode: t3 } = e3 || {};
-          return t3 in ps;
-        }(n2);
-    }
-    s2 && function(e3 = {}) {
-      const t3 = G(W);
-      te().then(() => {
-        const n3 = _s();
-        if (n3 && Os({ redirect: n3 }))
-          return t3.length > 0 ? X(W, Object.assign({ uniIdRedirectUrl: n3 }, e3)) : void (Ss && Es({ api: "navigateTo", redirect: n3 }));
+function merge$1(...args) {
+  const result = {};
+  for (let i = 0, l = args.length; i < l; i++) {
+    if (isPlainObject(args[i])) {
+      forEach(args[i], (val, key) => {
+        result[key] = assign(result[key], val);
       });
-    }(n2);
+    }
+  }
+  return result;
+}
+function assign(target, source) {
+  if (isPlainObject(target) && isPlainObject(source)) {
+    return merge$1(target, source);
+  } else if (isPlainObject(source)) {
+    return merge$1({}, source);
+  } else if (isArray(source)) {
+    return source.slice();
+  }
+  return source;
+}
+function combineURL(baseURL = "", relativeURL = "") {
+  if (/^https?:\/\//.test(relativeURL))
+    return relativeURL;
+  return relativeURL ? baseURL.replace(/\/+$/, "") + "/" + relativeURL.replace(/^\/+/, "") : baseURL;
+}
+function encode(val) {
+  return encodeURIComponent(val).replace(/%3A/gi, ":").replace(/%24/g, "$").replace(/%2C/gi, ",").replace(/%20/g, "+").replace(/%5B/gi, "[").replace(/%5D/gi, "]");
+}
+function querystring(url, params) {
+  let query;
+  const parts = [];
+  forEach(params, (val, key) => {
+    if (val === null || typeof val === "undefined")
+      return;
+    if (isArray(val))
+      key = key + "[]";
+    else
+      val = [val];
+    forEach(val, (v) => {
+      if (v !== null && typeof v === "object") {
+        v = JSON.stringify(v);
+      }
+      parts.push(encode(key) + "=" + encode(v));
+    });
+  });
+  query = parts.join("&");
+  if (query) {
+    const hashmarkIndex = url.indexOf("#");
+    hashmarkIndex !== -1 && (url = url.slice(0, hashmarkIndex));
+    url += (url.indexOf("?") === -1 ? "?" : "&") + query;
+  }
+  return url;
+}
+function buildURL({ baseURL, url: relativeURL, params, query } = {}) {
+  let url = combineURL(baseURL, relativeURL);
+  if (!params && !query) {
+    return url;
+  }
+  if (params) {
+    if (/\/:/.test(url)) {
+      forEach(params, (val, key) => {
+        url = url.replace(`/:${key}`, `/${encode(String(val))}`);
+      });
+    } else if (!query) {
+      url = querystring(url, params);
+    }
+  }
+  if (query) {
+    url = querystring(url, query);
+  }
+  return url;
+}
+function merge(obj1 = {}, obj2 = {}) {
+  const obj = {};
+  const objKeys = Object.keys({ ...obj1, ...obj2 });
+  forEach(objKeys, (prop) => {
+    if (obj2[prop] !== void 0) {
+      obj[prop] = assign(obj1[prop], obj2[prop]);
+    } else if (obj1[prop] !== void 0) {
+      obj[prop] = assign(void 0, obj1[prop]);
+    }
+  });
+  return obj;
+}
+async function mergeConfig(...args) {
+  let config = {};
+  for (let i = 0, l = args.length; i < l; i++) {
+    const current = typeof args[i] === "function" ? await args[i]() : args[i];
+    config = merge(config, current);
+  }
+  config.method = config.method.toUpperCase();
+  return config;
+}
+function isCallback(field) {
+  return ["success", "fail", "complete"].includes(field);
+}
+function adapter(config) {
+  return new Promise((resolve2, reject) => {
+    var _a2;
+    const requestTask = index.request({
+      ...config,
+      complete: (result) => {
+        const response = { config, ...result };
+        !config.validateStatus || config.validateStatus(result.statusCode) ? resolve2(response) : reject(response);
+      }
+    });
+    (_a2 = config.fetcher) == null ? void 0 : _a2.resolve(requestTask);
   });
 }
-function Ns(e2) {
-  !function(e3) {
-    e3.onResponse = function(e4) {
-      Y(B, e4);
-    }, e3.offResponse = function(e4) {
-      Q(B, e4);
-    };
-  }(e2), function(e3) {
-    e3.onNeedLogin = function(e4) {
-      Y(W, e4);
-    }, e3.offNeedLogin = function(e4) {
-      Q(W, e4);
-    }, Is && (R("_globalUniCloudStatus").needLoginInit || (R("_globalUniCloudStatus").needLoginInit = true, te().then(() => {
-      Rs.call(e3);
-    }), ks$1 && Us.call(e3)));
-  }(e2), function(e3) {
-    e3.onRefreshToken = function(e4) {
-      Y(H, e4);
-    }, e3.offRefreshToken = function(e4) {
-      Q(H, e4);
-    };
-  }(e2);
+const METHOD = ["get", "post", "put", "delete", "connect", "head", "options", "trace"];
+const HEADER = ["common", ...METHOD];
+const defaults = {
+  adapter,
+  header: {},
+  method: "GET",
+  validateStatus: (statusCode) => statusCode >= 200 && statusCode < 300
+};
+forEach(HEADER, (h) => defaults.header[h] = {});
+function dispatchRequest(config) {
+  config.url = buildURL(config);
+  config.method = (config.method || "get").toUpperCase();
+  config.header = merge$1(
+    config.header.common,
+    config.header[config.method.toLowerCase()],
+    config.header
+  );
+  forEach(HEADER, (h) => isPlainObject(config.header[h]) && delete config.header[h]);
+  forEach(config, (val, key) => isCallback(key) && delete config[key]);
+  return config.adapter(config);
 }
-let Ds;
-const Ms = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", qs = /^(?:[A-Za-z\d+/]{4})*?(?:[A-Za-z\d+/]{2}(?:==)?|[A-Za-z\d+/]{3}=?)?$/;
-function Ks() {
-  const e2 = oe().token || "", t2 = e2.split(".");
-  if (!e2 || 3 !== t2.length)
-    return { uid: null, role: [], permission: [], tokenExpired: 0 };
-  let n2;
-  try {
-    n2 = JSON.parse((s2 = t2[1], decodeURIComponent(Ds(s2).split("").map(function(e3) {
-      return "%" + ("00" + e3.charCodeAt(0).toString(16)).slice(-2);
-    }).join(""))));
-  } catch (e3) {
-    throw new Error("获取当前用户信息出错，详细错误信息为：" + e3.message);
-  }
-  var s2;
-  return n2.tokenExpired = 1e3 * n2.exp, delete n2.exp, delete n2.iat, n2;
+const CANCEL = Symbol("$$cancel");
+function hasCancel(target) {
+  return target === null || target === void 0 ? false : Object.prototype.hasOwnProperty.call(target, CANCEL);
 }
-Ds = "function" != typeof atob ? function(e2) {
-  if (e2 = String(e2).replace(/[\t\n\f\r ]+/g, ""), !qs.test(e2))
-    throw new Error("Failed to execute 'atob' on 'Window': The string to be decoded is not correctly encoded.");
-  var t2;
-  e2 += "==".slice(2 - (3 & e2.length));
-  for (var n2, s2, r2 = "", i2 = 0; i2 < e2.length; )
-    t2 = Ms.indexOf(e2.charAt(i2++)) << 18 | Ms.indexOf(e2.charAt(i2++)) << 12 | (n2 = Ms.indexOf(e2.charAt(i2++))) << 6 | (s2 = Ms.indexOf(e2.charAt(i2++))), r2 += 64 === n2 ? String.fromCharCode(t2 >> 16 & 255) : 64 === s2 ? String.fromCharCode(t2 >> 16 & 255, t2 >> 8 & 255) : String.fromCharCode(t2 >> 16 & 255, t2 >> 8 & 255, 255 & t2);
-  return r2;
-} : atob;
-var Fs = n(function(e2, t2) {
-  Object.defineProperty(t2, "__esModule", { value: true });
-  const n2 = "chooseAndUploadFile:ok", s2 = "chooseAndUploadFile:fail";
-  function r2(e3, t3) {
-    return e3.tempFiles.forEach((e4, n3) => {
-      e4.name || (e4.name = e4.path.substring(e4.path.lastIndexOf("/") + 1)), t3 && (e4.fileType = t3), e4.cloudPath = Date.now() + "_" + n3 + e4.name.substring(e4.name.lastIndexOf("."));
-    }), e3.tempFilePaths || (e3.tempFilePaths = e3.tempFiles.map((e4) => e4.path)), e3;
-  }
-  function i2(e3, t3, { onChooseFile: s3, onUploadProgress: r3 }) {
-    return t3.then((e4) => {
-      if (s3) {
-        const t4 = s3(e4);
-        if (void 0 !== t4)
-          return Promise.resolve(t4).then((t5) => void 0 === t5 ? e4 : t5);
-      }
-      return e4;
-    }).then((t4) => false === t4 ? { errMsg: n2, tempFilePaths: [], tempFiles: [] } : function(e4, t5, s4 = 5, r4) {
-      (t5 = Object.assign({}, t5)).errMsg = n2;
-      const i3 = t5.tempFiles, o2 = i3.length;
-      let a2 = 0;
-      return new Promise((n3) => {
-        for (; a2 < s4; )
-          c2();
-        function c2() {
-          const s5 = a2++;
-          if (s5 >= o2)
-            return void (!i3.find((e5) => !e5.url && !e5.errMsg) && n3(t5));
-          const u2 = i3[s5];
-          e4.uploadFile({ provider: u2.provider, filePath: u2.path, cloudPath: u2.cloudPath, fileType: u2.fileType, cloudPathAsRealPath: u2.cloudPathAsRealPath, onUploadProgress(e5) {
-            e5.index = s5, e5.tempFile = u2, e5.tempFilePath = u2.path, r4 && r4(e5);
-          } }).then((e5) => {
-            u2.url = e5.fileID, s5 < o2 && c2();
-          }).catch((e5) => {
-            u2.errMsg = e5.errMsg || e5.message, s5 < o2 && c2();
-          });
-        }
-      });
-    }(e3, t4, 5, r3));
-  }
-  t2.initChooseAndUploadFile = function(e3) {
-    return function(t3 = { type: "all" }) {
-      return "image" === t3.type ? i2(e3, function(e4) {
-        const { count: t4, sizeType: n3, sourceType: i3 = ["album", "camera"], extension: o2 } = e4;
-        return new Promise((e5, a2) => {
-          index.chooseImage({ count: t4, sizeType: n3, sourceType: i3, extension: o2, success(t5) {
-            e5(r2(t5, "image"));
-          }, fail(e6) {
-            a2({ errMsg: e6.errMsg.replace("chooseImage:fail", s2) });
-          } });
-        });
-      }(t3), t3) : "video" === t3.type ? i2(e3, function(e4) {
-        const { camera: t4, compressed: n3, maxDuration: i3, sourceType: o2 = ["album", "camera"], extension: a2 } = e4;
-        return new Promise((e5, c2) => {
-          index.chooseVideo({ camera: t4, compressed: n3, maxDuration: i3, sourceType: o2, extension: a2, success(t5) {
-            const { tempFilePath: n4, duration: s3, size: i4, height: o3, width: a3 } = t5;
-            e5(r2({ errMsg: "chooseVideo:ok", tempFilePaths: [n4], tempFiles: [{ name: t5.tempFile && t5.tempFile.name || "", path: n4, size: i4, type: t5.tempFile && t5.tempFile.type || "", width: a3, height: o3, duration: s3, fileType: "video", cloudPath: "" }] }, "video"));
-          }, fail(e6) {
-            c2({ errMsg: e6.errMsg.replace("chooseVideo:fail", s2) });
-          } });
-        });
-      }(t3), t3) : i2(e3, function(e4) {
-        const { count: t4, extension: n3 } = e4;
-        return new Promise((e5, i3) => {
-          let o2 = index.chooseFile;
-          if ("undefined" != typeof wx$1 && "function" == typeof wx$1.chooseMessageFile && (o2 = wx$1.chooseMessageFile), "function" != typeof o2)
-            return i3({ errMsg: s2 + " 请指定 type 类型，该平台仅支持选择 image 或 video。" });
-          o2({ type: "all", count: t4, extension: n3, success(t5) {
-            e5(r2(t5));
-          }, fail(e6) {
-            i3({ errMsg: e6.errMsg.replace("chooseFile:fail", s2) });
-          } });
-        });
-      }(t3), t3);
-    };
+function dispatchCancel(reason) {
+  return Promise.reject({ [CANCEL]: reason });
+}
+function interceptCancel(rejected) {
+  return rejected && ((response) => hasCancel(response) ? Promise.reject(response) : rejected(response));
+}
+function detachCancel(error) {
+  return Promise.reject(hasCancel(error) ? error[CANCEL] : error);
+}
+function Ajax(defaultConfig) {
+  ajax2.config = Object.freeze(
+    typeof defaultConfig === "object" ? merge$1(defaultConfig) : defaultConfig
+  );
+  ajax2.defaults = defaults;
+  ajax2.interceptors = {
+    request: new InterceptorManager(),
+    response: new InterceptorManager()
   };
-}), js = t(Fs);
-const $s = "manual";
-function Bs(e2) {
-  return { props: { localdata: { type: Array, default: () => [] }, options: { type: [Object, Array], default: () => ({}) }, spaceInfo: { type: Object, default: () => ({}) }, collection: { type: [String, Array], default: "" }, action: { type: String, default: "" }, field: { type: String, default: "" }, orderby: { type: String, default: "" }, where: { type: [String, Object], default: "" }, pageData: { type: String, default: "add" }, pageCurrent: { type: Number, default: 1 }, pageSize: { type: Number, default: 20 }, getcount: { type: [Boolean, String], default: false }, gettree: { type: [Boolean, String], default: false }, gettreepath: { type: [Boolean, String], default: false }, startwith: { type: String, default: "" }, limitlevel: { type: Number, default: 10 }, groupby: { type: String, default: "" }, groupField: { type: String, default: "" }, distinct: { type: [Boolean, String], default: false }, foreignKey: { type: String, default: "" }, loadtime: { type: String, default: "auto" }, manual: { type: Boolean, default: false } }, data: () => ({ mixinDatacomLoading: false, mixinDatacomHasMore: false, mixinDatacomResData: [], mixinDatacomErrorMessage: "", mixinDatacomPage: {}, mixinDatacomError: null }), created() {
-    this.mixinDatacomPage = { current: this.pageCurrent, size: this.pageSize, count: 0 }, this.$watch(() => {
-      var e3 = [];
-      return ["pageCurrent", "pageSize", "localdata", "collection", "action", "field", "orderby", "where", "getont", "getcount", "gettree", "groupby", "groupField", "distinct"].forEach((t2) => {
-        e3.push(this[t2]);
-      }), e3;
-    }, (e3, t2) => {
-      if (this.loadtime === $s)
-        return;
-      let n2 = false;
-      const s2 = [];
-      for (let r2 = 2; r2 < e3.length; r2++)
-        e3[r2] !== t2[r2] && (s2.push(e3[r2]), n2 = true);
-      e3[0] !== t2[0] && (this.mixinDatacomPage.current = this.pageCurrent), this.mixinDatacomPage.size = this.pageSize, this.onMixinDatacomPropsChange(n2, s2);
-    });
-  }, methods: { onMixinDatacomPropsChange(e3, t2) {
-  }, mixinDatacomEasyGet({ getone: e3 = false, success: t2, fail: n2 } = {}) {
-    this.mixinDatacomLoading || (this.mixinDatacomLoading = true, this.mixinDatacomErrorMessage = "", this.mixinDatacomError = null, this.mixinDatacomGet().then((n3) => {
-      this.mixinDatacomLoading = false;
-      const { data: s2, count: r2 } = n3.result;
-      this.getcount && (this.mixinDatacomPage.count = r2), this.mixinDatacomHasMore = s2.length < this.pageSize;
-      const i2 = e3 ? s2.length ? s2[0] : void 0 : s2;
-      this.mixinDatacomResData = i2, t2 && t2(i2);
-    }).catch((e4) => {
-      this.mixinDatacomLoading = false, this.mixinDatacomErrorMessage = e4, this.mixinDatacomError = e4, n2 && n2(e4);
-    }));
-  }, mixinDatacomGet(t2 = {}) {
-    let n2;
-    t2 = t2 || {}, n2 = "undefined" != typeof __uniX && __uniX ? e2.databaseForJQL(this.spaceInfo) : e2.database(this.spaceInfo);
-    const s2 = t2.action || this.action;
-    s2 && (n2 = n2.action(s2));
-    const r2 = t2.collection || this.collection;
-    n2 = Array.isArray(r2) ? n2.collection(...r2) : n2.collection(r2);
-    const i2 = t2.where || this.where;
-    i2 && Object.keys(i2).length && (n2 = n2.where(i2));
-    const o2 = t2.field || this.field;
-    o2 && (n2 = n2.field(o2));
-    const a2 = t2.foreignKey || this.foreignKey;
-    a2 && (n2 = n2.foreignKey(a2));
-    const c2 = t2.groupby || this.groupby;
-    c2 && (n2 = n2.groupBy(c2));
-    const u2 = t2.groupField || this.groupField;
-    u2 && (n2 = n2.groupField(u2));
-    true === (void 0 !== t2.distinct ? t2.distinct : this.distinct) && (n2 = n2.distinct());
-    const h2 = t2.orderby || this.orderby;
-    h2 && (n2 = n2.orderBy(h2));
-    const l2 = void 0 !== t2.pageCurrent ? t2.pageCurrent : this.mixinDatacomPage.current, d2 = void 0 !== t2.pageSize ? t2.pageSize : this.mixinDatacomPage.size, p2 = void 0 !== t2.getcount ? t2.getcount : this.getcount, f2 = void 0 !== t2.gettree ? t2.gettree : this.gettree, g2 = void 0 !== t2.gettreepath ? t2.gettreepath : this.gettreepath, m2 = { getCount: p2 }, y2 = { limitLevel: void 0 !== t2.limitlevel ? t2.limitlevel : this.limitlevel, startWith: void 0 !== t2.startwith ? t2.startwith : this.startwith };
-    return f2 && (m2.getTree = y2), g2 && (m2.getTreePath = y2), n2 = n2.skip(d2 * (l2 - 1)).limit(d2).get(m2), n2;
-  } } };
+  ajax2.getURL = async function getURL(config) {
+    const combineConfig = await mergeConfig(defaults, defaultConfig, config);
+    return buildURL(combineConfig).replace(/^\?/, "");
+  };
+  forEach(METHOD, (method) => {
+    ajax2[method] = function methodAjax(url, data, config) {
+      if (typeof url === "string")
+        return ajax2(url, data, { ...config, method });
+      return ajax2({ ...url, method });
+    };
+  });
+  function ajax2(url, data, config) {
+    const newConfig = typeof url === "string" ? { ...config, url, data } : { ...url };
+    const chain = [dispatchRequest, dispatchCancel];
+    ajax2.interceptors.request.forEach(
+      ({ fulfilled, rejected }) => chain.unshift(fulfilled, rejected),
+      true
+    );
+    ajax2.interceptors.response.forEach(
+      ({ fulfilled, rejected }) => chain.push(fulfilled, interceptCancel(rejected)),
+      false
+    );
+    chain.unshift((config2) => mergeConfig(defaults, defaultConfig, config2), void 0);
+    chain.push(void 0, detachCancel);
+    let request = Promise.resolve(newConfig);
+    while (chain.length) {
+      request = request.then(chain.shift(), chain.shift());
+    }
+    return request;
+  }
+  return ajax2;
 }
-function Ws(e2) {
-  return function(t2, n2 = {}) {
-    n2 = function(e3, t3 = {}) {
-      return e3.customUI = t3.customUI || e3.customUI, e3.parseSystemError = t3.parseSystemError || e3.parseSystemError, Object.assign(e3.loadingOptions, t3.loadingOptions), Object.assign(e3.errorOptions, t3.errorOptions), "object" == typeof t3.secretMethods && (e3.secretMethods = t3.secretMethods), e3;
-    }({ customUI: false, loadingOptions: { title: "加载中...", mask: true }, errorOptions: { type: "modal", retry: false } }, n2);
-    const { customUI: s2, loadingOptions: r2, errorOptions: i2, parseSystemError: o2 } = n2, a2 = !s2;
-    return new Proxy({}, { get(s3, c2) {
-      switch (c2) {
-        case "toString":
-          return "[object UniCloudObject]";
-        case "toJSON":
-          return {};
+const PROMISE = Symbol("$$promise");
+class Fetcher {
+  get [Symbol.toStringTag]() {
+    return "[object Fetcher]";
+  }
+  constructor() {
+    this[PROMISE] = new Promise((resolve2, reject) => {
+      this.resolve = resolve2;
+      this.reject = reject;
+    });
+  }
+  async source() {
+    return this[PROMISE];
+  }
+  async abort() {
+    var _a2;
+    (_a2 = await this.source()) == null ? void 0 : _a2.abort();
+  }
+}
+const ajax = Ajax();
+ajax.create = function create(instanceConfig) {
+  return Ajax(instanceConfig);
+};
+ajax.Fetcher = Fetcher;
+var cryptoJs = { exports: {} };
+function commonjsRequire(path) {
+  throw new Error('Could not dynamically require "' + path + '". Please configure the dynamicRequireTargets or/and ignoreDynamicRequires option of @rollup/plugin-commonjs appropriately for this require call to work.');
+}
+var core = { exports: {} };
+const __viteBrowserExternal = new Proxy({}, {
+  get(_, key) {
+    throw new Error(`Module "" has been externalized for browser compatibility. Cannot access ".${key}" in client code.  See https://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.`);
+  }
+});
+const __viteBrowserExternal$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  default: __viteBrowserExternal
+}, Symbol.toStringTag, { value: "Module" }));
+const require$$0 = /* @__PURE__ */ getAugmentedNamespace(__viteBrowserExternal$1);
+var hasRequiredCore;
+function requireCore() {
+  if (hasRequiredCore)
+    return core.exports;
+  hasRequiredCore = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory();
       }
-      return function({ fn: e3, interceptorName: t3, getCallbackArgs: n3 } = {}) {
-        return async function(...s4) {
-          const r3 = n3 ? n3({ params: s4 }) : {};
-          let i3, o3;
-          try {
-            return await K(F(t3, "invoke"), { ...r3 }), i3 = await e3(...s4), await K(F(t3, "success"), { ...r3, result: i3 }), i3;
-          } catch (e4) {
-            throw o3 = e4, await K(F(t3, "fail"), { ...r3, error: o3 }), o3;
-          } finally {
-            await K(F(t3, "complete"), o3 ? { ...r3, error: o3 } : { ...r3, result: i3 });
-          }
-        };
-      }({ fn: async function s4(...h2) {
-        let l2;
-        a2 && index.showLoading({ title: r2.title, mask: r2.mask });
-        const d2 = { name: t2, type: u, data: { method: c2, params: h2 } };
-        "object" == typeof n2.secretMethods && function(e3, t3) {
-          const n3 = t3.data.method, s5 = e3.secretMethods || {}, r3 = s5[n3] || s5["*"];
-          r3 && (t3.secretType = r3);
-        }(n2, d2);
-        let p2 = false;
-        try {
-          l2 = await e2.callFunction(d2);
-        } catch (e3) {
-          p2 = true, l2 = { result: new se(e3) };
+    })(commonjsGlobal, function() {
+      var CryptoJS2 = CryptoJS2 || function(Math2, undefined$1) {
+        var crypto;
+        if (typeof window !== "undefined" && window.crypto) {
+          crypto = window.crypto;
         }
-        const { errSubject: f2, errCode: g2, errMsg: m2, newToken: y2 } = l2.result || {};
-        if (a2 && index.hideLoading(), y2 && y2.token && y2.tokenExpired && (ae(y2), X(H, { ...y2 })), g2) {
-          let e3 = m2;
-          if (p2 && o2) {
-            e3 = (await o2({ objectName: t2, methodName: c2, params: h2, errSubject: f2, errCode: g2, errMsg: m2 })).errMsg || m2;
+        if (typeof self !== "undefined" && self.crypto) {
+          crypto = self.crypto;
+        }
+        if (typeof globalThis !== "undefined" && globalThis.crypto) {
+          crypto = globalThis.crypto;
+        }
+        if (!crypto && typeof window !== "undefined" && window.msCrypto) {
+          crypto = window.msCrypto;
+        }
+        if (!crypto && typeof commonjsGlobal !== "undefined" && commonjsGlobal.crypto) {
+          crypto = commonjsGlobal.crypto;
+        }
+        if (!crypto && typeof commonjsRequire === "function") {
+          try {
+            crypto = require$$0;
+          } catch (err) {
           }
-          if (a2)
-            if ("toast" === i2.type)
-              index.showToast({ title: e3, icon: "none" });
-            else {
-              if ("modal" !== i2.type)
-                throw new Error(`Invalid errorOptions.type: ${i2.type}`);
-              {
-                const { confirm: t3 } = await async function({ title: e4, content: t4, showCancel: n4, cancelText: s5, confirmText: r3 } = {}) {
-                  return new Promise((i3, o3) => {
-                    index.showModal({ title: e4, content: t4, showCancel: n4, cancelText: s5, confirmText: r3, success(e5) {
-                      i3(e5);
-                    }, fail() {
-                      i3({ confirm: false, cancel: true });
-                    } });
-                  });
-                }({ title: "提示", content: e3, showCancel: i2.retry, cancelText: "取消", confirmText: i2.retry ? "重试" : "确定" });
-                if (i2.retry && t3)
-                  return s4(...h2);
+        }
+        var cryptoSecureRandomInt = function() {
+          if (crypto) {
+            if (typeof crypto.getRandomValues === "function") {
+              try {
+                return crypto.getRandomValues(new Uint32Array(1))[0];
+              } catch (err) {
               }
             }
-          const n3 = new se({ subject: f2, code: g2, message: m2, requestId: l2.requestId });
-          throw n3.detail = l2.result, X(B, { type: V, content: n3 }), n3;
+            if (typeof crypto.randomBytes === "function") {
+              try {
+                return crypto.randomBytes(4).readInt32LE();
+              } catch (err) {
+              }
+            }
+          }
+          throw new Error("Native crypto module could not be used to get secure random number.");
+        };
+        var create2 = Object.create || /* @__PURE__ */ function() {
+          function F() {
+          }
+          return function(obj) {
+            var subtype;
+            F.prototype = obj;
+            subtype = new F();
+            F.prototype = null;
+            return subtype;
+          };
+        }();
+        var C = {};
+        var C_lib = C.lib = {};
+        var Base = C_lib.Base = /* @__PURE__ */ function() {
+          return {
+            /**
+             * Creates a new object that inherits from this object.
+             *
+             * @param {Object} overrides Properties to copy into the new object.
+             *
+             * @return {Object} The new object.
+             *
+             * @static
+             *
+             * @example
+             *
+             *     var MyType = CryptoJS.lib.Base.extend({
+             *         field: 'value',
+             *
+             *         method: function () {
+             *         }
+             *     });
+             */
+            extend: function(overrides) {
+              var subtype = create2(this);
+              if (overrides) {
+                subtype.mixIn(overrides);
+              }
+              if (!subtype.hasOwnProperty("init") || this.init === subtype.init) {
+                subtype.init = function() {
+                  subtype.$super.init.apply(this, arguments);
+                };
+              }
+              subtype.init.prototype = subtype;
+              subtype.$super = this;
+              return subtype;
+            },
+            /**
+             * Extends this object and runs the init method.
+             * Arguments to create() will be passed to init().
+             *
+             * @return {Object} The new object.
+             *
+             * @static
+             *
+             * @example
+             *
+             *     var instance = MyType.create();
+             */
+            create: function() {
+              var instance = this.extend();
+              instance.init.apply(instance, arguments);
+              return instance;
+            },
+            /**
+             * Initializes a newly created object.
+             * Override this method to add some logic when your objects are created.
+             *
+             * @example
+             *
+             *     var MyType = CryptoJS.lib.Base.extend({
+             *         init: function () {
+             *             // ...
+             *         }
+             *     });
+             */
+            init: function() {
+            },
+            /**
+             * Copies properties into this object.
+             *
+             * @param {Object} properties The properties to mix in.
+             *
+             * @example
+             *
+             *     MyType.mixIn({
+             *         field: 'value'
+             *     });
+             */
+            mixIn: function(properties) {
+              for (var propertyName in properties) {
+                if (properties.hasOwnProperty(propertyName)) {
+                  this[propertyName] = properties[propertyName];
+                }
+              }
+              if (properties.hasOwnProperty("toString")) {
+                this.toString = properties.toString;
+              }
+            },
+            /**
+             * Creates a copy of this object.
+             *
+             * @return {Object} The clone.
+             *
+             * @example
+             *
+             *     var clone = instance.clone();
+             */
+            clone: function() {
+              return this.init.prototype.extend(this);
+            }
+          };
+        }();
+        var WordArray = C_lib.WordArray = Base.extend({
+          /**
+           * Initializes a newly created word array.
+           *
+           * @param {Array} words (Optional) An array of 32-bit words.
+           * @param {number} sigBytes (Optional) The number of significant bytes in the words.
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.lib.WordArray.create();
+           *     var wordArray = CryptoJS.lib.WordArray.create([0x00010203, 0x04050607]);
+           *     var wordArray = CryptoJS.lib.WordArray.create([0x00010203, 0x04050607], 6);
+           */
+          init: function(words, sigBytes) {
+            words = this.words = words || [];
+            if (sigBytes != undefined$1) {
+              this.sigBytes = sigBytes;
+            } else {
+              this.sigBytes = words.length * 4;
+            }
+          },
+          /**
+           * Converts this word array to a string.
+           *
+           * @param {Encoder} encoder (Optional) The encoding strategy to use. Default: CryptoJS.enc.Hex
+           *
+           * @return {string} The stringified word array.
+           *
+           * @example
+           *
+           *     var string = wordArray + '';
+           *     var string = wordArray.toString();
+           *     var string = wordArray.toString(CryptoJS.enc.Utf8);
+           */
+          toString: function(encoder) {
+            return (encoder || Hex2).stringify(this);
+          },
+          /**
+           * Concatenates a word array to this word array.
+           *
+           * @param {WordArray} wordArray The word array to append.
+           *
+           * @return {WordArray} This word array.
+           *
+           * @example
+           *
+           *     wordArray1.concat(wordArray2);
+           */
+          concat: function(wordArray) {
+            var thisWords = this.words;
+            var thatWords = wordArray.words;
+            var thisSigBytes = this.sigBytes;
+            var thatSigBytes = wordArray.sigBytes;
+            this.clamp();
+            if (thisSigBytes % 4) {
+              for (var i = 0; i < thatSigBytes; i++) {
+                var thatByte = thatWords[i >>> 2] >>> 24 - i % 4 * 8 & 255;
+                thisWords[thisSigBytes + i >>> 2] |= thatByte << 24 - (thisSigBytes + i) % 4 * 8;
+              }
+            } else {
+              for (var j = 0; j < thatSigBytes; j += 4) {
+                thisWords[thisSigBytes + j >>> 2] = thatWords[j >>> 2];
+              }
+            }
+            this.sigBytes += thatSigBytes;
+            return this;
+          },
+          /**
+           * Removes insignificant bits.
+           *
+           * @example
+           *
+           *     wordArray.clamp();
+           */
+          clamp: function() {
+            var words = this.words;
+            var sigBytes = this.sigBytes;
+            words[sigBytes >>> 2] &= 4294967295 << 32 - sigBytes % 4 * 8;
+            words.length = Math2.ceil(sigBytes / 4);
+          },
+          /**
+           * Creates a copy of this word array.
+           *
+           * @return {WordArray} The clone.
+           *
+           * @example
+           *
+           *     var clone = wordArray.clone();
+           */
+          clone: function() {
+            var clone2 = Base.clone.call(this);
+            clone2.words = this.words.slice(0);
+            return clone2;
+          },
+          /**
+           * Creates a word array filled with random bytes.
+           *
+           * @param {number} nBytes The number of random bytes to generate.
+           *
+           * @return {WordArray} The random word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.lib.WordArray.random(16);
+           */
+          random: function(nBytes) {
+            var words = [];
+            for (var i = 0; i < nBytes; i += 4) {
+              words.push(cryptoSecureRandomInt());
+            }
+            return new WordArray.init(words, nBytes);
+          }
+        });
+        var C_enc = C.enc = {};
+        var Hex2 = C_enc.Hex = {
+          /**
+           * Converts a word array to a hex string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The hex string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var hexString = CryptoJS.enc.Hex.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var hexChars = [];
+            for (var i = 0; i < sigBytes; i++) {
+              var bite = words[i >>> 2] >>> 24 - i % 4 * 8 & 255;
+              hexChars.push((bite >>> 4).toString(16));
+              hexChars.push((bite & 15).toString(16));
+            }
+            return hexChars.join("");
+          },
+          /**
+           * Converts a hex string to a word array.
+           *
+           * @param {string} hexStr The hex string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Hex.parse(hexString);
+           */
+          parse: function(hexStr) {
+            var hexStrLength = hexStr.length;
+            var words = [];
+            for (var i = 0; i < hexStrLength; i += 2) {
+              words[i >>> 3] |= parseInt(hexStr.substr(i, 2), 16) << 24 - i % 8 * 4;
+            }
+            return new WordArray.init(words, hexStrLength / 2);
+          }
+        };
+        var Latin1 = C_enc.Latin1 = {
+          /**
+           * Converts a word array to a Latin1 string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The Latin1 string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var latin1String = CryptoJS.enc.Latin1.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var latin1Chars = [];
+            for (var i = 0; i < sigBytes; i++) {
+              var bite = words[i >>> 2] >>> 24 - i % 4 * 8 & 255;
+              latin1Chars.push(String.fromCharCode(bite));
+            }
+            return latin1Chars.join("");
+          },
+          /**
+           * Converts a Latin1 string to a word array.
+           *
+           * @param {string} latin1Str The Latin1 string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Latin1.parse(latin1String);
+           */
+          parse: function(latin1Str) {
+            var latin1StrLength = latin1Str.length;
+            var words = [];
+            for (var i = 0; i < latin1StrLength; i++) {
+              words[i >>> 2] |= (latin1Str.charCodeAt(i) & 255) << 24 - i % 4 * 8;
+            }
+            return new WordArray.init(words, latin1StrLength);
+          }
+        };
+        var Utf8 = C_enc.Utf8 = {
+          /**
+           * Converts a word array to a UTF-8 string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The UTF-8 string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var utf8String = CryptoJS.enc.Utf8.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            try {
+              return decodeURIComponent(escape(Latin1.stringify(wordArray)));
+            } catch (e2) {
+              throw new Error("Malformed UTF-8 data");
+            }
+          },
+          /**
+           * Converts a UTF-8 string to a word array.
+           *
+           * @param {string} utf8Str The UTF-8 string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Utf8.parse(utf8String);
+           */
+          parse: function(utf8Str) {
+            return Latin1.parse(unescape(encodeURIComponent(utf8Str)));
+          }
+        };
+        var BufferedBlockAlgorithm = C_lib.BufferedBlockAlgorithm = Base.extend({
+          /**
+           * Resets this block algorithm's data buffer to its initial state.
+           *
+           * @example
+           *
+           *     bufferedBlockAlgorithm.reset();
+           */
+          reset: function() {
+            this._data = new WordArray.init();
+            this._nDataBytes = 0;
+          },
+          /**
+           * Adds new data to this block algorithm's buffer.
+           *
+           * @param {WordArray|string} data The data to append. Strings are converted to a WordArray using UTF-8.
+           *
+           * @example
+           *
+           *     bufferedBlockAlgorithm._append('data');
+           *     bufferedBlockAlgorithm._append(wordArray);
+           */
+          _append: function(data) {
+            if (typeof data == "string") {
+              data = Utf8.parse(data);
+            }
+            this._data.concat(data);
+            this._nDataBytes += data.sigBytes;
+          },
+          /**
+           * Processes available data blocks.
+           *
+           * This method invokes _doProcessBlock(offset), which must be implemented by a concrete subtype.
+           *
+           * @param {boolean} doFlush Whether all blocks and partial blocks should be processed.
+           *
+           * @return {WordArray} The processed data.
+           *
+           * @example
+           *
+           *     var processedData = bufferedBlockAlgorithm._process();
+           *     var processedData = bufferedBlockAlgorithm._process(!!'flush');
+           */
+          _process: function(doFlush) {
+            var processedWords;
+            var data = this._data;
+            var dataWords = data.words;
+            var dataSigBytes = data.sigBytes;
+            var blockSize = this.blockSize;
+            var blockSizeBytes = blockSize * 4;
+            var nBlocksReady = dataSigBytes / blockSizeBytes;
+            if (doFlush) {
+              nBlocksReady = Math2.ceil(nBlocksReady);
+            } else {
+              nBlocksReady = Math2.max((nBlocksReady | 0) - this._minBufferSize, 0);
+            }
+            var nWordsReady = nBlocksReady * blockSize;
+            var nBytesReady = Math2.min(nWordsReady * 4, dataSigBytes);
+            if (nWordsReady) {
+              for (var offset = 0; offset < nWordsReady; offset += blockSize) {
+                this._doProcessBlock(dataWords, offset);
+              }
+              processedWords = dataWords.splice(0, nWordsReady);
+              data.sigBytes -= nBytesReady;
+            }
+            return new WordArray.init(processedWords, nBytesReady);
+          },
+          /**
+           * Creates a copy of this object.
+           *
+           * @return {Object} The clone.
+           *
+           * @example
+           *
+           *     var clone = bufferedBlockAlgorithm.clone();
+           */
+          clone: function() {
+            var clone2 = Base.clone.call(this);
+            clone2._data = this._data.clone();
+            return clone2;
+          },
+          _minBufferSize: 0
+        });
+        C_lib.Hasher = BufferedBlockAlgorithm.extend({
+          /**
+           * Configuration options.
+           */
+          cfg: Base.extend(),
+          /**
+           * Initializes a newly created hasher.
+           *
+           * @param {Object} cfg (Optional) The configuration options to use for this hash computation.
+           *
+           * @example
+           *
+           *     var hasher = CryptoJS.algo.SHA256.create();
+           */
+          init: function(cfg) {
+            this.cfg = this.cfg.extend(cfg);
+            this.reset();
+          },
+          /**
+           * Resets this hasher to its initial state.
+           *
+           * @example
+           *
+           *     hasher.reset();
+           */
+          reset: function() {
+            BufferedBlockAlgorithm.reset.call(this);
+            this._doReset();
+          },
+          /**
+           * Updates this hasher with a message.
+           *
+           * @param {WordArray|string} messageUpdate The message to append.
+           *
+           * @return {Hasher} This hasher.
+           *
+           * @example
+           *
+           *     hasher.update('message');
+           *     hasher.update(wordArray);
+           */
+          update: function(messageUpdate) {
+            this._append(messageUpdate);
+            this._process();
+            return this;
+          },
+          /**
+           * Finalizes the hash computation.
+           * Note that the finalize operation is effectively a destructive, read-once operation.
+           *
+           * @param {WordArray|string} messageUpdate (Optional) A final message update.
+           *
+           * @return {WordArray} The hash.
+           *
+           * @example
+           *
+           *     var hash = hasher.finalize();
+           *     var hash = hasher.finalize('message');
+           *     var hash = hasher.finalize(wordArray);
+           */
+          finalize: function(messageUpdate) {
+            if (messageUpdate) {
+              this._append(messageUpdate);
+            }
+            var hash = this._doFinalize();
+            return hash;
+          },
+          blockSize: 512 / 32,
+          /**
+           * Creates a shortcut function to a hasher's object interface.
+           *
+           * @param {Hasher} hasher The hasher to create a helper for.
+           *
+           * @return {Function} The shortcut function.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var SHA256 = CryptoJS.lib.Hasher._createHelper(CryptoJS.algo.SHA256);
+           */
+          _createHelper: function(hasher) {
+            return function(message, cfg) {
+              return new hasher.init(cfg).finalize(message);
+            };
+          },
+          /**
+           * Creates a shortcut function to the HMAC's object interface.
+           *
+           * @param {Hasher} hasher The hasher to use in this HMAC helper.
+           *
+           * @return {Function} The shortcut function.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var HmacSHA256 = CryptoJS.lib.Hasher._createHmacHelper(CryptoJS.algo.SHA256);
+           */
+          _createHmacHelper: function(hasher) {
+            return function(message, key) {
+              return new C_algo.HMAC.init(hasher, key).finalize(message);
+            };
+          }
+        });
+        var C_algo = C.algo = {};
+        return C;
+      }(Math);
+      return CryptoJS2;
+    });
+  })(core);
+  return core.exports;
+}
+var x64Core = { exports: {} };
+var hasRequiredX64Core;
+function requireX64Core() {
+  if (hasRequiredX64Core)
+    return x64Core.exports;
+  hasRequiredX64Core = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function(undefined$1) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Base = C_lib.Base;
+        var X32WordArray = C_lib.WordArray;
+        var C_x64 = C.x64 = {};
+        C_x64.Word = Base.extend({
+          /**
+           * Initializes a newly created 64-bit word.
+           *
+           * @param {number} high The high 32 bits.
+           * @param {number} low The low 32 bits.
+           *
+           * @example
+           *
+           *     var x64Word = CryptoJS.x64.Word.create(0x00010203, 0x04050607);
+           */
+          init: function(high, low) {
+            this.high = high;
+            this.low = low;
+          }
+          /**
+           * Bitwise NOTs this word.
+           *
+           * @return {X64Word} A new x64-Word object after negating.
+           *
+           * @example
+           *
+           *     var negated = x64Word.not();
+           */
+          // not: function () {
+          // var high = ~this.high;
+          // var low = ~this.low;
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Bitwise ANDs this word with the passed word.
+           *
+           * @param {X64Word} word The x64-Word to AND with this word.
+           *
+           * @return {X64Word} A new x64-Word object after ANDing.
+           *
+           * @example
+           *
+           *     var anded = x64Word.and(anotherX64Word);
+           */
+          // and: function (word) {
+          // var high = this.high & word.high;
+          // var low = this.low & word.low;
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Bitwise ORs this word with the passed word.
+           *
+           * @param {X64Word} word The x64-Word to OR with this word.
+           *
+           * @return {X64Word} A new x64-Word object after ORing.
+           *
+           * @example
+           *
+           *     var ored = x64Word.or(anotherX64Word);
+           */
+          // or: function (word) {
+          // var high = this.high | word.high;
+          // var low = this.low | word.low;
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Bitwise XORs this word with the passed word.
+           *
+           * @param {X64Word} word The x64-Word to XOR with this word.
+           *
+           * @return {X64Word} A new x64-Word object after XORing.
+           *
+           * @example
+           *
+           *     var xored = x64Word.xor(anotherX64Word);
+           */
+          // xor: function (word) {
+          // var high = this.high ^ word.high;
+          // var low = this.low ^ word.low;
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Shifts this word n bits to the left.
+           *
+           * @param {number} n The number of bits to shift.
+           *
+           * @return {X64Word} A new x64-Word object after shifting.
+           *
+           * @example
+           *
+           *     var shifted = x64Word.shiftL(25);
+           */
+          // shiftL: function (n) {
+          // if (n < 32) {
+          // var high = (this.high << n) | (this.low >>> (32 - n));
+          // var low = this.low << n;
+          // } else {
+          // var high = this.low << (n - 32);
+          // var low = 0;
+          // }
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Shifts this word n bits to the right.
+           *
+           * @param {number} n The number of bits to shift.
+           *
+           * @return {X64Word} A new x64-Word object after shifting.
+           *
+           * @example
+           *
+           *     var shifted = x64Word.shiftR(7);
+           */
+          // shiftR: function (n) {
+          // if (n < 32) {
+          // var low = (this.low >>> n) | (this.high << (32 - n));
+          // var high = this.high >>> n;
+          // } else {
+          // var low = this.high >>> (n - 32);
+          // var high = 0;
+          // }
+          // return X64Word.create(high, low);
+          // },
+          /**
+           * Rotates this word n bits to the left.
+           *
+           * @param {number} n The number of bits to rotate.
+           *
+           * @return {X64Word} A new x64-Word object after rotating.
+           *
+           * @example
+           *
+           *     var rotated = x64Word.rotL(25);
+           */
+          // rotL: function (n) {
+          // return this.shiftL(n).or(this.shiftR(64 - n));
+          // },
+          /**
+           * Rotates this word n bits to the right.
+           *
+           * @param {number} n The number of bits to rotate.
+           *
+           * @return {X64Word} A new x64-Word object after rotating.
+           *
+           * @example
+           *
+           *     var rotated = x64Word.rotR(7);
+           */
+          // rotR: function (n) {
+          // return this.shiftR(n).or(this.shiftL(64 - n));
+          // },
+          /**
+           * Adds this word with the passed word.
+           *
+           * @param {X64Word} word The x64-Word to add with this word.
+           *
+           * @return {X64Word} A new x64-Word object after adding.
+           *
+           * @example
+           *
+           *     var added = x64Word.add(anotherX64Word);
+           */
+          // add: function (word) {
+          // var low = (this.low + word.low) | 0;
+          // var carry = (low >>> 0) < (this.low >>> 0) ? 1 : 0;
+          // var high = (this.high + word.high + carry) | 0;
+          // return X64Word.create(high, low);
+          // }
+        });
+        C_x64.WordArray = Base.extend({
+          /**
+           * Initializes a newly created word array.
+           *
+           * @param {Array} words (Optional) An array of CryptoJS.x64.Word objects.
+           * @param {number} sigBytes (Optional) The number of significant bytes in the words.
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.x64.WordArray.create();
+           *
+           *     var wordArray = CryptoJS.x64.WordArray.create([
+           *         CryptoJS.x64.Word.create(0x00010203, 0x04050607),
+           *         CryptoJS.x64.Word.create(0x18191a1b, 0x1c1d1e1f)
+           *     ]);
+           *
+           *     var wordArray = CryptoJS.x64.WordArray.create([
+           *         CryptoJS.x64.Word.create(0x00010203, 0x04050607),
+           *         CryptoJS.x64.Word.create(0x18191a1b, 0x1c1d1e1f)
+           *     ], 10);
+           */
+          init: function(words, sigBytes) {
+            words = this.words = words || [];
+            if (sigBytes != undefined$1) {
+              this.sigBytes = sigBytes;
+            } else {
+              this.sigBytes = words.length * 8;
+            }
+          },
+          /**
+           * Converts this 64-bit word array to a 32-bit word array.
+           *
+           * @return {CryptoJS.lib.WordArray} This word array's data as a 32-bit word array.
+           *
+           * @example
+           *
+           *     var x32WordArray = x64WordArray.toX32();
+           */
+          toX32: function() {
+            var x64Words = this.words;
+            var x64WordsLength = x64Words.length;
+            var x32Words = [];
+            for (var i = 0; i < x64WordsLength; i++) {
+              var x64Word = x64Words[i];
+              x32Words.push(x64Word.high);
+              x32Words.push(x64Word.low);
+            }
+            return X32WordArray.create(x32Words, this.sigBytes);
+          },
+          /**
+           * Creates a copy of this word array.
+           *
+           * @return {X64WordArray} The clone.
+           *
+           * @example
+           *
+           *     var clone = x64WordArray.clone();
+           */
+          clone: function() {
+            var clone2 = Base.clone.call(this);
+            var words = clone2.words = this.words.slice(0);
+            var wordsLength = words.length;
+            for (var i = 0; i < wordsLength; i++) {
+              words[i] = words[i].clone();
+            }
+            return clone2;
+          }
+        });
+      })();
+      return CryptoJS2;
+    });
+  })(x64Core);
+  return x64Core.exports;
+}
+var libTypedarrays = { exports: {} };
+var hasRequiredLibTypedarrays;
+function requireLibTypedarrays() {
+  if (hasRequiredLibTypedarrays)
+    return libTypedarrays.exports;
+  hasRequiredLibTypedarrays = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        if (typeof ArrayBuffer != "function") {
+          return;
         }
-        return X(B, { type: V, content: l2.result }), l2.result;
-      }, interceptorName: "callObject", getCallbackArgs: function({ params: e3 } = {}) {
-        return { objectName: t2, methodName: c2, params: e3 };
-      } });
-    } });
-  };
-}
-function Hs(e2) {
-  return R("_globalUniCloudSecureNetworkCache__{spaceId}".replace("{spaceId}", e2.config.spaceId));
-}
-async function Js({ openid: e2, callLoginByWeixin: t2 = false } = {}) {
-  const n2 = Hs(this);
-  if (e2 && t2)
-    throw new Error("[SecureNetwork] openid and callLoginByWeixin cannot be passed at the same time");
-  if (e2)
-    return n2.mpWeixinOpenid = e2, {};
-  const s2 = await new Promise((e3, t3) => {
-    index.login({ success(t4) {
-      e3(t4.code);
-    }, fail(e4) {
-      t3(new Error(e4.errMsg));
-    } });
-  }), r2 = this.importObject("uni-id-co", { customUI: true });
-  return await r2.secureNetworkHandshakeByWeixin({ code: s2, callLoginByWeixin: t2 }), n2.mpWeixinCode = s2, { code: s2 };
-}
-async function zs(e2) {
-  const t2 = Hs(this);
-  return t2.initPromise || (t2.initPromise = Js.call(this, e2).then((e3) => e3).catch((e3) => {
-    throw delete t2.initPromise, e3;
-  })), t2.initPromise;
-}
-function Vs(e2) {
-  return function({ openid: t2, callLoginByWeixin: n2 = false } = {}) {
-    return zs.call(e2, { openid: t2, callLoginByWeixin: n2 });
-  };
-}
-function Gs(e2) {
-  !function(e3) {
-    de = e3;
-  }(e2);
-}
-function Ys(e2) {
-  const t2 = { getSystemInfo: index.getSystemInfo, getPushClientId: index.getPushClientId };
-  return function(n2) {
-    return new Promise((s2, r2) => {
-      t2[e2]({ ...n2, success(e3) {
-        s2(e3);
-      }, fail(e3) {
-        r2(e3);
-      } });
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var superInit = WordArray.init;
+        var subInit = WordArray.init = function(typedArray) {
+          if (typedArray instanceof ArrayBuffer) {
+            typedArray = new Uint8Array(typedArray);
+          }
+          if (typedArray instanceof Int8Array || typeof Uint8ClampedArray !== "undefined" && typedArray instanceof Uint8ClampedArray || typedArray instanceof Int16Array || typedArray instanceof Uint16Array || typedArray instanceof Int32Array || typedArray instanceof Uint32Array || typedArray instanceof Float32Array || typedArray instanceof Float64Array) {
+            typedArray = new Uint8Array(typedArray.buffer, typedArray.byteOffset, typedArray.byteLength);
+          }
+          if (typedArray instanceof Uint8Array) {
+            var typedArrayByteLength = typedArray.byteLength;
+            var words = [];
+            for (var i = 0; i < typedArrayByteLength; i++) {
+              words[i >>> 2] |= typedArray[i] << 24 - i % 4 * 8;
+            }
+            superInit.call(this, words, typedArrayByteLength);
+          } else {
+            superInit.apply(this, arguments);
+          }
+        };
+        subInit.prototype = WordArray;
+      })();
+      return CryptoJS2.lib.WordArray;
     });
-  };
+  })(libTypedarrays);
+  return libTypedarrays.exports;
 }
-class Qs extends class {
-  constructor() {
-    this._callback = {};
-  }
-  addListener(e2, t2) {
-    this._callback[e2] || (this._callback[e2] = []), this._callback[e2].push(t2);
-  }
-  on(e2, t2) {
-    return this.addListener(e2, t2);
-  }
-  removeListener(e2, t2) {
-    if (!t2)
-      throw new Error('The "listener" argument must be of type function. Received undefined');
-    const n2 = this._callback[e2];
-    if (!n2)
-      return;
-    const s2 = function(e3, t3) {
-      for (let n3 = e3.length - 1; n3 >= 0; n3--)
-        if (e3[n3] === t3)
-          return n3;
-      return -1;
-    }(n2, t2);
-    n2.splice(s2, 1);
-  }
-  off(e2, t2) {
-    return this.removeListener(e2, t2);
-  }
-  removeAllListener(e2) {
-    delete this._callback[e2];
-  }
-  emit(e2, ...t2) {
-    const n2 = this._callback[e2];
-    if (n2)
-      for (let e3 = 0; e3 < n2.length; e3++)
-        n2[e3](...t2);
-  }
-} {
-  constructor() {
-    super(), this._uniPushMessageCallback = this._receivePushMessage.bind(this), this._currentMessageId = -1, this._payloadQueue = [];
-  }
-  init() {
-    return Promise.all([Ys("getSystemInfo")(), Ys("getPushClientId")()]).then(([{ appId: e2 } = {}, { cid: t2 } = {}] = []) => {
-      if (!e2)
-        throw new Error("Invalid appId, please check the manifest.json file");
-      if (!t2)
-        throw new Error("Invalid push client id");
-      this._appId = e2, this._pushClientId = t2, this._seqId = Date.now() + "-" + Math.floor(9e5 * Math.random() + 1e5), this.emit("open"), this._initMessageListener();
-    }, (e2) => {
-      throw this.emit("error", e2), this.close(), e2;
+var encUtf16 = { exports: {} };
+var hasRequiredEncUtf16;
+function requireEncUtf16() {
+  if (hasRequiredEncUtf16)
+    return encUtf16.exports;
+  hasRequiredEncUtf16 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var C_enc = C.enc;
+        C_enc.Utf16 = C_enc.Utf16BE = {
+          /**
+           * Converts a word array to a UTF-16 BE string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The UTF-16 BE string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var utf16String = CryptoJS.enc.Utf16.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var utf16Chars = [];
+            for (var i = 0; i < sigBytes; i += 2) {
+              var codePoint = words[i >>> 2] >>> 16 - i % 4 * 8 & 65535;
+              utf16Chars.push(String.fromCharCode(codePoint));
+            }
+            return utf16Chars.join("");
+          },
+          /**
+           * Converts a UTF-16 BE string to a word array.
+           *
+           * @param {string} utf16Str The UTF-16 BE string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Utf16.parse(utf16String);
+           */
+          parse: function(utf16Str) {
+            var utf16StrLength = utf16Str.length;
+            var words = [];
+            for (var i = 0; i < utf16StrLength; i++) {
+              words[i >>> 1] |= utf16Str.charCodeAt(i) << 16 - i % 2 * 16;
+            }
+            return WordArray.create(words, utf16StrLength * 2);
+          }
+        };
+        C_enc.Utf16LE = {
+          /**
+           * Converts a word array to a UTF-16 LE string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The UTF-16 LE string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var utf16Str = CryptoJS.enc.Utf16LE.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var utf16Chars = [];
+            for (var i = 0; i < sigBytes; i += 2) {
+              var codePoint = swapEndian(words[i >>> 2] >>> 16 - i % 4 * 8 & 65535);
+              utf16Chars.push(String.fromCharCode(codePoint));
+            }
+            return utf16Chars.join("");
+          },
+          /**
+           * Converts a UTF-16 LE string to a word array.
+           *
+           * @param {string} utf16Str The UTF-16 LE string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Utf16LE.parse(utf16Str);
+           */
+          parse: function(utf16Str) {
+            var utf16StrLength = utf16Str.length;
+            var words = [];
+            for (var i = 0; i < utf16StrLength; i++) {
+              words[i >>> 1] |= swapEndian(utf16Str.charCodeAt(i) << 16 - i % 2 * 16);
+            }
+            return WordArray.create(words, utf16StrLength * 2);
+          }
+        };
+        function swapEndian(word) {
+          return word << 8 & 4278255360 | word >>> 8 & 16711935;
+        }
+      })();
+      return CryptoJS2.enc.Utf16;
     });
+  })(encUtf16);
+  return encUtf16.exports;
+}
+var encBase64 = { exports: {} };
+var hasRequiredEncBase64;
+function requireEncBase64() {
+  if (hasRequiredEncBase64)
+    return encBase64.exports;
+  hasRequiredEncBase64 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var C_enc = C.enc;
+        C_enc.Base64 = {
+          /**
+           * Converts a word array to a Base64 string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @return {string} The Base64 string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var base64String = CryptoJS.enc.Base64.stringify(wordArray);
+           */
+          stringify: function(wordArray) {
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var map = this._map;
+            wordArray.clamp();
+            var base64Chars = [];
+            for (var i = 0; i < sigBytes; i += 3) {
+              var byte1 = words[i >>> 2] >>> 24 - i % 4 * 8 & 255;
+              var byte2 = words[i + 1 >>> 2] >>> 24 - (i + 1) % 4 * 8 & 255;
+              var byte3 = words[i + 2 >>> 2] >>> 24 - (i + 2) % 4 * 8 & 255;
+              var triplet = byte1 << 16 | byte2 << 8 | byte3;
+              for (var j = 0; j < 4 && i + j * 0.75 < sigBytes; j++) {
+                base64Chars.push(map.charAt(triplet >>> 6 * (3 - j) & 63));
+              }
+            }
+            var paddingChar = map.charAt(64);
+            if (paddingChar) {
+              while (base64Chars.length % 4) {
+                base64Chars.push(paddingChar);
+              }
+            }
+            return base64Chars.join("");
+          },
+          /**
+           * Converts a Base64 string to a word array.
+           *
+           * @param {string} base64Str The Base64 string.
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Base64.parse(base64String);
+           */
+          parse: function(base64Str) {
+            var base64StrLength = base64Str.length;
+            var map = this._map;
+            var reverseMap = this._reverseMap;
+            if (!reverseMap) {
+              reverseMap = this._reverseMap = [];
+              for (var j = 0; j < map.length; j++) {
+                reverseMap[map.charCodeAt(j)] = j;
+              }
+            }
+            var paddingChar = map.charAt(64);
+            if (paddingChar) {
+              var paddingIndex = base64Str.indexOf(paddingChar);
+              if (paddingIndex !== -1) {
+                base64StrLength = paddingIndex;
+              }
+            }
+            return parseLoop(base64Str, base64StrLength, reverseMap);
+          },
+          _map: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/="
+        };
+        function parseLoop(base64Str, base64StrLength, reverseMap) {
+          var words = [];
+          var nBytes = 0;
+          for (var i = 0; i < base64StrLength; i++) {
+            if (i % 4) {
+              var bits1 = reverseMap[base64Str.charCodeAt(i - 1)] << i % 4 * 2;
+              var bits2 = reverseMap[base64Str.charCodeAt(i)] >>> 6 - i % 4 * 2;
+              var bitsCombined = bits1 | bits2;
+              words[nBytes >>> 2] |= bitsCombined << 24 - nBytes % 4 * 8;
+              nBytes++;
+            }
+          }
+          return WordArray.create(words, nBytes);
+        }
+      })();
+      return CryptoJS2.enc.Base64;
+    });
+  })(encBase64);
+  return encBase64.exports;
+}
+var encBase64url = { exports: {} };
+var hasRequiredEncBase64url;
+function requireEncBase64url() {
+  if (hasRequiredEncBase64url)
+    return encBase64url.exports;
+  hasRequiredEncBase64url = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var C_enc = C.enc;
+        C_enc.Base64url = {
+          /**
+           * Converts a word array to a Base64url string.
+           *
+           * @param {WordArray} wordArray The word array.
+           *
+           * @param {boolean} urlSafe Whether to use url safe
+           *
+           * @return {string} The Base64url string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var base64String = CryptoJS.enc.Base64url.stringify(wordArray);
+           */
+          stringify: function(wordArray, urlSafe) {
+            if (urlSafe === void 0) {
+              urlSafe = true;
+            }
+            var words = wordArray.words;
+            var sigBytes = wordArray.sigBytes;
+            var map = urlSafe ? this._safe_map : this._map;
+            wordArray.clamp();
+            var base64Chars = [];
+            for (var i = 0; i < sigBytes; i += 3) {
+              var byte1 = words[i >>> 2] >>> 24 - i % 4 * 8 & 255;
+              var byte2 = words[i + 1 >>> 2] >>> 24 - (i + 1) % 4 * 8 & 255;
+              var byte3 = words[i + 2 >>> 2] >>> 24 - (i + 2) % 4 * 8 & 255;
+              var triplet = byte1 << 16 | byte2 << 8 | byte3;
+              for (var j = 0; j < 4 && i + j * 0.75 < sigBytes; j++) {
+                base64Chars.push(map.charAt(triplet >>> 6 * (3 - j) & 63));
+              }
+            }
+            var paddingChar = map.charAt(64);
+            if (paddingChar) {
+              while (base64Chars.length % 4) {
+                base64Chars.push(paddingChar);
+              }
+            }
+            return base64Chars.join("");
+          },
+          /**
+           * Converts a Base64url string to a word array.
+           *
+           * @param {string} base64Str The Base64url string.
+           *
+           * @param {boolean} urlSafe Whether to use url safe
+           *
+           * @return {WordArray} The word array.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var wordArray = CryptoJS.enc.Base64url.parse(base64String);
+           */
+          parse: function(base64Str, urlSafe) {
+            if (urlSafe === void 0) {
+              urlSafe = true;
+            }
+            var base64StrLength = base64Str.length;
+            var map = urlSafe ? this._safe_map : this._map;
+            var reverseMap = this._reverseMap;
+            if (!reverseMap) {
+              reverseMap = this._reverseMap = [];
+              for (var j = 0; j < map.length; j++) {
+                reverseMap[map.charCodeAt(j)] = j;
+              }
+            }
+            var paddingChar = map.charAt(64);
+            if (paddingChar) {
+              var paddingIndex = base64Str.indexOf(paddingChar);
+              if (paddingIndex !== -1) {
+                base64StrLength = paddingIndex;
+              }
+            }
+            return parseLoop(base64Str, base64StrLength, reverseMap);
+          },
+          _map: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",
+          _safe_map: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        };
+        function parseLoop(base64Str, base64StrLength, reverseMap) {
+          var words = [];
+          var nBytes = 0;
+          for (var i = 0; i < base64StrLength; i++) {
+            if (i % 4) {
+              var bits1 = reverseMap[base64Str.charCodeAt(i - 1)] << i % 4 * 2;
+              var bits2 = reverseMap[base64Str.charCodeAt(i)] >>> 6 - i % 4 * 2;
+              var bitsCombined = bits1 | bits2;
+              words[nBytes >>> 2] |= bitsCombined << 24 - nBytes % 4 * 8;
+              nBytes++;
+            }
+          }
+          return WordArray.create(words, nBytes);
+        }
+      })();
+      return CryptoJS2.enc.Base64url;
+    });
+  })(encBase64url);
+  return encBase64url.exports;
+}
+var md5 = { exports: {} };
+var hasRequiredMd5;
+function requireMd5() {
+  if (hasRequiredMd5)
+    return md5.exports;
+  hasRequiredMd5 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function(Math2) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var Hasher = C_lib.Hasher;
+        var C_algo = C.algo;
+        var T = [];
+        (function() {
+          for (var i = 0; i < 64; i++) {
+            T[i] = Math2.abs(Math2.sin(i + 1)) * 4294967296 | 0;
+          }
+        })();
+        var MD5 = C_algo.MD5 = Hasher.extend({
+          _doReset: function() {
+            this._hash = new WordArray.init([
+              1732584193,
+              4023233417,
+              2562383102,
+              271733878
+            ]);
+          },
+          _doProcessBlock: function(M, offset) {
+            for (var i = 0; i < 16; i++) {
+              var offset_i = offset + i;
+              var M_offset_i = M[offset_i];
+              M[offset_i] = (M_offset_i << 8 | M_offset_i >>> 24) & 16711935 | (M_offset_i << 24 | M_offset_i >>> 8) & 4278255360;
+            }
+            var H = this._hash.words;
+            var M_offset_0 = M[offset + 0];
+            var M_offset_1 = M[offset + 1];
+            var M_offset_2 = M[offset + 2];
+            var M_offset_3 = M[offset + 3];
+            var M_offset_4 = M[offset + 4];
+            var M_offset_5 = M[offset + 5];
+            var M_offset_6 = M[offset + 6];
+            var M_offset_7 = M[offset + 7];
+            var M_offset_8 = M[offset + 8];
+            var M_offset_9 = M[offset + 9];
+            var M_offset_10 = M[offset + 10];
+            var M_offset_11 = M[offset + 11];
+            var M_offset_12 = M[offset + 12];
+            var M_offset_13 = M[offset + 13];
+            var M_offset_14 = M[offset + 14];
+            var M_offset_15 = M[offset + 15];
+            var a = H[0];
+            var b = H[1];
+            var c = H[2];
+            var d = H[3];
+            a = FF(a, b, c, d, M_offset_0, 7, T[0]);
+            d = FF(d, a, b, c, M_offset_1, 12, T[1]);
+            c = FF(c, d, a, b, M_offset_2, 17, T[2]);
+            b = FF(b, c, d, a, M_offset_3, 22, T[3]);
+            a = FF(a, b, c, d, M_offset_4, 7, T[4]);
+            d = FF(d, a, b, c, M_offset_5, 12, T[5]);
+            c = FF(c, d, a, b, M_offset_6, 17, T[6]);
+            b = FF(b, c, d, a, M_offset_7, 22, T[7]);
+            a = FF(a, b, c, d, M_offset_8, 7, T[8]);
+            d = FF(d, a, b, c, M_offset_9, 12, T[9]);
+            c = FF(c, d, a, b, M_offset_10, 17, T[10]);
+            b = FF(b, c, d, a, M_offset_11, 22, T[11]);
+            a = FF(a, b, c, d, M_offset_12, 7, T[12]);
+            d = FF(d, a, b, c, M_offset_13, 12, T[13]);
+            c = FF(c, d, a, b, M_offset_14, 17, T[14]);
+            b = FF(b, c, d, a, M_offset_15, 22, T[15]);
+            a = GG(a, b, c, d, M_offset_1, 5, T[16]);
+            d = GG(d, a, b, c, M_offset_6, 9, T[17]);
+            c = GG(c, d, a, b, M_offset_11, 14, T[18]);
+            b = GG(b, c, d, a, M_offset_0, 20, T[19]);
+            a = GG(a, b, c, d, M_offset_5, 5, T[20]);
+            d = GG(d, a, b, c, M_offset_10, 9, T[21]);
+            c = GG(c, d, a, b, M_offset_15, 14, T[22]);
+            b = GG(b, c, d, a, M_offset_4, 20, T[23]);
+            a = GG(a, b, c, d, M_offset_9, 5, T[24]);
+            d = GG(d, a, b, c, M_offset_14, 9, T[25]);
+            c = GG(c, d, a, b, M_offset_3, 14, T[26]);
+            b = GG(b, c, d, a, M_offset_8, 20, T[27]);
+            a = GG(a, b, c, d, M_offset_13, 5, T[28]);
+            d = GG(d, a, b, c, M_offset_2, 9, T[29]);
+            c = GG(c, d, a, b, M_offset_7, 14, T[30]);
+            b = GG(b, c, d, a, M_offset_12, 20, T[31]);
+            a = HH(a, b, c, d, M_offset_5, 4, T[32]);
+            d = HH(d, a, b, c, M_offset_8, 11, T[33]);
+            c = HH(c, d, a, b, M_offset_11, 16, T[34]);
+            b = HH(b, c, d, a, M_offset_14, 23, T[35]);
+            a = HH(a, b, c, d, M_offset_1, 4, T[36]);
+            d = HH(d, a, b, c, M_offset_4, 11, T[37]);
+            c = HH(c, d, a, b, M_offset_7, 16, T[38]);
+            b = HH(b, c, d, a, M_offset_10, 23, T[39]);
+            a = HH(a, b, c, d, M_offset_13, 4, T[40]);
+            d = HH(d, a, b, c, M_offset_0, 11, T[41]);
+            c = HH(c, d, a, b, M_offset_3, 16, T[42]);
+            b = HH(b, c, d, a, M_offset_6, 23, T[43]);
+            a = HH(a, b, c, d, M_offset_9, 4, T[44]);
+            d = HH(d, a, b, c, M_offset_12, 11, T[45]);
+            c = HH(c, d, a, b, M_offset_15, 16, T[46]);
+            b = HH(b, c, d, a, M_offset_2, 23, T[47]);
+            a = II(a, b, c, d, M_offset_0, 6, T[48]);
+            d = II(d, a, b, c, M_offset_7, 10, T[49]);
+            c = II(c, d, a, b, M_offset_14, 15, T[50]);
+            b = II(b, c, d, a, M_offset_5, 21, T[51]);
+            a = II(a, b, c, d, M_offset_12, 6, T[52]);
+            d = II(d, a, b, c, M_offset_3, 10, T[53]);
+            c = II(c, d, a, b, M_offset_10, 15, T[54]);
+            b = II(b, c, d, a, M_offset_1, 21, T[55]);
+            a = II(a, b, c, d, M_offset_8, 6, T[56]);
+            d = II(d, a, b, c, M_offset_15, 10, T[57]);
+            c = II(c, d, a, b, M_offset_6, 15, T[58]);
+            b = II(b, c, d, a, M_offset_13, 21, T[59]);
+            a = II(a, b, c, d, M_offset_4, 6, T[60]);
+            d = II(d, a, b, c, M_offset_11, 10, T[61]);
+            c = II(c, d, a, b, M_offset_2, 15, T[62]);
+            b = II(b, c, d, a, M_offset_9, 21, T[63]);
+            H[0] = H[0] + a | 0;
+            H[1] = H[1] + b | 0;
+            H[2] = H[2] + c | 0;
+            H[3] = H[3] + d | 0;
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            var nBitsTotal = this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            dataWords[nBitsLeft >>> 5] |= 128 << 24 - nBitsLeft % 32;
+            var nBitsTotalH = Math2.floor(nBitsTotal / 4294967296);
+            var nBitsTotalL = nBitsTotal;
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 15] = (nBitsTotalH << 8 | nBitsTotalH >>> 24) & 16711935 | (nBitsTotalH << 24 | nBitsTotalH >>> 8) & 4278255360;
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 14] = (nBitsTotalL << 8 | nBitsTotalL >>> 24) & 16711935 | (nBitsTotalL << 24 | nBitsTotalL >>> 8) & 4278255360;
+            data.sigBytes = (dataWords.length + 1) * 4;
+            this._process();
+            var hash = this._hash;
+            var H = hash.words;
+            for (var i = 0; i < 4; i++) {
+              var H_i = H[i];
+              H[i] = (H_i << 8 | H_i >>> 24) & 16711935 | (H_i << 24 | H_i >>> 8) & 4278255360;
+            }
+            return hash;
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            clone2._hash = this._hash.clone();
+            return clone2;
+          }
+        });
+        function FF(a, b, c, d, x, s2, t) {
+          var n2 = a + (b & c | ~b & d) + x + t;
+          return (n2 << s2 | n2 >>> 32 - s2) + b;
+        }
+        function GG(a, b, c, d, x, s2, t) {
+          var n2 = a + (b & d | c & ~d) + x + t;
+          return (n2 << s2 | n2 >>> 32 - s2) + b;
+        }
+        function HH(a, b, c, d, x, s2, t) {
+          var n2 = a + (b ^ c ^ d) + x + t;
+          return (n2 << s2 | n2 >>> 32 - s2) + b;
+        }
+        function II(a, b, c, d, x, s2, t) {
+          var n2 = a + (c ^ (b | ~d)) + x + t;
+          return (n2 << s2 | n2 >>> 32 - s2) + b;
+        }
+        C.MD5 = Hasher._createHelper(MD5);
+        C.HmacMD5 = Hasher._createHmacHelper(MD5);
+      })(Math);
+      return CryptoJS2.MD5;
+    });
+  })(md5);
+  return md5.exports;
+}
+var sha1 = { exports: {} };
+var hasRequiredSha1;
+function requireSha1() {
+  if (hasRequiredSha1)
+    return sha1.exports;
+  hasRequiredSha1 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var Hasher = C_lib.Hasher;
+        var C_algo = C.algo;
+        var W = [];
+        var SHA1 = C_algo.SHA1 = Hasher.extend({
+          _doReset: function() {
+            this._hash = new WordArray.init([
+              1732584193,
+              4023233417,
+              2562383102,
+              271733878,
+              3285377520
+            ]);
+          },
+          _doProcessBlock: function(M, offset) {
+            var H = this._hash.words;
+            var a = H[0];
+            var b = H[1];
+            var c = H[2];
+            var d = H[3];
+            var e2 = H[4];
+            for (var i = 0; i < 80; i++) {
+              if (i < 16) {
+                W[i] = M[offset + i] | 0;
+              } else {
+                var n2 = W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16];
+                W[i] = n2 << 1 | n2 >>> 31;
+              }
+              var t = (a << 5 | a >>> 27) + e2 + W[i];
+              if (i < 20) {
+                t += (b & c | ~b & d) + 1518500249;
+              } else if (i < 40) {
+                t += (b ^ c ^ d) + 1859775393;
+              } else if (i < 60) {
+                t += (b & c | b & d | c & d) - 1894007588;
+              } else {
+                t += (b ^ c ^ d) - 899497514;
+              }
+              e2 = d;
+              d = c;
+              c = b << 30 | b >>> 2;
+              b = a;
+              a = t;
+            }
+            H[0] = H[0] + a | 0;
+            H[1] = H[1] + b | 0;
+            H[2] = H[2] + c | 0;
+            H[3] = H[3] + d | 0;
+            H[4] = H[4] + e2 | 0;
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            var nBitsTotal = this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            dataWords[nBitsLeft >>> 5] |= 128 << 24 - nBitsLeft % 32;
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 14] = Math.floor(nBitsTotal / 4294967296);
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 15] = nBitsTotal;
+            data.sigBytes = dataWords.length * 4;
+            this._process();
+            return this._hash;
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            clone2._hash = this._hash.clone();
+            return clone2;
+          }
+        });
+        C.SHA1 = Hasher._createHelper(SHA1);
+        C.HmacSHA1 = Hasher._createHmacHelper(SHA1);
+      })();
+      return CryptoJS2.SHA1;
+    });
+  })(sha1);
+  return sha1.exports;
+}
+var sha256 = { exports: {} };
+var hasRequiredSha256;
+function requireSha256() {
+  if (hasRequiredSha256)
+    return sha256.exports;
+  hasRequiredSha256 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function(Math2) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var Hasher = C_lib.Hasher;
+        var C_algo = C.algo;
+        var H = [];
+        var K = [];
+        (function() {
+          function isPrime(n3) {
+            var sqrtN = Math2.sqrt(n3);
+            for (var factor = 2; factor <= sqrtN; factor++) {
+              if (!(n3 % factor)) {
+                return false;
+              }
+            }
+            return true;
+          }
+          function getFractionalBits(n3) {
+            return (n3 - (n3 | 0)) * 4294967296 | 0;
+          }
+          var n2 = 2;
+          var nPrime = 0;
+          while (nPrime < 64) {
+            if (isPrime(n2)) {
+              if (nPrime < 8) {
+                H[nPrime] = getFractionalBits(Math2.pow(n2, 1 / 2));
+              }
+              K[nPrime] = getFractionalBits(Math2.pow(n2, 1 / 3));
+              nPrime++;
+            }
+            n2++;
+          }
+        })();
+        var W = [];
+        var SHA256 = C_algo.SHA256 = Hasher.extend({
+          _doReset: function() {
+            this._hash = new WordArray.init(H.slice(0));
+          },
+          _doProcessBlock: function(M, offset) {
+            var H2 = this._hash.words;
+            var a = H2[0];
+            var b = H2[1];
+            var c = H2[2];
+            var d = H2[3];
+            var e2 = H2[4];
+            var f2 = H2[5];
+            var g = H2[6];
+            var h = H2[7];
+            for (var i = 0; i < 64; i++) {
+              if (i < 16) {
+                W[i] = M[offset + i] | 0;
+              } else {
+                var gamma0x = W[i - 15];
+                var gamma0 = (gamma0x << 25 | gamma0x >>> 7) ^ (gamma0x << 14 | gamma0x >>> 18) ^ gamma0x >>> 3;
+                var gamma1x = W[i - 2];
+                var gamma1 = (gamma1x << 15 | gamma1x >>> 17) ^ (gamma1x << 13 | gamma1x >>> 19) ^ gamma1x >>> 10;
+                W[i] = gamma0 + W[i - 7] + gamma1 + W[i - 16];
+              }
+              var ch = e2 & f2 ^ ~e2 & g;
+              var maj = a & b ^ a & c ^ b & c;
+              var sigma0 = (a << 30 | a >>> 2) ^ (a << 19 | a >>> 13) ^ (a << 10 | a >>> 22);
+              var sigma1 = (e2 << 26 | e2 >>> 6) ^ (e2 << 21 | e2 >>> 11) ^ (e2 << 7 | e2 >>> 25);
+              var t1 = h + sigma1 + ch + K[i] + W[i];
+              var t2 = sigma0 + maj;
+              h = g;
+              g = f2;
+              f2 = e2;
+              e2 = d + t1 | 0;
+              d = c;
+              c = b;
+              b = a;
+              a = t1 + t2 | 0;
+            }
+            H2[0] = H2[0] + a | 0;
+            H2[1] = H2[1] + b | 0;
+            H2[2] = H2[2] + c | 0;
+            H2[3] = H2[3] + d | 0;
+            H2[4] = H2[4] + e2 | 0;
+            H2[5] = H2[5] + f2 | 0;
+            H2[6] = H2[6] + g | 0;
+            H2[7] = H2[7] + h | 0;
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            var nBitsTotal = this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            dataWords[nBitsLeft >>> 5] |= 128 << 24 - nBitsLeft % 32;
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 14] = Math2.floor(nBitsTotal / 4294967296);
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 15] = nBitsTotal;
+            data.sigBytes = dataWords.length * 4;
+            this._process();
+            return this._hash;
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            clone2._hash = this._hash.clone();
+            return clone2;
+          }
+        });
+        C.SHA256 = Hasher._createHelper(SHA256);
+        C.HmacSHA256 = Hasher._createHmacHelper(SHA256);
+      })(Math);
+      return CryptoJS2.SHA256;
+    });
+  })(sha256);
+  return sha256.exports;
+}
+var sha224 = { exports: {} };
+var hasRequiredSha224;
+function requireSha224() {
+  if (hasRequiredSha224)
+    return sha224.exports;
+  hasRequiredSha224 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireSha256());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var C_algo = C.algo;
+        var SHA256 = C_algo.SHA256;
+        var SHA224 = C_algo.SHA224 = SHA256.extend({
+          _doReset: function() {
+            this._hash = new WordArray.init([
+              3238371032,
+              914150663,
+              812702999,
+              4144912697,
+              4290775857,
+              1750603025,
+              1694076839,
+              3204075428
+            ]);
+          },
+          _doFinalize: function() {
+            var hash = SHA256._doFinalize.call(this);
+            hash.sigBytes -= 4;
+            return hash;
+          }
+        });
+        C.SHA224 = SHA256._createHelper(SHA224);
+        C.HmacSHA224 = SHA256._createHmacHelper(SHA224);
+      })();
+      return CryptoJS2.SHA224;
+    });
+  })(sha224);
+  return sha224.exports;
+}
+var sha512 = { exports: {} };
+var hasRequiredSha512;
+function requireSha512() {
+  if (hasRequiredSha512)
+    return sha512.exports;
+  hasRequiredSha512 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireX64Core());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Hasher = C_lib.Hasher;
+        var C_x64 = C.x64;
+        var X64Word = C_x64.Word;
+        var X64WordArray = C_x64.WordArray;
+        var C_algo = C.algo;
+        function X64Word_create() {
+          return X64Word.create.apply(X64Word, arguments);
+        }
+        var K = [
+          X64Word_create(1116352408, 3609767458),
+          X64Word_create(1899447441, 602891725),
+          X64Word_create(3049323471, 3964484399),
+          X64Word_create(3921009573, 2173295548),
+          X64Word_create(961987163, 4081628472),
+          X64Word_create(1508970993, 3053834265),
+          X64Word_create(2453635748, 2937671579),
+          X64Word_create(2870763221, 3664609560),
+          X64Word_create(3624381080, 2734883394),
+          X64Word_create(310598401, 1164996542),
+          X64Word_create(607225278, 1323610764),
+          X64Word_create(1426881987, 3590304994),
+          X64Word_create(1925078388, 4068182383),
+          X64Word_create(2162078206, 991336113),
+          X64Word_create(2614888103, 633803317),
+          X64Word_create(3248222580, 3479774868),
+          X64Word_create(3835390401, 2666613458),
+          X64Word_create(4022224774, 944711139),
+          X64Word_create(264347078, 2341262773),
+          X64Word_create(604807628, 2007800933),
+          X64Word_create(770255983, 1495990901),
+          X64Word_create(1249150122, 1856431235),
+          X64Word_create(1555081692, 3175218132),
+          X64Word_create(1996064986, 2198950837),
+          X64Word_create(2554220882, 3999719339),
+          X64Word_create(2821834349, 766784016),
+          X64Word_create(2952996808, 2566594879),
+          X64Word_create(3210313671, 3203337956),
+          X64Word_create(3336571891, 1034457026),
+          X64Word_create(3584528711, 2466948901),
+          X64Word_create(113926993, 3758326383),
+          X64Word_create(338241895, 168717936),
+          X64Word_create(666307205, 1188179964),
+          X64Word_create(773529912, 1546045734),
+          X64Word_create(1294757372, 1522805485),
+          X64Word_create(1396182291, 2643833823),
+          X64Word_create(1695183700, 2343527390),
+          X64Word_create(1986661051, 1014477480),
+          X64Word_create(2177026350, 1206759142),
+          X64Word_create(2456956037, 344077627),
+          X64Word_create(2730485921, 1290863460),
+          X64Word_create(2820302411, 3158454273),
+          X64Word_create(3259730800, 3505952657),
+          X64Word_create(3345764771, 106217008),
+          X64Word_create(3516065817, 3606008344),
+          X64Word_create(3600352804, 1432725776),
+          X64Word_create(4094571909, 1467031594),
+          X64Word_create(275423344, 851169720),
+          X64Word_create(430227734, 3100823752),
+          X64Word_create(506948616, 1363258195),
+          X64Word_create(659060556, 3750685593),
+          X64Word_create(883997877, 3785050280),
+          X64Word_create(958139571, 3318307427),
+          X64Word_create(1322822218, 3812723403),
+          X64Word_create(1537002063, 2003034995),
+          X64Word_create(1747873779, 3602036899),
+          X64Word_create(1955562222, 1575990012),
+          X64Word_create(2024104815, 1125592928),
+          X64Word_create(2227730452, 2716904306),
+          X64Word_create(2361852424, 442776044),
+          X64Word_create(2428436474, 593698344),
+          X64Word_create(2756734187, 3733110249),
+          X64Word_create(3204031479, 2999351573),
+          X64Word_create(3329325298, 3815920427),
+          X64Word_create(3391569614, 3928383900),
+          X64Word_create(3515267271, 566280711),
+          X64Word_create(3940187606, 3454069534),
+          X64Word_create(4118630271, 4000239992),
+          X64Word_create(116418474, 1914138554),
+          X64Word_create(174292421, 2731055270),
+          X64Word_create(289380356, 3203993006),
+          X64Word_create(460393269, 320620315),
+          X64Word_create(685471733, 587496836),
+          X64Word_create(852142971, 1086792851),
+          X64Word_create(1017036298, 365543100),
+          X64Word_create(1126000580, 2618297676),
+          X64Word_create(1288033470, 3409855158),
+          X64Word_create(1501505948, 4234509866),
+          X64Word_create(1607167915, 987167468),
+          X64Word_create(1816402316, 1246189591)
+        ];
+        var W = [];
+        (function() {
+          for (var i = 0; i < 80; i++) {
+            W[i] = X64Word_create();
+          }
+        })();
+        var SHA512 = C_algo.SHA512 = Hasher.extend({
+          _doReset: function() {
+            this._hash = new X64WordArray.init([
+              new X64Word.init(1779033703, 4089235720),
+              new X64Word.init(3144134277, 2227873595),
+              new X64Word.init(1013904242, 4271175723),
+              new X64Word.init(2773480762, 1595750129),
+              new X64Word.init(1359893119, 2917565137),
+              new X64Word.init(2600822924, 725511199),
+              new X64Word.init(528734635, 4215389547),
+              new X64Word.init(1541459225, 327033209)
+            ]);
+          },
+          _doProcessBlock: function(M, offset) {
+            var H = this._hash.words;
+            var H0 = H[0];
+            var H1 = H[1];
+            var H2 = H[2];
+            var H3 = H[3];
+            var H4 = H[4];
+            var H5 = H[5];
+            var H6 = H[6];
+            var H7 = H[7];
+            var H0h = H0.high;
+            var H0l = H0.low;
+            var H1h = H1.high;
+            var H1l = H1.low;
+            var H2h = H2.high;
+            var H2l = H2.low;
+            var H3h = H3.high;
+            var H3l = H3.low;
+            var H4h = H4.high;
+            var H4l = H4.low;
+            var H5h = H5.high;
+            var H5l = H5.low;
+            var H6h = H6.high;
+            var H6l = H6.low;
+            var H7h = H7.high;
+            var H7l = H7.low;
+            var ah = H0h;
+            var al = H0l;
+            var bh = H1h;
+            var bl = H1l;
+            var ch = H2h;
+            var cl = H2l;
+            var dh = H3h;
+            var dl = H3l;
+            var eh = H4h;
+            var el = H4l;
+            var fh = H5h;
+            var fl = H5l;
+            var gh = H6h;
+            var gl = H6l;
+            var hh = H7h;
+            var hl = H7l;
+            for (var i = 0; i < 80; i++) {
+              var Wil;
+              var Wih;
+              var Wi = W[i];
+              if (i < 16) {
+                Wih = Wi.high = M[offset + i * 2] | 0;
+                Wil = Wi.low = M[offset + i * 2 + 1] | 0;
+              } else {
+                var gamma0x = W[i - 15];
+                var gamma0xh = gamma0x.high;
+                var gamma0xl = gamma0x.low;
+                var gamma0h = (gamma0xh >>> 1 | gamma0xl << 31) ^ (gamma0xh >>> 8 | gamma0xl << 24) ^ gamma0xh >>> 7;
+                var gamma0l = (gamma0xl >>> 1 | gamma0xh << 31) ^ (gamma0xl >>> 8 | gamma0xh << 24) ^ (gamma0xl >>> 7 | gamma0xh << 25);
+                var gamma1x = W[i - 2];
+                var gamma1xh = gamma1x.high;
+                var gamma1xl = gamma1x.low;
+                var gamma1h = (gamma1xh >>> 19 | gamma1xl << 13) ^ (gamma1xh << 3 | gamma1xl >>> 29) ^ gamma1xh >>> 6;
+                var gamma1l = (gamma1xl >>> 19 | gamma1xh << 13) ^ (gamma1xl << 3 | gamma1xh >>> 29) ^ (gamma1xl >>> 6 | gamma1xh << 26);
+                var Wi7 = W[i - 7];
+                var Wi7h = Wi7.high;
+                var Wi7l = Wi7.low;
+                var Wi16 = W[i - 16];
+                var Wi16h = Wi16.high;
+                var Wi16l = Wi16.low;
+                Wil = gamma0l + Wi7l;
+                Wih = gamma0h + Wi7h + (Wil >>> 0 < gamma0l >>> 0 ? 1 : 0);
+                Wil = Wil + gamma1l;
+                Wih = Wih + gamma1h + (Wil >>> 0 < gamma1l >>> 0 ? 1 : 0);
+                Wil = Wil + Wi16l;
+                Wih = Wih + Wi16h + (Wil >>> 0 < Wi16l >>> 0 ? 1 : 0);
+                Wi.high = Wih;
+                Wi.low = Wil;
+              }
+              var chh = eh & fh ^ ~eh & gh;
+              var chl = el & fl ^ ~el & gl;
+              var majh = ah & bh ^ ah & ch ^ bh & ch;
+              var majl = al & bl ^ al & cl ^ bl & cl;
+              var sigma0h = (ah >>> 28 | al << 4) ^ (ah << 30 | al >>> 2) ^ (ah << 25 | al >>> 7);
+              var sigma0l = (al >>> 28 | ah << 4) ^ (al << 30 | ah >>> 2) ^ (al << 25 | ah >>> 7);
+              var sigma1h = (eh >>> 14 | el << 18) ^ (eh >>> 18 | el << 14) ^ (eh << 23 | el >>> 9);
+              var sigma1l = (el >>> 14 | eh << 18) ^ (el >>> 18 | eh << 14) ^ (el << 23 | eh >>> 9);
+              var Ki = K[i];
+              var Kih = Ki.high;
+              var Kil = Ki.low;
+              var t1l = hl + sigma1l;
+              var t1h = hh + sigma1h + (t1l >>> 0 < hl >>> 0 ? 1 : 0);
+              var t1l = t1l + chl;
+              var t1h = t1h + chh + (t1l >>> 0 < chl >>> 0 ? 1 : 0);
+              var t1l = t1l + Kil;
+              var t1h = t1h + Kih + (t1l >>> 0 < Kil >>> 0 ? 1 : 0);
+              var t1l = t1l + Wil;
+              var t1h = t1h + Wih + (t1l >>> 0 < Wil >>> 0 ? 1 : 0);
+              var t2l = sigma0l + majl;
+              var t2h = sigma0h + majh + (t2l >>> 0 < sigma0l >>> 0 ? 1 : 0);
+              hh = gh;
+              hl = gl;
+              gh = fh;
+              gl = fl;
+              fh = eh;
+              fl = el;
+              el = dl + t1l | 0;
+              eh = dh + t1h + (el >>> 0 < dl >>> 0 ? 1 : 0) | 0;
+              dh = ch;
+              dl = cl;
+              ch = bh;
+              cl = bl;
+              bh = ah;
+              bl = al;
+              al = t1l + t2l | 0;
+              ah = t1h + t2h + (al >>> 0 < t1l >>> 0 ? 1 : 0) | 0;
+            }
+            H0l = H0.low = H0l + al;
+            H0.high = H0h + ah + (H0l >>> 0 < al >>> 0 ? 1 : 0);
+            H1l = H1.low = H1l + bl;
+            H1.high = H1h + bh + (H1l >>> 0 < bl >>> 0 ? 1 : 0);
+            H2l = H2.low = H2l + cl;
+            H2.high = H2h + ch + (H2l >>> 0 < cl >>> 0 ? 1 : 0);
+            H3l = H3.low = H3l + dl;
+            H3.high = H3h + dh + (H3l >>> 0 < dl >>> 0 ? 1 : 0);
+            H4l = H4.low = H4l + el;
+            H4.high = H4h + eh + (H4l >>> 0 < el >>> 0 ? 1 : 0);
+            H5l = H5.low = H5l + fl;
+            H5.high = H5h + fh + (H5l >>> 0 < fl >>> 0 ? 1 : 0);
+            H6l = H6.low = H6l + gl;
+            H6.high = H6h + gh + (H6l >>> 0 < gl >>> 0 ? 1 : 0);
+            H7l = H7.low = H7l + hl;
+            H7.high = H7h + hh + (H7l >>> 0 < hl >>> 0 ? 1 : 0);
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            var nBitsTotal = this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            dataWords[nBitsLeft >>> 5] |= 128 << 24 - nBitsLeft % 32;
+            dataWords[(nBitsLeft + 128 >>> 10 << 5) + 30] = Math.floor(nBitsTotal / 4294967296);
+            dataWords[(nBitsLeft + 128 >>> 10 << 5) + 31] = nBitsTotal;
+            data.sigBytes = dataWords.length * 4;
+            this._process();
+            var hash = this._hash.toX32();
+            return hash;
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            clone2._hash = this._hash.clone();
+            return clone2;
+          },
+          blockSize: 1024 / 32
+        });
+        C.SHA512 = Hasher._createHelper(SHA512);
+        C.HmacSHA512 = Hasher._createHmacHelper(SHA512);
+      })();
+      return CryptoJS2.SHA512;
+    });
+  })(sha512);
+  return sha512.exports;
+}
+var sha384 = { exports: {} };
+var hasRequiredSha384;
+function requireSha384() {
+  if (hasRequiredSha384)
+    return sha384.exports;
+  hasRequiredSha384 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireX64Core(), requireSha512());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_x64 = C.x64;
+        var X64Word = C_x64.Word;
+        var X64WordArray = C_x64.WordArray;
+        var C_algo = C.algo;
+        var SHA512 = C_algo.SHA512;
+        var SHA384 = C_algo.SHA384 = SHA512.extend({
+          _doReset: function() {
+            this._hash = new X64WordArray.init([
+              new X64Word.init(3418070365, 3238371032),
+              new X64Word.init(1654270250, 914150663),
+              new X64Word.init(2438529370, 812702999),
+              new X64Word.init(355462360, 4144912697),
+              new X64Word.init(1731405415, 4290775857),
+              new X64Word.init(2394180231, 1750603025),
+              new X64Word.init(3675008525, 1694076839),
+              new X64Word.init(1203062813, 3204075428)
+            ]);
+          },
+          _doFinalize: function() {
+            var hash = SHA512._doFinalize.call(this);
+            hash.sigBytes -= 16;
+            return hash;
+          }
+        });
+        C.SHA384 = SHA512._createHelper(SHA384);
+        C.HmacSHA384 = SHA512._createHmacHelper(SHA384);
+      })();
+      return CryptoJS2.SHA384;
+    });
+  })(sha384);
+  return sha384.exports;
+}
+var sha3 = { exports: {} };
+var hasRequiredSha3;
+function requireSha3() {
+  if (hasRequiredSha3)
+    return sha3.exports;
+  hasRequiredSha3 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireX64Core());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function(Math2) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var Hasher = C_lib.Hasher;
+        var C_x64 = C.x64;
+        var X64Word = C_x64.Word;
+        var C_algo = C.algo;
+        var RHO_OFFSETS = [];
+        var PI_INDEXES = [];
+        var ROUND_CONSTANTS = [];
+        (function() {
+          var x = 1, y = 0;
+          for (var t = 0; t < 24; t++) {
+            RHO_OFFSETS[x + 5 * y] = (t + 1) * (t + 2) / 2 % 64;
+            var newX = y % 5;
+            var newY = (2 * x + 3 * y) % 5;
+            x = newX;
+            y = newY;
+          }
+          for (var x = 0; x < 5; x++) {
+            for (var y = 0; y < 5; y++) {
+              PI_INDEXES[x + 5 * y] = y + (2 * x + 3 * y) % 5 * 5;
+            }
+          }
+          var LFSR = 1;
+          for (var i = 0; i < 24; i++) {
+            var roundConstantMsw = 0;
+            var roundConstantLsw = 0;
+            for (var j = 0; j < 7; j++) {
+              if (LFSR & 1) {
+                var bitPosition = (1 << j) - 1;
+                if (bitPosition < 32) {
+                  roundConstantLsw ^= 1 << bitPosition;
+                } else {
+                  roundConstantMsw ^= 1 << bitPosition - 32;
+                }
+              }
+              if (LFSR & 128) {
+                LFSR = LFSR << 1 ^ 113;
+              } else {
+                LFSR <<= 1;
+              }
+            }
+            ROUND_CONSTANTS[i] = X64Word.create(roundConstantMsw, roundConstantLsw);
+          }
+        })();
+        var T = [];
+        (function() {
+          for (var i = 0; i < 25; i++) {
+            T[i] = X64Word.create();
+          }
+        })();
+        var SHA3 = C_algo.SHA3 = Hasher.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {number} outputLength
+           *   The desired number of bits in the output hash.
+           *   Only values permitted are: 224, 256, 384, 512.
+           *   Default: 512
+           */
+          cfg: Hasher.cfg.extend({
+            outputLength: 512
+          }),
+          _doReset: function() {
+            var state = this._state = [];
+            for (var i = 0; i < 25; i++) {
+              state[i] = new X64Word.init();
+            }
+            this.blockSize = (1600 - 2 * this.cfg.outputLength) / 32;
+          },
+          _doProcessBlock: function(M, offset) {
+            var state = this._state;
+            var nBlockSizeLanes = this.blockSize / 2;
+            for (var i = 0; i < nBlockSizeLanes; i++) {
+              var M2i = M[offset + 2 * i];
+              var M2i1 = M[offset + 2 * i + 1];
+              M2i = (M2i << 8 | M2i >>> 24) & 16711935 | (M2i << 24 | M2i >>> 8) & 4278255360;
+              M2i1 = (M2i1 << 8 | M2i1 >>> 24) & 16711935 | (M2i1 << 24 | M2i1 >>> 8) & 4278255360;
+              var lane = state[i];
+              lane.high ^= M2i1;
+              lane.low ^= M2i;
+            }
+            for (var round = 0; round < 24; round++) {
+              for (var x = 0; x < 5; x++) {
+                var tMsw = 0, tLsw = 0;
+                for (var y = 0; y < 5; y++) {
+                  var lane = state[x + 5 * y];
+                  tMsw ^= lane.high;
+                  tLsw ^= lane.low;
+                }
+                var Tx = T[x];
+                Tx.high = tMsw;
+                Tx.low = tLsw;
+              }
+              for (var x = 0; x < 5; x++) {
+                var Tx4 = T[(x + 4) % 5];
+                var Tx1 = T[(x + 1) % 5];
+                var Tx1Msw = Tx1.high;
+                var Tx1Lsw = Tx1.low;
+                var tMsw = Tx4.high ^ (Tx1Msw << 1 | Tx1Lsw >>> 31);
+                var tLsw = Tx4.low ^ (Tx1Lsw << 1 | Tx1Msw >>> 31);
+                for (var y = 0; y < 5; y++) {
+                  var lane = state[x + 5 * y];
+                  lane.high ^= tMsw;
+                  lane.low ^= tLsw;
+                }
+              }
+              for (var laneIndex = 1; laneIndex < 25; laneIndex++) {
+                var tMsw;
+                var tLsw;
+                var lane = state[laneIndex];
+                var laneMsw = lane.high;
+                var laneLsw = lane.low;
+                var rhoOffset = RHO_OFFSETS[laneIndex];
+                if (rhoOffset < 32) {
+                  tMsw = laneMsw << rhoOffset | laneLsw >>> 32 - rhoOffset;
+                  tLsw = laneLsw << rhoOffset | laneMsw >>> 32 - rhoOffset;
+                } else {
+                  tMsw = laneLsw << rhoOffset - 32 | laneMsw >>> 64 - rhoOffset;
+                  tLsw = laneMsw << rhoOffset - 32 | laneLsw >>> 64 - rhoOffset;
+                }
+                var TPiLane = T[PI_INDEXES[laneIndex]];
+                TPiLane.high = tMsw;
+                TPiLane.low = tLsw;
+              }
+              var T0 = T[0];
+              var state0 = state[0];
+              T0.high = state0.high;
+              T0.low = state0.low;
+              for (var x = 0; x < 5; x++) {
+                for (var y = 0; y < 5; y++) {
+                  var laneIndex = x + 5 * y;
+                  var lane = state[laneIndex];
+                  var TLane = T[laneIndex];
+                  var Tx1Lane = T[(x + 1) % 5 + 5 * y];
+                  var Tx2Lane = T[(x + 2) % 5 + 5 * y];
+                  lane.high = TLane.high ^ ~Tx1Lane.high & Tx2Lane.high;
+                  lane.low = TLane.low ^ ~Tx1Lane.low & Tx2Lane.low;
+                }
+              }
+              var lane = state[0];
+              var roundConstant = ROUND_CONSTANTS[round];
+              lane.high ^= roundConstant.high;
+              lane.low ^= roundConstant.low;
+            }
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            var blockSizeBits = this.blockSize * 32;
+            dataWords[nBitsLeft >>> 5] |= 1 << 24 - nBitsLeft % 32;
+            dataWords[(Math2.ceil((nBitsLeft + 1) / blockSizeBits) * blockSizeBits >>> 5) - 1] |= 128;
+            data.sigBytes = dataWords.length * 4;
+            this._process();
+            var state = this._state;
+            var outputLengthBytes = this.cfg.outputLength / 8;
+            var outputLengthLanes = outputLengthBytes / 8;
+            var hashWords = [];
+            for (var i = 0; i < outputLengthLanes; i++) {
+              var lane = state[i];
+              var laneMsw = lane.high;
+              var laneLsw = lane.low;
+              laneMsw = (laneMsw << 8 | laneMsw >>> 24) & 16711935 | (laneMsw << 24 | laneMsw >>> 8) & 4278255360;
+              laneLsw = (laneLsw << 8 | laneLsw >>> 24) & 16711935 | (laneLsw << 24 | laneLsw >>> 8) & 4278255360;
+              hashWords.push(laneLsw);
+              hashWords.push(laneMsw);
+            }
+            return new WordArray.init(hashWords, outputLengthBytes);
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            var state = clone2._state = this._state.slice(0);
+            for (var i = 0; i < 25; i++) {
+              state[i] = state[i].clone();
+            }
+            return clone2;
+          }
+        });
+        C.SHA3 = Hasher._createHelper(SHA3);
+        C.HmacSHA3 = Hasher._createHmacHelper(SHA3);
+      })(Math);
+      return CryptoJS2.SHA3;
+    });
+  })(sha3);
+  return sha3.exports;
+}
+var ripemd160 = { exports: {} };
+var hasRequiredRipemd160;
+function requireRipemd160() {
+  if (hasRequiredRipemd160)
+    return ripemd160.exports;
+  hasRequiredRipemd160 = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      /** @preserve
+      			(c) 2012 by Cédric Mesnil. All rights reserved.
+      
+      			Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+      
+      			    - Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+      			    - Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+      
+      			THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+      			*/
+      (function(Math2) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var Hasher = C_lib.Hasher;
+        var C_algo = C.algo;
+        var _zl = WordArray.create([
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          7,
+          4,
+          13,
+          1,
+          10,
+          6,
+          15,
+          3,
+          12,
+          0,
+          9,
+          5,
+          2,
+          14,
+          11,
+          8,
+          3,
+          10,
+          14,
+          4,
+          9,
+          15,
+          8,
+          1,
+          2,
+          7,
+          0,
+          6,
+          13,
+          11,
+          5,
+          12,
+          1,
+          9,
+          11,
+          10,
+          0,
+          8,
+          12,
+          4,
+          13,
+          3,
+          7,
+          15,
+          14,
+          5,
+          6,
+          2,
+          4,
+          0,
+          5,
+          9,
+          7,
+          12,
+          2,
+          10,
+          14,
+          1,
+          3,
+          8,
+          11,
+          6,
+          15,
+          13
+        ]);
+        var _zr = WordArray.create([
+          5,
+          14,
+          7,
+          0,
+          9,
+          2,
+          11,
+          4,
+          13,
+          6,
+          15,
+          8,
+          1,
+          10,
+          3,
+          12,
+          6,
+          11,
+          3,
+          7,
+          0,
+          13,
+          5,
+          10,
+          14,
+          15,
+          8,
+          12,
+          4,
+          9,
+          1,
+          2,
+          15,
+          5,
+          1,
+          3,
+          7,
+          14,
+          6,
+          9,
+          11,
+          8,
+          12,
+          2,
+          10,
+          0,
+          4,
+          13,
+          8,
+          6,
+          4,
+          1,
+          3,
+          11,
+          15,
+          0,
+          5,
+          12,
+          2,
+          13,
+          9,
+          7,
+          10,
+          14,
+          12,
+          15,
+          10,
+          4,
+          1,
+          5,
+          8,
+          7,
+          6,
+          2,
+          13,
+          14,
+          0,
+          3,
+          9,
+          11
+        ]);
+        var _sl = WordArray.create([
+          11,
+          14,
+          15,
+          12,
+          5,
+          8,
+          7,
+          9,
+          11,
+          13,
+          14,
+          15,
+          6,
+          7,
+          9,
+          8,
+          7,
+          6,
+          8,
+          13,
+          11,
+          9,
+          7,
+          15,
+          7,
+          12,
+          15,
+          9,
+          11,
+          7,
+          13,
+          12,
+          11,
+          13,
+          6,
+          7,
+          14,
+          9,
+          13,
+          15,
+          14,
+          8,
+          13,
+          6,
+          5,
+          12,
+          7,
+          5,
+          11,
+          12,
+          14,
+          15,
+          14,
+          15,
+          9,
+          8,
+          9,
+          14,
+          5,
+          6,
+          8,
+          6,
+          5,
+          12,
+          9,
+          15,
+          5,
+          11,
+          6,
+          8,
+          13,
+          12,
+          5,
+          12,
+          13,
+          14,
+          11,
+          8,
+          5,
+          6
+        ]);
+        var _sr = WordArray.create([
+          8,
+          9,
+          9,
+          11,
+          13,
+          15,
+          15,
+          5,
+          7,
+          7,
+          8,
+          11,
+          14,
+          14,
+          12,
+          6,
+          9,
+          13,
+          15,
+          7,
+          12,
+          8,
+          9,
+          11,
+          7,
+          7,
+          12,
+          7,
+          6,
+          15,
+          13,
+          11,
+          9,
+          7,
+          15,
+          11,
+          8,
+          6,
+          6,
+          14,
+          12,
+          13,
+          5,
+          14,
+          13,
+          13,
+          7,
+          5,
+          15,
+          5,
+          8,
+          11,
+          14,
+          14,
+          6,
+          14,
+          6,
+          9,
+          12,
+          9,
+          12,
+          5,
+          15,
+          8,
+          8,
+          5,
+          12,
+          9,
+          12,
+          5,
+          14,
+          6,
+          8,
+          13,
+          6,
+          5,
+          15,
+          13,
+          11,
+          11
+        ]);
+        var _hl = WordArray.create([0, 1518500249, 1859775393, 2400959708, 2840853838]);
+        var _hr = WordArray.create([1352829926, 1548603684, 1836072691, 2053994217, 0]);
+        var RIPEMD160 = C_algo.RIPEMD160 = Hasher.extend({
+          _doReset: function() {
+            this._hash = WordArray.create([1732584193, 4023233417, 2562383102, 271733878, 3285377520]);
+          },
+          _doProcessBlock: function(M, offset) {
+            for (var i = 0; i < 16; i++) {
+              var offset_i = offset + i;
+              var M_offset_i = M[offset_i];
+              M[offset_i] = (M_offset_i << 8 | M_offset_i >>> 24) & 16711935 | (M_offset_i << 24 | M_offset_i >>> 8) & 4278255360;
+            }
+            var H = this._hash.words;
+            var hl = _hl.words;
+            var hr = _hr.words;
+            var zl = _zl.words;
+            var zr = _zr.words;
+            var sl = _sl.words;
+            var sr2 = _sr.words;
+            var al, bl, cl, dl, el;
+            var ar, br, cr, dr, er;
+            ar = al = H[0];
+            br = bl = H[1];
+            cr = cl = H[2];
+            dr = dl = H[3];
+            er = el = H[4];
+            var t;
+            for (var i = 0; i < 80; i += 1) {
+              t = al + M[offset + zl[i]] | 0;
+              if (i < 16) {
+                t += f1(bl, cl, dl) + hl[0];
+              } else if (i < 32) {
+                t += f2(bl, cl, dl) + hl[1];
+              } else if (i < 48) {
+                t += f3(bl, cl, dl) + hl[2];
+              } else if (i < 64) {
+                t += f4(bl, cl, dl) + hl[3];
+              } else {
+                t += f5(bl, cl, dl) + hl[4];
+              }
+              t = t | 0;
+              t = rotl(t, sl[i]);
+              t = t + el | 0;
+              al = el;
+              el = dl;
+              dl = rotl(cl, 10);
+              cl = bl;
+              bl = t;
+              t = ar + M[offset + zr[i]] | 0;
+              if (i < 16) {
+                t += f5(br, cr, dr) + hr[0];
+              } else if (i < 32) {
+                t += f4(br, cr, dr) + hr[1];
+              } else if (i < 48) {
+                t += f3(br, cr, dr) + hr[2];
+              } else if (i < 64) {
+                t += f2(br, cr, dr) + hr[3];
+              } else {
+                t += f1(br, cr, dr) + hr[4];
+              }
+              t = t | 0;
+              t = rotl(t, sr2[i]);
+              t = t + er | 0;
+              ar = er;
+              er = dr;
+              dr = rotl(cr, 10);
+              cr = br;
+              br = t;
+            }
+            t = H[1] + cl + dr | 0;
+            H[1] = H[2] + dl + er | 0;
+            H[2] = H[3] + el + ar | 0;
+            H[3] = H[4] + al + br | 0;
+            H[4] = H[0] + bl + cr | 0;
+            H[0] = t;
+          },
+          _doFinalize: function() {
+            var data = this._data;
+            var dataWords = data.words;
+            var nBitsTotal = this._nDataBytes * 8;
+            var nBitsLeft = data.sigBytes * 8;
+            dataWords[nBitsLeft >>> 5] |= 128 << 24 - nBitsLeft % 32;
+            dataWords[(nBitsLeft + 64 >>> 9 << 4) + 14] = (nBitsTotal << 8 | nBitsTotal >>> 24) & 16711935 | (nBitsTotal << 24 | nBitsTotal >>> 8) & 4278255360;
+            data.sigBytes = (dataWords.length + 1) * 4;
+            this._process();
+            var hash = this._hash;
+            var H = hash.words;
+            for (var i = 0; i < 5; i++) {
+              var H_i = H[i];
+              H[i] = (H_i << 8 | H_i >>> 24) & 16711935 | (H_i << 24 | H_i >>> 8) & 4278255360;
+            }
+            return hash;
+          },
+          clone: function() {
+            var clone2 = Hasher.clone.call(this);
+            clone2._hash = this._hash.clone();
+            return clone2;
+          }
+        });
+        function f1(x, y, z) {
+          return x ^ y ^ z;
+        }
+        function f2(x, y, z) {
+          return x & y | ~x & z;
+        }
+        function f3(x, y, z) {
+          return (x | ~y) ^ z;
+        }
+        function f4(x, y, z) {
+          return x & z | y & ~z;
+        }
+        function f5(x, y, z) {
+          return x ^ (y | ~z);
+        }
+        function rotl(x, n2) {
+          return x << n2 | x >>> 32 - n2;
+        }
+        C.RIPEMD160 = Hasher._createHelper(RIPEMD160);
+        C.HmacRIPEMD160 = Hasher._createHmacHelper(RIPEMD160);
+      })();
+      return CryptoJS2.RIPEMD160;
+    });
+  })(ripemd160);
+  return ripemd160.exports;
+}
+var hmac = { exports: {} };
+var hasRequiredHmac;
+function requireHmac() {
+  if (hasRequiredHmac)
+    return hmac.exports;
+  hasRequiredHmac = 1;
+  (function(module2, exports2) {
+    (function(root, factory) {
+      {
+        module2.exports = factory(requireCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Base = C_lib.Base;
+        var C_enc = C.enc;
+        var Utf8 = C_enc.Utf8;
+        var C_algo = C.algo;
+        C_algo.HMAC = Base.extend({
+          /**
+           * Initializes a newly created HMAC.
+           *
+           * @param {Hasher} hasher The hash algorithm to use.
+           * @param {WordArray|string} key The secret key.
+           *
+           * @example
+           *
+           *     var hmacHasher = CryptoJS.algo.HMAC.create(CryptoJS.algo.SHA256, key);
+           */
+          init: function(hasher, key) {
+            hasher = this._hasher = new hasher.init();
+            if (typeof key == "string") {
+              key = Utf8.parse(key);
+            }
+            var hasherBlockSize = hasher.blockSize;
+            var hasherBlockSizeBytes = hasherBlockSize * 4;
+            if (key.sigBytes > hasherBlockSizeBytes) {
+              key = hasher.finalize(key);
+            }
+            key.clamp();
+            var oKey = this._oKey = key.clone();
+            var iKey = this._iKey = key.clone();
+            var oKeyWords = oKey.words;
+            var iKeyWords = iKey.words;
+            for (var i = 0; i < hasherBlockSize; i++) {
+              oKeyWords[i] ^= 1549556828;
+              iKeyWords[i] ^= 909522486;
+            }
+            oKey.sigBytes = iKey.sigBytes = hasherBlockSizeBytes;
+            this.reset();
+          },
+          /**
+           * Resets this HMAC to its initial state.
+           *
+           * @example
+           *
+           *     hmacHasher.reset();
+           */
+          reset: function() {
+            var hasher = this._hasher;
+            hasher.reset();
+            hasher.update(this._iKey);
+          },
+          /**
+           * Updates this HMAC with a message.
+           *
+           * @param {WordArray|string} messageUpdate The message to append.
+           *
+           * @return {HMAC} This HMAC instance.
+           *
+           * @example
+           *
+           *     hmacHasher.update('message');
+           *     hmacHasher.update(wordArray);
+           */
+          update: function(messageUpdate) {
+            this._hasher.update(messageUpdate);
+            return this;
+          },
+          /**
+           * Finalizes the HMAC computation.
+           * Note that the finalize operation is effectively a destructive, read-once operation.
+           *
+           * @param {WordArray|string} messageUpdate (Optional) A final message update.
+           *
+           * @return {WordArray} The HMAC.
+           *
+           * @example
+           *
+           *     var hmac = hmacHasher.finalize();
+           *     var hmac = hmacHasher.finalize('message');
+           *     var hmac = hmacHasher.finalize(wordArray);
+           */
+          finalize: function(messageUpdate) {
+            var hasher = this._hasher;
+            var innerHash = hasher.finalize(messageUpdate);
+            hasher.reset();
+            var hmac2 = hasher.finalize(this._oKey.clone().concat(innerHash));
+            return hmac2;
+          }
+        });
+      })();
+    });
+  })(hmac);
+  return hmac.exports;
+}
+var pbkdf2 = { exports: {} };
+var hasRequiredPbkdf2;
+function requirePbkdf2() {
+  if (hasRequiredPbkdf2)
+    return pbkdf2.exports;
+  hasRequiredPbkdf2 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireSha256(), requireHmac());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Base = C_lib.Base;
+        var WordArray = C_lib.WordArray;
+        var C_algo = C.algo;
+        var SHA256 = C_algo.SHA256;
+        var HMAC = C_algo.HMAC;
+        var PBKDF2 = C_algo.PBKDF2 = Base.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {number} keySize The key size in words to generate. Default: 4 (128 bits)
+           * @property {Hasher} hasher The hasher to use. Default: SHA256
+           * @property {number} iterations The number of iterations to perform. Default: 250000
+           */
+          cfg: Base.extend({
+            keySize: 128 / 32,
+            hasher: SHA256,
+            iterations: 25e4
+          }),
+          /**
+           * Initializes a newly created key derivation function.
+           *
+           * @param {Object} cfg (Optional) The configuration options to use for the derivation.
+           *
+           * @example
+           *
+           *     var kdf = CryptoJS.algo.PBKDF2.create();
+           *     var kdf = CryptoJS.algo.PBKDF2.create({ keySize: 8 });
+           *     var kdf = CryptoJS.algo.PBKDF2.create({ keySize: 8, iterations: 1000 });
+           */
+          init: function(cfg) {
+            this.cfg = this.cfg.extend(cfg);
+          },
+          /**
+           * Computes the Password-Based Key Derivation Function 2.
+           *
+           * @param {WordArray|string} password The password.
+           * @param {WordArray|string} salt A salt.
+           *
+           * @return {WordArray} The derived key.
+           *
+           * @example
+           *
+           *     var key = kdf.compute(password, salt);
+           */
+          compute: function(password, salt) {
+            var cfg = this.cfg;
+            var hmac2 = HMAC.create(cfg.hasher, password);
+            var derivedKey = WordArray.create();
+            var blockIndex = WordArray.create([1]);
+            var derivedKeyWords = derivedKey.words;
+            var blockIndexWords = blockIndex.words;
+            var keySize = cfg.keySize;
+            var iterations = cfg.iterations;
+            while (derivedKeyWords.length < keySize) {
+              var block = hmac2.update(salt).finalize(blockIndex);
+              hmac2.reset();
+              var blockWords = block.words;
+              var blockWordsLength = blockWords.length;
+              var intermediate = block;
+              for (var i = 1; i < iterations; i++) {
+                intermediate = hmac2.finalize(intermediate);
+                hmac2.reset();
+                var intermediateWords = intermediate.words;
+                for (var j = 0; j < blockWordsLength; j++) {
+                  blockWords[j] ^= intermediateWords[j];
+                }
+              }
+              derivedKey.concat(block);
+              blockIndexWords[0]++;
+            }
+            derivedKey.sigBytes = keySize * 4;
+            return derivedKey;
+          }
+        });
+        C.PBKDF2 = function(password, salt, cfg) {
+          return PBKDF2.create(cfg).compute(password, salt);
+        };
+      })();
+      return CryptoJS2.PBKDF2;
+    });
+  })(pbkdf2);
+  return pbkdf2.exports;
+}
+var evpkdf = { exports: {} };
+var hasRequiredEvpkdf;
+function requireEvpkdf() {
+  if (hasRequiredEvpkdf)
+    return evpkdf.exports;
+  hasRequiredEvpkdf = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireSha1(), requireHmac());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Base = C_lib.Base;
+        var WordArray = C_lib.WordArray;
+        var C_algo = C.algo;
+        var MD5 = C_algo.MD5;
+        var EvpKDF = C_algo.EvpKDF = Base.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {number} keySize The key size in words to generate. Default: 4 (128 bits)
+           * @property {Hasher} hasher The hash algorithm to use. Default: MD5
+           * @property {number} iterations The number of iterations to perform. Default: 1
+           */
+          cfg: Base.extend({
+            keySize: 128 / 32,
+            hasher: MD5,
+            iterations: 1
+          }),
+          /**
+           * Initializes a newly created key derivation function.
+           *
+           * @param {Object} cfg (Optional) The configuration options to use for the derivation.
+           *
+           * @example
+           *
+           *     var kdf = CryptoJS.algo.EvpKDF.create();
+           *     var kdf = CryptoJS.algo.EvpKDF.create({ keySize: 8 });
+           *     var kdf = CryptoJS.algo.EvpKDF.create({ keySize: 8, iterations: 1000 });
+           */
+          init: function(cfg) {
+            this.cfg = this.cfg.extend(cfg);
+          },
+          /**
+           * Derives a key from a password.
+           *
+           * @param {WordArray|string} password The password.
+           * @param {WordArray|string} salt A salt.
+           *
+           * @return {WordArray} The derived key.
+           *
+           * @example
+           *
+           *     var key = kdf.compute(password, salt);
+           */
+          compute: function(password, salt) {
+            var block;
+            var cfg = this.cfg;
+            var hasher = cfg.hasher.create();
+            var derivedKey = WordArray.create();
+            var derivedKeyWords = derivedKey.words;
+            var keySize = cfg.keySize;
+            var iterations = cfg.iterations;
+            while (derivedKeyWords.length < keySize) {
+              if (block) {
+                hasher.update(block);
+              }
+              block = hasher.update(password).finalize(salt);
+              hasher.reset();
+              for (var i = 1; i < iterations; i++) {
+                block = hasher.finalize(block);
+                hasher.reset();
+              }
+              derivedKey.concat(block);
+            }
+            derivedKey.sigBytes = keySize * 4;
+            return derivedKey;
+          }
+        });
+        C.EvpKDF = function(password, salt, cfg) {
+          return EvpKDF.create(cfg).compute(password, salt);
+        };
+      })();
+      return CryptoJS2.EvpKDF;
+    });
+  })(evpkdf);
+  return evpkdf.exports;
+}
+var cipherCore = { exports: {} };
+var hasRequiredCipherCore;
+function requireCipherCore() {
+  if (hasRequiredCipherCore)
+    return cipherCore.exports;
+  hasRequiredCipherCore = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEvpkdf());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.lib.Cipher || function(undefined$1) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var Base = C_lib.Base;
+        var WordArray = C_lib.WordArray;
+        var BufferedBlockAlgorithm = C_lib.BufferedBlockAlgorithm;
+        var C_enc = C.enc;
+        C_enc.Utf8;
+        var Base642 = C_enc.Base64;
+        var C_algo = C.algo;
+        var EvpKDF = C_algo.EvpKDF;
+        var Cipher = C_lib.Cipher = BufferedBlockAlgorithm.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {WordArray} iv The IV to use for this operation.
+           */
+          cfg: Base.extend(),
+          /**
+           * Creates this cipher in encryption mode.
+           *
+           * @param {WordArray} key The key.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {Cipher} A cipher instance.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var cipher = CryptoJS.algo.AES.createEncryptor(keyWordArray, { iv: ivWordArray });
+           */
+          createEncryptor: function(key, cfg) {
+            return this.create(this._ENC_XFORM_MODE, key, cfg);
+          },
+          /**
+           * Creates this cipher in decryption mode.
+           *
+           * @param {WordArray} key The key.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {Cipher} A cipher instance.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var cipher = CryptoJS.algo.AES.createDecryptor(keyWordArray, { iv: ivWordArray });
+           */
+          createDecryptor: function(key, cfg) {
+            return this.create(this._DEC_XFORM_MODE, key, cfg);
+          },
+          /**
+           * Initializes a newly created cipher.
+           *
+           * @param {number} xformMode Either the encryption or decryption transormation mode constant.
+           * @param {WordArray} key The key.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @example
+           *
+           *     var cipher = CryptoJS.algo.AES.create(CryptoJS.algo.AES._ENC_XFORM_MODE, keyWordArray, { iv: ivWordArray });
+           */
+          init: function(xformMode, key, cfg) {
+            this.cfg = this.cfg.extend(cfg);
+            this._xformMode = xformMode;
+            this._key = key;
+            this.reset();
+          },
+          /**
+           * Resets this cipher to its initial state.
+           *
+           * @example
+           *
+           *     cipher.reset();
+           */
+          reset: function() {
+            BufferedBlockAlgorithm.reset.call(this);
+            this._doReset();
+          },
+          /**
+           * Adds data to be encrypted or decrypted.
+           *
+           * @param {WordArray|string} dataUpdate The data to encrypt or decrypt.
+           *
+           * @return {WordArray} The data after processing.
+           *
+           * @example
+           *
+           *     var encrypted = cipher.process('data');
+           *     var encrypted = cipher.process(wordArray);
+           */
+          process: function(dataUpdate) {
+            this._append(dataUpdate);
+            return this._process();
+          },
+          /**
+           * Finalizes the encryption or decryption process.
+           * Note that the finalize operation is effectively a destructive, read-once operation.
+           *
+           * @param {WordArray|string} dataUpdate The final data to encrypt or decrypt.
+           *
+           * @return {WordArray} The data after final processing.
+           *
+           * @example
+           *
+           *     var encrypted = cipher.finalize();
+           *     var encrypted = cipher.finalize('data');
+           *     var encrypted = cipher.finalize(wordArray);
+           */
+          finalize: function(dataUpdate) {
+            if (dataUpdate) {
+              this._append(dataUpdate);
+            }
+            var finalProcessedData = this._doFinalize();
+            return finalProcessedData;
+          },
+          keySize: 128 / 32,
+          ivSize: 128 / 32,
+          _ENC_XFORM_MODE: 1,
+          _DEC_XFORM_MODE: 2,
+          /**
+           * Creates shortcut functions to a cipher's object interface.
+           *
+           * @param {Cipher} cipher The cipher to create a helper for.
+           *
+           * @return {Object} An object with encrypt and decrypt shortcut functions.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var AES = CryptoJS.lib.Cipher._createHelper(CryptoJS.algo.AES);
+           */
+          _createHelper: /* @__PURE__ */ function() {
+            function selectCipherStrategy(key) {
+              if (typeof key == "string") {
+                return PasswordBasedCipher;
+              } else {
+                return SerializableCipher;
+              }
+            }
+            return function(cipher) {
+              return {
+                encrypt: function(message, key, cfg) {
+                  return selectCipherStrategy(key).encrypt(cipher, message, key, cfg);
+                },
+                decrypt: function(ciphertext, key, cfg) {
+                  return selectCipherStrategy(key).decrypt(cipher, ciphertext, key, cfg);
+                }
+              };
+            };
+          }()
+        });
+        C_lib.StreamCipher = Cipher.extend({
+          _doFinalize: function() {
+            var finalProcessedBlocks = this._process(true);
+            return finalProcessedBlocks;
+          },
+          blockSize: 1
+        });
+        var C_mode = C.mode = {};
+        var BlockCipherMode = C_lib.BlockCipherMode = Base.extend({
+          /**
+           * Creates this mode for encryption.
+           *
+           * @param {Cipher} cipher A block cipher instance.
+           * @param {Array} iv The IV words.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var mode = CryptoJS.mode.CBC.createEncryptor(cipher, iv.words);
+           */
+          createEncryptor: function(cipher, iv) {
+            return this.Encryptor.create(cipher, iv);
+          },
+          /**
+           * Creates this mode for decryption.
+           *
+           * @param {Cipher} cipher A block cipher instance.
+           * @param {Array} iv The IV words.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var mode = CryptoJS.mode.CBC.createDecryptor(cipher, iv.words);
+           */
+          createDecryptor: function(cipher, iv) {
+            return this.Decryptor.create(cipher, iv);
+          },
+          /**
+           * Initializes a newly created mode.
+           *
+           * @param {Cipher} cipher A block cipher instance.
+           * @param {Array} iv The IV words.
+           *
+           * @example
+           *
+           *     var mode = CryptoJS.mode.CBC.Encryptor.create(cipher, iv.words);
+           */
+          init: function(cipher, iv) {
+            this._cipher = cipher;
+            this._iv = iv;
+          }
+        });
+        var CBC = C_mode.CBC = function() {
+          var CBC2 = BlockCipherMode.extend();
+          CBC2.Encryptor = CBC2.extend({
+            /**
+             * Processes the data block at offset.
+             *
+             * @param {Array} words The data words to operate on.
+             * @param {number} offset The offset where the block starts.
+             *
+             * @example
+             *
+             *     mode.processBlock(data.words, offset);
+             */
+            processBlock: function(words, offset) {
+              var cipher = this._cipher;
+              var blockSize = cipher.blockSize;
+              xorBlock.call(this, words, offset, blockSize);
+              cipher.encryptBlock(words, offset);
+              this._prevBlock = words.slice(offset, offset + blockSize);
+            }
+          });
+          CBC2.Decryptor = CBC2.extend({
+            /**
+             * Processes the data block at offset.
+             *
+             * @param {Array} words The data words to operate on.
+             * @param {number} offset The offset where the block starts.
+             *
+             * @example
+             *
+             *     mode.processBlock(data.words, offset);
+             */
+            processBlock: function(words, offset) {
+              var cipher = this._cipher;
+              var blockSize = cipher.blockSize;
+              var thisBlock = words.slice(offset, offset + blockSize);
+              cipher.decryptBlock(words, offset);
+              xorBlock.call(this, words, offset, blockSize);
+              this._prevBlock = thisBlock;
+            }
+          });
+          function xorBlock(words, offset, blockSize) {
+            var block;
+            var iv = this._iv;
+            if (iv) {
+              block = iv;
+              this._iv = undefined$1;
+            } else {
+              block = this._prevBlock;
+            }
+            for (var i = 0; i < blockSize; i++) {
+              words[offset + i] ^= block[i];
+            }
+          }
+          return CBC2;
+        }();
+        var C_pad = C.pad = {};
+        var Pkcs7 = C_pad.Pkcs7 = {
+          /**
+           * Pads data using the algorithm defined in PKCS #5/7.
+           *
+           * @param {WordArray} data The data to pad.
+           * @param {number} blockSize The multiple that the data should be padded to.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     CryptoJS.pad.Pkcs7.pad(wordArray, 4);
+           */
+          pad: function(data, blockSize) {
+            var blockSizeBytes = blockSize * 4;
+            var nPaddingBytes = blockSizeBytes - data.sigBytes % blockSizeBytes;
+            var paddingWord = nPaddingBytes << 24 | nPaddingBytes << 16 | nPaddingBytes << 8 | nPaddingBytes;
+            var paddingWords = [];
+            for (var i = 0; i < nPaddingBytes; i += 4) {
+              paddingWords.push(paddingWord);
+            }
+            var padding = WordArray.create(paddingWords, nPaddingBytes);
+            data.concat(padding);
+          },
+          /**
+           * Unpads data that had been padded using the algorithm defined in PKCS #5/7.
+           *
+           * @param {WordArray} data The data to unpad.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     CryptoJS.pad.Pkcs7.unpad(wordArray);
+           */
+          unpad: function(data) {
+            var nPaddingBytes = data.words[data.sigBytes - 1 >>> 2] & 255;
+            data.sigBytes -= nPaddingBytes;
+          }
+        };
+        C_lib.BlockCipher = Cipher.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {Mode} mode The block mode to use. Default: CBC
+           * @property {Padding} padding The padding strategy to use. Default: Pkcs7
+           */
+          cfg: Cipher.cfg.extend({
+            mode: CBC,
+            padding: Pkcs7
+          }),
+          reset: function() {
+            var modeCreator;
+            Cipher.reset.call(this);
+            var cfg = this.cfg;
+            var iv = cfg.iv;
+            var mode = cfg.mode;
+            if (this._xformMode == this._ENC_XFORM_MODE) {
+              modeCreator = mode.createEncryptor;
+            } else {
+              modeCreator = mode.createDecryptor;
+              this._minBufferSize = 1;
+            }
+            if (this._mode && this._mode.__creator == modeCreator) {
+              this._mode.init(this, iv && iv.words);
+            } else {
+              this._mode = modeCreator.call(mode, this, iv && iv.words);
+              this._mode.__creator = modeCreator;
+            }
+          },
+          _doProcessBlock: function(words, offset) {
+            this._mode.processBlock(words, offset);
+          },
+          _doFinalize: function() {
+            var finalProcessedBlocks;
+            var padding = this.cfg.padding;
+            if (this._xformMode == this._ENC_XFORM_MODE) {
+              padding.pad(this._data, this.blockSize);
+              finalProcessedBlocks = this._process(true);
+            } else {
+              finalProcessedBlocks = this._process(true);
+              padding.unpad(finalProcessedBlocks);
+            }
+            return finalProcessedBlocks;
+          },
+          blockSize: 128 / 32
+        });
+        var CipherParams = C_lib.CipherParams = Base.extend({
+          /**
+           * Initializes a newly created cipher params object.
+           *
+           * @param {Object} cipherParams An object with any of the possible cipher parameters.
+           *
+           * @example
+           *
+           *     var cipherParams = CryptoJS.lib.CipherParams.create({
+           *         ciphertext: ciphertextWordArray,
+           *         key: keyWordArray,
+           *         iv: ivWordArray,
+           *         salt: saltWordArray,
+           *         algorithm: CryptoJS.algo.AES,
+           *         mode: CryptoJS.mode.CBC,
+           *         padding: CryptoJS.pad.PKCS7,
+           *         blockSize: 4,
+           *         formatter: CryptoJS.format.OpenSSL
+           *     });
+           */
+          init: function(cipherParams) {
+            this.mixIn(cipherParams);
+          },
+          /**
+           * Converts this cipher params object to a string.
+           *
+           * @param {Format} formatter (Optional) The formatting strategy to use.
+           *
+           * @return {string} The stringified cipher params.
+           *
+           * @throws Error If neither the formatter nor the default formatter is set.
+           *
+           * @example
+           *
+           *     var string = cipherParams + '';
+           *     var string = cipherParams.toString();
+           *     var string = cipherParams.toString(CryptoJS.format.OpenSSL);
+           */
+          toString: function(formatter) {
+            return (formatter || this.formatter).stringify(this);
+          }
+        });
+        var C_format = C.format = {};
+        var OpenSSLFormatter = C_format.OpenSSL = {
+          /**
+           * Converts a cipher params object to an OpenSSL-compatible string.
+           *
+           * @param {CipherParams} cipherParams The cipher params object.
+           *
+           * @return {string} The OpenSSL-compatible string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var openSSLString = CryptoJS.format.OpenSSL.stringify(cipherParams);
+           */
+          stringify: function(cipherParams) {
+            var wordArray;
+            var ciphertext = cipherParams.ciphertext;
+            var salt = cipherParams.salt;
+            if (salt) {
+              wordArray = WordArray.create([1398893684, 1701076831]).concat(salt).concat(ciphertext);
+            } else {
+              wordArray = ciphertext;
+            }
+            return wordArray.toString(Base642);
+          },
+          /**
+           * Converts an OpenSSL-compatible string to a cipher params object.
+           *
+           * @param {string} openSSLStr The OpenSSL-compatible string.
+           *
+           * @return {CipherParams} The cipher params object.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var cipherParams = CryptoJS.format.OpenSSL.parse(openSSLString);
+           */
+          parse: function(openSSLStr) {
+            var salt;
+            var ciphertext = Base642.parse(openSSLStr);
+            var ciphertextWords = ciphertext.words;
+            if (ciphertextWords[0] == 1398893684 && ciphertextWords[1] == 1701076831) {
+              salt = WordArray.create(ciphertextWords.slice(2, 4));
+              ciphertextWords.splice(0, 4);
+              ciphertext.sigBytes -= 16;
+            }
+            return CipherParams.create({ ciphertext, salt });
+          }
+        };
+        var SerializableCipher = C_lib.SerializableCipher = Base.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {Formatter} format The formatting strategy to convert cipher param objects to and from a string. Default: OpenSSL
+           */
+          cfg: Base.extend({
+            format: OpenSSLFormatter
+          }),
+          /**
+           * Encrypts a message.
+           *
+           * @param {Cipher} cipher The cipher algorithm to use.
+           * @param {WordArray|string} message The message to encrypt.
+           * @param {WordArray} key The key.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {CipherParams} A cipher params object.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var ciphertextParams = CryptoJS.lib.SerializableCipher.encrypt(CryptoJS.algo.AES, message, key);
+           *     var ciphertextParams = CryptoJS.lib.SerializableCipher.encrypt(CryptoJS.algo.AES, message, key, { iv: iv });
+           *     var ciphertextParams = CryptoJS.lib.SerializableCipher.encrypt(CryptoJS.algo.AES, message, key, { iv: iv, format: CryptoJS.format.OpenSSL });
+           */
+          encrypt: function(cipher, message, key, cfg) {
+            cfg = this.cfg.extend(cfg);
+            var encryptor = cipher.createEncryptor(key, cfg);
+            var ciphertext = encryptor.finalize(message);
+            var cipherCfg = encryptor.cfg;
+            return CipherParams.create({
+              ciphertext,
+              key,
+              iv: cipherCfg.iv,
+              algorithm: cipher,
+              mode: cipherCfg.mode,
+              padding: cipherCfg.padding,
+              blockSize: cipher.blockSize,
+              formatter: cfg.format
+            });
+          },
+          /**
+           * Decrypts serialized ciphertext.
+           *
+           * @param {Cipher} cipher The cipher algorithm to use.
+           * @param {CipherParams|string} ciphertext The ciphertext to decrypt.
+           * @param {WordArray} key The key.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {WordArray} The plaintext.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var plaintext = CryptoJS.lib.SerializableCipher.decrypt(CryptoJS.algo.AES, formattedCiphertext, key, { iv: iv, format: CryptoJS.format.OpenSSL });
+           *     var plaintext = CryptoJS.lib.SerializableCipher.decrypt(CryptoJS.algo.AES, ciphertextParams, key, { iv: iv, format: CryptoJS.format.OpenSSL });
+           */
+          decrypt: function(cipher, ciphertext, key, cfg) {
+            cfg = this.cfg.extend(cfg);
+            ciphertext = this._parse(ciphertext, cfg.format);
+            var plaintext = cipher.createDecryptor(key, cfg).finalize(ciphertext.ciphertext);
+            return plaintext;
+          },
+          /**
+           * Converts serialized ciphertext to CipherParams,
+           * else assumed CipherParams already and returns ciphertext unchanged.
+           *
+           * @param {CipherParams|string} ciphertext The ciphertext.
+           * @param {Formatter} format The formatting strategy to use to parse serialized ciphertext.
+           *
+           * @return {CipherParams} The unserialized ciphertext.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var ciphertextParams = CryptoJS.lib.SerializableCipher._parse(ciphertextStringOrParams, format);
+           */
+          _parse: function(ciphertext, format) {
+            if (typeof ciphertext == "string") {
+              return format.parse(ciphertext, this);
+            } else {
+              return ciphertext;
+            }
+          }
+        });
+        var C_kdf = C.kdf = {};
+        var OpenSSLKdf = C_kdf.OpenSSL = {
+          /**
+           * Derives a key and IV from a password.
+           *
+           * @param {string} password The password to derive from.
+           * @param {number} keySize The size in words of the key to generate.
+           * @param {number} ivSize The size in words of the IV to generate.
+           * @param {WordArray|string} salt (Optional) A 64-bit salt to use. If omitted, a salt will be generated randomly.
+           *
+           * @return {CipherParams} A cipher params object with the key, IV, and salt.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var derivedParams = CryptoJS.kdf.OpenSSL.execute('Password', 256/32, 128/32);
+           *     var derivedParams = CryptoJS.kdf.OpenSSL.execute('Password', 256/32, 128/32, 'saltsalt');
+           */
+          execute: function(password, keySize, ivSize, salt, hasher) {
+            if (!salt) {
+              salt = WordArray.random(64 / 8);
+            }
+            if (!hasher) {
+              var key = EvpKDF.create({ keySize: keySize + ivSize }).compute(password, salt);
+            } else {
+              var key = EvpKDF.create({ keySize: keySize + ivSize, hasher }).compute(password, salt);
+            }
+            var iv = WordArray.create(key.words.slice(keySize), ivSize * 4);
+            key.sigBytes = keySize * 4;
+            return CipherParams.create({ key, iv, salt });
+          }
+        };
+        var PasswordBasedCipher = C_lib.PasswordBasedCipher = SerializableCipher.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {KDF} kdf The key derivation function to use to generate a key and IV from a password. Default: OpenSSL
+           */
+          cfg: SerializableCipher.cfg.extend({
+            kdf: OpenSSLKdf
+          }),
+          /**
+           * Encrypts a message using a password.
+           *
+           * @param {Cipher} cipher The cipher algorithm to use.
+           * @param {WordArray|string} message The message to encrypt.
+           * @param {string} password The password.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {CipherParams} A cipher params object.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var ciphertextParams = CryptoJS.lib.PasswordBasedCipher.encrypt(CryptoJS.algo.AES, message, 'password');
+           *     var ciphertextParams = CryptoJS.lib.PasswordBasedCipher.encrypt(CryptoJS.algo.AES, message, 'password', { format: CryptoJS.format.OpenSSL });
+           */
+          encrypt: function(cipher, message, password, cfg) {
+            cfg = this.cfg.extend(cfg);
+            var derivedParams = cfg.kdf.execute(password, cipher.keySize, cipher.ivSize, cfg.salt, cfg.hasher);
+            cfg.iv = derivedParams.iv;
+            var ciphertext = SerializableCipher.encrypt.call(this, cipher, message, derivedParams.key, cfg);
+            ciphertext.mixIn(derivedParams);
+            return ciphertext;
+          },
+          /**
+           * Decrypts serialized ciphertext using a password.
+           *
+           * @param {Cipher} cipher The cipher algorithm to use.
+           * @param {CipherParams|string} ciphertext The ciphertext to decrypt.
+           * @param {string} password The password.
+           * @param {Object} cfg (Optional) The configuration options to use for this operation.
+           *
+           * @return {WordArray} The plaintext.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var plaintext = CryptoJS.lib.PasswordBasedCipher.decrypt(CryptoJS.algo.AES, formattedCiphertext, 'password', { format: CryptoJS.format.OpenSSL });
+           *     var plaintext = CryptoJS.lib.PasswordBasedCipher.decrypt(CryptoJS.algo.AES, ciphertextParams, 'password', { format: CryptoJS.format.OpenSSL });
+           */
+          decrypt: function(cipher, ciphertext, password, cfg) {
+            cfg = this.cfg.extend(cfg);
+            ciphertext = this._parse(ciphertext, cfg.format);
+            var derivedParams = cfg.kdf.execute(password, cipher.keySize, cipher.ivSize, ciphertext.salt, cfg.hasher);
+            cfg.iv = derivedParams.iv;
+            var plaintext = SerializableCipher.decrypt.call(this, cipher, ciphertext, derivedParams.key, cfg);
+            return plaintext;
+          }
+        });
+      }();
+    });
+  })(cipherCore);
+  return cipherCore.exports;
+}
+var modeCfb = { exports: {} };
+var hasRequiredModeCfb;
+function requireModeCfb() {
+  if (hasRequiredModeCfb)
+    return modeCfb.exports;
+  hasRequiredModeCfb = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.mode.CFB = function() {
+        var CFB = CryptoJS2.lib.BlockCipherMode.extend();
+        CFB.Encryptor = CFB.extend({
+          processBlock: function(words, offset) {
+            var cipher = this._cipher;
+            var blockSize = cipher.blockSize;
+            generateKeystreamAndEncrypt.call(this, words, offset, blockSize, cipher);
+            this._prevBlock = words.slice(offset, offset + blockSize);
+          }
+        });
+        CFB.Decryptor = CFB.extend({
+          processBlock: function(words, offset) {
+            var cipher = this._cipher;
+            var blockSize = cipher.blockSize;
+            var thisBlock = words.slice(offset, offset + blockSize);
+            generateKeystreamAndEncrypt.call(this, words, offset, blockSize, cipher);
+            this._prevBlock = thisBlock;
+          }
+        });
+        function generateKeystreamAndEncrypt(words, offset, blockSize, cipher) {
+          var keystream;
+          var iv = this._iv;
+          if (iv) {
+            keystream = iv.slice(0);
+            this._iv = void 0;
+          } else {
+            keystream = this._prevBlock;
+          }
+          cipher.encryptBlock(keystream, 0);
+          for (var i = 0; i < blockSize; i++) {
+            words[offset + i] ^= keystream[i];
+          }
+        }
+        return CFB;
+      }();
+      return CryptoJS2.mode.CFB;
+    });
+  })(modeCfb);
+  return modeCfb.exports;
+}
+var modeCtr = { exports: {} };
+var hasRequiredModeCtr;
+function requireModeCtr() {
+  if (hasRequiredModeCtr)
+    return modeCtr.exports;
+  hasRequiredModeCtr = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.mode.CTR = function() {
+        var CTR = CryptoJS2.lib.BlockCipherMode.extend();
+        var Encryptor = CTR.Encryptor = CTR.extend({
+          processBlock: function(words, offset) {
+            var cipher = this._cipher;
+            var blockSize = cipher.blockSize;
+            var iv = this._iv;
+            var counter = this._counter;
+            if (iv) {
+              counter = this._counter = iv.slice(0);
+              this._iv = void 0;
+            }
+            var keystream = counter.slice(0);
+            cipher.encryptBlock(keystream, 0);
+            counter[blockSize - 1] = counter[blockSize - 1] + 1 | 0;
+            for (var i = 0; i < blockSize; i++) {
+              words[offset + i] ^= keystream[i];
+            }
+          }
+        });
+        CTR.Decryptor = Encryptor;
+        return CTR;
+      }();
+      return CryptoJS2.mode.CTR;
+    });
+  })(modeCtr);
+  return modeCtr.exports;
+}
+var modeCtrGladman = { exports: {} };
+var hasRequiredModeCtrGladman;
+function requireModeCtrGladman() {
+  if (hasRequiredModeCtrGladman)
+    return modeCtrGladman.exports;
+  hasRequiredModeCtrGladman = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      /** @preserve
+       * Counter block mode compatible with  Dr Brian Gladman fileenc.c
+       * derived from CryptoJS.mode.CTR
+       * Jan Hruby jhruby.web@gmail.com
+       */
+      CryptoJS2.mode.CTRGladman = function() {
+        var CTRGladman = CryptoJS2.lib.BlockCipherMode.extend();
+        function incWord(word) {
+          if ((word >> 24 & 255) === 255) {
+            var b1 = word >> 16 & 255;
+            var b2 = word >> 8 & 255;
+            var b3 = word & 255;
+            if (b1 === 255) {
+              b1 = 0;
+              if (b2 === 255) {
+                b2 = 0;
+                if (b3 === 255) {
+                  b3 = 0;
+                } else {
+                  ++b3;
+                }
+              } else {
+                ++b2;
+              }
+            } else {
+              ++b1;
+            }
+            word = 0;
+            word += b1 << 16;
+            word += b2 << 8;
+            word += b3;
+          } else {
+            word += 1 << 24;
+          }
+          return word;
+        }
+        function incCounter(counter) {
+          if ((counter[0] = incWord(counter[0])) === 0) {
+            counter[1] = incWord(counter[1]);
+          }
+          return counter;
+        }
+        var Encryptor = CTRGladman.Encryptor = CTRGladman.extend({
+          processBlock: function(words, offset) {
+            var cipher = this._cipher;
+            var blockSize = cipher.blockSize;
+            var iv = this._iv;
+            var counter = this._counter;
+            if (iv) {
+              counter = this._counter = iv.slice(0);
+              this._iv = void 0;
+            }
+            incCounter(counter);
+            var keystream = counter.slice(0);
+            cipher.encryptBlock(keystream, 0);
+            for (var i = 0; i < blockSize; i++) {
+              words[offset + i] ^= keystream[i];
+            }
+          }
+        });
+        CTRGladman.Decryptor = Encryptor;
+        return CTRGladman;
+      }();
+      return CryptoJS2.mode.CTRGladman;
+    });
+  })(modeCtrGladman);
+  return modeCtrGladman.exports;
+}
+var modeOfb = { exports: {} };
+var hasRequiredModeOfb;
+function requireModeOfb() {
+  if (hasRequiredModeOfb)
+    return modeOfb.exports;
+  hasRequiredModeOfb = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.mode.OFB = function() {
+        var OFB = CryptoJS2.lib.BlockCipherMode.extend();
+        var Encryptor = OFB.Encryptor = OFB.extend({
+          processBlock: function(words, offset) {
+            var cipher = this._cipher;
+            var blockSize = cipher.blockSize;
+            var iv = this._iv;
+            var keystream = this._keystream;
+            if (iv) {
+              keystream = this._keystream = iv.slice(0);
+              this._iv = void 0;
+            }
+            cipher.encryptBlock(keystream, 0);
+            for (var i = 0; i < blockSize; i++) {
+              words[offset + i] ^= keystream[i];
+            }
+          }
+        });
+        OFB.Decryptor = Encryptor;
+        return OFB;
+      }();
+      return CryptoJS2.mode.OFB;
+    });
+  })(modeOfb);
+  return modeOfb.exports;
+}
+var modeEcb = { exports: {} };
+var hasRequiredModeEcb;
+function requireModeEcb() {
+  if (hasRequiredModeEcb)
+    return modeEcb.exports;
+  hasRequiredModeEcb = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.mode.ECB = function() {
+        var ECB = CryptoJS2.lib.BlockCipherMode.extend();
+        ECB.Encryptor = ECB.extend({
+          processBlock: function(words, offset) {
+            this._cipher.encryptBlock(words, offset);
+          }
+        });
+        ECB.Decryptor = ECB.extend({
+          processBlock: function(words, offset) {
+            this._cipher.decryptBlock(words, offset);
+          }
+        });
+        return ECB;
+      }();
+      return CryptoJS2.mode.ECB;
+    });
+  })(modeEcb);
+  return modeEcb.exports;
+}
+var padAnsix923 = { exports: {} };
+var hasRequiredPadAnsix923;
+function requirePadAnsix923() {
+  if (hasRequiredPadAnsix923)
+    return padAnsix923.exports;
+  hasRequiredPadAnsix923 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.pad.AnsiX923 = {
+        pad: function(data, blockSize) {
+          var dataSigBytes = data.sigBytes;
+          var blockSizeBytes = blockSize * 4;
+          var nPaddingBytes = blockSizeBytes - dataSigBytes % blockSizeBytes;
+          var lastBytePos = dataSigBytes + nPaddingBytes - 1;
+          data.clamp();
+          data.words[lastBytePos >>> 2] |= nPaddingBytes << 24 - lastBytePos % 4 * 8;
+          data.sigBytes += nPaddingBytes;
+        },
+        unpad: function(data) {
+          var nPaddingBytes = data.words[data.sigBytes - 1 >>> 2] & 255;
+          data.sigBytes -= nPaddingBytes;
+        }
+      };
+      return CryptoJS2.pad.Ansix923;
+    });
+  })(padAnsix923);
+  return padAnsix923.exports;
+}
+var padIso10126 = { exports: {} };
+var hasRequiredPadIso10126;
+function requirePadIso10126() {
+  if (hasRequiredPadIso10126)
+    return padIso10126.exports;
+  hasRequiredPadIso10126 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.pad.Iso10126 = {
+        pad: function(data, blockSize) {
+          var blockSizeBytes = blockSize * 4;
+          var nPaddingBytes = blockSizeBytes - data.sigBytes % blockSizeBytes;
+          data.concat(CryptoJS2.lib.WordArray.random(nPaddingBytes - 1)).concat(CryptoJS2.lib.WordArray.create([nPaddingBytes << 24], 1));
+        },
+        unpad: function(data) {
+          var nPaddingBytes = data.words[data.sigBytes - 1 >>> 2] & 255;
+          data.sigBytes -= nPaddingBytes;
+        }
+      };
+      return CryptoJS2.pad.Iso10126;
+    });
+  })(padIso10126);
+  return padIso10126.exports;
+}
+var padIso97971 = { exports: {} };
+var hasRequiredPadIso97971;
+function requirePadIso97971() {
+  if (hasRequiredPadIso97971)
+    return padIso97971.exports;
+  hasRequiredPadIso97971 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.pad.Iso97971 = {
+        pad: function(data, blockSize) {
+          data.concat(CryptoJS2.lib.WordArray.create([2147483648], 1));
+          CryptoJS2.pad.ZeroPadding.pad(data, blockSize);
+        },
+        unpad: function(data) {
+          CryptoJS2.pad.ZeroPadding.unpad(data);
+          data.sigBytes--;
+        }
+      };
+      return CryptoJS2.pad.Iso97971;
+    });
+  })(padIso97971);
+  return padIso97971.exports;
+}
+var padZeropadding = { exports: {} };
+var hasRequiredPadZeropadding;
+function requirePadZeropadding() {
+  if (hasRequiredPadZeropadding)
+    return padZeropadding.exports;
+  hasRequiredPadZeropadding = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.pad.ZeroPadding = {
+        pad: function(data, blockSize) {
+          var blockSizeBytes = blockSize * 4;
+          data.clamp();
+          data.sigBytes += blockSizeBytes - (data.sigBytes % blockSizeBytes || blockSizeBytes);
+        },
+        unpad: function(data) {
+          var dataWords = data.words;
+          var i = data.sigBytes - 1;
+          for (var i = data.sigBytes - 1; i >= 0; i--) {
+            if (dataWords[i >>> 2] >>> 24 - i % 4 * 8 & 255) {
+              data.sigBytes = i + 1;
+              break;
+            }
+          }
+        }
+      };
+      return CryptoJS2.pad.ZeroPadding;
+    });
+  })(padZeropadding);
+  return padZeropadding.exports;
+}
+var padNopadding = { exports: {} };
+var hasRequiredPadNopadding;
+function requirePadNopadding() {
+  if (hasRequiredPadNopadding)
+    return padNopadding.exports;
+  hasRequiredPadNopadding = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      CryptoJS2.pad.NoPadding = {
+        pad: function() {
+        },
+        unpad: function() {
+        }
+      };
+      return CryptoJS2.pad.NoPadding;
+    });
+  })(padNopadding);
+  return padNopadding.exports;
+}
+var formatHex = { exports: {} };
+var hasRequiredFormatHex;
+function requireFormatHex() {
+  if (hasRequiredFormatHex)
+    return formatHex.exports;
+  hasRequiredFormatHex = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function(undefined$1) {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var CipherParams = C_lib.CipherParams;
+        var C_enc = C.enc;
+        var Hex2 = C_enc.Hex;
+        var C_format = C.format;
+        C_format.Hex = {
+          /**
+           * Converts the ciphertext of a cipher params object to a hexadecimally encoded string.
+           *
+           * @param {CipherParams} cipherParams The cipher params object.
+           *
+           * @return {string} The hexadecimally encoded string.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var hexString = CryptoJS.format.Hex.stringify(cipherParams);
+           */
+          stringify: function(cipherParams) {
+            return cipherParams.ciphertext.toString(Hex2);
+          },
+          /**
+           * Converts a hexadecimally encoded ciphertext string to a cipher params object.
+           *
+           * @param {string} input The hexadecimally encoded string.
+           *
+           * @return {CipherParams} The cipher params object.
+           *
+           * @static
+           *
+           * @example
+           *
+           *     var cipherParams = CryptoJS.format.Hex.parse(hexString);
+           */
+          parse: function(input) {
+            var ciphertext = Hex2.parse(input);
+            return CipherParams.create({ ciphertext });
+          }
+        };
+      })();
+      return CryptoJS2.format.Hex;
+    });
+  })(formatHex);
+  return formatHex.exports;
+}
+var aes = { exports: {} };
+var hasRequiredAes;
+function requireAes() {
+  if (hasRequiredAes)
+    return aes.exports;
+  hasRequiredAes = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var BlockCipher = C_lib.BlockCipher;
+        var C_algo = C.algo;
+        var SBOX = [];
+        var INV_SBOX = [];
+        var SUB_MIX_0 = [];
+        var SUB_MIX_1 = [];
+        var SUB_MIX_2 = [];
+        var SUB_MIX_3 = [];
+        var INV_SUB_MIX_0 = [];
+        var INV_SUB_MIX_1 = [];
+        var INV_SUB_MIX_2 = [];
+        var INV_SUB_MIX_3 = [];
+        (function() {
+          var d = [];
+          for (var i = 0; i < 256; i++) {
+            if (i < 128) {
+              d[i] = i << 1;
+            } else {
+              d[i] = i << 1 ^ 283;
+            }
+          }
+          var x = 0;
+          var xi = 0;
+          for (var i = 0; i < 256; i++) {
+            var sx = xi ^ xi << 1 ^ xi << 2 ^ xi << 3 ^ xi << 4;
+            sx = sx >>> 8 ^ sx & 255 ^ 99;
+            SBOX[x] = sx;
+            INV_SBOX[sx] = x;
+            var x2 = d[x];
+            var x4 = d[x2];
+            var x8 = d[x4];
+            var t = d[sx] * 257 ^ sx * 16843008;
+            SUB_MIX_0[x] = t << 24 | t >>> 8;
+            SUB_MIX_1[x] = t << 16 | t >>> 16;
+            SUB_MIX_2[x] = t << 8 | t >>> 24;
+            SUB_MIX_3[x] = t;
+            var t = x8 * 16843009 ^ x4 * 65537 ^ x2 * 257 ^ x * 16843008;
+            INV_SUB_MIX_0[sx] = t << 24 | t >>> 8;
+            INV_SUB_MIX_1[sx] = t << 16 | t >>> 16;
+            INV_SUB_MIX_2[sx] = t << 8 | t >>> 24;
+            INV_SUB_MIX_3[sx] = t;
+            if (!x) {
+              x = xi = 1;
+            } else {
+              x = x2 ^ d[d[d[x8 ^ x2]]];
+              xi ^= d[d[xi]];
+            }
+          }
+        })();
+        var RCON = [0, 1, 2, 4, 8, 16, 32, 64, 128, 27, 54];
+        var AES = C_algo.AES = BlockCipher.extend({
+          _doReset: function() {
+            var t;
+            if (this._nRounds && this._keyPriorReset === this._key) {
+              return;
+            }
+            var key = this._keyPriorReset = this._key;
+            var keyWords = key.words;
+            var keySize = key.sigBytes / 4;
+            var nRounds = this._nRounds = keySize + 6;
+            var ksRows = (nRounds + 1) * 4;
+            var keySchedule = this._keySchedule = [];
+            for (var ksRow = 0; ksRow < ksRows; ksRow++) {
+              if (ksRow < keySize) {
+                keySchedule[ksRow] = keyWords[ksRow];
+              } else {
+                t = keySchedule[ksRow - 1];
+                if (!(ksRow % keySize)) {
+                  t = t << 8 | t >>> 24;
+                  t = SBOX[t >>> 24] << 24 | SBOX[t >>> 16 & 255] << 16 | SBOX[t >>> 8 & 255] << 8 | SBOX[t & 255];
+                  t ^= RCON[ksRow / keySize | 0] << 24;
+                } else if (keySize > 6 && ksRow % keySize == 4) {
+                  t = SBOX[t >>> 24] << 24 | SBOX[t >>> 16 & 255] << 16 | SBOX[t >>> 8 & 255] << 8 | SBOX[t & 255];
+                }
+                keySchedule[ksRow] = keySchedule[ksRow - keySize] ^ t;
+              }
+            }
+            var invKeySchedule = this._invKeySchedule = [];
+            for (var invKsRow = 0; invKsRow < ksRows; invKsRow++) {
+              var ksRow = ksRows - invKsRow;
+              if (invKsRow % 4) {
+                var t = keySchedule[ksRow];
+              } else {
+                var t = keySchedule[ksRow - 4];
+              }
+              if (invKsRow < 4 || ksRow <= 4) {
+                invKeySchedule[invKsRow] = t;
+              } else {
+                invKeySchedule[invKsRow] = INV_SUB_MIX_0[SBOX[t >>> 24]] ^ INV_SUB_MIX_1[SBOX[t >>> 16 & 255]] ^ INV_SUB_MIX_2[SBOX[t >>> 8 & 255]] ^ INV_SUB_MIX_3[SBOX[t & 255]];
+              }
+            }
+          },
+          encryptBlock: function(M, offset) {
+            this._doCryptBlock(M, offset, this._keySchedule, SUB_MIX_0, SUB_MIX_1, SUB_MIX_2, SUB_MIX_3, SBOX);
+          },
+          decryptBlock: function(M, offset) {
+            var t = M[offset + 1];
+            M[offset + 1] = M[offset + 3];
+            M[offset + 3] = t;
+            this._doCryptBlock(M, offset, this._invKeySchedule, INV_SUB_MIX_0, INV_SUB_MIX_1, INV_SUB_MIX_2, INV_SUB_MIX_3, INV_SBOX);
+            var t = M[offset + 1];
+            M[offset + 1] = M[offset + 3];
+            M[offset + 3] = t;
+          },
+          _doCryptBlock: function(M, offset, keySchedule, SUB_MIX_02, SUB_MIX_12, SUB_MIX_22, SUB_MIX_32, SBOX2) {
+            var nRounds = this._nRounds;
+            var s0 = M[offset] ^ keySchedule[0];
+            var s1 = M[offset + 1] ^ keySchedule[1];
+            var s2 = M[offset + 2] ^ keySchedule[2];
+            var s3 = M[offset + 3] ^ keySchedule[3];
+            var ksRow = 4;
+            for (var round = 1; round < nRounds; round++) {
+              var t0 = SUB_MIX_02[s0 >>> 24] ^ SUB_MIX_12[s1 >>> 16 & 255] ^ SUB_MIX_22[s2 >>> 8 & 255] ^ SUB_MIX_32[s3 & 255] ^ keySchedule[ksRow++];
+              var t1 = SUB_MIX_02[s1 >>> 24] ^ SUB_MIX_12[s2 >>> 16 & 255] ^ SUB_MIX_22[s3 >>> 8 & 255] ^ SUB_MIX_32[s0 & 255] ^ keySchedule[ksRow++];
+              var t2 = SUB_MIX_02[s2 >>> 24] ^ SUB_MIX_12[s3 >>> 16 & 255] ^ SUB_MIX_22[s0 >>> 8 & 255] ^ SUB_MIX_32[s1 & 255] ^ keySchedule[ksRow++];
+              var t3 = SUB_MIX_02[s3 >>> 24] ^ SUB_MIX_12[s0 >>> 16 & 255] ^ SUB_MIX_22[s1 >>> 8 & 255] ^ SUB_MIX_32[s2 & 255] ^ keySchedule[ksRow++];
+              s0 = t0;
+              s1 = t1;
+              s2 = t2;
+              s3 = t3;
+            }
+            var t0 = (SBOX2[s0 >>> 24] << 24 | SBOX2[s1 >>> 16 & 255] << 16 | SBOX2[s2 >>> 8 & 255] << 8 | SBOX2[s3 & 255]) ^ keySchedule[ksRow++];
+            var t1 = (SBOX2[s1 >>> 24] << 24 | SBOX2[s2 >>> 16 & 255] << 16 | SBOX2[s3 >>> 8 & 255] << 8 | SBOX2[s0 & 255]) ^ keySchedule[ksRow++];
+            var t2 = (SBOX2[s2 >>> 24] << 24 | SBOX2[s3 >>> 16 & 255] << 16 | SBOX2[s0 >>> 8 & 255] << 8 | SBOX2[s1 & 255]) ^ keySchedule[ksRow++];
+            var t3 = (SBOX2[s3 >>> 24] << 24 | SBOX2[s0 >>> 16 & 255] << 16 | SBOX2[s1 >>> 8 & 255] << 8 | SBOX2[s2 & 255]) ^ keySchedule[ksRow++];
+            M[offset] = t0;
+            M[offset + 1] = t1;
+            M[offset + 2] = t2;
+            M[offset + 3] = t3;
+          },
+          keySize: 256 / 32
+        });
+        C.AES = BlockCipher._createHelper(AES);
+      })();
+      return CryptoJS2.AES;
+    });
+  })(aes);
+  return aes.exports;
+}
+var tripledes = { exports: {} };
+var hasRequiredTripledes;
+function requireTripledes() {
+  if (hasRequiredTripledes)
+    return tripledes.exports;
+  hasRequiredTripledes = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var WordArray = C_lib.WordArray;
+        var BlockCipher = C_lib.BlockCipher;
+        var C_algo = C.algo;
+        var PC1 = [
+          57,
+          49,
+          41,
+          33,
+          25,
+          17,
+          9,
+          1,
+          58,
+          50,
+          42,
+          34,
+          26,
+          18,
+          10,
+          2,
+          59,
+          51,
+          43,
+          35,
+          27,
+          19,
+          11,
+          3,
+          60,
+          52,
+          44,
+          36,
+          63,
+          55,
+          47,
+          39,
+          31,
+          23,
+          15,
+          7,
+          62,
+          54,
+          46,
+          38,
+          30,
+          22,
+          14,
+          6,
+          61,
+          53,
+          45,
+          37,
+          29,
+          21,
+          13,
+          5,
+          28,
+          20,
+          12,
+          4
+        ];
+        var PC2 = [
+          14,
+          17,
+          11,
+          24,
+          1,
+          5,
+          3,
+          28,
+          15,
+          6,
+          21,
+          10,
+          23,
+          19,
+          12,
+          4,
+          26,
+          8,
+          16,
+          7,
+          27,
+          20,
+          13,
+          2,
+          41,
+          52,
+          31,
+          37,
+          47,
+          55,
+          30,
+          40,
+          51,
+          45,
+          33,
+          48,
+          44,
+          49,
+          39,
+          56,
+          34,
+          53,
+          46,
+          42,
+          50,
+          36,
+          29,
+          32
+        ];
+        var BIT_SHIFTS = [1, 2, 4, 6, 8, 10, 12, 14, 15, 17, 19, 21, 23, 25, 27, 28];
+        var SBOX_P = [
+          {
+            0: 8421888,
+            268435456: 32768,
+            536870912: 8421378,
+            805306368: 2,
+            1073741824: 512,
+            1342177280: 8421890,
+            1610612736: 8389122,
+            1879048192: 8388608,
+            2147483648: 514,
+            2415919104: 8389120,
+            2684354560: 33280,
+            2952790016: 8421376,
+            3221225472: 32770,
+            3489660928: 8388610,
+            3758096384: 0,
+            4026531840: 33282,
+            134217728: 0,
+            402653184: 8421890,
+            671088640: 33282,
+            939524096: 32768,
+            1207959552: 8421888,
+            1476395008: 512,
+            1744830464: 8421378,
+            2013265920: 2,
+            2281701376: 8389120,
+            2550136832: 33280,
+            2818572288: 8421376,
+            3087007744: 8389122,
+            3355443200: 8388610,
+            3623878656: 32770,
+            3892314112: 514,
+            4160749568: 8388608,
+            1: 32768,
+            268435457: 2,
+            536870913: 8421888,
+            805306369: 8388608,
+            1073741825: 8421378,
+            1342177281: 33280,
+            1610612737: 512,
+            1879048193: 8389122,
+            2147483649: 8421890,
+            2415919105: 8421376,
+            2684354561: 8388610,
+            2952790017: 33282,
+            3221225473: 514,
+            3489660929: 8389120,
+            3758096385: 32770,
+            4026531841: 0,
+            134217729: 8421890,
+            402653185: 8421376,
+            671088641: 8388608,
+            939524097: 512,
+            1207959553: 32768,
+            1476395009: 8388610,
+            1744830465: 2,
+            2013265921: 33282,
+            2281701377: 32770,
+            2550136833: 8389122,
+            2818572289: 514,
+            3087007745: 8421888,
+            3355443201: 8389120,
+            3623878657: 0,
+            3892314113: 33280,
+            4160749569: 8421378
+          },
+          {
+            0: 1074282512,
+            16777216: 16384,
+            33554432: 524288,
+            50331648: 1074266128,
+            67108864: 1073741840,
+            83886080: 1074282496,
+            100663296: 1073758208,
+            117440512: 16,
+            134217728: 540672,
+            150994944: 1073758224,
+            167772160: 1073741824,
+            184549376: 540688,
+            201326592: 524304,
+            218103808: 0,
+            234881024: 16400,
+            251658240: 1074266112,
+            8388608: 1073758208,
+            25165824: 540688,
+            41943040: 16,
+            58720256: 1073758224,
+            75497472: 1074282512,
+            92274688: 1073741824,
+            109051904: 524288,
+            125829120: 1074266128,
+            142606336: 524304,
+            159383552: 0,
+            176160768: 16384,
+            192937984: 1074266112,
+            209715200: 1073741840,
+            226492416: 540672,
+            243269632: 1074282496,
+            260046848: 16400,
+            268435456: 0,
+            285212672: 1074266128,
+            301989888: 1073758224,
+            318767104: 1074282496,
+            335544320: 1074266112,
+            352321536: 16,
+            369098752: 540688,
+            385875968: 16384,
+            402653184: 16400,
+            419430400: 524288,
+            436207616: 524304,
+            452984832: 1073741840,
+            469762048: 540672,
+            486539264: 1073758208,
+            503316480: 1073741824,
+            520093696: 1074282512,
+            276824064: 540688,
+            293601280: 524288,
+            310378496: 1074266112,
+            327155712: 16384,
+            343932928: 1073758208,
+            360710144: 1074282512,
+            377487360: 16,
+            394264576: 1073741824,
+            411041792: 1074282496,
+            427819008: 1073741840,
+            444596224: 1073758224,
+            461373440: 524304,
+            478150656: 0,
+            494927872: 16400,
+            511705088: 1074266128,
+            528482304: 540672
+          },
+          {
+            0: 260,
+            1048576: 0,
+            2097152: 67109120,
+            3145728: 65796,
+            4194304: 65540,
+            5242880: 67108868,
+            6291456: 67174660,
+            7340032: 67174400,
+            8388608: 67108864,
+            9437184: 67174656,
+            10485760: 65792,
+            11534336: 67174404,
+            12582912: 67109124,
+            13631488: 65536,
+            14680064: 4,
+            15728640: 256,
+            524288: 67174656,
+            1572864: 67174404,
+            2621440: 0,
+            3670016: 67109120,
+            4718592: 67108868,
+            5767168: 65536,
+            6815744: 65540,
+            7864320: 260,
+            8912896: 4,
+            9961472: 256,
+            11010048: 67174400,
+            12058624: 65796,
+            13107200: 65792,
+            14155776: 67109124,
+            15204352: 67174660,
+            16252928: 67108864,
+            16777216: 67174656,
+            17825792: 65540,
+            18874368: 65536,
+            19922944: 67109120,
+            20971520: 256,
+            22020096: 67174660,
+            23068672: 67108868,
+            24117248: 0,
+            25165824: 67109124,
+            26214400: 67108864,
+            27262976: 4,
+            28311552: 65792,
+            29360128: 67174400,
+            30408704: 260,
+            31457280: 65796,
+            32505856: 67174404,
+            17301504: 67108864,
+            18350080: 260,
+            19398656: 67174656,
+            20447232: 0,
+            21495808: 65540,
+            22544384: 67109120,
+            23592960: 256,
+            24641536: 67174404,
+            25690112: 65536,
+            26738688: 67174660,
+            27787264: 65796,
+            28835840: 67108868,
+            29884416: 67109124,
+            30932992: 67174400,
+            31981568: 4,
+            33030144: 65792
+          },
+          {
+            0: 2151682048,
+            65536: 2147487808,
+            131072: 4198464,
+            196608: 2151677952,
+            262144: 0,
+            327680: 4198400,
+            393216: 2147483712,
+            458752: 4194368,
+            524288: 2147483648,
+            589824: 4194304,
+            655360: 64,
+            720896: 2147487744,
+            786432: 2151678016,
+            851968: 4160,
+            917504: 4096,
+            983040: 2151682112,
+            32768: 2147487808,
+            98304: 64,
+            163840: 2151678016,
+            229376: 2147487744,
+            294912: 4198400,
+            360448: 2151682112,
+            425984: 0,
+            491520: 2151677952,
+            557056: 4096,
+            622592: 2151682048,
+            688128: 4194304,
+            753664: 4160,
+            819200: 2147483648,
+            884736: 4194368,
+            950272: 4198464,
+            1015808: 2147483712,
+            1048576: 4194368,
+            1114112: 4198400,
+            1179648: 2147483712,
+            1245184: 0,
+            1310720: 4160,
+            1376256: 2151678016,
+            1441792: 2151682048,
+            1507328: 2147487808,
+            1572864: 2151682112,
+            1638400: 2147483648,
+            1703936: 2151677952,
+            1769472: 4198464,
+            1835008: 2147487744,
+            1900544: 4194304,
+            1966080: 64,
+            2031616: 4096,
+            1081344: 2151677952,
+            1146880: 2151682112,
+            1212416: 0,
+            1277952: 4198400,
+            1343488: 4194368,
+            1409024: 2147483648,
+            1474560: 2147487808,
+            1540096: 64,
+            1605632: 2147483712,
+            1671168: 4096,
+            1736704: 2147487744,
+            1802240: 2151678016,
+            1867776: 4160,
+            1933312: 2151682048,
+            1998848: 4194304,
+            2064384: 4198464
+          },
+          {
+            0: 128,
+            4096: 17039360,
+            8192: 262144,
+            12288: 536870912,
+            16384: 537133184,
+            20480: 16777344,
+            24576: 553648256,
+            28672: 262272,
+            32768: 16777216,
+            36864: 537133056,
+            40960: 536871040,
+            45056: 553910400,
+            49152: 553910272,
+            53248: 0,
+            57344: 17039488,
+            61440: 553648128,
+            2048: 17039488,
+            6144: 553648256,
+            10240: 128,
+            14336: 17039360,
+            18432: 262144,
+            22528: 537133184,
+            26624: 553910272,
+            30720: 536870912,
+            34816: 537133056,
+            38912: 0,
+            43008: 553910400,
+            47104: 16777344,
+            51200: 536871040,
+            55296: 553648128,
+            59392: 16777216,
+            63488: 262272,
+            65536: 262144,
+            69632: 128,
+            73728: 536870912,
+            77824: 553648256,
+            81920: 16777344,
+            86016: 553910272,
+            90112: 537133184,
+            94208: 16777216,
+            98304: 553910400,
+            102400: 553648128,
+            106496: 17039360,
+            110592: 537133056,
+            114688: 262272,
+            118784: 536871040,
+            122880: 0,
+            126976: 17039488,
+            67584: 553648256,
+            71680: 16777216,
+            75776: 17039360,
+            79872: 537133184,
+            83968: 536870912,
+            88064: 17039488,
+            92160: 128,
+            96256: 553910272,
+            100352: 262272,
+            104448: 553910400,
+            108544: 0,
+            112640: 553648128,
+            116736: 16777344,
+            120832: 262144,
+            124928: 537133056,
+            129024: 536871040
+          },
+          {
+            0: 268435464,
+            256: 8192,
+            512: 270532608,
+            768: 270540808,
+            1024: 268443648,
+            1280: 2097152,
+            1536: 2097160,
+            1792: 268435456,
+            2048: 0,
+            2304: 268443656,
+            2560: 2105344,
+            2816: 8,
+            3072: 270532616,
+            3328: 2105352,
+            3584: 8200,
+            3840: 270540800,
+            128: 270532608,
+            384: 270540808,
+            640: 8,
+            896: 2097152,
+            1152: 2105352,
+            1408: 268435464,
+            1664: 268443648,
+            1920: 8200,
+            2176: 2097160,
+            2432: 8192,
+            2688: 268443656,
+            2944: 270532616,
+            3200: 0,
+            3456: 270540800,
+            3712: 2105344,
+            3968: 268435456,
+            4096: 268443648,
+            4352: 270532616,
+            4608: 270540808,
+            4864: 8200,
+            5120: 2097152,
+            5376: 268435456,
+            5632: 268435464,
+            5888: 2105344,
+            6144: 2105352,
+            6400: 0,
+            6656: 8,
+            6912: 270532608,
+            7168: 8192,
+            7424: 268443656,
+            7680: 270540800,
+            7936: 2097160,
+            4224: 8,
+            4480: 2105344,
+            4736: 2097152,
+            4992: 268435464,
+            5248: 268443648,
+            5504: 8200,
+            5760: 270540808,
+            6016: 270532608,
+            6272: 270540800,
+            6528: 270532616,
+            6784: 8192,
+            7040: 2105352,
+            7296: 2097160,
+            7552: 0,
+            7808: 268435456,
+            8064: 268443656
+          },
+          {
+            0: 1048576,
+            16: 33555457,
+            32: 1024,
+            48: 1049601,
+            64: 34604033,
+            80: 0,
+            96: 1,
+            112: 34603009,
+            128: 33555456,
+            144: 1048577,
+            160: 33554433,
+            176: 34604032,
+            192: 34603008,
+            208: 1025,
+            224: 1049600,
+            240: 33554432,
+            8: 34603009,
+            24: 0,
+            40: 33555457,
+            56: 34604032,
+            72: 1048576,
+            88: 33554433,
+            104: 33554432,
+            120: 1025,
+            136: 1049601,
+            152: 33555456,
+            168: 34603008,
+            184: 1048577,
+            200: 1024,
+            216: 34604033,
+            232: 1,
+            248: 1049600,
+            256: 33554432,
+            272: 1048576,
+            288: 33555457,
+            304: 34603009,
+            320: 1048577,
+            336: 33555456,
+            352: 34604032,
+            368: 1049601,
+            384: 1025,
+            400: 34604033,
+            416: 1049600,
+            432: 1,
+            448: 0,
+            464: 34603008,
+            480: 33554433,
+            496: 1024,
+            264: 1049600,
+            280: 33555457,
+            296: 34603009,
+            312: 1,
+            328: 33554432,
+            344: 1048576,
+            360: 1025,
+            376: 34604032,
+            392: 33554433,
+            408: 34603008,
+            424: 0,
+            440: 34604033,
+            456: 1049601,
+            472: 1024,
+            488: 33555456,
+            504: 1048577
+          },
+          {
+            0: 134219808,
+            1: 131072,
+            2: 134217728,
+            3: 32,
+            4: 131104,
+            5: 134350880,
+            6: 134350848,
+            7: 2048,
+            8: 134348800,
+            9: 134219776,
+            10: 133120,
+            11: 134348832,
+            12: 2080,
+            13: 0,
+            14: 134217760,
+            15: 133152,
+            2147483648: 2048,
+            2147483649: 134350880,
+            2147483650: 134219808,
+            2147483651: 134217728,
+            2147483652: 134348800,
+            2147483653: 133120,
+            2147483654: 133152,
+            2147483655: 32,
+            2147483656: 134217760,
+            2147483657: 2080,
+            2147483658: 131104,
+            2147483659: 134350848,
+            2147483660: 0,
+            2147483661: 134348832,
+            2147483662: 134219776,
+            2147483663: 131072,
+            16: 133152,
+            17: 134350848,
+            18: 32,
+            19: 2048,
+            20: 134219776,
+            21: 134217760,
+            22: 134348832,
+            23: 131072,
+            24: 0,
+            25: 131104,
+            26: 134348800,
+            27: 134219808,
+            28: 134350880,
+            29: 133120,
+            30: 2080,
+            31: 134217728,
+            2147483664: 131072,
+            2147483665: 2048,
+            2147483666: 134348832,
+            2147483667: 133152,
+            2147483668: 32,
+            2147483669: 134348800,
+            2147483670: 134217728,
+            2147483671: 134219808,
+            2147483672: 134350880,
+            2147483673: 134217760,
+            2147483674: 134219776,
+            2147483675: 0,
+            2147483676: 133120,
+            2147483677: 2080,
+            2147483678: 131104,
+            2147483679: 134350848
+          }
+        ];
+        var SBOX_MASK = [
+          4160749569,
+          528482304,
+          33030144,
+          2064384,
+          129024,
+          8064,
+          504,
+          2147483679
+        ];
+        var DES = C_algo.DES = BlockCipher.extend({
+          _doReset: function() {
+            var key = this._key;
+            var keyWords = key.words;
+            var keyBits = [];
+            for (var i = 0; i < 56; i++) {
+              var keyBitPos = PC1[i] - 1;
+              keyBits[i] = keyWords[keyBitPos >>> 5] >>> 31 - keyBitPos % 32 & 1;
+            }
+            var subKeys = this._subKeys = [];
+            for (var nSubKey = 0; nSubKey < 16; nSubKey++) {
+              var subKey = subKeys[nSubKey] = [];
+              var bitShift = BIT_SHIFTS[nSubKey];
+              for (var i = 0; i < 24; i++) {
+                subKey[i / 6 | 0] |= keyBits[(PC2[i] - 1 + bitShift) % 28] << 31 - i % 6;
+                subKey[4 + (i / 6 | 0)] |= keyBits[28 + (PC2[i + 24] - 1 + bitShift) % 28] << 31 - i % 6;
+              }
+              subKey[0] = subKey[0] << 1 | subKey[0] >>> 31;
+              for (var i = 1; i < 7; i++) {
+                subKey[i] = subKey[i] >>> (i - 1) * 4 + 3;
+              }
+              subKey[7] = subKey[7] << 5 | subKey[7] >>> 27;
+            }
+            var invSubKeys = this._invSubKeys = [];
+            for (var i = 0; i < 16; i++) {
+              invSubKeys[i] = subKeys[15 - i];
+            }
+          },
+          encryptBlock: function(M, offset) {
+            this._doCryptBlock(M, offset, this._subKeys);
+          },
+          decryptBlock: function(M, offset) {
+            this._doCryptBlock(M, offset, this._invSubKeys);
+          },
+          _doCryptBlock: function(M, offset, subKeys) {
+            this._lBlock = M[offset];
+            this._rBlock = M[offset + 1];
+            exchangeLR.call(this, 4, 252645135);
+            exchangeLR.call(this, 16, 65535);
+            exchangeRL.call(this, 2, 858993459);
+            exchangeRL.call(this, 8, 16711935);
+            exchangeLR.call(this, 1, 1431655765);
+            for (var round = 0; round < 16; round++) {
+              var subKey = subKeys[round];
+              var lBlock = this._lBlock;
+              var rBlock = this._rBlock;
+              var f2 = 0;
+              for (var i = 0; i < 8; i++) {
+                f2 |= SBOX_P[i][((rBlock ^ subKey[i]) & SBOX_MASK[i]) >>> 0];
+              }
+              this._lBlock = rBlock;
+              this._rBlock = lBlock ^ f2;
+            }
+            var t = this._lBlock;
+            this._lBlock = this._rBlock;
+            this._rBlock = t;
+            exchangeLR.call(this, 1, 1431655765);
+            exchangeRL.call(this, 8, 16711935);
+            exchangeRL.call(this, 2, 858993459);
+            exchangeLR.call(this, 16, 65535);
+            exchangeLR.call(this, 4, 252645135);
+            M[offset] = this._lBlock;
+            M[offset + 1] = this._rBlock;
+          },
+          keySize: 64 / 32,
+          ivSize: 64 / 32,
+          blockSize: 64 / 32
+        });
+        function exchangeLR(offset, mask) {
+          var t = (this._lBlock >>> offset ^ this._rBlock) & mask;
+          this._rBlock ^= t;
+          this._lBlock ^= t << offset;
+        }
+        function exchangeRL(offset, mask) {
+          var t = (this._rBlock >>> offset ^ this._lBlock) & mask;
+          this._lBlock ^= t;
+          this._rBlock ^= t << offset;
+        }
+        C.DES = BlockCipher._createHelper(DES);
+        var TripleDES = C_algo.TripleDES = BlockCipher.extend({
+          _doReset: function() {
+            var key = this._key;
+            var keyWords = key.words;
+            if (keyWords.length !== 2 && keyWords.length !== 4 && keyWords.length < 6) {
+              throw new Error("Invalid key length - 3DES requires the key length to be 64, 128, 192 or >192.");
+            }
+            var key1 = keyWords.slice(0, 2);
+            var key2 = keyWords.length < 4 ? keyWords.slice(0, 2) : keyWords.slice(2, 4);
+            var key3 = keyWords.length < 6 ? keyWords.slice(0, 2) : keyWords.slice(4, 6);
+            this._des1 = DES.createEncryptor(WordArray.create(key1));
+            this._des2 = DES.createEncryptor(WordArray.create(key2));
+            this._des3 = DES.createEncryptor(WordArray.create(key3));
+          },
+          encryptBlock: function(M, offset) {
+            this._des1.encryptBlock(M, offset);
+            this._des2.decryptBlock(M, offset);
+            this._des3.encryptBlock(M, offset);
+          },
+          decryptBlock: function(M, offset) {
+            this._des3.decryptBlock(M, offset);
+            this._des2.encryptBlock(M, offset);
+            this._des1.decryptBlock(M, offset);
+          },
+          keySize: 192 / 32,
+          ivSize: 64 / 32,
+          blockSize: 64 / 32
+        });
+        C.TripleDES = BlockCipher._createHelper(TripleDES);
+      })();
+      return CryptoJS2.TripleDES;
+    });
+  })(tripledes);
+  return tripledes.exports;
+}
+var rc4 = { exports: {} };
+var hasRequiredRc4;
+function requireRc4() {
+  if (hasRequiredRc4)
+    return rc4.exports;
+  hasRequiredRc4 = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var StreamCipher = C_lib.StreamCipher;
+        var C_algo = C.algo;
+        var RC4 = C_algo.RC4 = StreamCipher.extend({
+          _doReset: function() {
+            var key = this._key;
+            var keyWords = key.words;
+            var keySigBytes = key.sigBytes;
+            var S = this._S = [];
+            for (var i = 0; i < 256; i++) {
+              S[i] = i;
+            }
+            for (var i = 0, j = 0; i < 256; i++) {
+              var keyByteIndex = i % keySigBytes;
+              var keyByte = keyWords[keyByteIndex >>> 2] >>> 24 - keyByteIndex % 4 * 8 & 255;
+              j = (j + S[i] + keyByte) % 256;
+              var t = S[i];
+              S[i] = S[j];
+              S[j] = t;
+            }
+            this._i = this._j = 0;
+          },
+          _doProcessBlock: function(M, offset) {
+            M[offset] ^= generateKeystreamWord.call(this);
+          },
+          keySize: 256 / 32,
+          ivSize: 0
+        });
+        function generateKeystreamWord() {
+          var S = this._S;
+          var i = this._i;
+          var j = this._j;
+          var keystreamWord = 0;
+          for (var n2 = 0; n2 < 4; n2++) {
+            i = (i + 1) % 256;
+            j = (j + S[i]) % 256;
+            var t = S[i];
+            S[i] = S[j];
+            S[j] = t;
+            keystreamWord |= S[(S[i] + S[j]) % 256] << 24 - n2 * 8;
+          }
+          this._i = i;
+          this._j = j;
+          return keystreamWord;
+        }
+        C.RC4 = StreamCipher._createHelper(RC4);
+        var RC4Drop = C_algo.RC4Drop = RC4.extend({
+          /**
+           * Configuration options.
+           *
+           * @property {number} drop The number of keystream words to drop. Default 192
+           */
+          cfg: RC4.cfg.extend({
+            drop: 192
+          }),
+          _doReset: function() {
+            RC4._doReset.call(this);
+            for (var i = this.cfg.drop; i > 0; i--) {
+              generateKeystreamWord.call(this);
+            }
+          }
+        });
+        C.RC4Drop = StreamCipher._createHelper(RC4Drop);
+      })();
+      return CryptoJS2.RC4;
+    });
+  })(rc4);
+  return rc4.exports;
+}
+var rabbit = { exports: {} };
+var hasRequiredRabbit;
+function requireRabbit() {
+  if (hasRequiredRabbit)
+    return rabbit.exports;
+  hasRequiredRabbit = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var StreamCipher = C_lib.StreamCipher;
+        var C_algo = C.algo;
+        var S = [];
+        var C_ = [];
+        var G = [];
+        var Rabbit = C_algo.Rabbit = StreamCipher.extend({
+          _doReset: function() {
+            var K = this._key.words;
+            var iv = this.cfg.iv;
+            for (var i = 0; i < 4; i++) {
+              K[i] = (K[i] << 8 | K[i] >>> 24) & 16711935 | (K[i] << 24 | K[i] >>> 8) & 4278255360;
+            }
+            var X = this._X = [
+              K[0],
+              K[3] << 16 | K[2] >>> 16,
+              K[1],
+              K[0] << 16 | K[3] >>> 16,
+              K[2],
+              K[1] << 16 | K[0] >>> 16,
+              K[3],
+              K[2] << 16 | K[1] >>> 16
+            ];
+            var C2 = this._C = [
+              K[2] << 16 | K[2] >>> 16,
+              K[0] & 4294901760 | K[1] & 65535,
+              K[3] << 16 | K[3] >>> 16,
+              K[1] & 4294901760 | K[2] & 65535,
+              K[0] << 16 | K[0] >>> 16,
+              K[2] & 4294901760 | K[3] & 65535,
+              K[1] << 16 | K[1] >>> 16,
+              K[3] & 4294901760 | K[0] & 65535
+            ];
+            this._b = 0;
+            for (var i = 0; i < 4; i++) {
+              nextState.call(this);
+            }
+            for (var i = 0; i < 8; i++) {
+              C2[i] ^= X[i + 4 & 7];
+            }
+            if (iv) {
+              var IV = iv.words;
+              var IV_0 = IV[0];
+              var IV_1 = IV[1];
+              var i0 = (IV_0 << 8 | IV_0 >>> 24) & 16711935 | (IV_0 << 24 | IV_0 >>> 8) & 4278255360;
+              var i2 = (IV_1 << 8 | IV_1 >>> 24) & 16711935 | (IV_1 << 24 | IV_1 >>> 8) & 4278255360;
+              var i1 = i0 >>> 16 | i2 & 4294901760;
+              var i3 = i2 << 16 | i0 & 65535;
+              C2[0] ^= i0;
+              C2[1] ^= i1;
+              C2[2] ^= i2;
+              C2[3] ^= i3;
+              C2[4] ^= i0;
+              C2[5] ^= i1;
+              C2[6] ^= i2;
+              C2[7] ^= i3;
+              for (var i = 0; i < 4; i++) {
+                nextState.call(this);
+              }
+            }
+          },
+          _doProcessBlock: function(M, offset) {
+            var X = this._X;
+            nextState.call(this);
+            S[0] = X[0] ^ X[5] >>> 16 ^ X[3] << 16;
+            S[1] = X[2] ^ X[7] >>> 16 ^ X[5] << 16;
+            S[2] = X[4] ^ X[1] >>> 16 ^ X[7] << 16;
+            S[3] = X[6] ^ X[3] >>> 16 ^ X[1] << 16;
+            for (var i = 0; i < 4; i++) {
+              S[i] = (S[i] << 8 | S[i] >>> 24) & 16711935 | (S[i] << 24 | S[i] >>> 8) & 4278255360;
+              M[offset + i] ^= S[i];
+            }
+          },
+          blockSize: 128 / 32,
+          ivSize: 64 / 32
+        });
+        function nextState() {
+          var X = this._X;
+          var C2 = this._C;
+          for (var i = 0; i < 8; i++) {
+            C_[i] = C2[i];
+          }
+          C2[0] = C2[0] + 1295307597 + this._b | 0;
+          C2[1] = C2[1] + 3545052371 + (C2[0] >>> 0 < C_[0] >>> 0 ? 1 : 0) | 0;
+          C2[2] = C2[2] + 886263092 + (C2[1] >>> 0 < C_[1] >>> 0 ? 1 : 0) | 0;
+          C2[3] = C2[3] + 1295307597 + (C2[2] >>> 0 < C_[2] >>> 0 ? 1 : 0) | 0;
+          C2[4] = C2[4] + 3545052371 + (C2[3] >>> 0 < C_[3] >>> 0 ? 1 : 0) | 0;
+          C2[5] = C2[5] + 886263092 + (C2[4] >>> 0 < C_[4] >>> 0 ? 1 : 0) | 0;
+          C2[6] = C2[6] + 1295307597 + (C2[5] >>> 0 < C_[5] >>> 0 ? 1 : 0) | 0;
+          C2[7] = C2[7] + 3545052371 + (C2[6] >>> 0 < C_[6] >>> 0 ? 1 : 0) | 0;
+          this._b = C2[7] >>> 0 < C_[7] >>> 0 ? 1 : 0;
+          for (var i = 0; i < 8; i++) {
+            var gx = X[i] + C2[i];
+            var ga = gx & 65535;
+            var gb = gx >>> 16;
+            var gh = ((ga * ga >>> 17) + ga * gb >>> 15) + gb * gb;
+            var gl = ((gx & 4294901760) * gx | 0) + ((gx & 65535) * gx | 0);
+            G[i] = gh ^ gl;
+          }
+          X[0] = G[0] + (G[7] << 16 | G[7] >>> 16) + (G[6] << 16 | G[6] >>> 16) | 0;
+          X[1] = G[1] + (G[0] << 8 | G[0] >>> 24) + G[7] | 0;
+          X[2] = G[2] + (G[1] << 16 | G[1] >>> 16) + (G[0] << 16 | G[0] >>> 16) | 0;
+          X[3] = G[3] + (G[2] << 8 | G[2] >>> 24) + G[1] | 0;
+          X[4] = G[4] + (G[3] << 16 | G[3] >>> 16) + (G[2] << 16 | G[2] >>> 16) | 0;
+          X[5] = G[5] + (G[4] << 8 | G[4] >>> 24) + G[3] | 0;
+          X[6] = G[6] + (G[5] << 16 | G[5] >>> 16) + (G[4] << 16 | G[4] >>> 16) | 0;
+          X[7] = G[7] + (G[6] << 8 | G[6] >>> 24) + G[5] | 0;
+        }
+        C.Rabbit = StreamCipher._createHelper(Rabbit);
+      })();
+      return CryptoJS2.Rabbit;
+    });
+  })(rabbit);
+  return rabbit.exports;
+}
+var rabbitLegacy = { exports: {} };
+var hasRequiredRabbitLegacy;
+function requireRabbitLegacy() {
+  if (hasRequiredRabbitLegacy)
+    return rabbitLegacy.exports;
+  hasRequiredRabbitLegacy = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var StreamCipher = C_lib.StreamCipher;
+        var C_algo = C.algo;
+        var S = [];
+        var C_ = [];
+        var G = [];
+        var RabbitLegacy = C_algo.RabbitLegacy = StreamCipher.extend({
+          _doReset: function() {
+            var K = this._key.words;
+            var iv = this.cfg.iv;
+            var X = this._X = [
+              K[0],
+              K[3] << 16 | K[2] >>> 16,
+              K[1],
+              K[0] << 16 | K[3] >>> 16,
+              K[2],
+              K[1] << 16 | K[0] >>> 16,
+              K[3],
+              K[2] << 16 | K[1] >>> 16
+            ];
+            var C2 = this._C = [
+              K[2] << 16 | K[2] >>> 16,
+              K[0] & 4294901760 | K[1] & 65535,
+              K[3] << 16 | K[3] >>> 16,
+              K[1] & 4294901760 | K[2] & 65535,
+              K[0] << 16 | K[0] >>> 16,
+              K[2] & 4294901760 | K[3] & 65535,
+              K[1] << 16 | K[1] >>> 16,
+              K[3] & 4294901760 | K[0] & 65535
+            ];
+            this._b = 0;
+            for (var i = 0; i < 4; i++) {
+              nextState.call(this);
+            }
+            for (var i = 0; i < 8; i++) {
+              C2[i] ^= X[i + 4 & 7];
+            }
+            if (iv) {
+              var IV = iv.words;
+              var IV_0 = IV[0];
+              var IV_1 = IV[1];
+              var i0 = (IV_0 << 8 | IV_0 >>> 24) & 16711935 | (IV_0 << 24 | IV_0 >>> 8) & 4278255360;
+              var i2 = (IV_1 << 8 | IV_1 >>> 24) & 16711935 | (IV_1 << 24 | IV_1 >>> 8) & 4278255360;
+              var i1 = i0 >>> 16 | i2 & 4294901760;
+              var i3 = i2 << 16 | i0 & 65535;
+              C2[0] ^= i0;
+              C2[1] ^= i1;
+              C2[2] ^= i2;
+              C2[3] ^= i3;
+              C2[4] ^= i0;
+              C2[5] ^= i1;
+              C2[6] ^= i2;
+              C2[7] ^= i3;
+              for (var i = 0; i < 4; i++) {
+                nextState.call(this);
+              }
+            }
+          },
+          _doProcessBlock: function(M, offset) {
+            var X = this._X;
+            nextState.call(this);
+            S[0] = X[0] ^ X[5] >>> 16 ^ X[3] << 16;
+            S[1] = X[2] ^ X[7] >>> 16 ^ X[5] << 16;
+            S[2] = X[4] ^ X[1] >>> 16 ^ X[7] << 16;
+            S[3] = X[6] ^ X[3] >>> 16 ^ X[1] << 16;
+            for (var i = 0; i < 4; i++) {
+              S[i] = (S[i] << 8 | S[i] >>> 24) & 16711935 | (S[i] << 24 | S[i] >>> 8) & 4278255360;
+              M[offset + i] ^= S[i];
+            }
+          },
+          blockSize: 128 / 32,
+          ivSize: 64 / 32
+        });
+        function nextState() {
+          var X = this._X;
+          var C2 = this._C;
+          for (var i = 0; i < 8; i++) {
+            C_[i] = C2[i];
+          }
+          C2[0] = C2[0] + 1295307597 + this._b | 0;
+          C2[1] = C2[1] + 3545052371 + (C2[0] >>> 0 < C_[0] >>> 0 ? 1 : 0) | 0;
+          C2[2] = C2[2] + 886263092 + (C2[1] >>> 0 < C_[1] >>> 0 ? 1 : 0) | 0;
+          C2[3] = C2[3] + 1295307597 + (C2[2] >>> 0 < C_[2] >>> 0 ? 1 : 0) | 0;
+          C2[4] = C2[4] + 3545052371 + (C2[3] >>> 0 < C_[3] >>> 0 ? 1 : 0) | 0;
+          C2[5] = C2[5] + 886263092 + (C2[4] >>> 0 < C_[4] >>> 0 ? 1 : 0) | 0;
+          C2[6] = C2[6] + 1295307597 + (C2[5] >>> 0 < C_[5] >>> 0 ? 1 : 0) | 0;
+          C2[7] = C2[7] + 3545052371 + (C2[6] >>> 0 < C_[6] >>> 0 ? 1 : 0) | 0;
+          this._b = C2[7] >>> 0 < C_[7] >>> 0 ? 1 : 0;
+          for (var i = 0; i < 8; i++) {
+            var gx = X[i] + C2[i];
+            var ga = gx & 65535;
+            var gb = gx >>> 16;
+            var gh = ((ga * ga >>> 17) + ga * gb >>> 15) + gb * gb;
+            var gl = ((gx & 4294901760) * gx | 0) + ((gx & 65535) * gx | 0);
+            G[i] = gh ^ gl;
+          }
+          X[0] = G[0] + (G[7] << 16 | G[7] >>> 16) + (G[6] << 16 | G[6] >>> 16) | 0;
+          X[1] = G[1] + (G[0] << 8 | G[0] >>> 24) + G[7] | 0;
+          X[2] = G[2] + (G[1] << 16 | G[1] >>> 16) + (G[0] << 16 | G[0] >>> 16) | 0;
+          X[3] = G[3] + (G[2] << 8 | G[2] >>> 24) + G[1] | 0;
+          X[4] = G[4] + (G[3] << 16 | G[3] >>> 16) + (G[2] << 16 | G[2] >>> 16) | 0;
+          X[5] = G[5] + (G[4] << 8 | G[4] >>> 24) + G[3] | 0;
+          X[6] = G[6] + (G[5] << 16 | G[5] >>> 16) + (G[4] << 16 | G[4] >>> 16) | 0;
+          X[7] = G[7] + (G[6] << 8 | G[6] >>> 24) + G[5] | 0;
+        }
+        C.RabbitLegacy = StreamCipher._createHelper(RabbitLegacy);
+      })();
+      return CryptoJS2.RabbitLegacy;
+    });
+  })(rabbitLegacy);
+  return rabbitLegacy.exports;
+}
+var blowfish = { exports: {} };
+var hasRequiredBlowfish;
+function requireBlowfish() {
+  if (hasRequiredBlowfish)
+    return blowfish.exports;
+  hasRequiredBlowfish = 1;
+  (function(module2, exports2) {
+    (function(root, factory, undef) {
+      {
+        module2.exports = factory(requireCore(), requireEncBase64(), requireMd5(), requireEvpkdf(), requireCipherCore());
+      }
+    })(commonjsGlobal, function(CryptoJS2) {
+      (function() {
+        var C = CryptoJS2;
+        var C_lib = C.lib;
+        var BlockCipher = C_lib.BlockCipher;
+        var C_algo = C.algo;
+        const N = 16;
+        const ORIG_P = [
+          608135816,
+          2242054355,
+          320440878,
+          57701188,
+          2752067618,
+          698298832,
+          137296536,
+          3964562569,
+          1160258022,
+          953160567,
+          3193202383,
+          887688300,
+          3232508343,
+          3380367581,
+          1065670069,
+          3041331479,
+          2450970073,
+          2306472731
+        ];
+        const ORIG_S = [
+          [
+            3509652390,
+            2564797868,
+            805139163,
+            3491422135,
+            3101798381,
+            1780907670,
+            3128725573,
+            4046225305,
+            614570311,
+            3012652279,
+            134345442,
+            2240740374,
+            1667834072,
+            1901547113,
+            2757295779,
+            4103290238,
+            227898511,
+            1921955416,
+            1904987480,
+            2182433518,
+            2069144605,
+            3260701109,
+            2620446009,
+            720527379,
+            3318853667,
+            677414384,
+            3393288472,
+            3101374703,
+            2390351024,
+            1614419982,
+            1822297739,
+            2954791486,
+            3608508353,
+            3174124327,
+            2024746970,
+            1432378464,
+            3864339955,
+            2857741204,
+            1464375394,
+            1676153920,
+            1439316330,
+            715854006,
+            3033291828,
+            289532110,
+            2706671279,
+            2087905683,
+            3018724369,
+            1668267050,
+            732546397,
+            1947742710,
+            3462151702,
+            2609353502,
+            2950085171,
+            1814351708,
+            2050118529,
+            680887927,
+            999245976,
+            1800124847,
+            3300911131,
+            1713906067,
+            1641548236,
+            4213287313,
+            1216130144,
+            1575780402,
+            4018429277,
+            3917837745,
+            3693486850,
+            3949271944,
+            596196993,
+            3549867205,
+            258830323,
+            2213823033,
+            772490370,
+            2760122372,
+            1774776394,
+            2652871518,
+            566650946,
+            4142492826,
+            1728879713,
+            2882767088,
+            1783734482,
+            3629395816,
+            2517608232,
+            2874225571,
+            1861159788,
+            326777828,
+            3124490320,
+            2130389656,
+            2716951837,
+            967770486,
+            1724537150,
+            2185432712,
+            2364442137,
+            1164943284,
+            2105845187,
+            998989502,
+            3765401048,
+            2244026483,
+            1075463327,
+            1455516326,
+            1322494562,
+            910128902,
+            469688178,
+            1117454909,
+            936433444,
+            3490320968,
+            3675253459,
+            1240580251,
+            122909385,
+            2157517691,
+            634681816,
+            4142456567,
+            3825094682,
+            3061402683,
+            2540495037,
+            79693498,
+            3249098678,
+            1084186820,
+            1583128258,
+            426386531,
+            1761308591,
+            1047286709,
+            322548459,
+            995290223,
+            1845252383,
+            2603652396,
+            3431023940,
+            2942221577,
+            3202600964,
+            3727903485,
+            1712269319,
+            422464435,
+            3234572375,
+            1170764815,
+            3523960633,
+            3117677531,
+            1434042557,
+            442511882,
+            3600875718,
+            1076654713,
+            1738483198,
+            4213154764,
+            2393238008,
+            3677496056,
+            1014306527,
+            4251020053,
+            793779912,
+            2902807211,
+            842905082,
+            4246964064,
+            1395751752,
+            1040244610,
+            2656851899,
+            3396308128,
+            445077038,
+            3742853595,
+            3577915638,
+            679411651,
+            2892444358,
+            2354009459,
+            1767581616,
+            3150600392,
+            3791627101,
+            3102740896,
+            284835224,
+            4246832056,
+            1258075500,
+            768725851,
+            2589189241,
+            3069724005,
+            3532540348,
+            1274779536,
+            3789419226,
+            2764799539,
+            1660621633,
+            3471099624,
+            4011903706,
+            913787905,
+            3497959166,
+            737222580,
+            2514213453,
+            2928710040,
+            3937242737,
+            1804850592,
+            3499020752,
+            2949064160,
+            2386320175,
+            2390070455,
+            2415321851,
+            4061277028,
+            2290661394,
+            2416832540,
+            1336762016,
+            1754252060,
+            3520065937,
+            3014181293,
+            791618072,
+            3188594551,
+            3933548030,
+            2332172193,
+            3852520463,
+            3043980520,
+            413987798,
+            3465142937,
+            3030929376,
+            4245938359,
+            2093235073,
+            3534596313,
+            375366246,
+            2157278981,
+            2479649556,
+            555357303,
+            3870105701,
+            2008414854,
+            3344188149,
+            4221384143,
+            3956125452,
+            2067696032,
+            3594591187,
+            2921233993,
+            2428461,
+            544322398,
+            577241275,
+            1471733935,
+            610547355,
+            4027169054,
+            1432588573,
+            1507829418,
+            2025931657,
+            3646575487,
+            545086370,
+            48609733,
+            2200306550,
+            1653985193,
+            298326376,
+            1316178497,
+            3007786442,
+            2064951626,
+            458293330,
+            2589141269,
+            3591329599,
+            3164325604,
+            727753846,
+            2179363840,
+            146436021,
+            1461446943,
+            4069977195,
+            705550613,
+            3059967265,
+            3887724982,
+            4281599278,
+            3313849956,
+            1404054877,
+            2845806497,
+            146425753,
+            1854211946
+          ],
+          [
+            1266315497,
+            3048417604,
+            3681880366,
+            3289982499,
+            290971e4,
+            1235738493,
+            2632868024,
+            2414719590,
+            3970600049,
+            1771706367,
+            1449415276,
+            3266420449,
+            422970021,
+            1963543593,
+            2690192192,
+            3826793022,
+            1062508698,
+            1531092325,
+            1804592342,
+            2583117782,
+            2714934279,
+            4024971509,
+            1294809318,
+            4028980673,
+            1289560198,
+            2221992742,
+            1669523910,
+            35572830,
+            157838143,
+            1052438473,
+            1016535060,
+            1802137761,
+            1753167236,
+            1386275462,
+            3080475397,
+            2857371447,
+            1040679964,
+            2145300060,
+            2390574316,
+            1461121720,
+            2956646967,
+            4031777805,
+            4028374788,
+            33600511,
+            2920084762,
+            1018524850,
+            629373528,
+            3691585981,
+            3515945977,
+            2091462646,
+            2486323059,
+            586499841,
+            988145025,
+            935516892,
+            3367335476,
+            2599673255,
+            2839830854,
+            265290510,
+            3972581182,
+            2759138881,
+            3795373465,
+            1005194799,
+            847297441,
+            406762289,
+            1314163512,
+            1332590856,
+            1866599683,
+            4127851711,
+            750260880,
+            613907577,
+            1450815602,
+            3165620655,
+            3734664991,
+            3650291728,
+            3012275730,
+            3704569646,
+            1427272223,
+            778793252,
+            1343938022,
+            2676280711,
+            2052605720,
+            1946737175,
+            3164576444,
+            3914038668,
+            3967478842,
+            3682934266,
+            1661551462,
+            3294938066,
+            4011595847,
+            840292616,
+            3712170807,
+            616741398,
+            312560963,
+            711312465,
+            1351876610,
+            322626781,
+            1910503582,
+            271666773,
+            2175563734,
+            1594956187,
+            70604529,
+            3617834859,
+            1007753275,
+            1495573769,
+            4069517037,
+            2549218298,
+            2663038764,
+            504708206,
+            2263041392,
+            3941167025,
+            2249088522,
+            1514023603,
+            1998579484,
+            1312622330,
+            694541497,
+            2582060303,
+            2151582166,
+            1382467621,
+            776784248,
+            2618340202,
+            3323268794,
+            2497899128,
+            2784771155,
+            503983604,
+            4076293799,
+            907881277,
+            423175695,
+            432175456,
+            1378068232,
+            4145222326,
+            3954048622,
+            3938656102,
+            3820766613,
+            2793130115,
+            2977904593,
+            26017576,
+            3274890735,
+            3194772133,
+            1700274565,
+            1756076034,
+            4006520079,
+            3677328699,
+            720338349,
+            1533947780,
+            354530856,
+            688349552,
+            3973924725,
+            1637815568,
+            332179504,
+            3949051286,
+            53804574,
+            2852348879,
+            3044236432,
+            1282449977,
+            3583942155,
+            3416972820,
+            4006381244,
+            1617046695,
+            2628476075,
+            3002303598,
+            1686838959,
+            431878346,
+            2686675385,
+            1700445008,
+            1080580658,
+            1009431731,
+            832498133,
+            3223435511,
+            2605976345,
+            2271191193,
+            2516031870,
+            1648197032,
+            4164389018,
+            2548247927,
+            300782431,
+            375919233,
+            238389289,
+            3353747414,
+            2531188641,
+            2019080857,
+            1475708069,
+            455242339,
+            2609103871,
+            448939670,
+            3451063019,
+            1395535956,
+            2413381860,
+            1841049896,
+            1491858159,
+            885456874,
+            4264095073,
+            4001119347,
+            1565136089,
+            3898914787,
+            1108368660,
+            540939232,
+            1173283510,
+            2745871338,
+            3681308437,
+            4207628240,
+            3343053890,
+            4016749493,
+            1699691293,
+            1103962373,
+            3625875870,
+            2256883143,
+            3830138730,
+            1031889488,
+            3479347698,
+            1535977030,
+            4236805024,
+            3251091107,
+            2132092099,
+            1774941330,
+            1199868427,
+            1452454533,
+            157007616,
+            2904115357,
+            342012276,
+            595725824,
+            1480756522,
+            206960106,
+            497939518,
+            591360097,
+            863170706,
+            2375253569,
+            3596610801,
+            1814182875,
+            2094937945,
+            3421402208,
+            1082520231,
+            3463918190,
+            2785509508,
+            435703966,
+            3908032597,
+            1641649973,
+            2842273706,
+            3305899714,
+            1510255612,
+            2148256476,
+            2655287854,
+            3276092548,
+            4258621189,
+            236887753,
+            3681803219,
+            274041037,
+            1734335097,
+            3815195456,
+            3317970021,
+            1899903192,
+            1026095262,
+            4050517792,
+            356393447,
+            2410691914,
+            3873677099,
+            3682840055
+          ],
+          [
+            3913112168,
+            2491498743,
+            4132185628,
+            2489919796,
+            1091903735,
+            1979897079,
+            3170134830,
+            3567386728,
+            3557303409,
+            857797738,
+            1136121015,
+            1342202287,
+            507115054,
+            2535736646,
+            337727348,
+            3213592640,
+            1301675037,
+            2528481711,
+            1895095763,
+            1721773893,
+            3216771564,
+            62756741,
+            2142006736,
+            835421444,
+            2531993523,
+            1442658625,
+            3659876326,
+            2882144922,
+            676362277,
+            1392781812,
+            170690266,
+            3921047035,
+            1759253602,
+            3611846912,
+            1745797284,
+            664899054,
+            1329594018,
+            3901205900,
+            3045908486,
+            2062866102,
+            2865634940,
+            3543621612,
+            3464012697,
+            1080764994,
+            553557557,
+            3656615353,
+            3996768171,
+            991055499,
+            499776247,
+            1265440854,
+            648242737,
+            3940784050,
+            980351604,
+            3713745714,
+            1749149687,
+            3396870395,
+            4211799374,
+            3640570775,
+            1161844396,
+            3125318951,
+            1431517754,
+            545492359,
+            4268468663,
+            3499529547,
+            1437099964,
+            2702547544,
+            3433638243,
+            2581715763,
+            2787789398,
+            1060185593,
+            1593081372,
+            2418618748,
+            4260947970,
+            69676912,
+            2159744348,
+            86519011,
+            2512459080,
+            3838209314,
+            1220612927,
+            3339683548,
+            133810670,
+            1090789135,
+            1078426020,
+            1569222167,
+            845107691,
+            3583754449,
+            4072456591,
+            1091646820,
+            628848692,
+            1613405280,
+            3757631651,
+            526609435,
+            236106946,
+            48312990,
+            2942717905,
+            3402727701,
+            1797494240,
+            859738849,
+            992217954,
+            4005476642,
+            2243076622,
+            3870952857,
+            3732016268,
+            765654824,
+            3490871365,
+            2511836413,
+            1685915746,
+            3888969200,
+            1414112111,
+            2273134842,
+            3281911079,
+            4080962846,
+            172450625,
+            2569994100,
+            980381355,
+            4109958455,
+            2819808352,
+            2716589560,
+            2568741196,
+            3681446669,
+            3329971472,
+            1835478071,
+            660984891,
+            3704678404,
+            4045999559,
+            3422617507,
+            3040415634,
+            1762651403,
+            1719377915,
+            3470491036,
+            2693910283,
+            3642056355,
+            3138596744,
+            1364962596,
+            2073328063,
+            1983633131,
+            926494387,
+            3423689081,
+            2150032023,
+            4096667949,
+            1749200295,
+            3328846651,
+            309677260,
+            2016342300,
+            1779581495,
+            3079819751,
+            111262694,
+            1274766160,
+            443224088,
+            298511866,
+            1025883608,
+            3806446537,
+            1145181785,
+            168956806,
+            3641502830,
+            3584813610,
+            1689216846,
+            3666258015,
+            3200248200,
+            1692713982,
+            2646376535,
+            4042768518,
+            1618508792,
+            1610833997,
+            3523052358,
+            4130873264,
+            2001055236,
+            3610705100,
+            2202168115,
+            4028541809,
+            2961195399,
+            1006657119,
+            2006996926,
+            3186142756,
+            1430667929,
+            3210227297,
+            1314452623,
+            4074634658,
+            4101304120,
+            2273951170,
+            1399257539,
+            3367210612,
+            3027628629,
+            1190975929,
+            2062231137,
+            2333990788,
+            2221543033,
+            2438960610,
+            1181637006,
+            548689776,
+            2362791313,
+            3372408396,
+            3104550113,
+            3145860560,
+            296247880,
+            1970579870,
+            3078560182,
+            3769228297,
+            1714227617,
+            3291629107,
+            3898220290,
+            166772364,
+            1251581989,
+            493813264,
+            448347421,
+            195405023,
+            2709975567,
+            677966185,
+            3703036547,
+            1463355134,
+            2715995803,
+            1338867538,
+            1343315457,
+            2802222074,
+            2684532164,
+            233230375,
+            2599980071,
+            2000651841,
+            3277868038,
+            1638401717,
+            4028070440,
+            3237316320,
+            6314154,
+            819756386,
+            300326615,
+            590932579,
+            1405279636,
+            3267499572,
+            3150704214,
+            2428286686,
+            3959192993,
+            3461946742,
+            1862657033,
+            1266418056,
+            963775037,
+            2089974820,
+            2263052895,
+            1917689273,
+            448879540,
+            3550394620,
+            3981727096,
+            150775221,
+            3627908307,
+            1303187396,
+            508620638,
+            2975983352,
+            2726630617,
+            1817252668,
+            1876281319,
+            1457606340,
+            908771278,
+            3720792119,
+            3617206836,
+            2455994898,
+            1729034894,
+            1080033504
+          ],
+          [
+            976866871,
+            3556439503,
+            2881648439,
+            1522871579,
+            1555064734,
+            1336096578,
+            3548522304,
+            2579274686,
+            3574697629,
+            3205460757,
+            3593280638,
+            3338716283,
+            3079412587,
+            564236357,
+            2993598910,
+            1781952180,
+            1464380207,
+            3163844217,
+            3332601554,
+            1699332808,
+            1393555694,
+            1183702653,
+            3581086237,
+            1288719814,
+            691649499,
+            2847557200,
+            2895455976,
+            3193889540,
+            2717570544,
+            1781354906,
+            1676643554,
+            2592534050,
+            3230253752,
+            1126444790,
+            2770207658,
+            2633158820,
+            2210423226,
+            2615765581,
+            2414155088,
+            3127139286,
+            673620729,
+            2805611233,
+            1269405062,
+            4015350505,
+            3341807571,
+            4149409754,
+            1057255273,
+            2012875353,
+            2162469141,
+            2276492801,
+            2601117357,
+            993977747,
+            3918593370,
+            2654263191,
+            753973209,
+            36408145,
+            2530585658,
+            25011837,
+            3520020182,
+            2088578344,
+            530523599,
+            2918365339,
+            1524020338,
+            1518925132,
+            3760827505,
+            3759777254,
+            1202760957,
+            3985898139,
+            3906192525,
+            674977740,
+            4174734889,
+            2031300136,
+            2019492241,
+            3983892565,
+            4153806404,
+            3822280332,
+            352677332,
+            2297720250,
+            60907813,
+            90501309,
+            3286998549,
+            1016092578,
+            2535922412,
+            2839152426,
+            457141659,
+            509813237,
+            4120667899,
+            652014361,
+            1966332200,
+            2975202805,
+            55981186,
+            2327461051,
+            676427537,
+            3255491064,
+            2882294119,
+            3433927263,
+            1307055953,
+            942726286,
+            933058658,
+            2468411793,
+            3933900994,
+            4215176142,
+            1361170020,
+            2001714738,
+            2830558078,
+            3274259782,
+            1222529897,
+            1679025792,
+            2729314320,
+            3714953764,
+            1770335741,
+            151462246,
+            3013232138,
+            1682292957,
+            1483529935,
+            471910574,
+            1539241949,
+            458788160,
+            3436315007,
+            1807016891,
+            3718408830,
+            978976581,
+            1043663428,
+            3165965781,
+            1927990952,
+            4200891579,
+            2372276910,
+            3208408903,
+            3533431907,
+            1412390302,
+            2931980059,
+            4132332400,
+            1947078029,
+            3881505623,
+            4168226417,
+            2941484381,
+            1077988104,
+            1320477388,
+            886195818,
+            18198404,
+            3786409e3,
+            2509781533,
+            112762804,
+            3463356488,
+            1866414978,
+            891333506,
+            18488651,
+            661792760,
+            1628790961,
+            3885187036,
+            3141171499,
+            876946877,
+            2693282273,
+            1372485963,
+            791857591,
+            2686433993,
+            3759982718,
+            3167212022,
+            3472953795,
+            2716379847,
+            445679433,
+            3561995674,
+            3504004811,
+            3574258232,
+            54117162,
+            3331405415,
+            2381918588,
+            3769707343,
+            4154350007,
+            1140177722,
+            4074052095,
+            668550556,
+            3214352940,
+            367459370,
+            261225585,
+            2610173221,
+            4209349473,
+            3468074219,
+            3265815641,
+            314222801,
+            3066103646,
+            3808782860,
+            282218597,
+            3406013506,
+            3773591054,
+            379116347,
+            1285071038,
+            846784868,
+            2669647154,
+            3771962079,
+            3550491691,
+            2305946142,
+            453669953,
+            1268987020,
+            3317592352,
+            3279303384,
+            3744833421,
+            2610507566,
+            3859509063,
+            266596637,
+            3847019092,
+            517658769,
+            3462560207,
+            3443424879,
+            370717030,
+            4247526661,
+            2224018117,
+            4143653529,
+            4112773975,
+            2788324899,
+            2477274417,
+            1456262402,
+            2901442914,
+            1517677493,
+            1846949527,
+            2295493580,
+            3734397586,
+            2176403920,
+            1280348187,
+            1908823572,
+            3871786941,
+            846861322,
+            1172426758,
+            3287448474,
+            3383383037,
+            1655181056,
+            3139813346,
+            901632758,
+            1897031941,
+            2986607138,
+            3066810236,
+            3447102507,
+            1393639104,
+            373351379,
+            950779232,
+            625454576,
+            3124240540,
+            4148612726,
+            2007998917,
+            544563296,
+            2244738638,
+            2330496472,
+            2058025392,
+            1291430526,
+            424198748,
+            50039436,
+            29584100,
+            3605783033,
+            2429876329,
+            2791104160,
+            1057563949,
+            3255363231,
+            3075367218,
+            3463963227,
+            1469046755,
+            985887462
+          ]
+        ];
+        var BLOWFISH_CTX = {
+          pbox: [],
+          sbox: []
+        };
+        function F(ctx, x) {
+          let a = x >> 24 & 255;
+          let b = x >> 16 & 255;
+          let c = x >> 8 & 255;
+          let d = x & 255;
+          let y = ctx.sbox[0][a] + ctx.sbox[1][b];
+          y = y ^ ctx.sbox[2][c];
+          y = y + ctx.sbox[3][d];
+          return y;
+        }
+        function BlowFish_Encrypt(ctx, left, right) {
+          let Xl = left;
+          let Xr = right;
+          let temp;
+          for (let i = 0; i < N; ++i) {
+            Xl = Xl ^ ctx.pbox[i];
+            Xr = F(ctx, Xl) ^ Xr;
+            temp = Xl;
+            Xl = Xr;
+            Xr = temp;
+          }
+          temp = Xl;
+          Xl = Xr;
+          Xr = temp;
+          Xr = Xr ^ ctx.pbox[N];
+          Xl = Xl ^ ctx.pbox[N + 1];
+          return { left: Xl, right: Xr };
+        }
+        function BlowFish_Decrypt(ctx, left, right) {
+          let Xl = left;
+          let Xr = right;
+          let temp;
+          for (let i = N + 1; i > 1; --i) {
+            Xl = Xl ^ ctx.pbox[i];
+            Xr = F(ctx, Xl) ^ Xr;
+            temp = Xl;
+            Xl = Xr;
+            Xr = temp;
+          }
+          temp = Xl;
+          Xl = Xr;
+          Xr = temp;
+          Xr = Xr ^ ctx.pbox[1];
+          Xl = Xl ^ ctx.pbox[0];
+          return { left: Xl, right: Xr };
+        }
+        function BlowFishInit(ctx, key, keysize) {
+          for (let Row = 0; Row < 4; Row++) {
+            ctx.sbox[Row] = [];
+            for (let Col = 0; Col < 256; Col++) {
+              ctx.sbox[Row][Col] = ORIG_S[Row][Col];
+            }
+          }
+          let keyIndex = 0;
+          for (let index2 = 0; index2 < N + 2; index2++) {
+            ctx.pbox[index2] = ORIG_P[index2] ^ key[keyIndex];
+            keyIndex++;
+            if (keyIndex >= keysize) {
+              keyIndex = 0;
+            }
+          }
+          let Data1 = 0;
+          let Data2 = 0;
+          let res = 0;
+          for (let i = 0; i < N + 2; i += 2) {
+            res = BlowFish_Encrypt(ctx, Data1, Data2);
+            Data1 = res.left;
+            Data2 = res.right;
+            ctx.pbox[i] = Data1;
+            ctx.pbox[i + 1] = Data2;
+          }
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 256; j += 2) {
+              res = BlowFish_Encrypt(ctx, Data1, Data2);
+              Data1 = res.left;
+              Data2 = res.right;
+              ctx.sbox[i][j] = Data1;
+              ctx.sbox[i][j + 1] = Data2;
+            }
+          }
+          return true;
+        }
+        var Blowfish = C_algo.Blowfish = BlockCipher.extend({
+          _doReset: function() {
+            if (this._keyPriorReset === this._key) {
+              return;
+            }
+            var key = this._keyPriorReset = this._key;
+            var keyWords = key.words;
+            var keySize = key.sigBytes / 4;
+            BlowFishInit(BLOWFISH_CTX, keyWords, keySize);
+          },
+          encryptBlock: function(M, offset) {
+            var res = BlowFish_Encrypt(BLOWFISH_CTX, M[offset], M[offset + 1]);
+            M[offset] = res.left;
+            M[offset + 1] = res.right;
+          },
+          decryptBlock: function(M, offset) {
+            var res = BlowFish_Decrypt(BLOWFISH_CTX, M[offset], M[offset + 1]);
+            M[offset] = res.left;
+            M[offset + 1] = res.right;
+          },
+          blockSize: 64 / 32,
+          keySize: 128 / 32,
+          ivSize: 64 / 32
+        });
+        C.Blowfish = BlockCipher._createHelper(Blowfish);
+      })();
+      return CryptoJS2.Blowfish;
+    });
+  })(blowfish);
+  return blowfish.exports;
+}
+(function(module2, exports2) {
+  (function(root, factory, undef) {
+    {
+      module2.exports = factory(requireCore(), requireX64Core(), requireLibTypedarrays(), requireEncUtf16(), requireEncBase64(), requireEncBase64url(), requireMd5(), requireSha1(), requireSha256(), requireSha224(), requireSha512(), requireSha384(), requireSha3(), requireRipemd160(), requireHmac(), requirePbkdf2(), requireEvpkdf(), requireCipherCore(), requireModeCfb(), requireModeCtr(), requireModeCtrGladman(), requireModeOfb(), requireModeEcb(), requirePadAnsix923(), requirePadIso10126(), requirePadIso97971(), requirePadZeropadding(), requirePadNopadding(), requireFormatHex(), requireAes(), requireTripledes(), requireRc4(), requireRabbit(), requireRabbitLegacy(), requireBlowfish());
+    }
+  })(commonjsGlobal, function(CryptoJS2) {
+    return CryptoJS2;
+  });
+})(cryptoJs);
+var cryptoJsExports = cryptoJs.exports;
+const CryptoJS = /* @__PURE__ */ getDefaultExportFromCjs(cryptoJsExports);
+var BI_RM = "0123456789abcdefghijklmnopqrstuvwxyz";
+function int2char(n2) {
+  return BI_RM.charAt(n2);
+}
+function op_and(x, y) {
+  return x & y;
+}
+function op_or(x, y) {
+  return x | y;
+}
+function op_xor(x, y) {
+  return x ^ y;
+}
+function op_andnot(x, y) {
+  return x & ~y;
+}
+function lbit(x) {
+  if (x == 0) {
+    return -1;
   }
-  async open() {
-    return this.init();
+  var r2 = 0;
+  if ((x & 65535) == 0) {
+    x >>= 16;
+    r2 += 16;
   }
-  _isUniCloudSSE(e2) {
-    if ("receive" !== e2.type)
-      return false;
-    const t2 = e2 && e2.data && e2.data.payload;
-    return !(!t2 || "UNI_CLOUD_SSE" !== t2.channel || t2.seqId !== this._seqId);
+  if ((x & 255) == 0) {
+    x >>= 8;
+    r2 += 8;
   }
-  _receivePushMessage(e2) {
-    if (!this._isUniCloudSSE(e2))
-      return;
-    const t2 = e2 && e2.data && e2.data.payload, { action: n2, messageId: s2, message: r2 } = t2;
-    this._payloadQueue.push({ action: n2, messageId: s2, message: r2 }), this._consumMessage();
+  if ((x & 15) == 0) {
+    x >>= 4;
+    r2 += 4;
   }
-  _consumMessage() {
-    for (; ; ) {
-      const e2 = this._payloadQueue.find((e3) => e3.messageId === this._currentMessageId + 1);
-      if (!e2)
-        break;
-      this._currentMessageId++, this._parseMessagePayload(e2);
+  if ((x & 3) == 0) {
+    x >>= 2;
+    r2 += 2;
+  }
+  if ((x & 1) == 0) {
+    ++r2;
+  }
+  return r2;
+}
+function cbit(x) {
+  var r2 = 0;
+  while (x != 0) {
+    x &= x - 1;
+    ++r2;
+  }
+  return r2;
+}
+var b64map = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var b64pad = "=";
+function hex2b64(h) {
+  var i;
+  var c;
+  var ret = "";
+  for (i = 0; i + 3 <= h.length; i += 3) {
+    c = parseInt(h.substring(i, i + 3), 16);
+    ret += b64map.charAt(c >> 6) + b64map.charAt(c & 63);
+  }
+  if (i + 1 == h.length) {
+    c = parseInt(h.substring(i, i + 1), 16);
+    ret += b64map.charAt(c << 2);
+  } else if (i + 2 == h.length) {
+    c = parseInt(h.substring(i, i + 2), 16);
+    ret += b64map.charAt(c >> 2) + b64map.charAt((c & 3) << 4);
+  }
+  while ((ret.length & 3) > 0) {
+    ret += b64pad;
+  }
+  return ret;
+}
+function b64tohex(s2) {
+  var ret = "";
+  var i;
+  var k = 0;
+  var slop = 0;
+  for (i = 0; i < s2.length; ++i) {
+    if (s2.charAt(i) == b64pad) {
+      break;
+    }
+    var v = b64map.indexOf(s2.charAt(i));
+    if (v < 0) {
+      continue;
+    }
+    if (k == 0) {
+      ret += int2char(v >> 2);
+      slop = v & 3;
+      k = 1;
+    } else if (k == 1) {
+      ret += int2char(slop << 2 | v >> 4);
+      slop = v & 15;
+      k = 2;
+    } else if (k == 2) {
+      ret += int2char(slop);
+      ret += int2char(v >> 2);
+      slop = v & 3;
+      k = 3;
+    } else {
+      ret += int2char(slop << 2 | v >> 4);
+      ret += int2char(v & 15);
+      k = 0;
     }
   }
-  _parseMessagePayload(e2) {
-    const { action: t2, messageId: n2, message: s2 } = e2;
-    "end" === t2 ? this._end({ messageId: n2, message: s2 }) : "message" === t2 && this._appendMessage({ messageId: n2, message: s2 });
+  if (k == 1) {
+    ret += int2char(slop << 2);
   }
-  _appendMessage({ messageId: e2, message: t2 } = {}) {
-    this.emit("message", t2);
-  }
-  _end({ messageId: e2, message: t2 } = {}) {
-    this.emit("end", t2), this.close();
-  }
-  _initMessageListener() {
-    index.onPushMessage(this._uniPushMessageCallback);
-  }
-  _destroy() {
-    index.offPushMessage(this._uniPushMessageCallback);
-  }
-  toJSON() {
-    return { appId: this._appId, pushClientId: this._pushClientId, seqId: this._seqId };
-  }
-  close() {
-    this._destroy(), this.emit("close");
-  }
+  return ret;
 }
-async function Xs(e2) {
-  const t2 = e2.__dev__;
-  if (!t2.debugInfo)
-    return;
-  const { address: n2, servePort: s2 } = t2.debugInfo, { address: r2 } = await Et(n2, s2);
-  if (r2)
-    return t2.localAddress = r2, void (t2.localPort = s2);
-  const i2 = console["warn"];
-  let o2 = "";
-  if ("remote" === t2.debugInfo.initialLaunchType ? (t2.debugInfo.forceRemote = true, o2 = "当前客户端和HBuilderX不在同一局域网下（或其他网络原因无法连接HBuilderX），uniCloud本地调试服务不对当前客户端生效。\n- 如果不使用uniCloud本地调试服务，请直接忽略此信息。\n- 如需使用uniCloud本地调试服务，请将客户端与主机连接到同一局域网下并重新运行到客户端。") : o2 = "无法连接uniCloud本地调试服务，请检查当前客户端是否与主机在同一局域网下。\n- 如需使用uniCloud本地调试服务，请将客户端与主机连接到同一局域网下并重新运行到客户端。", o2 += "\n- 如果在HBuilderX开启的状态下切换过网络环境，请重启HBuilderX后再试\n- 检查系统防火墙是否拦截了HBuilderX自带的nodejs\n- 检查是否错误的使用拦截器修改uni.request方法的参数", 0 === A.indexOf("mp-") && (o2 += "\n- 小程序中如何使用uniCloud，请参考：https://uniapp.dcloud.net.cn/uniCloud/publish.html#useinmp"), !t2.debugInfo.forceRemote)
-    throw new Error(o2);
-  i2(o2);
+var decoder$1;
+var Hex = {
+  decode: function(a) {
+    var i;
+    if (decoder$1 === void 0) {
+      var hex = "0123456789ABCDEF";
+      var ignore = " \f\n\r	 \u2028\u2029";
+      decoder$1 = {};
+      for (i = 0; i < 16; ++i) {
+        decoder$1[hex.charAt(i)] = i;
+      }
+      hex = hex.toLowerCase();
+      for (i = 10; i < 16; ++i) {
+        decoder$1[hex.charAt(i)] = i;
+      }
+      for (i = 0; i < ignore.length; ++i) {
+        decoder$1[ignore.charAt(i)] = -1;
+      }
+    }
+    var out = [];
+    var bits = 0;
+    var char_count = 0;
+    for (i = 0; i < a.length; ++i) {
+      var c = a.charAt(i);
+      if (c == "=") {
+        break;
+      }
+      c = decoder$1[c];
+      if (c == -1) {
+        continue;
+      }
+      if (c === void 0) {
+        throw new Error("Illegal character at offset " + i);
+      }
+      bits |= c;
+      if (++char_count >= 2) {
+        out[out.length] = bits;
+        bits = 0;
+        char_count = 0;
+      } else {
+        bits <<= 4;
+      }
+    }
+    if (char_count) {
+      throw new Error("Hex encoding incomplete: 4 bits missing");
+    }
+    return out;
+  }
+};
+var decoder;
+var Base64 = {
+  decode: function(a) {
+    var i;
+    if (decoder === void 0) {
+      var b642 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      var ignore = "= \f\n\r	 \u2028\u2029";
+      decoder = /* @__PURE__ */ Object.create(null);
+      for (i = 0; i < 64; ++i) {
+        decoder[b642.charAt(i)] = i;
+      }
+      decoder["-"] = 62;
+      decoder["_"] = 63;
+      for (i = 0; i < ignore.length; ++i) {
+        decoder[ignore.charAt(i)] = -1;
+      }
+    }
+    var out = [];
+    var bits = 0;
+    var char_count = 0;
+    for (i = 0; i < a.length; ++i) {
+      var c = a.charAt(i);
+      if (c == "=") {
+        break;
+      }
+      c = decoder[c];
+      if (c == -1) {
+        continue;
+      }
+      if (c === void 0) {
+        throw new Error("Illegal character at offset " + i);
+      }
+      bits |= c;
+      if (++char_count >= 4) {
+        out[out.length] = bits >> 16;
+        out[out.length] = bits >> 8 & 255;
+        out[out.length] = bits & 255;
+        bits = 0;
+        char_count = 0;
+      } else {
+        bits <<= 6;
+      }
+    }
+    switch (char_count) {
+      case 1:
+        throw new Error("Base64 encoding incomplete: at least 2 bits missing");
+      case 2:
+        out[out.length] = bits >> 10;
+        break;
+      case 3:
+        out[out.length] = bits >> 16;
+        out[out.length] = bits >> 8 & 255;
+        break;
+    }
+    return out;
+  },
+  re: /-----BEGIN [^-]+-----([A-Za-z0-9+\/=\s]+)-----END [^-]+-----|begin-base64[^\n]+\n([A-Za-z0-9+\/=\s]+)====/,
+  unarmor: function(a) {
+    var m = Base64.re.exec(a);
+    if (m) {
+      if (m[1]) {
+        a = m[1];
+      } else if (m[2]) {
+        a = m[2];
+      } else {
+        throw new Error("RegExp out of sync");
+      }
+    }
+    return Base64.decode(a);
+  }
+};
+var max = 1e13;
+var Int10 = (
+  /** @class */
+  function() {
+    function Int102(value) {
+      this.buf = [+value || 0];
+    }
+    Int102.prototype.mulAdd = function(m, c) {
+      var b = this.buf;
+      var l = b.length;
+      var i;
+      var t;
+      for (i = 0; i < l; ++i) {
+        t = b[i] * m + c;
+        if (t < max) {
+          c = 0;
+        } else {
+          c = 0 | t / max;
+          t -= c * max;
+        }
+        b[i] = t;
+      }
+      if (c > 0) {
+        b[i] = c;
+      }
+    };
+    Int102.prototype.sub = function(c) {
+      var b = this.buf;
+      var l = b.length;
+      var i;
+      var t;
+      for (i = 0; i < l; ++i) {
+        t = b[i] - c;
+        if (t < 0) {
+          t += max;
+          c = 1;
+        } else {
+          c = 0;
+        }
+        b[i] = t;
+      }
+      while (b[b.length - 1] === 0) {
+        b.pop();
+      }
+    };
+    Int102.prototype.toString = function(base) {
+      if ((base || 10) != 10) {
+        throw new Error("only base 10 is supported");
+      }
+      var b = this.buf;
+      var s2 = b[b.length - 1].toString();
+      for (var i = b.length - 2; i >= 0; --i) {
+        s2 += (max + b[i]).toString().substring(1);
+      }
+      return s2;
+    };
+    Int102.prototype.valueOf = function() {
+      var b = this.buf;
+      var v = 0;
+      for (var i = b.length - 1; i >= 0; --i) {
+        v = v * max + b[i];
+      }
+      return v;
+    };
+    Int102.prototype.simplify = function() {
+      var b = this.buf;
+      return b.length == 1 ? b[0] : this;
+    };
+    return Int102;
+  }()
+);
+var ellipsis = "…";
+var reTimeS = /^(\d\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])([01]\d|2[0-3])(?:([0-5]\d)(?:([0-5]\d)(?:[.,](\d{1,3}))?)?)?(Z|[-+](?:[0]\d|1[0-2])([0-5]\d)?)?$/;
+var reTimeL = /^(\d\d\d\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])([01]\d|2[0-3])(?:([0-5]\d)(?:([0-5]\d)(?:[.,](\d{1,3}))?)?)?(Z|[-+](?:[0]\d|1[0-2])([0-5]\d)?)?$/;
+function stringCut(str, len) {
+  if (str.length > len) {
+    str = str.substring(0, len) + ellipsis;
+  }
+  return str;
 }
-function Zs(e2) {
-  e2._initPromiseHub || (e2._initPromiseHub = new v({ createPromise: function() {
-    let t2 = Promise.resolve();
-    var n2;
-    n2 = 1, t2 = new Promise((e3) => {
-      setTimeout(() => {
-        e3();
-      }, n2);
-    });
-    const s2 = e2.auth();
-    return t2.then(() => s2.getLoginState()).then((e3) => e3 ? Promise.resolve() : s2.signInAnonymously());
-  } }));
-}
-const er = { tcb: xt, tencent: xt, aliyun: me, private: Ut, dcloud: Ut, alipay: Wt };
-let tr = new class {
-  init(e2) {
-    let t2 = {};
-    const n2 = er[e2.provider];
-    if (!n2)
-      throw new Error("未提供正确的provider参数");
-    t2 = n2.init(e2), function(e3) {
-      const t3 = {};
-      e3.__dev__ = t3, t3.debugLog = "mp-harmony" === A;
-      const n3 = P;
-      n3 && !n3.code && (t3.debugInfo = n3);
-      const s2 = new v({ createPromise: function() {
-        return Xs(e3);
-      } });
-      t3.initLocalNetwork = function() {
-        return s2.exec();
-      };
-    }(t2), Zs(t2), Xn(t2), function(e3) {
-      const t3 = e3.uploadFile;
-      e3.uploadFile = function(e4) {
-        return t3.call(this, e4);
-      };
-    }(t2), function(e3) {
-      e3.database = function(t3) {
-        if (t3 && Object.keys(t3).length > 0)
-          return e3.init(t3).database();
-        if (this._database)
-          return this._database;
-        const n3 = us(hs, { uniClient: e3 });
-        return this._database = n3, n3;
-      }, e3.databaseForJQL = function(t3) {
-        if (t3 && Object.keys(t3).length > 0)
-          return e3.init(t3).databaseForJQL();
-        if (this._databaseForJQL)
-          return this._databaseForJQL;
-        const n3 = us(hs, { uniClient: e3, isJQL: true });
-        return this._databaseForJQL = n3, n3;
-      };
-    }(t2), function(e3) {
-      e3.getCurrentUserInfo = Ks, e3.chooseAndUploadFile = js.initChooseAndUploadFile(e3), Object.assign(e3, { get mixinDatacom() {
-        return Bs(e3);
-      } }), e3.SSEChannel = Qs, e3.initSecureNetworkByWeixin = Vs(e3), e3.setCustomClientInfo = Gs, e3.importObject = Ws(e3);
-    }(t2);
-    return ["callFunction", "uploadFile", "deleteFile", "getTempFileURL", "downloadFile", "chooseAndUploadFile"].forEach((e3) => {
-      if (!t2[e3])
-        return;
-      const n3 = t2[e3];
-      t2[e3] = function() {
-        return n3.apply(t2, Array.from(arguments));
-      }, t2[e3] = (/* @__PURE__ */ function(e4, t3) {
-        return function(n4) {
-          let s2 = false;
-          if ("callFunction" === t3) {
-            const e5 = n4 && n4.type || c;
-            s2 = e5 !== c;
+var Stream = (
+  /** @class */
+  function() {
+    function Stream2(enc, pos) {
+      this.hexDigits = "0123456789ABCDEF";
+      if (enc instanceof Stream2) {
+        this.enc = enc.enc;
+        this.pos = enc.pos;
+      } else {
+        this.enc = enc;
+        this.pos = pos;
+      }
+    }
+    Stream2.prototype.get = function(pos) {
+      if (pos === void 0) {
+        pos = this.pos++;
+      }
+      if (pos >= this.enc.length) {
+        throw new Error("Requesting byte offset ".concat(pos, " on a stream of length ").concat(this.enc.length));
+      }
+      return "string" === typeof this.enc ? this.enc.charCodeAt(pos) : this.enc[pos];
+    };
+    Stream2.prototype.hexByte = function(b) {
+      return this.hexDigits.charAt(b >> 4 & 15) + this.hexDigits.charAt(b & 15);
+    };
+    Stream2.prototype.hexDump = function(start, end, raw) {
+      var s2 = "";
+      for (var i = start; i < end; ++i) {
+        s2 += this.hexByte(this.get(i));
+        if (raw !== true) {
+          switch (i & 15) {
+            case 7:
+              s2 += "  ";
+              break;
+            case 15:
+              s2 += "\n";
+              break;
+            default:
+              s2 += " ";
           }
-          const r2 = "callFunction" === t3 && !s2, i2 = this._initPromiseHub.exec();
-          n4 = n4 || {};
-          const { success: o2, fail: a2, complete: u2 } = ne(n4), h2 = i2.then(() => s2 ? Promise.resolve() : K(F(t3, "invoke"), n4)).then(() => e4.call(this, n4)).then((e5) => s2 ? Promise.resolve(e5) : K(F(t3, "success"), e5).then(() => K(F(t3, "complete"), e5)).then(() => (r2 && X(B, { type: z, content: e5 }), Promise.resolve(e5))), (e5) => s2 ? Promise.reject(e5) : K(F(t3, "fail"), e5).then(() => K(F(t3, "complete"), e5)).then(() => (X(B, { type: z, content: e5 }), Promise.reject(e5))));
-          if (!(o2 || a2 || u2))
-            return h2;
-          h2.then((e5) => {
-            o2 && o2(e5), u2 && u2(e5), r2 && X(B, { type: z, content: e5 });
-          }, (e5) => {
-            a2 && a2(e5), u2 && u2(e5), r2 && X(B, { type: z, content: e5 });
+        }
+      }
+      return s2;
+    };
+    Stream2.prototype.isASCII = function(start, end) {
+      for (var i = start; i < end; ++i) {
+        var c = this.get(i);
+        if (c < 32 || c > 176) {
+          return false;
+        }
+      }
+      return true;
+    };
+    Stream2.prototype.parseStringISO = function(start, end) {
+      var s2 = "";
+      for (var i = start; i < end; ++i) {
+        s2 += String.fromCharCode(this.get(i));
+      }
+      return s2;
+    };
+    Stream2.prototype.parseStringUTF = function(start, end) {
+      var s2 = "";
+      for (var i = start; i < end; ) {
+        var c = this.get(i++);
+        if (c < 128) {
+          s2 += String.fromCharCode(c);
+        } else if (c > 191 && c < 224) {
+          s2 += String.fromCharCode((c & 31) << 6 | this.get(i++) & 63);
+        } else {
+          s2 += String.fromCharCode((c & 15) << 12 | (this.get(i++) & 63) << 6 | this.get(i++) & 63);
+        }
+      }
+      return s2;
+    };
+    Stream2.prototype.parseStringBMP = function(start, end) {
+      var str = "";
+      var hi;
+      var lo;
+      for (var i = start; i < end; ) {
+        hi = this.get(i++);
+        lo = this.get(i++);
+        str += String.fromCharCode(hi << 8 | lo);
+      }
+      return str;
+    };
+    Stream2.prototype.parseTime = function(start, end, shortYear) {
+      var s2 = this.parseStringISO(start, end);
+      var m = (shortYear ? reTimeS : reTimeL).exec(s2);
+      if (!m) {
+        return "Unrecognized time: " + s2;
+      }
+      if (shortYear) {
+        m[1] = +m[1];
+        m[1] += +m[1] < 70 ? 2e3 : 1900;
+      }
+      s2 = m[1] + "-" + m[2] + "-" + m[3] + " " + m[4];
+      if (m[5]) {
+        s2 += ":" + m[5];
+        if (m[6]) {
+          s2 += ":" + m[6];
+          if (m[7]) {
+            s2 += "." + m[7];
+          }
+        }
+      }
+      if (m[8]) {
+        s2 += " UTC";
+        if (m[8] != "Z") {
+          s2 += m[8];
+          if (m[9]) {
+            s2 += ":" + m[9];
+          }
+        }
+      }
+      return s2;
+    };
+    Stream2.prototype.parseInteger = function(start, end) {
+      var v = this.get(start);
+      var neg = v > 127;
+      var pad = neg ? 255 : 0;
+      var len;
+      var s2 = "";
+      while (v == pad && ++start < end) {
+        v = this.get(start);
+      }
+      len = end - start;
+      if (len === 0) {
+        return neg ? -1 : 0;
+      }
+      if (len > 4) {
+        s2 = v;
+        len <<= 3;
+        while (((+s2 ^ pad) & 128) == 0) {
+          s2 = +s2 << 1;
+          --len;
+        }
+        s2 = "(" + len + " bit)\n";
+      }
+      if (neg) {
+        v = v - 256;
+      }
+      var n2 = new Int10(v);
+      for (var i = start + 1; i < end; ++i) {
+        n2.mulAdd(256, this.get(i));
+      }
+      return s2 + n2.toString();
+    };
+    Stream2.prototype.parseBitString = function(start, end, maxLength) {
+      var unusedBit = this.get(start);
+      var lenBit = (end - start - 1 << 3) - unusedBit;
+      var intro = "(" + lenBit + " bit)\n";
+      var s2 = "";
+      for (var i = start + 1; i < end; ++i) {
+        var b = this.get(i);
+        var skip = i == end - 1 ? unusedBit : 0;
+        for (var j = 7; j >= skip; --j) {
+          s2 += b >> j & 1 ? "1" : "0";
+        }
+        if (s2.length > maxLength) {
+          return intro + stringCut(s2, maxLength);
+        }
+      }
+      return intro + s2;
+    };
+    Stream2.prototype.parseOctetString = function(start, end, maxLength) {
+      if (this.isASCII(start, end)) {
+        return stringCut(this.parseStringISO(start, end), maxLength);
+      }
+      var len = end - start;
+      var s2 = "(" + len + " byte)\n";
+      maxLength /= 2;
+      if (len > maxLength) {
+        end = start + maxLength;
+      }
+      for (var i = start; i < end; ++i) {
+        s2 += this.hexByte(this.get(i));
+      }
+      if (len > maxLength) {
+        s2 += ellipsis;
+      }
+      return s2;
+    };
+    Stream2.prototype.parseOID = function(start, end, maxLength) {
+      var s2 = "";
+      var n2 = new Int10();
+      var bits = 0;
+      for (var i = start; i < end; ++i) {
+        var v = this.get(i);
+        n2.mulAdd(128, v & 127);
+        bits += 7;
+        if (!(v & 128)) {
+          if (s2 === "") {
+            n2 = n2.simplify();
+            if (n2 instanceof Int10) {
+              n2.sub(80);
+              s2 = "2." + n2.toString();
+            } else {
+              var m = n2 < 80 ? n2 < 40 ? 0 : 1 : 2;
+              s2 = m + "." + (n2 - m * 40);
+            }
+          } else {
+            s2 += "." + n2.toString();
+          }
+          if (s2.length > maxLength) {
+            return stringCut(s2, maxLength);
+          }
+          n2 = new Int10();
+          bits = 0;
+        }
+      }
+      if (bits > 0) {
+        s2 += ".incomplete";
+      }
+      return s2;
+    };
+    return Stream2;
+  }()
+);
+var ASN1 = (
+  /** @class */
+  function() {
+    function ASN12(stream, header, length, tag, sub) {
+      if (!(tag instanceof ASN1Tag)) {
+        throw new Error("Invalid tag value.");
+      }
+      this.stream = stream;
+      this.header = header;
+      this.length = length;
+      this.tag = tag;
+      this.sub = sub;
+    }
+    ASN12.prototype.typeName = function() {
+      switch (this.tag.tagClass) {
+        case 0:
+          switch (this.tag.tagNumber) {
+            case 0:
+              return "EOC";
+            case 1:
+              return "BOOLEAN";
+            case 2:
+              return "INTEGER";
+            case 3:
+              return "BIT_STRING";
+            case 4:
+              return "OCTET_STRING";
+            case 5:
+              return "NULL";
+            case 6:
+              return "OBJECT_IDENTIFIER";
+            case 7:
+              return "ObjectDescriptor";
+            case 8:
+              return "EXTERNAL";
+            case 9:
+              return "REAL";
+            case 10:
+              return "ENUMERATED";
+            case 11:
+              return "EMBEDDED_PDV";
+            case 12:
+              return "UTF8String";
+            case 16:
+              return "SEQUENCE";
+            case 17:
+              return "SET";
+            case 18:
+              return "NumericString";
+            case 19:
+              return "PrintableString";
+            case 20:
+              return "TeletexString";
+            case 21:
+              return "VideotexString";
+            case 22:
+              return "IA5String";
+            case 23:
+              return "UTCTime";
+            case 24:
+              return "GeneralizedTime";
+            case 25:
+              return "GraphicString";
+            case 26:
+              return "VisibleString";
+            case 27:
+              return "GeneralString";
+            case 28:
+              return "UniversalString";
+            case 30:
+              return "BMPString";
+          }
+          return "Universal_" + this.tag.tagNumber.toString();
+        case 1:
+          return "Application_" + this.tag.tagNumber.toString();
+        case 2:
+          return "[" + this.tag.tagNumber.toString() + "]";
+        case 3:
+          return "Private_" + this.tag.tagNumber.toString();
+      }
+    };
+    ASN12.prototype.content = function(maxLength) {
+      if (this.tag === void 0) {
+        return null;
+      }
+      if (maxLength === void 0) {
+        maxLength = Infinity;
+      }
+      var content = this.posContent();
+      var len = Math.abs(this.length);
+      if (!this.tag.isUniversal()) {
+        if (this.sub !== null) {
+          return "(" + this.sub.length + " elem)";
+        }
+        return this.stream.parseOctetString(content, content + len, maxLength);
+      }
+      switch (this.tag.tagNumber) {
+        case 1:
+          return this.stream.get(content) === 0 ? "false" : "true";
+        case 2:
+          return this.stream.parseInteger(content, content + len);
+        case 3:
+          return this.sub ? "(" + this.sub.length + " elem)" : this.stream.parseBitString(content, content + len, maxLength);
+        case 4:
+          return this.sub ? "(" + this.sub.length + " elem)" : this.stream.parseOctetString(content, content + len, maxLength);
+        case 6:
+          return this.stream.parseOID(content, content + len, maxLength);
+        case 16:
+        case 17:
+          if (this.sub !== null) {
+            return "(" + this.sub.length + " elem)";
+          } else {
+            return "(no elem)";
+          }
+        case 12:
+          return stringCut(this.stream.parseStringUTF(content, content + len), maxLength);
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 26:
+          return stringCut(this.stream.parseStringISO(content, content + len), maxLength);
+        case 30:
+          return stringCut(this.stream.parseStringBMP(content, content + len), maxLength);
+        case 23:
+        case 24:
+          return this.stream.parseTime(content, content + len, this.tag.tagNumber == 23);
+      }
+      return null;
+    };
+    ASN12.prototype.toString = function() {
+      return this.typeName() + "@" + this.stream.pos + "[header:" + this.header + ",length:" + this.length + ",sub:" + (this.sub === null ? "null" : this.sub.length) + "]";
+    };
+    ASN12.prototype.toPrettyString = function(indent) {
+      if (indent === void 0) {
+        indent = "";
+      }
+      var s2 = indent + this.typeName() + " @" + this.stream.pos;
+      if (this.length >= 0) {
+        s2 += "+";
+      }
+      s2 += this.length;
+      if (this.tag.tagConstructed) {
+        s2 += " (constructed)";
+      } else if (this.tag.isUniversal() && (this.tag.tagNumber == 3 || this.tag.tagNumber == 4) && this.sub !== null) {
+        s2 += " (encapsulates)";
+      }
+      s2 += "\n";
+      if (this.sub !== null) {
+        indent += "  ";
+        for (var i = 0, max2 = this.sub.length; i < max2; ++i) {
+          s2 += this.sub[i].toPrettyString(indent);
+        }
+      }
+      return s2;
+    };
+    ASN12.prototype.posStart = function() {
+      return this.stream.pos;
+    };
+    ASN12.prototype.posContent = function() {
+      return this.stream.pos + this.header;
+    };
+    ASN12.prototype.posEnd = function() {
+      return this.stream.pos + this.header + Math.abs(this.length);
+    };
+    ASN12.prototype.toHexString = function() {
+      return this.stream.hexDump(this.posStart(), this.posEnd(), true);
+    };
+    ASN12.decodeLength = function(stream) {
+      var buf = stream.get();
+      var len = buf & 127;
+      if (len == buf) {
+        return len;
+      }
+      if (len > 6) {
+        throw new Error("Length over 48 bits not supported at position " + (stream.pos - 1));
+      }
+      if (len === 0) {
+        return null;
+      }
+      buf = 0;
+      for (var i = 0; i < len; ++i) {
+        buf = buf * 256 + stream.get();
+      }
+      return buf;
+    };
+    ASN12.prototype.getHexStringValue = function() {
+      var hexString = this.toHexString();
+      var offset = this.header * 2;
+      var length = this.length * 2;
+      return hexString.substr(offset, length);
+    };
+    ASN12.decode = function(str) {
+      var stream;
+      if (!(str instanceof Stream)) {
+        stream = new Stream(str, 0);
+      } else {
+        stream = str;
+      }
+      var streamStart = new Stream(stream);
+      var tag = new ASN1Tag(stream);
+      var len = ASN12.decodeLength(stream);
+      var start = stream.pos;
+      var header = start - streamStart.pos;
+      var sub = null;
+      var getSub = function() {
+        var ret = [];
+        if (len !== null) {
+          var end = start + len;
+          while (stream.pos < end) {
+            ret[ret.length] = ASN12.decode(stream);
+          }
+          if (stream.pos != end) {
+            throw new Error("Content size is not correct for container starting at offset " + start);
+          }
+        } else {
+          try {
+            for (; ; ) {
+              var s2 = ASN12.decode(stream);
+              if (s2.tag.isEOC()) {
+                break;
+              }
+              ret[ret.length] = s2;
+            }
+            len = start - stream.pos;
+          } catch (e2) {
+            throw new Error("Exception while decoding undefined length content: " + e2);
+          }
+        }
+        return ret;
+      };
+      if (tag.tagConstructed) {
+        sub = getSub();
+      } else if (tag.isUniversal() && (tag.tagNumber == 3 || tag.tagNumber == 4)) {
+        try {
+          if (tag.tagNumber == 3) {
+            if (stream.get() != 0) {
+              throw new Error("BIT STRINGs with unused bits cannot encapsulate.");
+            }
+          }
+          sub = getSub();
+          for (var i = 0; i < sub.length; ++i) {
+            if (sub[i].tag.isEOC()) {
+              throw new Error("EOC is not supposed to be actual content.");
+            }
+          }
+        } catch (e2) {
+          sub = null;
+        }
+      }
+      if (sub === null) {
+        if (len === null) {
+          throw new Error("We can't skip over an invalid tag with undefined length at offset " + start);
+        }
+        stream.pos = start + Math.abs(len);
+      }
+      return new ASN12(streamStart, header, len, tag, sub);
+    };
+    return ASN12;
+  }()
+);
+var ASN1Tag = (
+  /** @class */
+  function() {
+    function ASN1Tag2(stream) {
+      var buf = stream.get();
+      this.tagClass = buf >> 6;
+      this.tagConstructed = (buf & 32) !== 0;
+      this.tagNumber = buf & 31;
+      if (this.tagNumber == 31) {
+        var n2 = new Int10();
+        do {
+          buf = stream.get();
+          n2.mulAdd(128, buf & 127);
+        } while (buf & 128);
+        this.tagNumber = n2.simplify();
+      }
+    }
+    ASN1Tag2.prototype.isUniversal = function() {
+      return this.tagClass === 0;
+    };
+    ASN1Tag2.prototype.isEOC = function() {
+      return this.tagClass === 0 && this.tagNumber === 0;
+    };
+    return ASN1Tag2;
+  }()
+);
+var dbits;
+var canary = 244837814094590;
+var j_lm = (canary & 16777215) == 15715070;
+var lowprimes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997];
+var lplim = (1 << 26) / lowprimes[lowprimes.length - 1];
+var BigInteger = (
+  /** @class */
+  function() {
+    function BigInteger2(a, b, c) {
+      if (a != null) {
+        if ("number" == typeof a) {
+          this.fromNumber(a, b, c);
+        } else if (b == null && "string" != typeof a) {
+          this.fromString(a, 256);
+        } else {
+          this.fromString(a, b);
+        }
+      }
+    }
+    BigInteger2.prototype.toString = function(b) {
+      if (this.s < 0) {
+        return "-" + this.negate().toString(b);
+      }
+      var k;
+      if (b == 16) {
+        k = 4;
+      } else if (b == 8) {
+        k = 3;
+      } else if (b == 2) {
+        k = 1;
+      } else if (b == 32) {
+        k = 5;
+      } else if (b == 4) {
+        k = 2;
+      } else {
+        return this.toRadix(b);
+      }
+      var km = (1 << k) - 1;
+      var d;
+      var m = false;
+      var r2 = "";
+      var i = this.t;
+      var p2 = this.DB - i * this.DB % k;
+      if (i-- > 0) {
+        if (p2 < this.DB && (d = this[i] >> p2) > 0) {
+          m = true;
+          r2 = int2char(d);
+        }
+        while (i >= 0) {
+          if (p2 < k) {
+            d = (this[i] & (1 << p2) - 1) << k - p2;
+            d |= this[--i] >> (p2 += this.DB - k);
+          } else {
+            d = this[i] >> (p2 -= k) & km;
+            if (p2 <= 0) {
+              p2 += this.DB;
+              --i;
+            }
+          }
+          if (d > 0) {
+            m = true;
+          }
+          if (m) {
+            r2 += int2char(d);
+          }
+        }
+      }
+      return m ? r2 : "0";
+    };
+    BigInteger2.prototype.negate = function() {
+      var r2 = nbi();
+      BigInteger2.ZERO.subTo(this, r2);
+      return r2;
+    };
+    BigInteger2.prototype.abs = function() {
+      return this.s < 0 ? this.negate() : this;
+    };
+    BigInteger2.prototype.compareTo = function(a) {
+      var r2 = this.s - a.s;
+      if (r2 != 0) {
+        return r2;
+      }
+      var i = this.t;
+      r2 = i - a.t;
+      if (r2 != 0) {
+        return this.s < 0 ? -r2 : r2;
+      }
+      while (--i >= 0) {
+        if ((r2 = this[i] - a[i]) != 0) {
+          return r2;
+        }
+      }
+      return 0;
+    };
+    BigInteger2.prototype.bitLength = function() {
+      if (this.t <= 0) {
+        return 0;
+      }
+      return this.DB * (this.t - 1) + nbits(this[this.t - 1] ^ this.s & this.DM);
+    };
+    BigInteger2.prototype.mod = function(a) {
+      var r2 = nbi();
+      this.abs().divRemTo(a, null, r2);
+      if (this.s < 0 && r2.compareTo(BigInteger2.ZERO) > 0) {
+        a.subTo(r2, r2);
+      }
+      return r2;
+    };
+    BigInteger2.prototype.modPowInt = function(e2, m) {
+      var z;
+      if (e2 < 256 || m.isEven()) {
+        z = new Classic(m);
+      } else {
+        z = new Montgomery(m);
+      }
+      return this.exp(e2, z);
+    };
+    BigInteger2.prototype.clone = function() {
+      var r2 = nbi();
+      this.copyTo(r2);
+      return r2;
+    };
+    BigInteger2.prototype.intValue = function() {
+      if (this.s < 0) {
+        if (this.t == 1) {
+          return this[0] - this.DV;
+        } else if (this.t == 0) {
+          return -1;
+        }
+      } else if (this.t == 1) {
+        return this[0];
+      } else if (this.t == 0) {
+        return 0;
+      }
+      return (this[1] & (1 << 32 - this.DB) - 1) << this.DB | this[0];
+    };
+    BigInteger2.prototype.byteValue = function() {
+      return this.t == 0 ? this.s : this[0] << 24 >> 24;
+    };
+    BigInteger2.prototype.shortValue = function() {
+      return this.t == 0 ? this.s : this[0] << 16 >> 16;
+    };
+    BigInteger2.prototype.signum = function() {
+      if (this.s < 0) {
+        return -1;
+      } else if (this.t <= 0 || this.t == 1 && this[0] <= 0) {
+        return 0;
+      } else {
+        return 1;
+      }
+    };
+    BigInteger2.prototype.toByteArray = function() {
+      var i = this.t;
+      var r2 = [];
+      r2[0] = this.s;
+      var p2 = this.DB - i * this.DB % 8;
+      var d;
+      var k = 0;
+      if (i-- > 0) {
+        if (p2 < this.DB && (d = this[i] >> p2) != (this.s & this.DM) >> p2) {
+          r2[k++] = d | this.s << this.DB - p2;
+        }
+        while (i >= 0) {
+          if (p2 < 8) {
+            d = (this[i] & (1 << p2) - 1) << 8 - p2;
+            d |= this[--i] >> (p2 += this.DB - 8);
+          } else {
+            d = this[i] >> (p2 -= 8) & 255;
+            if (p2 <= 0) {
+              p2 += this.DB;
+              --i;
+            }
+          }
+          if ((d & 128) != 0) {
+            d |= -256;
+          }
+          if (k == 0 && (this.s & 128) != (d & 128)) {
+            ++k;
+          }
+          if (k > 0 || d != this.s) {
+            r2[k++] = d;
+          }
+        }
+      }
+      return r2;
+    };
+    BigInteger2.prototype.equals = function(a) {
+      return this.compareTo(a) == 0;
+    };
+    BigInteger2.prototype.min = function(a) {
+      return this.compareTo(a) < 0 ? this : a;
+    };
+    BigInteger2.prototype.max = function(a) {
+      return this.compareTo(a) > 0 ? this : a;
+    };
+    BigInteger2.prototype.and = function(a) {
+      var r2 = nbi();
+      this.bitwiseTo(a, op_and, r2);
+      return r2;
+    };
+    BigInteger2.prototype.or = function(a) {
+      var r2 = nbi();
+      this.bitwiseTo(a, op_or, r2);
+      return r2;
+    };
+    BigInteger2.prototype.xor = function(a) {
+      var r2 = nbi();
+      this.bitwiseTo(a, op_xor, r2);
+      return r2;
+    };
+    BigInteger2.prototype.andNot = function(a) {
+      var r2 = nbi();
+      this.bitwiseTo(a, op_andnot, r2);
+      return r2;
+    };
+    BigInteger2.prototype.not = function() {
+      var r2 = nbi();
+      for (var i = 0; i < this.t; ++i) {
+        r2[i] = this.DM & ~this[i];
+      }
+      r2.t = this.t;
+      r2.s = ~this.s;
+      return r2;
+    };
+    BigInteger2.prototype.shiftLeft = function(n2) {
+      var r2 = nbi();
+      if (n2 < 0) {
+        this.rShiftTo(-n2, r2);
+      } else {
+        this.lShiftTo(n2, r2);
+      }
+      return r2;
+    };
+    BigInteger2.prototype.shiftRight = function(n2) {
+      var r2 = nbi();
+      if (n2 < 0) {
+        this.lShiftTo(-n2, r2);
+      } else {
+        this.rShiftTo(n2, r2);
+      }
+      return r2;
+    };
+    BigInteger2.prototype.getLowestSetBit = function() {
+      for (var i = 0; i < this.t; ++i) {
+        if (this[i] != 0) {
+          return i * this.DB + lbit(this[i]);
+        }
+      }
+      if (this.s < 0) {
+        return this.t * this.DB;
+      }
+      return -1;
+    };
+    BigInteger2.prototype.bitCount = function() {
+      var r2 = 0;
+      var x = this.s & this.DM;
+      for (var i = 0; i < this.t; ++i) {
+        r2 += cbit(this[i] ^ x);
+      }
+      return r2;
+    };
+    BigInteger2.prototype.testBit = function(n2) {
+      var j = Math.floor(n2 / this.DB);
+      if (j >= this.t) {
+        return this.s != 0;
+      }
+      return (this[j] & 1 << n2 % this.DB) != 0;
+    };
+    BigInteger2.prototype.setBit = function(n2) {
+      return this.changeBit(n2, op_or);
+    };
+    BigInteger2.prototype.clearBit = function(n2) {
+      return this.changeBit(n2, op_andnot);
+    };
+    BigInteger2.prototype.flipBit = function(n2) {
+      return this.changeBit(n2, op_xor);
+    };
+    BigInteger2.prototype.add = function(a) {
+      var r2 = nbi();
+      this.addTo(a, r2);
+      return r2;
+    };
+    BigInteger2.prototype.subtract = function(a) {
+      var r2 = nbi();
+      this.subTo(a, r2);
+      return r2;
+    };
+    BigInteger2.prototype.multiply = function(a) {
+      var r2 = nbi();
+      this.multiplyTo(a, r2);
+      return r2;
+    };
+    BigInteger2.prototype.divide = function(a) {
+      var r2 = nbi();
+      this.divRemTo(a, r2, null);
+      return r2;
+    };
+    BigInteger2.prototype.remainder = function(a) {
+      var r2 = nbi();
+      this.divRemTo(a, null, r2);
+      return r2;
+    };
+    BigInteger2.prototype.divideAndRemainder = function(a) {
+      var q = nbi();
+      var r2 = nbi();
+      this.divRemTo(a, q, r2);
+      return [q, r2];
+    };
+    BigInteger2.prototype.modPow = function(e2, m) {
+      var i = e2.bitLength();
+      var k;
+      var r2 = nbv(1);
+      var z;
+      if (i <= 0) {
+        return r2;
+      } else if (i < 18) {
+        k = 1;
+      } else if (i < 48) {
+        k = 3;
+      } else if (i < 144) {
+        k = 4;
+      } else if (i < 768) {
+        k = 5;
+      } else {
+        k = 6;
+      }
+      if (i < 8) {
+        z = new Classic(m);
+      } else if (m.isEven()) {
+        z = new Barrett(m);
+      } else {
+        z = new Montgomery(m);
+      }
+      var g = [];
+      var n2 = 3;
+      var k1 = k - 1;
+      var km = (1 << k) - 1;
+      g[1] = z.convert(this);
+      if (k > 1) {
+        var g2 = nbi();
+        z.sqrTo(g[1], g2);
+        while (n2 <= km) {
+          g[n2] = nbi();
+          z.mulTo(g2, g[n2 - 2], g[n2]);
+          n2 += 2;
+        }
+      }
+      var j = e2.t - 1;
+      var w;
+      var is1 = true;
+      var r22 = nbi();
+      var t;
+      i = nbits(e2[j]) - 1;
+      while (j >= 0) {
+        if (i >= k1) {
+          w = e2[j] >> i - k1 & km;
+        } else {
+          w = (e2[j] & (1 << i + 1) - 1) << k1 - i;
+          if (j > 0) {
+            w |= e2[j - 1] >> this.DB + i - k1;
+          }
+        }
+        n2 = k;
+        while ((w & 1) == 0) {
+          w >>= 1;
+          --n2;
+        }
+        if ((i -= n2) < 0) {
+          i += this.DB;
+          --j;
+        }
+        if (is1) {
+          g[w].copyTo(r2);
+          is1 = false;
+        } else {
+          while (n2 > 1) {
+            z.sqrTo(r2, r22);
+            z.sqrTo(r22, r2);
+            n2 -= 2;
+          }
+          if (n2 > 0) {
+            z.sqrTo(r2, r22);
+          } else {
+            t = r2;
+            r2 = r22;
+            r22 = t;
+          }
+          z.mulTo(r22, g[w], r2);
+        }
+        while (j >= 0 && (e2[j] & 1 << i) == 0) {
+          z.sqrTo(r2, r22);
+          t = r2;
+          r2 = r22;
+          r22 = t;
+          if (--i < 0) {
+            i = this.DB - 1;
+            --j;
+          }
+        }
+      }
+      return z.revert(r2);
+    };
+    BigInteger2.prototype.modInverse = function(m) {
+      var ac = m.isEven();
+      if (this.isEven() && ac || m.signum() == 0) {
+        return BigInteger2.ZERO;
+      }
+      var u = m.clone();
+      var v = this.clone();
+      var a = nbv(1);
+      var b = nbv(0);
+      var c = nbv(0);
+      var d = nbv(1);
+      while (u.signum() != 0) {
+        while (u.isEven()) {
+          u.rShiftTo(1, u);
+          if (ac) {
+            if (!a.isEven() || !b.isEven()) {
+              a.addTo(this, a);
+              b.subTo(m, b);
+            }
+            a.rShiftTo(1, a);
+          } else if (!b.isEven()) {
+            b.subTo(m, b);
+          }
+          b.rShiftTo(1, b);
+        }
+        while (v.isEven()) {
+          v.rShiftTo(1, v);
+          if (ac) {
+            if (!c.isEven() || !d.isEven()) {
+              c.addTo(this, c);
+              d.subTo(m, d);
+            }
+            c.rShiftTo(1, c);
+          } else if (!d.isEven()) {
+            d.subTo(m, d);
+          }
+          d.rShiftTo(1, d);
+        }
+        if (u.compareTo(v) >= 0) {
+          u.subTo(v, u);
+          if (ac) {
+            a.subTo(c, a);
+          }
+          b.subTo(d, b);
+        } else {
+          v.subTo(u, v);
+          if (ac) {
+            c.subTo(a, c);
+          }
+          d.subTo(b, d);
+        }
+      }
+      if (v.compareTo(BigInteger2.ONE) != 0) {
+        return BigInteger2.ZERO;
+      }
+      if (d.compareTo(m) >= 0) {
+        return d.subtract(m);
+      }
+      if (d.signum() < 0) {
+        d.addTo(m, d);
+      } else {
+        return d;
+      }
+      if (d.signum() < 0) {
+        return d.add(m);
+      } else {
+        return d;
+      }
+    };
+    BigInteger2.prototype.pow = function(e2) {
+      return this.exp(e2, new NullExp());
+    };
+    BigInteger2.prototype.gcd = function(a) {
+      var x = this.s < 0 ? this.negate() : this.clone();
+      var y = a.s < 0 ? a.negate() : a.clone();
+      if (x.compareTo(y) < 0) {
+        var t = x;
+        x = y;
+        y = t;
+      }
+      var i = x.getLowestSetBit();
+      var g = y.getLowestSetBit();
+      if (g < 0) {
+        return x;
+      }
+      if (i < g) {
+        g = i;
+      }
+      if (g > 0) {
+        x.rShiftTo(g, x);
+        y.rShiftTo(g, y);
+      }
+      while (x.signum() > 0) {
+        if ((i = x.getLowestSetBit()) > 0) {
+          x.rShiftTo(i, x);
+        }
+        if ((i = y.getLowestSetBit()) > 0) {
+          y.rShiftTo(i, y);
+        }
+        if (x.compareTo(y) >= 0) {
+          x.subTo(y, x);
+          x.rShiftTo(1, x);
+        } else {
+          y.subTo(x, y);
+          y.rShiftTo(1, y);
+        }
+      }
+      if (g > 0) {
+        y.lShiftTo(g, y);
+      }
+      return y;
+    };
+    BigInteger2.prototype.isProbablePrime = function(t) {
+      var i;
+      var x = this.abs();
+      if (x.t == 1 && x[0] <= lowprimes[lowprimes.length - 1]) {
+        for (i = 0; i < lowprimes.length; ++i) {
+          if (x[0] == lowprimes[i]) {
+            return true;
+          }
+        }
+        return false;
+      }
+      if (x.isEven()) {
+        return false;
+      }
+      i = 1;
+      while (i < lowprimes.length) {
+        var m = lowprimes[i];
+        var j = i + 1;
+        while (j < lowprimes.length && m < lplim) {
+          m *= lowprimes[j++];
+        }
+        m = x.modInt(m);
+        while (i < j) {
+          if (m % lowprimes[i++] == 0) {
+            return false;
+          }
+        }
+      }
+      return x.millerRabin(t);
+    };
+    BigInteger2.prototype.copyTo = function(r2) {
+      for (var i = this.t - 1; i >= 0; --i) {
+        r2[i] = this[i];
+      }
+      r2.t = this.t;
+      r2.s = this.s;
+    };
+    BigInteger2.prototype.fromInt = function(x) {
+      this.t = 1;
+      this.s = x < 0 ? -1 : 0;
+      if (x > 0) {
+        this[0] = x;
+      } else if (x < -1) {
+        this[0] = x + this.DV;
+      } else {
+        this.t = 0;
+      }
+    };
+    BigInteger2.prototype.fromString = function(s2, b) {
+      var k;
+      if (b == 16) {
+        k = 4;
+      } else if (b == 8) {
+        k = 3;
+      } else if (b == 256) {
+        k = 8;
+      } else if (b == 2) {
+        k = 1;
+      } else if (b == 32) {
+        k = 5;
+      } else if (b == 4) {
+        k = 2;
+      } else {
+        this.fromRadix(s2, b);
+        return;
+      }
+      this.t = 0;
+      this.s = 0;
+      var i = s2.length;
+      var mi = false;
+      var sh = 0;
+      while (--i >= 0) {
+        var x = k == 8 ? +s2[i] & 255 : intAt(s2, i);
+        if (x < 0) {
+          if (s2.charAt(i) == "-") {
+            mi = true;
+          }
+          continue;
+        }
+        mi = false;
+        if (sh == 0) {
+          this[this.t++] = x;
+        } else if (sh + k > this.DB) {
+          this[this.t - 1] |= (x & (1 << this.DB - sh) - 1) << sh;
+          this[this.t++] = x >> this.DB - sh;
+        } else {
+          this[this.t - 1] |= x << sh;
+        }
+        sh += k;
+        if (sh >= this.DB) {
+          sh -= this.DB;
+        }
+      }
+      if (k == 8 && (+s2[0] & 128) != 0) {
+        this.s = -1;
+        if (sh > 0) {
+          this[this.t - 1] |= (1 << this.DB - sh) - 1 << sh;
+        }
+      }
+      this.clamp();
+      if (mi) {
+        BigInteger2.ZERO.subTo(this, this);
+      }
+    };
+    BigInteger2.prototype.clamp = function() {
+      var c = this.s & this.DM;
+      while (this.t > 0 && this[this.t - 1] == c) {
+        --this.t;
+      }
+    };
+    BigInteger2.prototype.dlShiftTo = function(n2, r2) {
+      var i;
+      for (i = this.t - 1; i >= 0; --i) {
+        r2[i + n2] = this[i];
+      }
+      for (i = n2 - 1; i >= 0; --i) {
+        r2[i] = 0;
+      }
+      r2.t = this.t + n2;
+      r2.s = this.s;
+    };
+    BigInteger2.prototype.drShiftTo = function(n2, r2) {
+      for (var i = n2; i < this.t; ++i) {
+        r2[i - n2] = this[i];
+      }
+      r2.t = Math.max(this.t - n2, 0);
+      r2.s = this.s;
+    };
+    BigInteger2.prototype.lShiftTo = function(n2, r2) {
+      var bs = n2 % this.DB;
+      var cbs = this.DB - bs;
+      var bm = (1 << cbs) - 1;
+      var ds = Math.floor(n2 / this.DB);
+      var c = this.s << bs & this.DM;
+      for (var i = this.t - 1; i >= 0; --i) {
+        r2[i + ds + 1] = this[i] >> cbs | c;
+        c = (this[i] & bm) << bs;
+      }
+      for (var i = ds - 1; i >= 0; --i) {
+        r2[i] = 0;
+      }
+      r2[ds] = c;
+      r2.t = this.t + ds + 1;
+      r2.s = this.s;
+      r2.clamp();
+    };
+    BigInteger2.prototype.rShiftTo = function(n2, r2) {
+      r2.s = this.s;
+      var ds = Math.floor(n2 / this.DB);
+      if (ds >= this.t) {
+        r2.t = 0;
+        return;
+      }
+      var bs = n2 % this.DB;
+      var cbs = this.DB - bs;
+      var bm = (1 << bs) - 1;
+      r2[0] = this[ds] >> bs;
+      for (var i = ds + 1; i < this.t; ++i) {
+        r2[i - ds - 1] |= (this[i] & bm) << cbs;
+        r2[i - ds] = this[i] >> bs;
+      }
+      if (bs > 0) {
+        r2[this.t - ds - 1] |= (this.s & bm) << cbs;
+      }
+      r2.t = this.t - ds;
+      r2.clamp();
+    };
+    BigInteger2.prototype.subTo = function(a, r2) {
+      var i = 0;
+      var c = 0;
+      var m = Math.min(a.t, this.t);
+      while (i < m) {
+        c += this[i] - a[i];
+        r2[i++] = c & this.DM;
+        c >>= this.DB;
+      }
+      if (a.t < this.t) {
+        c -= a.s;
+        while (i < this.t) {
+          c += this[i];
+          r2[i++] = c & this.DM;
+          c >>= this.DB;
+        }
+        c += this.s;
+      } else {
+        c += this.s;
+        while (i < a.t) {
+          c -= a[i];
+          r2[i++] = c & this.DM;
+          c >>= this.DB;
+        }
+        c -= a.s;
+      }
+      r2.s = c < 0 ? -1 : 0;
+      if (c < -1) {
+        r2[i++] = this.DV + c;
+      } else if (c > 0) {
+        r2[i++] = c;
+      }
+      r2.t = i;
+      r2.clamp();
+    };
+    BigInteger2.prototype.multiplyTo = function(a, r2) {
+      var x = this.abs();
+      var y = a.abs();
+      var i = x.t;
+      r2.t = i + y.t;
+      while (--i >= 0) {
+        r2[i] = 0;
+      }
+      for (i = 0; i < y.t; ++i) {
+        r2[i + x.t] = x.am(0, y[i], r2, i, 0, x.t);
+      }
+      r2.s = 0;
+      r2.clamp();
+      if (this.s != a.s) {
+        BigInteger2.ZERO.subTo(r2, r2);
+      }
+    };
+    BigInteger2.prototype.squareTo = function(r2) {
+      var x = this.abs();
+      var i = r2.t = 2 * x.t;
+      while (--i >= 0) {
+        r2[i] = 0;
+      }
+      for (i = 0; i < x.t - 1; ++i) {
+        var c = x.am(i, x[i], r2, 2 * i, 0, 1);
+        if ((r2[i + x.t] += x.am(i + 1, 2 * x[i], r2, 2 * i + 1, c, x.t - i - 1)) >= x.DV) {
+          r2[i + x.t] -= x.DV;
+          r2[i + x.t + 1] = 1;
+        }
+      }
+      if (r2.t > 0) {
+        r2[r2.t - 1] += x.am(i, x[i], r2, 2 * i, 0, 1);
+      }
+      r2.s = 0;
+      r2.clamp();
+    };
+    BigInteger2.prototype.divRemTo = function(m, q, r2) {
+      var pm = m.abs();
+      if (pm.t <= 0) {
+        return;
+      }
+      var pt = this.abs();
+      if (pt.t < pm.t) {
+        if (q != null) {
+          q.fromInt(0);
+        }
+        if (r2 != null) {
+          this.copyTo(r2);
+        }
+        return;
+      }
+      if (r2 == null) {
+        r2 = nbi();
+      }
+      var y = nbi();
+      var ts = this.s;
+      var ms = m.s;
+      var nsh = this.DB - nbits(pm[pm.t - 1]);
+      if (nsh > 0) {
+        pm.lShiftTo(nsh, y);
+        pt.lShiftTo(nsh, r2);
+      } else {
+        pm.copyTo(y);
+        pt.copyTo(r2);
+      }
+      var ys = y.t;
+      var y0 = y[ys - 1];
+      if (y0 == 0) {
+        return;
+      }
+      var yt = y0 * (1 << this.F1) + (ys > 1 ? y[ys - 2] >> this.F2 : 0);
+      var d1 = this.FV / yt;
+      var d2 = (1 << this.F1) / yt;
+      var e2 = 1 << this.F2;
+      var i = r2.t;
+      var j = i - ys;
+      var t = q == null ? nbi() : q;
+      y.dlShiftTo(j, t);
+      if (r2.compareTo(t) >= 0) {
+        r2[r2.t++] = 1;
+        r2.subTo(t, r2);
+      }
+      BigInteger2.ONE.dlShiftTo(ys, t);
+      t.subTo(y, y);
+      while (y.t < ys) {
+        y[y.t++] = 0;
+      }
+      while (--j >= 0) {
+        var qd = r2[--i] == y0 ? this.DM : Math.floor(r2[i] * d1 + (r2[i - 1] + e2) * d2);
+        if ((r2[i] += y.am(0, qd, r2, j, 0, ys)) < qd) {
+          y.dlShiftTo(j, t);
+          r2.subTo(t, r2);
+          while (r2[i] < --qd) {
+            r2.subTo(t, r2);
+          }
+        }
+      }
+      if (q != null) {
+        r2.drShiftTo(ys, q);
+        if (ts != ms) {
+          BigInteger2.ZERO.subTo(q, q);
+        }
+      }
+      r2.t = ys;
+      r2.clamp();
+      if (nsh > 0) {
+        r2.rShiftTo(nsh, r2);
+      }
+      if (ts < 0) {
+        BigInteger2.ZERO.subTo(r2, r2);
+      }
+    };
+    BigInteger2.prototype.invDigit = function() {
+      if (this.t < 1) {
+        return 0;
+      }
+      var x = this[0];
+      if ((x & 1) == 0) {
+        return 0;
+      }
+      var y = x & 3;
+      y = y * (2 - (x & 15) * y) & 15;
+      y = y * (2 - (x & 255) * y) & 255;
+      y = y * (2 - ((x & 65535) * y & 65535)) & 65535;
+      y = y * (2 - x * y % this.DV) % this.DV;
+      return y > 0 ? this.DV - y : -y;
+    };
+    BigInteger2.prototype.isEven = function() {
+      return (this.t > 0 ? this[0] & 1 : this.s) == 0;
+    };
+    BigInteger2.prototype.exp = function(e2, z) {
+      if (e2 > 4294967295 || e2 < 1) {
+        return BigInteger2.ONE;
+      }
+      var r2 = nbi();
+      var r22 = nbi();
+      var g = z.convert(this);
+      var i = nbits(e2) - 1;
+      g.copyTo(r2);
+      while (--i >= 0) {
+        z.sqrTo(r2, r22);
+        if ((e2 & 1 << i) > 0) {
+          z.mulTo(r22, g, r2);
+        } else {
+          var t = r2;
+          r2 = r22;
+          r22 = t;
+        }
+      }
+      return z.revert(r2);
+    };
+    BigInteger2.prototype.chunkSize = function(r2) {
+      return Math.floor(Math.LN2 * this.DB / Math.log(r2));
+    };
+    BigInteger2.prototype.toRadix = function(b) {
+      if (b == null) {
+        b = 10;
+      }
+      if (this.signum() == 0 || b < 2 || b > 36) {
+        return "0";
+      }
+      var cs = this.chunkSize(b);
+      var a = Math.pow(b, cs);
+      var d = nbv(a);
+      var y = nbi();
+      var z = nbi();
+      var r2 = "";
+      this.divRemTo(d, y, z);
+      while (y.signum() > 0) {
+        r2 = (a + z.intValue()).toString(b).substr(1) + r2;
+        y.divRemTo(d, y, z);
+      }
+      return z.intValue().toString(b) + r2;
+    };
+    BigInteger2.prototype.fromRadix = function(s2, b) {
+      this.fromInt(0);
+      if (b == null) {
+        b = 10;
+      }
+      var cs = this.chunkSize(b);
+      var d = Math.pow(b, cs);
+      var mi = false;
+      var j = 0;
+      var w = 0;
+      for (var i = 0; i < s2.length; ++i) {
+        var x = intAt(s2, i);
+        if (x < 0) {
+          if (s2.charAt(i) == "-" && this.signum() == 0) {
+            mi = true;
+          }
+          continue;
+        }
+        w = b * w + x;
+        if (++j >= cs) {
+          this.dMultiply(d);
+          this.dAddOffset(w, 0);
+          j = 0;
+          w = 0;
+        }
+      }
+      if (j > 0) {
+        this.dMultiply(Math.pow(b, j));
+        this.dAddOffset(w, 0);
+      }
+      if (mi) {
+        BigInteger2.ZERO.subTo(this, this);
+      }
+    };
+    BigInteger2.prototype.fromNumber = function(a, b, c) {
+      if ("number" == typeof b) {
+        if (a < 2) {
+          this.fromInt(1);
+        } else {
+          this.fromNumber(a, c);
+          if (!this.testBit(a - 1)) {
+            this.bitwiseTo(BigInteger2.ONE.shiftLeft(a - 1), op_or, this);
+          }
+          if (this.isEven()) {
+            this.dAddOffset(1, 0);
+          }
+          while (!this.isProbablePrime(b)) {
+            this.dAddOffset(2, 0);
+            if (this.bitLength() > a) {
+              this.subTo(BigInteger2.ONE.shiftLeft(a - 1), this);
+            }
+          }
+        }
+      } else {
+        var x = [];
+        var t = a & 7;
+        x.length = (a >> 3) + 1;
+        b.nextBytes(x);
+        if (t > 0) {
+          x[0] &= (1 << t) - 1;
+        } else {
+          x[0] = 0;
+        }
+        this.fromString(x, 256);
+      }
+    };
+    BigInteger2.prototype.bitwiseTo = function(a, op, r2) {
+      var i;
+      var f2;
+      var m = Math.min(a.t, this.t);
+      for (i = 0; i < m; ++i) {
+        r2[i] = op(this[i], a[i]);
+      }
+      if (a.t < this.t) {
+        f2 = a.s & this.DM;
+        for (i = m; i < this.t; ++i) {
+          r2[i] = op(this[i], f2);
+        }
+        r2.t = this.t;
+      } else {
+        f2 = this.s & this.DM;
+        for (i = m; i < a.t; ++i) {
+          r2[i] = op(f2, a[i]);
+        }
+        r2.t = a.t;
+      }
+      r2.s = op(this.s, a.s);
+      r2.clamp();
+    };
+    BigInteger2.prototype.changeBit = function(n2, op) {
+      var r2 = BigInteger2.ONE.shiftLeft(n2);
+      this.bitwiseTo(r2, op, r2);
+      return r2;
+    };
+    BigInteger2.prototype.addTo = function(a, r2) {
+      var i = 0;
+      var c = 0;
+      var m = Math.min(a.t, this.t);
+      while (i < m) {
+        c += this[i] + a[i];
+        r2[i++] = c & this.DM;
+        c >>= this.DB;
+      }
+      if (a.t < this.t) {
+        c += a.s;
+        while (i < this.t) {
+          c += this[i];
+          r2[i++] = c & this.DM;
+          c >>= this.DB;
+        }
+        c += this.s;
+      } else {
+        c += this.s;
+        while (i < a.t) {
+          c += a[i];
+          r2[i++] = c & this.DM;
+          c >>= this.DB;
+        }
+        c += a.s;
+      }
+      r2.s = c < 0 ? -1 : 0;
+      if (c > 0) {
+        r2[i++] = c;
+      } else if (c < -1) {
+        r2[i++] = this.DV + c;
+      }
+      r2.t = i;
+      r2.clamp();
+    };
+    BigInteger2.prototype.dMultiply = function(n2) {
+      this[this.t] = this.am(0, n2 - 1, this, 0, 0, this.t);
+      ++this.t;
+      this.clamp();
+    };
+    BigInteger2.prototype.dAddOffset = function(n2, w) {
+      if (n2 == 0) {
+        return;
+      }
+      while (this.t <= w) {
+        this[this.t++] = 0;
+      }
+      this[w] += n2;
+      while (this[w] >= this.DV) {
+        this[w] -= this.DV;
+        if (++w >= this.t) {
+          this[this.t++] = 0;
+        }
+        ++this[w];
+      }
+    };
+    BigInteger2.prototype.multiplyLowerTo = function(a, n2, r2) {
+      var i = Math.min(this.t + a.t, n2);
+      r2.s = 0;
+      r2.t = i;
+      while (i > 0) {
+        r2[--i] = 0;
+      }
+      for (var j = r2.t - this.t; i < j; ++i) {
+        r2[i + this.t] = this.am(0, a[i], r2, i, 0, this.t);
+      }
+      for (var j = Math.min(a.t, n2); i < j; ++i) {
+        this.am(0, a[i], r2, i, 0, n2 - i);
+      }
+      r2.clamp();
+    };
+    BigInteger2.prototype.multiplyUpperTo = function(a, n2, r2) {
+      --n2;
+      var i = r2.t = this.t + a.t - n2;
+      r2.s = 0;
+      while (--i >= 0) {
+        r2[i] = 0;
+      }
+      for (i = Math.max(n2 - this.t, 0); i < a.t; ++i) {
+        r2[this.t + i - n2] = this.am(n2 - i, a[i], r2, 0, 0, this.t + i - n2);
+      }
+      r2.clamp();
+      r2.drShiftTo(1, r2);
+    };
+    BigInteger2.prototype.modInt = function(n2) {
+      if (n2 <= 0) {
+        return 0;
+      }
+      var d = this.DV % n2;
+      var r2 = this.s < 0 ? n2 - 1 : 0;
+      if (this.t > 0) {
+        if (d == 0) {
+          r2 = this[0] % n2;
+        } else {
+          for (var i = this.t - 1; i >= 0; --i) {
+            r2 = (d * r2 + this[i]) % n2;
+          }
+        }
+      }
+      return r2;
+    };
+    BigInteger2.prototype.millerRabin = function(t) {
+      var n1 = this.subtract(BigInteger2.ONE);
+      var k = n1.getLowestSetBit();
+      if (k <= 0) {
+        return false;
+      }
+      var r2 = n1.shiftRight(k);
+      t = t + 1 >> 1;
+      if (t > lowprimes.length) {
+        t = lowprimes.length;
+      }
+      var a = nbi();
+      for (var i = 0; i < t; ++i) {
+        a.fromInt(lowprimes[Math.floor(Math.random() * lowprimes.length)]);
+        var y = a.modPow(r2, this);
+        if (y.compareTo(BigInteger2.ONE) != 0 && y.compareTo(n1) != 0) {
+          var j = 1;
+          while (j++ < k && y.compareTo(n1) != 0) {
+            y = y.modPowInt(2, this);
+            if (y.compareTo(BigInteger2.ONE) == 0) {
+              return false;
+            }
+          }
+          if (y.compareTo(n1) != 0) {
+            return false;
+          }
+        }
+      }
+      return true;
+    };
+    BigInteger2.prototype.square = function() {
+      var r2 = nbi();
+      this.squareTo(r2);
+      return r2;
+    };
+    BigInteger2.prototype.gcda = function(a, callback) {
+      var x = this.s < 0 ? this.negate() : this.clone();
+      var y = a.s < 0 ? a.negate() : a.clone();
+      if (x.compareTo(y) < 0) {
+        var t = x;
+        x = y;
+        y = t;
+      }
+      var i = x.getLowestSetBit();
+      var g = y.getLowestSetBit();
+      if (g < 0) {
+        callback(x);
+        return;
+      }
+      if (i < g) {
+        g = i;
+      }
+      if (g > 0) {
+        x.rShiftTo(g, x);
+        y.rShiftTo(g, y);
+      }
+      var gcda1 = function() {
+        if ((i = x.getLowestSetBit()) > 0) {
+          x.rShiftTo(i, x);
+        }
+        if ((i = y.getLowestSetBit()) > 0) {
+          y.rShiftTo(i, y);
+        }
+        if (x.compareTo(y) >= 0) {
+          x.subTo(y, x);
+          x.rShiftTo(1, x);
+        } else {
+          y.subTo(x, y);
+          y.rShiftTo(1, y);
+        }
+        if (!(x.signum() > 0)) {
+          if (g > 0) {
+            y.lShiftTo(g, y);
+          }
+          setTimeout(function() {
+            callback(y);
+          }, 0);
+        } else {
+          setTimeout(gcda1, 0);
+        }
+      };
+      setTimeout(gcda1, 10);
+    };
+    BigInteger2.prototype.fromNumberAsync = function(a, b, c, callback) {
+      if ("number" == typeof b) {
+        if (a < 2) {
+          this.fromInt(1);
+        } else {
+          this.fromNumber(a, c);
+          if (!this.testBit(a - 1)) {
+            this.bitwiseTo(BigInteger2.ONE.shiftLeft(a - 1), op_or, this);
+          }
+          if (this.isEven()) {
+            this.dAddOffset(1, 0);
+          }
+          var bnp_1 = this;
+          var bnpfn1_1 = function() {
+            bnp_1.dAddOffset(2, 0);
+            if (bnp_1.bitLength() > a) {
+              bnp_1.subTo(BigInteger2.ONE.shiftLeft(a - 1), bnp_1);
+            }
+            if (bnp_1.isProbablePrime(b)) {
+              setTimeout(function() {
+                callback();
+              }, 0);
+            } else {
+              setTimeout(bnpfn1_1, 0);
+            }
+          };
+          setTimeout(bnpfn1_1, 0);
+        }
+      } else {
+        var x = [];
+        var t = a & 7;
+        x.length = (a >> 3) + 1;
+        b.nextBytes(x);
+        if (t > 0) {
+          x[0] &= (1 << t) - 1;
+        } else {
+          x[0] = 0;
+        }
+        this.fromString(x, 256);
+      }
+    };
+    return BigInteger2;
+  }()
+);
+var NullExp = (
+  /** @class */
+  function() {
+    function NullExp2() {
+    }
+    NullExp2.prototype.convert = function(x) {
+      return x;
+    };
+    NullExp2.prototype.revert = function(x) {
+      return x;
+    };
+    NullExp2.prototype.mulTo = function(x, y, r2) {
+      x.multiplyTo(y, r2);
+    };
+    NullExp2.prototype.sqrTo = function(x, r2) {
+      x.squareTo(r2);
+    };
+    return NullExp2;
+  }()
+);
+var Classic = (
+  /** @class */
+  function() {
+    function Classic2(m) {
+      this.m = m;
+    }
+    Classic2.prototype.convert = function(x) {
+      if (x.s < 0 || x.compareTo(this.m) >= 0) {
+        return x.mod(this.m);
+      } else {
+        return x;
+      }
+    };
+    Classic2.prototype.revert = function(x) {
+      return x;
+    };
+    Classic2.prototype.reduce = function(x) {
+      x.divRemTo(this.m, null, x);
+    };
+    Classic2.prototype.mulTo = function(x, y, r2) {
+      x.multiplyTo(y, r2);
+      this.reduce(r2);
+    };
+    Classic2.prototype.sqrTo = function(x, r2) {
+      x.squareTo(r2);
+      this.reduce(r2);
+    };
+    return Classic2;
+  }()
+);
+var Montgomery = (
+  /** @class */
+  function() {
+    function Montgomery2(m) {
+      this.m = m;
+      this.mp = m.invDigit();
+      this.mpl = this.mp & 32767;
+      this.mph = this.mp >> 15;
+      this.um = (1 << m.DB - 15) - 1;
+      this.mt2 = 2 * m.t;
+    }
+    Montgomery2.prototype.convert = function(x) {
+      var r2 = nbi();
+      x.abs().dlShiftTo(this.m.t, r2);
+      r2.divRemTo(this.m, null, r2);
+      if (x.s < 0 && r2.compareTo(BigInteger.ZERO) > 0) {
+        this.m.subTo(r2, r2);
+      }
+      return r2;
+    };
+    Montgomery2.prototype.revert = function(x) {
+      var r2 = nbi();
+      x.copyTo(r2);
+      this.reduce(r2);
+      return r2;
+    };
+    Montgomery2.prototype.reduce = function(x) {
+      while (x.t <= this.mt2) {
+        x[x.t++] = 0;
+      }
+      for (var i = 0; i < this.m.t; ++i) {
+        var j = x[i] & 32767;
+        var u0 = j * this.mpl + ((j * this.mph + (x[i] >> 15) * this.mpl & this.um) << 15) & x.DM;
+        j = i + this.m.t;
+        x[j] += this.m.am(0, u0, x, i, 0, this.m.t);
+        while (x[j] >= x.DV) {
+          x[j] -= x.DV;
+          x[++j]++;
+        }
+      }
+      x.clamp();
+      x.drShiftTo(this.m.t, x);
+      if (x.compareTo(this.m) >= 0) {
+        x.subTo(this.m, x);
+      }
+    };
+    Montgomery2.prototype.mulTo = function(x, y, r2) {
+      x.multiplyTo(y, r2);
+      this.reduce(r2);
+    };
+    Montgomery2.prototype.sqrTo = function(x, r2) {
+      x.squareTo(r2);
+      this.reduce(r2);
+    };
+    return Montgomery2;
+  }()
+);
+var Barrett = (
+  /** @class */
+  function() {
+    function Barrett2(m) {
+      this.m = m;
+      this.r2 = nbi();
+      this.q3 = nbi();
+      BigInteger.ONE.dlShiftTo(2 * m.t, this.r2);
+      this.mu = this.r2.divide(m);
+    }
+    Barrett2.prototype.convert = function(x) {
+      if (x.s < 0 || x.t > 2 * this.m.t) {
+        return x.mod(this.m);
+      } else if (x.compareTo(this.m) < 0) {
+        return x;
+      } else {
+        var r2 = nbi();
+        x.copyTo(r2);
+        this.reduce(r2);
+        return r2;
+      }
+    };
+    Barrett2.prototype.revert = function(x) {
+      return x;
+    };
+    Barrett2.prototype.reduce = function(x) {
+      x.drShiftTo(this.m.t - 1, this.r2);
+      if (x.t > this.m.t + 1) {
+        x.t = this.m.t + 1;
+        x.clamp();
+      }
+      this.mu.multiplyUpperTo(this.r2, this.m.t + 1, this.q3);
+      this.m.multiplyLowerTo(this.q3, this.m.t + 1, this.r2);
+      while (x.compareTo(this.r2) < 0) {
+        x.dAddOffset(1, this.m.t + 1);
+      }
+      x.subTo(this.r2, x);
+      while (x.compareTo(this.m) >= 0) {
+        x.subTo(this.m, x);
+      }
+    };
+    Barrett2.prototype.mulTo = function(x, y, r2) {
+      x.multiplyTo(y, r2);
+      this.reduce(r2);
+    };
+    Barrett2.prototype.sqrTo = function(x, r2) {
+      x.squareTo(r2);
+      this.reduce(r2);
+    };
+    return Barrett2;
+  }()
+);
+function nbi() {
+  return new BigInteger(null);
+}
+function parseBigInt(str, r2) {
+  return new BigInteger(str, r2);
+}
+var inBrowser = typeof navigator !== "undefined";
+if (inBrowser && j_lm && navigator.appName == "Microsoft Internet Explorer") {
+  BigInteger.prototype.am = function am2(i, x, w, j, c, n2) {
+    var xl = x & 32767;
+    var xh = x >> 15;
+    while (--n2 >= 0) {
+      var l = this[i] & 32767;
+      var h = this[i++] >> 15;
+      var m = xh * l + h * xl;
+      l = xl * l + ((m & 32767) << 15) + w[j] + (c & 1073741823);
+      c = (l >>> 30) + (m >>> 15) + xh * h + (c >>> 30);
+      w[j++] = l & 1073741823;
+    }
+    return c;
+  };
+  dbits = 30;
+} else if (inBrowser && j_lm && navigator.appName != "Netscape") {
+  BigInteger.prototype.am = function am1(i, x, w, j, c, n2) {
+    while (--n2 >= 0) {
+      var v = x * this[i++] + w[j] + c;
+      c = Math.floor(v / 67108864);
+      w[j++] = v & 67108863;
+    }
+    return c;
+  };
+  dbits = 26;
+} else {
+  BigInteger.prototype.am = function am3(i, x, w, j, c, n2) {
+    var xl = x & 16383;
+    var xh = x >> 14;
+    while (--n2 >= 0) {
+      var l = this[i] & 16383;
+      var h = this[i++] >> 14;
+      var m = xh * l + h * xl;
+      l = xl * l + ((m & 16383) << 14) + w[j] + c;
+      c = (l >> 28) + (m >> 14) + xh * h;
+      w[j++] = l & 268435455;
+    }
+    return c;
+  };
+  dbits = 28;
+}
+BigInteger.prototype.DB = dbits;
+BigInteger.prototype.DM = (1 << dbits) - 1;
+BigInteger.prototype.DV = 1 << dbits;
+var BI_FP = 52;
+BigInteger.prototype.FV = Math.pow(2, BI_FP);
+BigInteger.prototype.F1 = BI_FP - dbits;
+BigInteger.prototype.F2 = 2 * dbits - BI_FP;
+var BI_RC = [];
+var rr;
+var vv;
+rr = "0".charCodeAt(0);
+for (vv = 0; vv <= 9; ++vv) {
+  BI_RC[rr++] = vv;
+}
+rr = "a".charCodeAt(0);
+for (vv = 10; vv < 36; ++vv) {
+  BI_RC[rr++] = vv;
+}
+rr = "A".charCodeAt(0);
+for (vv = 10; vv < 36; ++vv) {
+  BI_RC[rr++] = vv;
+}
+function intAt(s2, i) {
+  var c = BI_RC[s2.charCodeAt(i)];
+  return c == null ? -1 : c;
+}
+function nbv(i) {
+  var r2 = nbi();
+  r2.fromInt(i);
+  return r2;
+}
+function nbits(x) {
+  var r2 = 1;
+  var t;
+  if ((t = x >>> 16) != 0) {
+    x = t;
+    r2 += 16;
+  }
+  if ((t = x >> 8) != 0) {
+    x = t;
+    r2 += 8;
+  }
+  if ((t = x >> 4) != 0) {
+    x = t;
+    r2 += 4;
+  }
+  if ((t = x >> 2) != 0) {
+    x = t;
+    r2 += 2;
+  }
+  if ((t = x >> 1) != 0) {
+    x = t;
+    r2 += 1;
+  }
+  return r2;
+}
+BigInteger.ZERO = nbv(0);
+BigInteger.ONE = nbv(1);
+var Arcfour = (
+  /** @class */
+  function() {
+    function Arcfour2() {
+      this.i = 0;
+      this.j = 0;
+      this.S = [];
+    }
+    Arcfour2.prototype.init = function(key) {
+      var i;
+      var j;
+      var t;
+      for (i = 0; i < 256; ++i) {
+        this.S[i] = i;
+      }
+      j = 0;
+      for (i = 0; i < 256; ++i) {
+        j = j + this.S[i] + key[i % key.length] & 255;
+        t = this.S[i];
+        this.S[i] = this.S[j];
+        this.S[j] = t;
+      }
+      this.i = 0;
+      this.j = 0;
+    };
+    Arcfour2.prototype.next = function() {
+      var t;
+      this.i = this.i + 1 & 255;
+      this.j = this.j + this.S[this.i] & 255;
+      t = this.S[this.i];
+      this.S[this.i] = this.S[this.j];
+      this.S[this.j] = t;
+      return this.S[t + this.S[this.i] & 255];
+    };
+    return Arcfour2;
+  }()
+);
+function prng_newstate() {
+  return new Arcfour();
+}
+var rng_psize = 256;
+var rng_state;
+var rng_pool = null;
+var rng_pptr;
+if (rng_pool == null) {
+  rng_pool = [];
+  rng_pptr = 0;
+  var t = void 0;
+  if (typeof window !== "undefined" && window.crypto && window.crypto.getRandomValues) {
+    var z = new Uint32Array(256);
+    window.crypto.getRandomValues(z);
+    for (t = 0; t < z.length; ++t) {
+      rng_pool[rng_pptr++] = z[t] & 255;
+    }
+  }
+  var count = 0;
+  var onMouseMoveListener_1 = function(ev) {
+    count = count || 0;
+    if (count >= 256 || rng_pptr >= rng_psize) {
+      if (window.removeEventListener) {
+        window.removeEventListener("mousemove", onMouseMoveListener_1, false);
+      } else if (window.detachEvent) {
+        window.detachEvent("onmousemove", onMouseMoveListener_1);
+      }
+      return;
+    }
+    try {
+      var mouseCoordinates = ev.x + ev.y;
+      rng_pool[rng_pptr++] = mouseCoordinates & 255;
+      count += 1;
+    } catch (e2) {
+    }
+  };
+  if (typeof window !== "undefined") {
+    if (window.addEventListener) {
+      window.addEventListener("mousemove", onMouseMoveListener_1, false);
+    } else if (window.attachEvent) {
+      window.attachEvent("onmousemove", onMouseMoveListener_1);
+    }
+  }
+}
+function rng_get_byte() {
+  if (rng_state == null) {
+    rng_state = prng_newstate();
+    while (rng_pptr < rng_psize) {
+      var random = Math.floor(65536 * Math.random());
+      rng_pool[rng_pptr++] = random & 255;
+    }
+    rng_state.init(rng_pool);
+    for (rng_pptr = 0; rng_pptr < rng_pool.length; ++rng_pptr) {
+      rng_pool[rng_pptr] = 0;
+    }
+    rng_pptr = 0;
+  }
+  return rng_state.next();
+}
+var SecureRandom = (
+  /** @class */
+  function() {
+    function SecureRandom2() {
+    }
+    SecureRandom2.prototype.nextBytes = function(ba) {
+      for (var i = 0; i < ba.length; ++i) {
+        ba[i] = rng_get_byte();
+      }
+    };
+    return SecureRandom2;
+  }()
+);
+function pkcs1pad1(s2, n2) {
+  if (n2 < s2.length + 22) {
+    index.__f__("error", "at node_modules/jsencrypt/lib/lib/jsbn/rsa.js:23", "Message too long for RSA");
+    return null;
+  }
+  var len = n2 - s2.length - 6;
+  var filler = "";
+  for (var f2 = 0; f2 < len; f2 += 2) {
+    filler += "ff";
+  }
+  var m = "0001" + filler + "00" + s2;
+  return parseBigInt(m, 16);
+}
+function pkcs1pad2(s2, n2) {
+  if (n2 < s2.length + 11) {
+    index.__f__("error", "at node_modules/jsencrypt/lib/lib/jsbn/rsa.js:37", "Message too long for RSA");
+    return null;
+  }
+  var ba = [];
+  var i = s2.length - 1;
+  while (i >= 0 && n2 > 0) {
+    var c = s2.charCodeAt(i--);
+    if (c < 128) {
+      ba[--n2] = c;
+    } else if (c > 127 && c < 2048) {
+      ba[--n2] = c & 63 | 128;
+      ba[--n2] = c >> 6 | 192;
+    } else {
+      ba[--n2] = c & 63 | 128;
+      ba[--n2] = c >> 6 & 63 | 128;
+      ba[--n2] = c >> 12 | 224;
+    }
+  }
+  ba[--n2] = 0;
+  var rng = new SecureRandom();
+  var x = [];
+  while (n2 > 2) {
+    x[0] = 0;
+    while (x[0] == 0) {
+      rng.nextBytes(x);
+    }
+    ba[--n2] = x[0];
+  }
+  ba[--n2] = 2;
+  ba[--n2] = 0;
+  return new BigInteger(ba);
+}
+var RSAKey = (
+  /** @class */
+  function() {
+    function RSAKey2() {
+      this.n = null;
+      this.e = 0;
+      this.d = null;
+      this.p = null;
+      this.q = null;
+      this.dmp1 = null;
+      this.dmq1 = null;
+      this.coeff = null;
+    }
+    RSAKey2.prototype.doPublic = function(x) {
+      return x.modPowInt(this.e, this.n);
+    };
+    RSAKey2.prototype.doPrivate = function(x) {
+      if (this.p == null || this.q == null) {
+        return x.modPow(this.d, this.n);
+      }
+      var xp = x.mod(this.p).modPow(this.dmp1, this.p);
+      var xq = x.mod(this.q).modPow(this.dmq1, this.q);
+      while (xp.compareTo(xq) < 0) {
+        xp = xp.add(this.p);
+      }
+      return xp.subtract(xq).multiply(this.coeff).mod(this.p).multiply(this.q).add(xq);
+    };
+    RSAKey2.prototype.setPublic = function(N, E2) {
+      if (N != null && E2 != null && N.length > 0 && E2.length > 0) {
+        this.n = parseBigInt(N, 16);
+        this.e = parseInt(E2, 16);
+      } else {
+        index.__f__("error", "at node_modules/jsencrypt/lib/lib/jsbn/rsa.js:114", "Invalid RSA public key");
+      }
+    };
+    RSAKey2.prototype.encrypt = function(text) {
+      var maxLength = this.n.bitLength() + 7 >> 3;
+      var m = pkcs1pad2(text, maxLength);
+      if (m == null) {
+        return null;
+      }
+      var c = this.doPublic(m);
+      if (c == null) {
+        return null;
+      }
+      var h = c.toString(16);
+      var length = h.length;
+      for (var i = 0; i < maxLength * 2 - length; i++) {
+        h = "0" + h;
+      }
+      return h;
+    };
+    RSAKey2.prototype.setPrivate = function(N, E2, D) {
+      if (N != null && E2 != null && N.length > 0 && E2.length > 0) {
+        this.n = parseBigInt(N, 16);
+        this.e = parseInt(E2, 16);
+        this.d = parseBigInt(D, 16);
+      } else {
+        index.__f__("error", "at node_modules/jsencrypt/lib/lib/jsbn/rsa.js:146", "Invalid RSA private key");
+      }
+    };
+    RSAKey2.prototype.setPrivateEx = function(N, E2, D, P, Q, DP, DQ, C) {
+      if (N != null && E2 != null && N.length > 0 && E2.length > 0) {
+        this.n = parseBigInt(N, 16);
+        this.e = parseInt(E2, 16);
+        this.d = parseBigInt(D, 16);
+        this.p = parseBigInt(P, 16);
+        this.q = parseBigInt(Q, 16);
+        this.dmp1 = parseBigInt(DP, 16);
+        this.dmq1 = parseBigInt(DQ, 16);
+        this.coeff = parseBigInt(C, 16);
+      } else {
+        index.__f__("error", "at node_modules/jsencrypt/lib/lib/jsbn/rsa.js:163", "Invalid RSA private key");
+      }
+    };
+    RSAKey2.prototype.generate = function(B, E2) {
+      var rng = new SecureRandom();
+      var qs = B >> 1;
+      this.e = parseInt(E2, 16);
+      var ee = new BigInteger(E2, 16);
+      for (; ; ) {
+        for (; ; ) {
+          this.p = new BigInteger(B - qs, 1, rng);
+          if (this.p.subtract(BigInteger.ONE).gcd(ee).compareTo(BigInteger.ONE) == 0 && this.p.isProbablePrime(10)) {
+            break;
+          }
+        }
+        for (; ; ) {
+          this.q = new BigInteger(qs, 1, rng);
+          if (this.q.subtract(BigInteger.ONE).gcd(ee).compareTo(BigInteger.ONE) == 0 && this.q.isProbablePrime(10)) {
+            break;
+          }
+        }
+        if (this.p.compareTo(this.q) <= 0) {
+          var t = this.p;
+          this.p = this.q;
+          this.q = t;
+        }
+        var p1 = this.p.subtract(BigInteger.ONE);
+        var q1 = this.q.subtract(BigInteger.ONE);
+        var phi = p1.multiply(q1);
+        if (phi.gcd(ee).compareTo(BigInteger.ONE) == 0) {
+          this.n = this.p.multiply(this.q);
+          this.d = ee.modInverse(phi);
+          this.dmp1 = this.d.mod(p1);
+          this.dmq1 = this.d.mod(q1);
+          this.coeff = this.q.modInverse(this.p);
+          break;
+        }
+      }
+    };
+    RSAKey2.prototype.decrypt = function(ctext) {
+      var c = parseBigInt(ctext, 16);
+      var m = this.doPrivate(c);
+      if (m == null) {
+        return null;
+      }
+      return pkcs1unpad2(m, this.n.bitLength() + 7 >> 3);
+    };
+    RSAKey2.prototype.generateAsync = function(B, E2, callback) {
+      var rng = new SecureRandom();
+      var qs = B >> 1;
+      this.e = parseInt(E2, 16);
+      var ee = new BigInteger(E2, 16);
+      var rsa = this;
+      var loop1 = function() {
+        var loop4 = function() {
+          if (rsa.p.compareTo(rsa.q) <= 0) {
+            var t = rsa.p;
+            rsa.p = rsa.q;
+            rsa.q = t;
+          }
+          var p1 = rsa.p.subtract(BigInteger.ONE);
+          var q1 = rsa.q.subtract(BigInteger.ONE);
+          var phi = p1.multiply(q1);
+          if (phi.gcd(ee).compareTo(BigInteger.ONE) == 0) {
+            rsa.n = rsa.p.multiply(rsa.q);
+            rsa.d = ee.modInverse(phi);
+            rsa.dmp1 = rsa.d.mod(p1);
+            rsa.dmq1 = rsa.d.mod(q1);
+            rsa.coeff = rsa.q.modInverse(rsa.p);
+            setTimeout(function() {
+              callback();
+            }, 0);
+          } else {
+            setTimeout(loop1, 0);
+          }
+        };
+        var loop3 = function() {
+          rsa.q = nbi();
+          rsa.q.fromNumberAsync(qs, 1, rng, function() {
+            rsa.q.subtract(BigInteger.ONE).gcda(ee, function(r2) {
+              if (r2.compareTo(BigInteger.ONE) == 0 && rsa.q.isProbablePrime(10)) {
+                setTimeout(loop4, 0);
+              } else {
+                setTimeout(loop3, 0);
+              }
+            });
           });
         };
-      }(t2[e3], e3)).bind(t2);
-    }), t2.init = this.init, t2;
-  }
-}();
-(() => {
-  const e2 = C;
-  let t2 = {};
-  if (e2 && 1 === e2.length)
-    t2 = e2[0], tr = tr.init(t2), tr._isDefault = true;
-  else {
-    const t3 = ["auth", "callFunction", "uploadFile", "deleteFile", "getTempFileURL", "downloadFile", "database", "getCurrentUSerInfo", "importObject"];
-    let n2;
-    n2 = e2 && e2.length > 0 ? "应用有多个服务空间，请通过uniCloud.init方法指定要使用的服务空间" : "应用未关联服务空间，请在uniCloud目录右键关联服务空间", t3.forEach((e3) => {
-      tr[e3] = function() {
-        return console.error(n2), Promise.reject(new se({ code: "SYS_ERR", message: n2 }));
+        var loop2 = function() {
+          rsa.p = nbi();
+          rsa.p.fromNumberAsync(B - qs, 1, rng, function() {
+            rsa.p.subtract(BigInteger.ONE).gcda(ee, function(r2) {
+              if (r2.compareTo(BigInteger.ONE) == 0 && rsa.p.isProbablePrime(10)) {
+                setTimeout(loop3, 0);
+              } else {
+                setTimeout(loop2, 0);
+              }
+            });
+          });
+        };
+        setTimeout(loop2, 0);
       };
-    });
+      setTimeout(loop1, 0);
+    };
+    RSAKey2.prototype.sign = function(text, digestMethod, digestName) {
+      var header = getDigestHeader(digestName);
+      var digest = header + digestMethod(text).toString();
+      var m = pkcs1pad1(digest, this.n.bitLength() / 4);
+      if (m == null) {
+        return null;
+      }
+      var c = this.doPrivate(m);
+      if (c == null) {
+        return null;
+      }
+      var h = c.toString(16);
+      if ((h.length & 1) == 0) {
+        return h;
+      } else {
+        return "0" + h;
+      }
+    };
+    RSAKey2.prototype.verify = function(text, signature, digestMethod) {
+      var c = parseBigInt(signature, 16);
+      var m = this.doPublic(c);
+      if (m == null) {
+        return null;
+      }
+      var unpadded = m.toString(16).replace(/^1f+00/, "");
+      var digest = removeDigestHeader(unpadded);
+      return digest == digestMethod(text).toString();
+    };
+    return RSAKey2;
+  }()
+);
+function pkcs1unpad2(d, n2) {
+  var b = d.toByteArray();
+  var i = 0;
+  while (i < b.length && b[i] == 0) {
+    ++i;
   }
-  if (Object.assign(tr, { get mixinDatacom() {
-    return Bs(tr);
-  } }), Ns(tr), tr.addInterceptor = M, tr.removeInterceptor = q, tr.interceptObject = j, "web" === A)
-    ;
-})();
-var nr = tr;
+  if (b.length - i != n2 - 1 || b[i] != 2) {
+    return null;
+  }
+  ++i;
+  while (b[i] != 0) {
+    if (++i >= b.length) {
+      return null;
+    }
+  }
+  var ret = "";
+  while (++i < b.length) {
+    var c = b[i] & 255;
+    if (c < 128) {
+      ret += String.fromCharCode(c);
+    } else if (c > 191 && c < 224) {
+      ret += String.fromCharCode((c & 31) << 6 | b[i + 1] & 63);
+      ++i;
+    } else {
+      ret += String.fromCharCode((c & 15) << 12 | (b[i + 1] & 63) << 6 | b[i + 2] & 63);
+      i += 2;
+    }
+  }
+  return ret;
+}
+var DIGEST_HEADERS = {
+  md2: "3020300c06082a864886f70d020205000410",
+  md5: "3020300c06082a864886f70d020505000410",
+  sha1: "3021300906052b0e03021a05000414",
+  sha224: "302d300d06096086480165030402040500041c",
+  sha256: "3031300d060960864801650304020105000420",
+  sha384: "3041300d060960864801650304020205000430",
+  sha512: "3051300d060960864801650304020305000440",
+  ripemd160: "3021300906052b2403020105000414"
+};
+function getDigestHeader(name) {
+  return DIGEST_HEADERS[name] || "";
+}
+function removeDigestHeader(str) {
+  for (var name_1 in DIGEST_HEADERS) {
+    if (DIGEST_HEADERS.hasOwnProperty(name_1)) {
+      var header = DIGEST_HEADERS[name_1];
+      var len = header.length;
+      if (str.substr(0, len) == header) {
+        return str.substr(len);
+      }
+    }
+  }
+  return str;
+}
+/*!
+Copyright (c) 2011, Yahoo! Inc. All rights reserved.
+Code licensed under the BSD License:
+http://developer.yahoo.com/yui/license.html
+version: 2.9.0
+*/
+var YAHOO = {};
+YAHOO.lang = {
+  /**
+   * Utility to set up the prototype, constructor and superclass properties to
+   * support an inheritance strategy that can chain constructors and methods.
+   * Static members will not be inherited.
+   *
+   * @method extend
+   * @static
+   * @param {Function} subc   the object to modify
+   * @param {Function} superc the object to inherit
+   * @param {Object} overrides  additional properties/methods to add to the
+   *                              subclass prototype.  These will override the
+   *                              matching items obtained from the superclass
+   *                              if present.
+   */
+  extend: function(subc, superc, overrides) {
+    if (!superc || !subc) {
+      throw new Error("YAHOO.lang.extend failed, please check that all dependencies are included.");
+    }
+    var F = function() {
+    };
+    F.prototype = superc.prototype;
+    subc.prototype = new F();
+    subc.prototype.constructor = subc;
+    subc.superclass = superc.prototype;
+    if (superc.prototype.constructor == Object.prototype.constructor) {
+      superc.prototype.constructor = superc;
+    }
+    if (overrides) {
+      var i;
+      for (i in overrides) {
+        subc.prototype[i] = overrides[i];
+      }
+      var _IEEnumFix = function() {
+      }, ADD = ["toString", "valueOf"];
+      try {
+        if (/MSIE/.test(navigator.userAgent)) {
+          _IEEnumFix = function(r2, s2) {
+            for (i = 0; i < ADD.length; i = i + 1) {
+              var fname = ADD[i], f2 = s2[fname];
+              if (typeof f2 === "function" && f2 != Object.prototype[fname]) {
+                r2[fname] = f2;
+              }
+            }
+          };
+        }
+      } catch (ex) {
+      }
+      _IEEnumFix(subc.prototype, overrides);
+    }
+  }
+};
+/**
+ * @fileOverview
+ * @name asn1-1.0.js
+ * @author Kenji Urushima kenji.urushima@gmail.com
+ * @version asn1 1.0.13 (2017-Jun-02)
+ * @since jsrsasign 2.1
+ * @license <a href="https://kjur.github.io/jsrsasign/license/">MIT License</a>
+ */
+var KJUR = {};
+if (typeof KJUR.asn1 == "undefined" || !KJUR.asn1)
+  KJUR.asn1 = {};
+KJUR.asn1.ASN1Util = new function() {
+  this.integerToByteHex = function(i) {
+    var h = i.toString(16);
+    if (h.length % 2 == 1)
+      h = "0" + h;
+    return h;
+  };
+  this.bigIntToMinTwosComplementsHex = function(bigIntegerValue) {
+    var h = bigIntegerValue.toString(16);
+    if (h.substr(0, 1) != "-") {
+      if (h.length % 2 == 1) {
+        h = "0" + h;
+      } else {
+        if (!h.match(/^[0-7]/)) {
+          h = "00" + h;
+        }
+      }
+    } else {
+      var hPos = h.substr(1);
+      var xorLen = hPos.length;
+      if (xorLen % 2 == 1) {
+        xorLen += 1;
+      } else {
+        if (!h.match(/^[0-7]/)) {
+          xorLen += 2;
+        }
+      }
+      var hMask = "";
+      for (var i = 0; i < xorLen; i++) {
+        hMask += "f";
+      }
+      var biMask = new BigInteger(hMask, 16);
+      var biNeg = biMask.xor(bigIntegerValue).add(BigInteger.ONE);
+      h = biNeg.toString(16).replace(/^-/, "");
+    }
+    return h;
+  };
+  this.getPEMStringFromHex = function(dataHex, pemHeader) {
+    return hextopem(dataHex, pemHeader);
+  };
+  this.newObject = function(param) {
+    var _KJUR = KJUR, _KJUR_asn1 = _KJUR.asn1, _DERBoolean = _KJUR_asn1.DERBoolean, _DERInteger = _KJUR_asn1.DERInteger, _DERBitString = _KJUR_asn1.DERBitString, _DEROctetString = _KJUR_asn1.DEROctetString, _DERNull = _KJUR_asn1.DERNull, _DERObjectIdentifier = _KJUR_asn1.DERObjectIdentifier, _DEREnumerated = _KJUR_asn1.DEREnumerated, _DERUTF8String = _KJUR_asn1.DERUTF8String, _DERNumericString = _KJUR_asn1.DERNumericString, _DERPrintableString = _KJUR_asn1.DERPrintableString, _DERTeletexString = _KJUR_asn1.DERTeletexString, _DERIA5String = _KJUR_asn1.DERIA5String, _DERUTCTime = _KJUR_asn1.DERUTCTime, _DERGeneralizedTime = _KJUR_asn1.DERGeneralizedTime, _DERSequence = _KJUR_asn1.DERSequence, _DERSet = _KJUR_asn1.DERSet, _DERTaggedObject = _KJUR_asn1.DERTaggedObject, _newObject = _KJUR_asn1.ASN1Util.newObject;
+    var keys = Object.keys(param);
+    if (keys.length != 1)
+      throw "key of param shall be only one.";
+    var key = keys[0];
+    if (":bool:int:bitstr:octstr:null:oid:enum:utf8str:numstr:prnstr:telstr:ia5str:utctime:gentime:seq:set:tag:".indexOf(":" + key + ":") == -1)
+      throw "undefined key: " + key;
+    if (key == "bool")
+      return new _DERBoolean(param[key]);
+    if (key == "int")
+      return new _DERInteger(param[key]);
+    if (key == "bitstr")
+      return new _DERBitString(param[key]);
+    if (key == "octstr")
+      return new _DEROctetString(param[key]);
+    if (key == "null")
+      return new _DERNull(param[key]);
+    if (key == "oid")
+      return new _DERObjectIdentifier(param[key]);
+    if (key == "enum")
+      return new _DEREnumerated(param[key]);
+    if (key == "utf8str")
+      return new _DERUTF8String(param[key]);
+    if (key == "numstr")
+      return new _DERNumericString(param[key]);
+    if (key == "prnstr")
+      return new _DERPrintableString(param[key]);
+    if (key == "telstr")
+      return new _DERTeletexString(param[key]);
+    if (key == "ia5str")
+      return new _DERIA5String(param[key]);
+    if (key == "utctime")
+      return new _DERUTCTime(param[key]);
+    if (key == "gentime")
+      return new _DERGeneralizedTime(param[key]);
+    if (key == "seq") {
+      var paramList = param[key];
+      var a = [];
+      for (var i = 0; i < paramList.length; i++) {
+        var asn1Obj = _newObject(paramList[i]);
+        a.push(asn1Obj);
+      }
+      return new _DERSequence({ "array": a });
+    }
+    if (key == "set") {
+      var paramList = param[key];
+      var a = [];
+      for (var i = 0; i < paramList.length; i++) {
+        var asn1Obj = _newObject(paramList[i]);
+        a.push(asn1Obj);
+      }
+      return new _DERSet({ "array": a });
+    }
+    if (key == "tag") {
+      var tagParam = param[key];
+      if (Object.prototype.toString.call(tagParam) === "[object Array]" && tagParam.length == 3) {
+        var obj = _newObject(tagParam[2]);
+        return new _DERTaggedObject({
+          tag: tagParam[0],
+          explicit: tagParam[1],
+          obj
+        });
+      } else {
+        var newParam = {};
+        if (tagParam.explicit !== void 0)
+          newParam.explicit = tagParam.explicit;
+        if (tagParam.tag !== void 0)
+          newParam.tag = tagParam.tag;
+        if (tagParam.obj === void 0)
+          throw "obj shall be specified for 'tag'.";
+        newParam.obj = _newObject(tagParam.obj);
+        return new _DERTaggedObject(newParam);
+      }
+    }
+  };
+  this.jsonToASN1HEX = function(param) {
+    var asn1Obj = this.newObject(param);
+    return asn1Obj.getEncodedHex();
+  };
+}();
+KJUR.asn1.ASN1Util.oidHexToInt = function(hex) {
+  var s2 = "";
+  var i01 = parseInt(hex.substr(0, 2), 16);
+  var i0 = Math.floor(i01 / 40);
+  var i1 = i01 % 40;
+  var s2 = i0 + "." + i1;
+  var binbuf = "";
+  for (var i = 2; i < hex.length; i += 2) {
+    var value = parseInt(hex.substr(i, 2), 16);
+    var bin = ("00000000" + value.toString(2)).slice(-8);
+    binbuf = binbuf + bin.substr(1, 7);
+    if (bin.substr(0, 1) == "0") {
+      var bi = new BigInteger(binbuf, 2);
+      s2 = s2 + "." + bi.toString(10);
+      binbuf = "";
+    }
+  }
+  return s2;
+};
+KJUR.asn1.ASN1Util.oidIntToHex = function(oidString) {
+  var itox = function(i2) {
+    var h2 = i2.toString(16);
+    if (h2.length == 1)
+      h2 = "0" + h2;
+    return h2;
+  };
+  var roidtox = function(roid) {
+    var h2 = "";
+    var bi = new BigInteger(roid, 10);
+    var b = bi.toString(2);
+    var padLen = 7 - b.length % 7;
+    if (padLen == 7)
+      padLen = 0;
+    var bPad = "";
+    for (var i2 = 0; i2 < padLen; i2++)
+      bPad += "0";
+    b = bPad + b;
+    for (var i2 = 0; i2 < b.length - 1; i2 += 7) {
+      var b8 = b.substr(i2, 7);
+      if (i2 != b.length - 7)
+        b8 = "1" + b8;
+      h2 += itox(parseInt(b8, 2));
+    }
+    return h2;
+  };
+  if (!oidString.match(/^[0-9.]+$/)) {
+    throw "malformed oid string: " + oidString;
+  }
+  var h = "";
+  var a = oidString.split(".");
+  var i0 = parseInt(a[0]) * 40 + parseInt(a[1]);
+  h += itox(i0);
+  a.splice(0, 2);
+  for (var i = 0; i < a.length; i++) {
+    h += roidtox(a[i]);
+  }
+  return h;
+};
+KJUR.asn1.ASN1Object = function() {
+  var hV = "";
+  this.getLengthHexFromValue = function() {
+    if (typeof this.hV == "undefined" || this.hV == null) {
+      throw "this.hV is null or undefined.";
+    }
+    if (this.hV.length % 2 == 1) {
+      throw "value hex must be even length: n=" + hV.length + ",v=" + this.hV;
+    }
+    var n2 = this.hV.length / 2;
+    var hN = n2.toString(16);
+    if (hN.length % 2 == 1) {
+      hN = "0" + hN;
+    }
+    if (n2 < 128) {
+      return hN;
+    } else {
+      var hNlen = hN.length / 2;
+      if (hNlen > 15) {
+        throw "ASN.1 length too long to represent by 8x: n = " + n2.toString(16);
+      }
+      var head = 128 + hNlen;
+      return head.toString(16) + hN;
+    }
+  };
+  this.getEncodedHex = function() {
+    if (this.hTLV == null || this.isModified) {
+      this.hV = this.getFreshValueHex();
+      this.hL = this.getLengthHexFromValue();
+      this.hTLV = this.hT + this.hL + this.hV;
+      this.isModified = false;
+    }
+    return this.hTLV;
+  };
+  this.getValueHex = function() {
+    this.getEncodedHex();
+    return this.hV;
+  };
+  this.getFreshValueHex = function() {
+    return "";
+  };
+};
+KJUR.asn1.DERAbstractString = function(params) {
+  KJUR.asn1.DERAbstractString.superclass.constructor.call(this);
+  this.getString = function() {
+    return this.s;
+  };
+  this.setString = function(newS) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.s = newS;
+    this.hV = stohex(this.s);
+  };
+  this.setStringHex = function(newHexString) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.s = null;
+    this.hV = newHexString;
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params == "string") {
+      this.setString(params);
+    } else if (typeof params["str"] != "undefined") {
+      this.setString(params["str"]);
+    } else if (typeof params["hex"] != "undefined") {
+      this.setStringHex(params["hex"]);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERAbstractString, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERAbstractTime = function(params) {
+  KJUR.asn1.DERAbstractTime.superclass.constructor.call(this);
+  this.localDateToUTC = function(d) {
+    utc = d.getTime() + d.getTimezoneOffset() * 6e4;
+    var utcDate = new Date(utc);
+    return utcDate;
+  };
+  this.formatDate = function(dateObject, type, withMillis) {
+    var pad = this.zeroPadding;
+    var d = this.localDateToUTC(dateObject);
+    var year = String(d.getFullYear());
+    if (type == "utc")
+      year = year.substr(2, 2);
+    var month = pad(String(d.getMonth() + 1), 2);
+    var day = pad(String(d.getDate()), 2);
+    var hour = pad(String(d.getHours()), 2);
+    var min = pad(String(d.getMinutes()), 2);
+    var sec = pad(String(d.getSeconds()), 2);
+    var s2 = year + month + day + hour + min + sec;
+    if (withMillis === true) {
+      var millis = d.getMilliseconds();
+      if (millis != 0) {
+        var sMillis = pad(String(millis), 3);
+        sMillis = sMillis.replace(/[0]+$/, "");
+        s2 = s2 + "." + sMillis;
+      }
+    }
+    return s2 + "Z";
+  };
+  this.zeroPadding = function(s2, len) {
+    if (s2.length >= len)
+      return s2;
+    return new Array(len - s2.length + 1).join("0") + s2;
+  };
+  this.getString = function() {
+    return this.s;
+  };
+  this.setString = function(newS) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.s = newS;
+    this.hV = stohex(newS);
+  };
+  this.setByDateValue = function(year, month, day, hour, min, sec) {
+    var dateObject = new Date(Date.UTC(year, month - 1, day, hour, min, sec, 0));
+    this.setByDate(dateObject);
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+};
+YAHOO.lang.extend(KJUR.asn1.DERAbstractTime, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERAbstractStructured = function(params) {
+  KJUR.asn1.DERAbstractString.superclass.constructor.call(this);
+  this.setByASN1ObjectArray = function(asn1ObjectArray) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.asn1Array = asn1ObjectArray;
+  };
+  this.appendASN1Object = function(asn1Object) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.asn1Array.push(asn1Object);
+  };
+  this.asn1Array = new Array();
+  if (typeof params != "undefined") {
+    if (typeof params["array"] != "undefined") {
+      this.asn1Array = params["array"];
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERAbstractStructured, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERBoolean = function() {
+  KJUR.asn1.DERBoolean.superclass.constructor.call(this);
+  this.hT = "01";
+  this.hTLV = "0101ff";
+};
+YAHOO.lang.extend(KJUR.asn1.DERBoolean, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERInteger = function(params) {
+  KJUR.asn1.DERInteger.superclass.constructor.call(this);
+  this.hT = "02";
+  this.setByBigInteger = function(bigIntegerValue) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.hV = KJUR.asn1.ASN1Util.bigIntToMinTwosComplementsHex(bigIntegerValue);
+  };
+  this.setByInteger = function(intValue) {
+    var bi = new BigInteger(String(intValue), 10);
+    this.setByBigInteger(bi);
+  };
+  this.setValueHex = function(newHexString) {
+    this.hV = newHexString;
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params["bigint"] != "undefined") {
+      this.setByBigInteger(params["bigint"]);
+    } else if (typeof params["int"] != "undefined") {
+      this.setByInteger(params["int"]);
+    } else if (typeof params == "number") {
+      this.setByInteger(params);
+    } else if (typeof params["hex"] != "undefined") {
+      this.setValueHex(params["hex"]);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERInteger, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERBitString = function(params) {
+  if (params !== void 0 && typeof params.obj !== "undefined") {
+    var o2 = KJUR.asn1.ASN1Util.newObject(params.obj);
+    params.hex = "00" + o2.getEncodedHex();
+  }
+  KJUR.asn1.DERBitString.superclass.constructor.call(this);
+  this.hT = "03";
+  this.setHexValueIncludingUnusedBits = function(newHexStringIncludingUnusedBits) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.hV = newHexStringIncludingUnusedBits;
+  };
+  this.setUnusedBitsAndHexValue = function(unusedBits, hValue) {
+    if (unusedBits < 0 || 7 < unusedBits) {
+      throw "unused bits shall be from 0 to 7: u = " + unusedBits;
+    }
+    var hUnusedBits = "0" + unusedBits;
+    this.hTLV = null;
+    this.isModified = true;
+    this.hV = hUnusedBits + hValue;
+  };
+  this.setByBinaryString = function(binaryString) {
+    binaryString = binaryString.replace(/0+$/, "");
+    var unusedBits = 8 - binaryString.length % 8;
+    if (unusedBits == 8)
+      unusedBits = 0;
+    for (var i = 0; i <= unusedBits; i++) {
+      binaryString += "0";
+    }
+    var h = "";
+    for (var i = 0; i < binaryString.length - 1; i += 8) {
+      var b = binaryString.substr(i, 8);
+      var x = parseInt(b, 2).toString(16);
+      if (x.length == 1)
+        x = "0" + x;
+      h += x;
+    }
+    this.hTLV = null;
+    this.isModified = true;
+    this.hV = "0" + unusedBits + h;
+  };
+  this.setByBooleanArray = function(booleanArray) {
+    var s2 = "";
+    for (var i = 0; i < booleanArray.length; i++) {
+      if (booleanArray[i] == true) {
+        s2 += "1";
+      } else {
+        s2 += "0";
+      }
+    }
+    this.setByBinaryString(s2);
+  };
+  this.newFalseArray = function(nLength) {
+    var a = new Array(nLength);
+    for (var i = 0; i < nLength; i++) {
+      a[i] = false;
+    }
+    return a;
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params == "string" && params.toLowerCase().match(/^[0-9a-f]+$/)) {
+      this.setHexValueIncludingUnusedBits(params);
+    } else if (typeof params["hex"] != "undefined") {
+      this.setHexValueIncludingUnusedBits(params["hex"]);
+    } else if (typeof params["bin"] != "undefined") {
+      this.setByBinaryString(params["bin"]);
+    } else if (typeof params["array"] != "undefined") {
+      this.setByBooleanArray(params["array"]);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERBitString, KJUR.asn1.ASN1Object);
+KJUR.asn1.DEROctetString = function(params) {
+  if (params !== void 0 && typeof params.obj !== "undefined") {
+    var o2 = KJUR.asn1.ASN1Util.newObject(params.obj);
+    params.hex = o2.getEncodedHex();
+  }
+  KJUR.asn1.DEROctetString.superclass.constructor.call(this, params);
+  this.hT = "04";
+};
+YAHOO.lang.extend(KJUR.asn1.DEROctetString, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERNull = function() {
+  KJUR.asn1.DERNull.superclass.constructor.call(this);
+  this.hT = "05";
+  this.hTLV = "0500";
+};
+YAHOO.lang.extend(KJUR.asn1.DERNull, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERObjectIdentifier = function(params) {
+  var itox = function(i) {
+    var h = i.toString(16);
+    if (h.length == 1)
+      h = "0" + h;
+    return h;
+  };
+  var roidtox = function(roid) {
+    var h = "";
+    var bi = new BigInteger(roid, 10);
+    var b = bi.toString(2);
+    var padLen = 7 - b.length % 7;
+    if (padLen == 7)
+      padLen = 0;
+    var bPad = "";
+    for (var i = 0; i < padLen; i++)
+      bPad += "0";
+    b = bPad + b;
+    for (var i = 0; i < b.length - 1; i += 7) {
+      var b8 = b.substr(i, 7);
+      if (i != b.length - 7)
+        b8 = "1" + b8;
+      h += itox(parseInt(b8, 2));
+    }
+    return h;
+  };
+  KJUR.asn1.DERObjectIdentifier.superclass.constructor.call(this);
+  this.hT = "06";
+  this.setValueHex = function(newHexString) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.s = null;
+    this.hV = newHexString;
+  };
+  this.setValueOidString = function(oidString) {
+    if (!oidString.match(/^[0-9.]+$/)) {
+      throw "malformed oid string: " + oidString;
+    }
+    var h = "";
+    var a = oidString.split(".");
+    var i0 = parseInt(a[0]) * 40 + parseInt(a[1]);
+    h += itox(i0);
+    a.splice(0, 2);
+    for (var i = 0; i < a.length; i++) {
+      h += roidtox(a[i]);
+    }
+    this.hTLV = null;
+    this.isModified = true;
+    this.s = null;
+    this.hV = h;
+  };
+  this.setValueName = function(oidName) {
+    var oid = KJUR.asn1.x509.OID.name2oid(oidName);
+    if (oid !== "") {
+      this.setValueOidString(oid);
+    } else {
+      throw "DERObjectIdentifier oidName undefined: " + oidName;
+    }
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (params !== void 0) {
+    if (typeof params === "string") {
+      if (params.match(/^[0-2].[0-9.]+$/)) {
+        this.setValueOidString(params);
+      } else {
+        this.setValueName(params);
+      }
+    } else if (params.oid !== void 0) {
+      this.setValueOidString(params.oid);
+    } else if (params.hex !== void 0) {
+      this.setValueHex(params.hex);
+    } else if (params.name !== void 0) {
+      this.setValueName(params.name);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERObjectIdentifier, KJUR.asn1.ASN1Object);
+KJUR.asn1.DEREnumerated = function(params) {
+  KJUR.asn1.DEREnumerated.superclass.constructor.call(this);
+  this.hT = "0a";
+  this.setByBigInteger = function(bigIntegerValue) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.hV = KJUR.asn1.ASN1Util.bigIntToMinTwosComplementsHex(bigIntegerValue);
+  };
+  this.setByInteger = function(intValue) {
+    var bi = new BigInteger(String(intValue), 10);
+    this.setByBigInteger(bi);
+  };
+  this.setValueHex = function(newHexString) {
+    this.hV = newHexString;
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params["int"] != "undefined") {
+      this.setByInteger(params["int"]);
+    } else if (typeof params == "number") {
+      this.setByInteger(params);
+    } else if (typeof params["hex"] != "undefined") {
+      this.setValueHex(params["hex"]);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DEREnumerated, KJUR.asn1.ASN1Object);
+KJUR.asn1.DERUTF8String = function(params) {
+  KJUR.asn1.DERUTF8String.superclass.constructor.call(this, params);
+  this.hT = "0c";
+};
+YAHOO.lang.extend(KJUR.asn1.DERUTF8String, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERNumericString = function(params) {
+  KJUR.asn1.DERNumericString.superclass.constructor.call(this, params);
+  this.hT = "12";
+};
+YAHOO.lang.extend(KJUR.asn1.DERNumericString, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERPrintableString = function(params) {
+  KJUR.asn1.DERPrintableString.superclass.constructor.call(this, params);
+  this.hT = "13";
+};
+YAHOO.lang.extend(KJUR.asn1.DERPrintableString, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERTeletexString = function(params) {
+  KJUR.asn1.DERTeletexString.superclass.constructor.call(this, params);
+  this.hT = "14";
+};
+YAHOO.lang.extend(KJUR.asn1.DERTeletexString, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERIA5String = function(params) {
+  KJUR.asn1.DERIA5String.superclass.constructor.call(this, params);
+  this.hT = "16";
+};
+YAHOO.lang.extend(KJUR.asn1.DERIA5String, KJUR.asn1.DERAbstractString);
+KJUR.asn1.DERUTCTime = function(params) {
+  KJUR.asn1.DERUTCTime.superclass.constructor.call(this, params);
+  this.hT = "17";
+  this.setByDate = function(dateObject) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.date = dateObject;
+    this.s = this.formatDate(this.date, "utc");
+    this.hV = stohex(this.s);
+  };
+  this.getFreshValueHex = function() {
+    if (typeof this.date == "undefined" && typeof this.s == "undefined") {
+      this.date = /* @__PURE__ */ new Date();
+      this.s = this.formatDate(this.date, "utc");
+      this.hV = stohex(this.s);
+    }
+    return this.hV;
+  };
+  if (params !== void 0) {
+    if (params.str !== void 0) {
+      this.setString(params.str);
+    } else if (typeof params == "string" && params.match(/^[0-9]{12}Z$/)) {
+      this.setString(params);
+    } else if (params.hex !== void 0) {
+      this.setStringHex(params.hex);
+    } else if (params.date !== void 0) {
+      this.setByDate(params.date);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERUTCTime, KJUR.asn1.DERAbstractTime);
+KJUR.asn1.DERGeneralizedTime = function(params) {
+  KJUR.asn1.DERGeneralizedTime.superclass.constructor.call(this, params);
+  this.hT = "18";
+  this.withMillis = false;
+  this.setByDate = function(dateObject) {
+    this.hTLV = null;
+    this.isModified = true;
+    this.date = dateObject;
+    this.s = this.formatDate(this.date, "gen", this.withMillis);
+    this.hV = stohex(this.s);
+  };
+  this.getFreshValueHex = function() {
+    if (this.date === void 0 && this.s === void 0) {
+      this.date = /* @__PURE__ */ new Date();
+      this.s = this.formatDate(this.date, "gen", this.withMillis);
+      this.hV = stohex(this.s);
+    }
+    return this.hV;
+  };
+  if (params !== void 0) {
+    if (params.str !== void 0) {
+      this.setString(params.str);
+    } else if (typeof params == "string" && params.match(/^[0-9]{14}Z$/)) {
+      this.setString(params);
+    } else if (params.hex !== void 0) {
+      this.setStringHex(params.hex);
+    } else if (params.date !== void 0) {
+      this.setByDate(params.date);
+    }
+    if (params.millis === true) {
+      this.withMillis = true;
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERGeneralizedTime, KJUR.asn1.DERAbstractTime);
+KJUR.asn1.DERSequence = function(params) {
+  KJUR.asn1.DERSequence.superclass.constructor.call(this, params);
+  this.hT = "30";
+  this.getFreshValueHex = function() {
+    var h = "";
+    for (var i = 0; i < this.asn1Array.length; i++) {
+      var asn1Obj = this.asn1Array[i];
+      h += asn1Obj.getEncodedHex();
+    }
+    this.hV = h;
+    return this.hV;
+  };
+};
+YAHOO.lang.extend(KJUR.asn1.DERSequence, KJUR.asn1.DERAbstractStructured);
+KJUR.asn1.DERSet = function(params) {
+  KJUR.asn1.DERSet.superclass.constructor.call(this, params);
+  this.hT = "31";
+  this.sortFlag = true;
+  this.getFreshValueHex = function() {
+    var a = new Array();
+    for (var i = 0; i < this.asn1Array.length; i++) {
+      var asn1Obj = this.asn1Array[i];
+      a.push(asn1Obj.getEncodedHex());
+    }
+    if (this.sortFlag == true)
+      a.sort();
+    this.hV = a.join("");
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params.sortflag != "undefined" && params.sortflag == false)
+      this.sortFlag = false;
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERSet, KJUR.asn1.DERAbstractStructured);
+KJUR.asn1.DERTaggedObject = function(params) {
+  KJUR.asn1.DERTaggedObject.superclass.constructor.call(this);
+  this.hT = "a0";
+  this.hV = "";
+  this.isExplicit = true;
+  this.asn1Object = null;
+  this.setASN1Object = function(isExplicitFlag, tagNoHex, asn1Object) {
+    this.hT = tagNoHex;
+    this.isExplicit = isExplicitFlag;
+    this.asn1Object = asn1Object;
+    if (this.isExplicit) {
+      this.hV = this.asn1Object.getEncodedHex();
+      this.hTLV = null;
+      this.isModified = true;
+    } else {
+      this.hV = null;
+      this.hTLV = asn1Object.getEncodedHex();
+      this.hTLV = this.hTLV.replace(/^../, tagNoHex);
+      this.isModified = false;
+    }
+  };
+  this.getFreshValueHex = function() {
+    return this.hV;
+  };
+  if (typeof params != "undefined") {
+    if (typeof params["tag"] != "undefined") {
+      this.hT = params["tag"];
+    }
+    if (typeof params["explicit"] != "undefined") {
+      this.isExplicit = params["explicit"];
+    }
+    if (typeof params["obj"] != "undefined") {
+      this.asn1Object = params["obj"];
+      this.setASN1Object(this.isExplicit, this.hT, this.asn1Object);
+    }
+  }
+};
+YAHOO.lang.extend(KJUR.asn1.DERTaggedObject, KJUR.asn1.ASN1Object);
+var __extends = /* @__PURE__ */ function() {
+  var extendStatics = function(d, b) {
+    extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
+      d2.__proto__ = b2;
+    } || function(d2, b2) {
+      for (var p2 in b2)
+        if (Object.prototype.hasOwnProperty.call(b2, p2))
+          d2[p2] = b2[p2];
+    };
+    return extendStatics(d, b);
+  };
+  return function(d, b) {
+    if (typeof b !== "function" && b !== null)
+      throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+    extendStatics(d, b);
+    function __() {
+      this.constructor = d;
+    }
+    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  };
+}();
+var JSEncryptRSAKey = (
+  /** @class */
+  function(_super) {
+    __extends(JSEncryptRSAKey2, _super);
+    function JSEncryptRSAKey2(key) {
+      var _this = _super.call(this) || this;
+      if (key) {
+        if (typeof key === "string") {
+          _this.parseKey(key);
+        } else if (JSEncryptRSAKey2.hasPrivateKeyProperty(key) || JSEncryptRSAKey2.hasPublicKeyProperty(key)) {
+          _this.parsePropertiesFrom(key);
+        }
+      }
+      return _this;
+    }
+    JSEncryptRSAKey2.prototype.parseKey = function(pem) {
+      try {
+        var modulus = 0;
+        var public_exponent = 0;
+        var reHex = /^\s*(?:[0-9A-Fa-f][0-9A-Fa-f]\s*)+$/;
+        var der = reHex.test(pem) ? Hex.decode(pem) : Base64.unarmor(pem);
+        var asn1 = ASN1.decode(der);
+        if (asn1.sub.length === 3) {
+          asn1 = asn1.sub[2].sub[0];
+        }
+        if (asn1.sub.length === 9) {
+          modulus = asn1.sub[1].getHexStringValue();
+          this.n = parseBigInt(modulus, 16);
+          public_exponent = asn1.sub[2].getHexStringValue();
+          this.e = parseInt(public_exponent, 16);
+          var private_exponent = asn1.sub[3].getHexStringValue();
+          this.d = parseBigInt(private_exponent, 16);
+          var prime1 = asn1.sub[4].getHexStringValue();
+          this.p = parseBigInt(prime1, 16);
+          var prime2 = asn1.sub[5].getHexStringValue();
+          this.q = parseBigInt(prime2, 16);
+          var exponent1 = asn1.sub[6].getHexStringValue();
+          this.dmp1 = parseBigInt(exponent1, 16);
+          var exponent2 = asn1.sub[7].getHexStringValue();
+          this.dmq1 = parseBigInt(exponent2, 16);
+          var coefficient = asn1.sub[8].getHexStringValue();
+          this.coeff = parseBigInt(coefficient, 16);
+        } else if (asn1.sub.length === 2) {
+          if (asn1.sub[0].sub) {
+            var bit_string = asn1.sub[1];
+            var sequence = bit_string.sub[0];
+            modulus = sequence.sub[0].getHexStringValue();
+            this.n = parseBigInt(modulus, 16);
+            public_exponent = sequence.sub[1].getHexStringValue();
+            this.e = parseInt(public_exponent, 16);
+          } else {
+            modulus = asn1.sub[0].getHexStringValue();
+            this.n = parseBigInt(modulus, 16);
+            public_exponent = asn1.sub[1].getHexStringValue();
+            this.e = parseInt(public_exponent, 16);
+          }
+        } else {
+          return false;
+        }
+        return true;
+      } catch (ex) {
+        return false;
+      }
+    };
+    JSEncryptRSAKey2.prototype.getPrivateBaseKey = function() {
+      var options = {
+        array: [
+          new KJUR.asn1.DERInteger({ int: 0 }),
+          new KJUR.asn1.DERInteger({ bigint: this.n }),
+          new KJUR.asn1.DERInteger({ int: this.e }),
+          new KJUR.asn1.DERInteger({ bigint: this.d }),
+          new KJUR.asn1.DERInteger({ bigint: this.p }),
+          new KJUR.asn1.DERInteger({ bigint: this.q }),
+          new KJUR.asn1.DERInteger({ bigint: this.dmp1 }),
+          new KJUR.asn1.DERInteger({ bigint: this.dmq1 }),
+          new KJUR.asn1.DERInteger({ bigint: this.coeff })
+        ]
+      };
+      var seq = new KJUR.asn1.DERSequence(options);
+      return seq.getEncodedHex();
+    };
+    JSEncryptRSAKey2.prototype.getPrivateBaseKeyB64 = function() {
+      return hex2b64(this.getPrivateBaseKey());
+    };
+    JSEncryptRSAKey2.prototype.getPublicBaseKey = function() {
+      var first_sequence = new KJUR.asn1.DERSequence({
+        array: [
+          new KJUR.asn1.DERObjectIdentifier({ oid: "1.2.840.113549.1.1.1" }),
+          new KJUR.asn1.DERNull()
+        ]
+      });
+      var second_sequence = new KJUR.asn1.DERSequence({
+        array: [
+          new KJUR.asn1.DERInteger({ bigint: this.n }),
+          new KJUR.asn1.DERInteger({ int: this.e })
+        ]
+      });
+      var bit_string = new KJUR.asn1.DERBitString({
+        hex: "00" + second_sequence.getEncodedHex()
+      });
+      var seq = new KJUR.asn1.DERSequence({
+        array: [first_sequence, bit_string]
+      });
+      return seq.getEncodedHex();
+    };
+    JSEncryptRSAKey2.prototype.getPublicBaseKeyB64 = function() {
+      return hex2b64(this.getPublicBaseKey());
+    };
+    JSEncryptRSAKey2.wordwrap = function(str, width) {
+      width = width || 64;
+      if (!str) {
+        return str;
+      }
+      var regex = "(.{1," + width + "})( +|$\n?)|(.{1," + width + "})";
+      return str.match(RegExp(regex, "g")).join("\n");
+    };
+    JSEncryptRSAKey2.prototype.getPrivateKey = function() {
+      var key = "-----BEGIN RSA PRIVATE KEY-----\n";
+      key += JSEncryptRSAKey2.wordwrap(this.getPrivateBaseKeyB64()) + "\n";
+      key += "-----END RSA PRIVATE KEY-----";
+      return key;
+    };
+    JSEncryptRSAKey2.prototype.getPublicKey = function() {
+      var key = "-----BEGIN PUBLIC KEY-----\n";
+      key += JSEncryptRSAKey2.wordwrap(this.getPublicBaseKeyB64()) + "\n";
+      key += "-----END PUBLIC KEY-----";
+      return key;
+    };
+    JSEncryptRSAKey2.hasPublicKeyProperty = function(obj) {
+      obj = obj || {};
+      return obj.hasOwnProperty("n") && obj.hasOwnProperty("e");
+    };
+    JSEncryptRSAKey2.hasPrivateKeyProperty = function(obj) {
+      obj = obj || {};
+      return obj.hasOwnProperty("n") && obj.hasOwnProperty("e") && obj.hasOwnProperty("d") && obj.hasOwnProperty("p") && obj.hasOwnProperty("q") && obj.hasOwnProperty("dmp1") && obj.hasOwnProperty("dmq1") && obj.hasOwnProperty("coeff");
+    };
+    JSEncryptRSAKey2.prototype.parsePropertiesFrom = function(obj) {
+      this.n = obj.n;
+      this.e = obj.e;
+      if (obj.hasOwnProperty("d")) {
+        this.d = obj.d;
+        this.p = obj.p;
+        this.q = obj.q;
+        this.dmp1 = obj.dmp1;
+        this.dmq1 = obj.dmq1;
+        this.coeff = obj.coeff;
+      }
+    };
+    return JSEncryptRSAKey2;
+  }(RSAKey)
+);
+var _a;
+var version = typeof process !== "undefined" ? (_a = process.env) === null || _a === void 0 ? void 0 : _a.npm_package_version : void 0;
+var JSEncrypt = (
+  /** @class */
+  function() {
+    function JSEncrypt2(options) {
+      if (options === void 0) {
+        options = {};
+      }
+      options = options || {};
+      this.default_key_size = options.default_key_size ? parseInt(options.default_key_size, 10) : 1024;
+      this.default_public_exponent = options.default_public_exponent || "010001";
+      this.log = options.log || false;
+      this.key = null;
+    }
+    JSEncrypt2.prototype.setKey = function(key) {
+      if (this.log && this.key) {
+        index.__f__("warn", "at node_modules/jsencrypt/lib/JSEncrypt.js:37", "A key was already set, overriding existing.");
+      }
+      this.key = new JSEncryptRSAKey(key);
+    };
+    JSEncrypt2.prototype.setPrivateKey = function(privkey) {
+      this.setKey(privkey);
+    };
+    JSEncrypt2.prototype.setPublicKey = function(pubkey) {
+      this.setKey(pubkey);
+    };
+    JSEncrypt2.prototype.decrypt = function(str) {
+      try {
+        return this.getKey().decrypt(b64tohex(str));
+      } catch (ex) {
+        return false;
+      }
+    };
+    JSEncrypt2.prototype.encrypt = function(str) {
+      try {
+        return hex2b64(this.getKey().encrypt(str));
+      } catch (ex) {
+        return false;
+      }
+    };
+    JSEncrypt2.prototype.sign = function(str, digestMethod, digestName) {
+      try {
+        return hex2b64(this.getKey().sign(str, digestMethod, digestName));
+      } catch (ex) {
+        return false;
+      }
+    };
+    JSEncrypt2.prototype.verify = function(str, signature, digestMethod) {
+      try {
+        return this.getKey().verify(str, b64tohex(signature), digestMethod);
+      } catch (ex) {
+        return false;
+      }
+    };
+    JSEncrypt2.prototype.getKey = function(cb) {
+      if (!this.key) {
+        this.key = new JSEncryptRSAKey();
+        if (cb && {}.toString.call(cb) === "[object Function]") {
+          this.key.generateAsync(this.default_key_size, this.default_public_exponent, cb);
+          return;
+        }
+        this.key.generate(this.default_key_size, this.default_public_exponent);
+      }
+      return this.key;
+    };
+    JSEncrypt2.prototype.getPrivateKey = function() {
+      return this.getKey().getPrivateKey();
+    };
+    JSEncrypt2.prototype.getPrivateKeyB64 = function() {
+      return this.getKey().getPrivateBaseKeyB64();
+    };
+    JSEncrypt2.prototype.getPublicKey = function() {
+      return this.getKey().getPublicKey();
+    };
+    JSEncrypt2.prototype.getPublicKeyB64 = function() {
+      return this.getKey().getPublicBaseKeyB64();
+    };
+    JSEncrypt2.version = version;
+    return JSEncrypt2;
+  }()
+);
+exports.CryptoJS = CryptoJS;
+exports.JSEncrypt = JSEncrypt;
 exports.RecordApp = RecordApp;
 exports.Recorder = Recorder;
 exports._export_sfc = _export_sfc;
@@ -26527,29 +34315,32 @@ exports.ajax = ajax;
 exports.createPinia = createPinia;
 exports.createSSRApp = createSSRApp;
 exports.defineStore = defineStore;
-exports.e = e$1;
-exports.f = f$1;
+exports.e = e;
+exports.f = f;
 exports.gei = gei;
 exports.getCurrentInstance = getCurrentInstance;
 exports.index = index;
-exports.n = n$1;
-exports.nr = nr;
-exports.o = o$1;
+exports.initVueI18n = initVueI18n;
+exports.n = n;
+exports.nextTick$1 = nextTick$1;
+exports.o = o;
 exports.onHide = onHide;
 exports.onLaunch = onLaunch;
 exports.onLoad = onLoad;
 exports.onMounted = onMounted;
+exports.onPageScroll = onPageScroll;
 exports.onReady = onReady;
 exports.onShow = onShow;
 exports.onUnmounted = onUnmounted;
-exports.p = p$1;
-exports.r = r$1;
+exports.p = p;
+exports.r = r;
 exports.reactive = reactive;
 exports.ref = ref;
 exports.resolveComponent = resolveComponent;
-exports.s = s$1;
+exports.s = s;
 exports.sr = sr;
 exports.t = t$1;
 exports.unref = unref;
+exports.watch = watch;
 exports.wx$1 = wx$1;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/common/vendor.js.map

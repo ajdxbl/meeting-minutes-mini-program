@@ -255,10 +255,10 @@
 	.img-a {
 		/* width: 100%;
 	height: 550rpx; */
-		background-image: url("https://www.zxsl.zxmap.cn/zxch-app/2025/04/15/c51c6702c91245359e003700b9a5c0b5.png");
+		background-image: url("https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/0a610ed8af214e65a62516ad2f866523.png");
 		/* background-image: url("https://www.zxsl.zxmap.cn/zxch-app/2025/04/12/5340bccdd11b4904900fc3c5f025bea2.png"); */
-		background-size: cover;
-		height: 405rpx;
+		background-size: 100% auto;
+		height: 320rpx;
 		position: relative;
 		z-index: 1;
 	}
