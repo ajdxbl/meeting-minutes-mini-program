@@ -1,14 +1,17 @@
 <template>
 	<view class="container">
 		<web-view :src="htmlUrl" :style="{ height: '100vh', width: '100%' }"
-			@message="onMessage"></web-view>
+			@message="onMessage"
+			@load="webviewOnLoad"
+			id="webview"></web-view>
 	</view>
 </template>
 
 <script setup>
 	import {
 		ref,
-		onMounted
+		onMounted,
+		onUnmounted
 	} from 'vue';
 	import {
 		onReady,
@@ -22,14 +25,96 @@
 	const mindData = ref()
 	const taskId = ref(null)
 	const userId = ref(null)
+	let webViewContext = null; // 存储 webview 上下文
+
+	// 添加 webviewOnLoad 处理函数
+	const webviewOnLoad = (e) => {
+		console.log('WebView 加载完成');
+	}
 
 	const onMessage = (e) => {
-		console.log('✅ 收到 web-view 消息:', e.detail);
-		let res = e.detail.data[0]
-		if (res.format == 'image') {
-			exportAsImage(res.mindData)
-		} else {
-			exportAsPDF(res.mindData)
+		console.log('✅ 收到 H5 消息:', e.detail);
+		
+		try {
+			// 统一消息数据获取
+			const data = e.detail.data;
+			if (!data) {
+				console.warn('⚠️ 消息数据为空');
+				return;
+			}
+			
+			console.log('📄 消息数据类型:', data.type, '格式:', data.format);
+			if (data.mindData) {
+				console.log('📊 数据大小:', (data.mindData.length/1024/1024).toFixed(2) + 'MB');
+			}
+			
+			// 处理消息
+			switch (data.type) {
+				case 'init':
+					// 处理初始化消息
+					console.log('📱 H5页面初始化完成:', data.msg);
+					break;
+					
+				case 'test':
+					console.log('🧪 收到测试消息:', data.msg);
+					uni.showToast({
+						title: '测试消息收到',
+						icon: 'success',
+						duration: 2000
+					});
+					break;
+					
+				case 'export':
+					console.log('🎯 处理导出消息 (postMessage):', data.format);
+					// 🔥 直接处理 postMessage 的导出数据
+					handleExportFromPostMessage(data);
+					break;
+					
+				default:
+					console.warn('⚠️ 未知的消息类型:', data.type || '无类型');
+			}
+		} catch (error) {
+			console.error('❌ 处理消息时发生错误:', error);
+			uni.showToast({
+				title: '处理消息失败',
+				icon: 'error',
+				duration: 2000
+			});
+		}
+	}
+
+	// 🔥 处理来自 postMessage 的导出数据
+	const handleExportFromPostMessage = async (data) => {
+		try {
+			console.log('开始处理 postMessage 导出数据...');
+			
+			let message = '';
+			if (data.format === 'pdf') {
+				console.log('🔄 处理PDF导出 (postMessage)...');
+				message = await exportAsPDF(data.mindData);
+			} else if (data.format === 'image') {
+				console.log('🔄 处理图片导出 (postMessage)...');
+				message = await exportAsImage(data.mindData);
+			} else {
+				throw new Error('未知的导出格式: ' + data.format);
+			}
+			
+			// 显示成功提示
+			uni.showToast({
+				title: message || '导出成功',
+				icon: 'success',
+				duration: 3000
+			});
+			
+			console.log('✅ postMessage 导出完成:', message);
+			
+		} catch (error) {
+			console.error('❌ postMessage 导出失败:', error);
+			uni.showToast({
+				title: '导出失败: ' + error.message,
+				icon: 'error',
+				duration: 3000
+			});
 		}
 	}
 
@@ -188,12 +273,38 @@
 			})
 
 			onMounted(async () => {
-				// if(!mindData.value) return
-				// htmlUrl.value = `${htmlUrl.value}?data=${encodeURIComponent(encodeURIComponent(JSON.stringify(mindData.value)))}`;
-				// console.log('公司的方式', htmlUrl.value);
 				if (!taskId.value) return
 				htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}`;
-				console.log('公司的方式', htmlUrl.value);
+				console.log('URL:', htmlUrl.value);
+				
+				// 🔥 监听导出结果 - 简化版本
+				uni.$on('exportResult', (result) => {
+					console.log('收到导出结果:', result);
+					
+					// 直接显示结果提示
+					if (result.success) {
+						uni.showToast({
+							title: result.message || '操作成功',
+							icon: 'success',
+							duration: 3000
+						});
+					} else {
+						uni.showToast({
+							title: result.message || '操作失败', 
+							icon: 'error',
+							duration: 3000
+						});
+					}
+					
+					// 🔥 简化：不再尝试设置 hash，因为导出功能已经完成
+					// H5 端的监听可以通过其他方式处理，或者简单忽略
+					console.log('导出操作完成，结果已显示给用户');
+				});
+			});
+
+			//  添加页面卸载时的清理
+			onUnmounted(() => {
+				uni.$off('exportResult');
 			});
 </script>
 
