@@ -21,7 +21,7 @@
 				<template #right>
 					<view style="padding-left: 4px;display: flex;gap: 2px;">
 						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'预览' : '编辑'}}</up-button>
+						<up-button @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
 						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>

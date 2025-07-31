@@ -19,8 +19,8 @@
 	} from '@dcloudio/uni-app' // 新增引入
 
 	// 假设你需要传递一个参数，设置 URL 参数
-	// let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
-	let htmlUrl = ref('http://192.168.110.112:5500/index.html');
+	let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
+	// let htmlUrl = ref('http://192.168.110.112:5500/index.html');
 	// let htmlUrl = ref('https://witutu.github.io/mindMap');
 	const mindData = ref()
 	const taskId = ref(null)
@@ -207,105 +207,105 @@
 					});
 				}
 			});
-			}
+	}
 
-			const exportAsImage = async (base64Data) => {
-				console.log('导出为图片');
-				try {
-					// #ifdef MP-WEIXIN
-					// 先请求权限
-					await requestAlbumAuthorize()
-					// #endif
-					// 去掉 base64 头部
-					const base64 = base64Data.replace(/^data:image\/\w+;base64,/, '')
-					const filePath = `${wx.env.USER_DATA_PATH}/mindmap_${Date.now()}.png`
-					const buffer = uni.base64ToArrayBuffer(base64)
+	const exportAsImage = async (base64Data) => {
+		console.log('导出为图片');
+		try {
+			// #ifdef MP-WEIXIN
+			// 先请求权限
+			await requestAlbumAuthorize()
+			// #endif
+			// 去掉 base64 头部
+			const base64 = base64Data.replace(/^data:image\/\w+;base64,/, '')
+			const filePath = `${wx.env.USER_DATA_PATH}/mindmap_${Date.now()}.png`
+			const buffer = uni.base64ToArrayBuffer(base64)
 
-					// 写文件
-					await new Promise((resolve, reject) => {
-						const fs = wx.getFileSystemManager()
-						fs.writeFile({
-							filePath,
-							data: buffer,
-							encoding: 'binary',
-							success() {
-								resolve()
-							},
-							fail(err) {
-								reject(err)
-							}
-						})
-					})
-
-					// 保存到相册
-					await new Promise((resolve, reject) => {
-						wx.saveImageToPhotosAlbum({
-							filePath,
-							success(res) {
-								resolve(res)
-							},
-							fail(err) {
-								reject(err)
-							}
-						})
-					})
-
-					uni.showToast({
-						title: '保存成功',
-						icon: 'success'
-					})
-				} catch (err) {
-					console.error('保存图片失败:', err)
-					uni.showToast({
-						title: '保存失败',
-						icon: 'error'
-					})
-				}
-			}
-
-			onLoad((options) => {
-				// 从路由参数获取 taskId
-				if (options.mindData) {
-					// mindData.value = JSON.parse(options.mindData)
-					taskId.value = options.mindData
-					userId.value = options.userId	
-				}
+			// 写文件
+			await new Promise((resolve, reject) => {
+				const fs = wx.getFileSystemManager()
+				fs.writeFile({
+					filePath,
+					data: buffer,
+					encoding: 'binary',
+					success() {
+						resolve()
+					},
+					fail(err) {
+						reject(err)
+					}
+				})
 			})
 
-			onMounted(async () => {
-				if (!taskId.value) return
-				htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}`;
-				console.log('URL:', htmlUrl.value);
-				
-				// 🔥 监听导出结果 - 简化版本
-				uni.$on('exportResult', (result) => {
-					console.log('收到导出结果:', result);
-					
-					// 直接显示结果提示
-					if (result.success) {
-						uni.showToast({
-							title: result.message || '操作成功',
-							icon: 'success',
-							duration: 3000
-						});
-					} else {
-						uni.showToast({
-							title: result.message || '操作失败', 
-							icon: 'error',
-							duration: 3000
-						});
+			// 保存到相册
+			await new Promise((resolve, reject) => {
+				wx.saveImageToPhotosAlbum({
+					filePath,
+					success(res) {
+						resolve(res)
+					},
+					fail(err) {
+						reject(err)
 					}
-					
-					// 🔥 简化：不再尝试设置 hash，因为导出功能已经完成
-					// H5 端的监听可以通过其他方式处理，或者简单忽略
-					console.log('导出操作完成，结果已显示给用户');
-				});
-			});
+				})
+			})
 
-			//  添加页面卸载时的清理
-			onUnmounted(() => {
-				uni.$off('exportResult');
-			});
+			uni.showToast({
+				title: '保存成功',
+				icon: 'success'
+			})
+		} catch (err) {
+			console.error('保存图片失败:', err)
+			uni.showToast({
+				title: '保存失败',
+				icon: 'error'
+			})
+		}
+	}
+
+	onLoad((options) => {
+		// 从路由参数获取 taskId
+		if (options.mindData) {
+			// mindData.value = JSON.parse(options.mindData)
+			taskId.value = options.mindData
+			userId.value = options.userId	
+		}
+	})
+
+	onMounted(async () => {
+		if (!taskId.value) return
+		htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}`;
+		console.log('URL:', htmlUrl.value);
+		
+		// 🔥 监听导出结果 - 简化版本
+		uni.$on('exportResult', (result) => {
+			console.log('收到导出结果:', result);
+			
+			// 直接显示结果提示
+			if (result.success) {
+				uni.showToast({
+					title: result.message || '操作成功',
+					icon: 'success',
+					duration: 3000
+				});
+			} else {
+				uni.showToast({
+					title: result.message || '操作失败', 
+					icon: 'error',
+					duration: 3000
+				});
+			}
+			
+			// 🔥 简化：不再尝试设置 hash，因为导出功能已经完成
+			// H5 端的监听可以通过其他方式处理，或者简单忽略
+			console.log('导出操作完成，结果已显示给用户');
+		});
+	});
+
+	//  添加页面卸载时的清理
+	onUnmounted(() => {
+		uni.$off('exportResult');
+	});
 </script>
 
 <style>
