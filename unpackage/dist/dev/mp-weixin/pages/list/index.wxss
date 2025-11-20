@@ -259,3 +259,12 @@ to {
  .uni-searchbar__box {
 		border: 1px solid #ececec;
 }
+.cancel-btn {
+		border: 1px solid #4f84ff;
+		background-color: #fff;
+		color: #4f84ff;
+		padding: 4px 10px;
+		border-radius: 20px;
+		font-size: 12px;
+		line-height: 1;
+}

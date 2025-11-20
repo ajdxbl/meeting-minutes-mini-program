@@ -14,7 +14,7 @@
 			<view class="" v-if="!recordStore.isRecording"
 				style="display: flex;flex-direction: column;align-items: center;margin-top: 20px;">
 
-				<view class="main-box_index" :style="{display:showPlayer?'':'none'}">
+        <view class="main-box_index" :style="{display:showPlayer?'':'none'}">
 					<view class=""
 						style="font-weight: 700;display: flex;flex-direction: row;justify-content: space-between;">
 						录音
@@ -452,7 +452,7 @@
 			showPlayer.value = true
 			await vue3This.$refs.player?.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet,
 				Recorder, recordStore.upName);
-			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!'
+			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!\n数据正在处理，请返回等待。。。'
 			message.value.open()
 			// 方式2：使用本地缓存标记
 			uni.setStorageSync('needRefreshList', true);
@@ -707,7 +707,7 @@
 		overflow: hidden;
 		word-break: break-word;
 		/* 长文本自动换行 */
-		margin-top: 40px;
+		margin-top: 80px;
 	}
 
 	.third-block {

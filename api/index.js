@@ -34,3 +34,8 @@ export const delAiTask = (params) => {
 export const updateAiTask = (params) => {
   return request.put('/business/aiTask',params)
 }
+
+// 重命名任务
+export const cancelAiTask = (params) => {
+  return request.put(`/business/aiTask/cancel/${params}`)
+}

@@ -12,6 +12,10 @@ const delAiTask = (params) => {
 const updateAiTask = (params) => {
   return api_request.instance.put("/business/aiTask", params);
 };
+const cancelAiTask = (params) => {
+  return api_request.instance.put(`/business/aiTask/cancel/${params}`);
+};
+exports.cancelAiTask = cancelAiTask;
 exports.delAiTask = delAiTask;
 exports.getAiTask = getAiTask;
 exports.listAiTask = listAiTask;

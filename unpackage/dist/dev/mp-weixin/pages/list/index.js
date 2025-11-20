@@ -79,6 +79,7 @@ const _sfc_main = {
     const uToastRef = common_vendor.ref(null);
     const intervalId = common_vendor.ref(null);
     const isLoadFirst = common_vendor.ref(false);
+    const cancelTask = common_vendor.ref(null);
     const showDetail = (val) => {
       common_vendor.index.navigateTo({
         url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
@@ -120,7 +121,7 @@ const _sfc_main = {
         }
         aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:298", "加载失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:310", "加载失败:", error);
       } finally {
       }
     };
@@ -235,7 +236,7 @@ const _sfc_main = {
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
         scrollViewHeight.value = res.windowHeight - navBarHeight.value - tabTowHeight.value;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:433", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:445", "获取设备信息失败:", error);
       }
       if (recordStore.isRecording && !recordStore.isPaused)
         ;
@@ -279,6 +280,32 @@ const _sfc_main = {
     const stopPolling = () => {
       clearInterval(intervalId.value);
       intervalId.value = null;
+    };
+    const cancelLoad = (taskId) => {
+      changeId.value = taskId;
+      cancelTask.value.open();
+    };
+    const cancelConfirm = async () => {
+      const res = await api_index.cancelAiTask(changeId.value);
+      if (res.data.code == 200) {
+        common_vendor.index.showToast({
+          title: res.data.msg,
+          icon: "none"
+        });
+        await getList();
+        common_vendor.index.$emit("refreshList", true);
+        await cancelClose();
+      } else {
+        common_vendor.index.showToast({
+          title: res.data.msg,
+          icon: "fail",
+          icon: "none"
+        });
+        cancelClose();
+      }
+    };
+    const cancelClose = () => {
+      cancelTask.value.close();
     };
     common_vendor.watch(aiTaskList, (newList) => {
       if (!isListPageActive.value)
@@ -361,70 +388,88 @@ const _sfc_main = {
                 b: item.taskStatus == 0
               }, item.taskStatus == 0 ? {} : {}, {
                 c: item.taskStatus == 1
-              }, item.taskStatus == 1 ? {} : {}, {
-                d: item.taskStatus == 3
+              }, item.taskStatus == 1 ? {
+                d: common_vendor.o(($event) => cancelLoad(item.taskId), item.taskId)
+              } : {}, {
+                e: item.taskStatus == 3
               }, item.taskStatus == 3 ? {} : {}, {
-                e: common_vendor.t(item.taskContent),
-                f: common_vendor.o(($event) => showDetail(item), item.taskId),
-                g: item.taskId,
-                h: common_vendor.s(item.taskStatus == 2 || item.taskStatus == 3 ? "" : "pointer-events: none;"),
-                i: common_vendor.o(($event) => bindClick($event, item), item.taskId),
-                j: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0)
+                f: item.taskStatus == 4
+              }, item.taskStatus == 4 ? {} : {}, {
+                g: common_vendor.t(item.taskContent),
+                h: common_vendor.o(($event) => item.taskStatus != 0 && item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item), item.taskId),
+                i: item.taskId,
+                j: common_vendor.o(($event) => bindClick($event, item), item.taskId),
+                k: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
+                l: common_vendor.p({
+                  ["right-options"]: item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []
+                })
               });
             }),
             d: "45bacf5c-1-" + i0,
             e: key
           };
         }),
-        h: common_vendor.p({
-          ["right-options"]: rightOptions
-        }),
-        i: aiTaskList.value.length != 0
+        h: aiTaskList.value.length != 0
       }, aiTaskList.value.length != 0 ? common_vendor.e({
-        j: noMore.value
+        i: noMore.value
       }, noMore.value ? {} : loading.value ? {} : {}, {
-        k: loading.value
+        j: loading.value
       }) : {
-        l: common_assets._imports_0
+        k: common_assets._imports_0
       }, {
-        m: common_vendor.o(onScrollToLower),
-        n: scrollViewHeight.value + "px",
-        o: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
-        p: common_vendor.sr("fab", "45bacf5c-3"),
-        q: common_vendor.o(fabClick),
-        r: common_vendor.p({
+        l: common_vendor.o(onScrollToLower),
+        m: scrollViewHeight.value + "px",
+        n: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
+        o: common_vendor.sr("fab", "45bacf5c-3"),
+        p: common_vendor.o(fabClick),
+        q: common_vendor.p({
           pattern,
           horizontal: "right"
         }),
-        s: newRecName.value,
-        t: common_vendor.o(($event) => newRecName.value = $event.detail.value),
-        v: common_vendor.o(dialogInputClose),
-        w: common_vendor.o(dialogInputConfirm),
-        x: common_vendor.sr(inputDialog, "45bacf5c-4", {
+        r: newRecName.value,
+        s: common_vendor.o(($event) => newRecName.value = $event.detail.value),
+        t: common_vendor.o(dialogInputClose),
+        v: common_vendor.o(dialogInputConfirm),
+        w: common_vendor.sr(inputDialog, "45bacf5c-4", {
           "k": "inputDialog"
         }),
-        y: common_vendor.p({
+        x: common_vendor.p({
           type: "dialog"
         }),
-        z: common_vendor.o(delConfirm),
-        A: common_vendor.o(delClose),
-        B: common_vendor.p({
+        y: common_vendor.o(delConfirm),
+        z: common_vendor.o(delClose),
+        A: common_vendor.p({
           type: "info",
           cancelText: "否",
           confirmText: "是",
           title: "删除",
           content: "是否删除当前数据?"
         }),
-        C: common_vendor.sr(alertDelDialog, "45bacf5c-5", {
+        B: common_vendor.sr(alertDelDialog, "45bacf5c-5", {
           "k": "alertDelDialog"
         }),
-        D: common_vendor.p({
+        C: common_vendor.p({
           type: "dialog"
         }),
-        E: common_vendor.sr(uToastRef, "45bacf5c-7", {
+        D: common_vendor.sr(uToastRef, "45bacf5c-7", {
           "k": "uToastRef"
         }),
-        F: common_vendor.gei(_ctx, "")
+        E: common_vendor.o(cancelConfirm),
+        F: common_vendor.o(cancelClose),
+        G: common_vendor.p({
+          type: "info",
+          cancelText: "否",
+          confirmText: "是",
+          title: "结束任务",
+          content: "是否取消当前文件的处理?"
+        }),
+        H: common_vendor.sr(cancelTask, "45bacf5c-8", {
+          "k": "cancelTask"
+        }),
+        I: common_vendor.p({
+          type: "dialog"
+        }),
+        J: common_vendor.gei(_ctx, "")
       });
     };
   }

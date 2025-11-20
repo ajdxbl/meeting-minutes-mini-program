@@ -29,9 +29,9 @@
 						<view class="">
 							<uni-swipe-action>
 								<uni-swipe-action-item v-for="item in value" :key="item.taskId"
-									:style="item.taskStatus == 2 || item.taskStatus == 3 ? '' : 'pointer-events: none;'"
-									:right-options="rightOptions" @click="bindClick($event,item)">
-									<view class="" @click="showDetail(item)">
+									:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
+									@click="bindClick($event,item)">
+									<view class="" @click="item.taskStatus != 0 && item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item)">
 										<view class=""
 											style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 											<view class="main-box_title">
@@ -48,17 +48,20 @@
 											</view>
 											<view v-if="item.taskStatus == 1" class="flex-main"
 												style="flex-shrink: 0;padding-left: 15px;">
-												<!-- <view class="load-box">
-													<view class="load-box_line"></view>
-												</view> -->
-												<view class="load-title">
-													排队中
-												</view>
+												<button class="cancel-btn" @click.stop="cancelLoad(item.taskId)">
+												  撤销
+												</button>
 											</view>
 											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
 												v-if="item.taskStatus == 3">
 												<view class="load-title" style="color: red">
 													失败
+												</view>
+											</view>
+											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
+												v-if="item.taskStatus == 4">
+												<view class="load-title" style="color: red">
+													已撤销
 												</view>
 											</view>
 										</view>
@@ -110,6 +113,13 @@
 			</uni-popup>
 		</view>
 		<up-toast ref="uToastRef"></up-toast>
+
+    <view>
+			<uni-popup ref="cancelTask" type="dialog">
+				<uni-popup-dialog type="info" cancelText="否" confirmText="是" title="结束任务" content="是否取消当前文件的处理?"
+					@confirm="cancelConfirm" @close="cancelClose"></uni-popup-dialog>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -136,7 +146,8 @@
 		listAiTask,
 		delAiTask,
 		updateAiTask,
-		getAiTask
+		getAiTask,
+		cancelAiTask
 	} from '../../api/index.js';
 	import {
 		useRecordingStore
@@ -214,6 +225,7 @@
 	const uToastRef = ref(null)
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 	const isLoadFirst = ref(false)
+	const cancelTask = ref(null)
 
 	const goBack = () => {}
 
@@ -482,6 +494,35 @@
 		clearInterval(intervalId.value);
 		intervalId.value = null;
 	}
+
+  	const cancelLoad = (taskId) => {
+		changeId.value = taskId;
+		cancelTask.value.open();
+	}
+
+  const  cancelConfirm = async () => {
+    const res = await cancelAiTask(changeId.value)
+    if (res.data.code == 200) {
+      uni.showToast({
+        title: res.data.msg,
+        icon: 'none'
+      });
+      await getList()
+      uni.$emit('refreshList', true)
+      await cancelClose()
+    } else {
+      uni.showToast({
+        title: res.data.msg,
+        icon: 'fail',
+        icon: 'none'
+      })
+      cancelClose()
+    }
+  }
+
+  const cancelClose = () => {
+    cancelTask.value.close()
+  }
 
 	// 修改后的 watch
 	watch(aiTaskList, (newList) => {
@@ -850,5 +891,15 @@
 
 	::v-deep .uni-searchbar__box {
 		border: 1px solid #ececec;
+	}
+
+  .cancel-btn {
+		border: 1px solid #4f84ff;
+		background-color: #fff;
+		color: #4f84ff;
+		padding: 4px 10px;
+		border-radius: 20px;
+		font-size: 12px;
+		line-height: 1;
 	}
 </style>
