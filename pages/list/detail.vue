@@ -19,8 +19,10 @@
 		                    transform: 'scale(1)'
 		                }" @click="click">
 				<template #right>
-					<view style="padding-left: 4px;">
-						<up-button @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
+					<view style="padding-left: 4px;display: flex;gap: 2px;">
+						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+						<up-button @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
 			</up-tabs>
@@ -29,8 +31,8 @@
 		<view class="page-content" :style="{paddingTop: textareaHeight + 'px'}">
 			<view class="content_detail">
 				<view v-show="showResult==0" class="detail_text" ref="detailTextRef">
-					<zero-markdown-view :markdown="resText"></zero-markdown-view>
-					<!-- <up-textarea v-model="resText" :disabled="true" placeholder="展示结果" border="bottom" :height="textareaHeight" :maxlength="-1"></up-textarea> -->
+					<up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+					<zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
 				</view>
 
 				<!-- <view v-else-if="showResult===1" class="detail_MindMap">
@@ -57,7 +59,8 @@
 	import {
 		listAiTask,
 		getAiTask,
-		getMindMap
+		getMindMap,
+		updateAiTask
 	} from '../../api/index.js';
 	import {
 		onReady,
@@ -72,6 +75,8 @@
 	const resText = ref(
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
 	)
+	const newResText = ref('')
+	const isEditContent = ref(false)
 	// 创建响应式数据 
 	const list1 = reactive([{
 			name: '会议总结'
@@ -82,7 +87,9 @@
 	const showResult = ref(0)
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
+	const textHeight = ref(0)
 	const tabsHeight = ref(0)
+	const systemHeight = ref(0)
 
 	const mindDataObj = ref()
 	const mindData = ref()
@@ -124,11 +131,40 @@
 		// 	showResult.value = 1
 		// }
 	}
+	
+	const showIsEdit = () => {
+		isEditContent.value = !isEditContent.value
+		resText.value = newResText.value
+	}
+	
+	const saveContent = async () => {
+		const {
+			data
+		} = await updateAiTask({
+			userId: userStore.userId,
+			taskId: taskId.value,
+			taskContent: resText.value
+		})
+		if (data.code == 200) {
+			uni.showToast({
+				title: '修改成功',
+				icon: 'none'
+			});
+			await getDetail(taskId.value)
+			isEditContent.value = false
+			
+		} else {
+			uni.showToast({
+				title: data.msg,
+				icon: 'fail',
+				icon: 'none'
+			})
+		}
+	}
 
 	const gotoMind = () => {
-// url: '/pages/list/MindMap?mindData=' + JSON.stringify(mindDataObj.value)
 		uni.navigateTo({
-			url: '/pages/list/MindMap?mindData=' + taskId.value
+			url: '/pages/list/MindMap?mindData=' + taskId.value + '&userId=' + userStore.userId
 		});
 	}
 
@@ -137,6 +173,7 @@
 		const res = await getAiTask(id)
 		if (res.data.code == 200) {
 			resText.value = res.data.data.taskContent;
+			newResText.value = resText.value
 		} else {
 			uToastRef.value.show({
 				type: 'error',
@@ -165,6 +202,7 @@
 					textareaHeight.value =
 						navBarHeight.value +
 						tabsHeight.value
+					textHeight.value = systemHeight.value - navBarHeight.value - tabsHeight.value - 70 // 额外减点边距
 				})
 				.exec()
 
@@ -183,6 +221,7 @@
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		try {
 			const res = await uni.getSystemInfo();
+			systemHeight.value = res.windowHeight // 注意这里是 windowHeight，不要写成 screenHeight
 			// 获取状态栏高度（刘海高度）
 			const statusBarHeight = res.statusBarHeight;
 			// 标准导航栏高度，一般为 44px（iOS）或 48px（Android）
@@ -250,7 +289,7 @@
 		right: 0;
 		background-color: white;
 		/* 设置背景颜色，避免内容滚动到下方时显示异常 */
-		z-index: 1;
+		z-index: 20;
 		/* 设置 z-index 确保在其他元素之上 */
 	}
 
@@ -279,11 +318,22 @@
 		background-color: #fff !important;
 	}
 	
-	::v-deep .zero-markdown-view {
-		padding: 10px;
+	::v-deep .zero-markdown-view, .textarea {
+		padding: 10px !important;
 		position: relative;
 		background-color: #fff;
-		border-radius: 15px;
+		border-radius: 15px !important;
 		margin: 10px 0;
+	}
+	
+	::v-deep .u-textarea {
+		padding: 10px 15px !important;
+	}
+	
+	::v-deep .u-textarea__field {
+		letter-spacing: 0.2em;
+		word-spacing: 0.1em;
+		line-height: 1.75;
+		color: #000 !important;
 	}
 </style>

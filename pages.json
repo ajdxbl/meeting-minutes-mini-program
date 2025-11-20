@@ -61,6 +61,12 @@
 			"style": {
 				"navigationBarTitleText": "意见反馈"
 			}
+		},
+		{
+			"path": "pages/list/MindMapHandler",
+			"style": {
+				"navigationBarTitleText": "导出处理中"
+			}
 		}
 	],
 	"subPackages": [{
