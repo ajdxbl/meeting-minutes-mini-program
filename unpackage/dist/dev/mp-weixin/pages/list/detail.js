@@ -275,6 +275,19 @@ const _sfc_main = {
       const ss = s < 10 ? "0" + s : "" + s;
       return mm + ":" + ss;
     };
+    const formatSegmentDisplayTime = (val) => {
+      const seconds = Math.floor(parseSegmentTime(val) || 0);
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor(seconds % 3600 / 60);
+      const s = seconds % 60;
+      const mm = m < 10 ? "0" + m : "" + m;
+      const ss = s < 10 ? "0" + s : "" + s;
+      if (h <= 0) {
+        return mm + ":" + ss;
+      }
+      const hh = h < 10 ? "0" + h : "" + h;
+      return hh + ":" + mm + ":" + ss;
+    };
     const parseSegmentTime = (val) => {
       if (val === null || val === void 0 || val === "")
         return 0;
@@ -341,7 +354,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/detail.vue:517", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/detail.vue:532", "获取设备信息失败:", error);
       }
     });
     common_vendor.onUnmounted(() => {
@@ -446,8 +459,8 @@ const _sfc_main = {
       }, contentTab.value === "raw" ? {
         K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
-            a: common_vendor.t(item.segmentStartTime),
-            b: common_vendor.t(item.segmentEndTime),
+            a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
+            b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
             c: common_vendor.t(item.segmentText),
             d: item.segmentId,
             e: item.segmentId === activeSegmentId.value ? 1 : "",
