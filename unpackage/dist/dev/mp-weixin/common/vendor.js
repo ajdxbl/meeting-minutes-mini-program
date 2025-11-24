@@ -7410,7 +7410,7 @@ function isConsoleWritable() {
 function initRuntimeSocketService() {
   const hosts = "192.168.110.110,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_9jPfQq";
+  const id = "mp-weixin_tq2vEa";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -34312,6 +34312,7 @@ exports.RecordApp = RecordApp;
 exports.Recorder = Recorder;
 exports._export_sfc = _export_sfc;
 exports.ajax = ajax;
+exports.computed = computed;
 exports.createPinia = createPinia;
 exports.createSSRApp = createSSRApp;
 exports.defineStore = defineStore;

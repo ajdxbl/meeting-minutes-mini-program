@@ -15,9 +15,13 @@ const updateAiTask = (params) => {
 const cancelAiTask = (params) => {
   return api_request.instance.put(`/business/aiTask/cancel/${params}`);
 };
+const getmeetingSegment = (params) => {
+  return api_request.instance.get(`/business/meetingSegment/list`, params);
+};
 exports.cancelAiTask = cancelAiTask;
 exports.delAiTask = delAiTask;
 exports.getAiTask = getAiTask;
+exports.getmeetingSegment = getmeetingSegment;
 exports.listAiTask = listAiTask;
 exports.updateAiTask = updateAiTask;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

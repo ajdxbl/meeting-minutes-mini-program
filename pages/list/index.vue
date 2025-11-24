@@ -31,7 +31,7 @@
 								<uni-swipe-action-item v-for="item in value" :key="item.taskId"
 									:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
 									@click="bindClick($event,item)">
-									<view class="" @click="item.taskStatus != 0 && item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item)">
+									<view class="" @click="item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item)">
 										<view class=""
 											style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 											<view class="main-box_title">
@@ -321,7 +321,7 @@
 
 	// 定义搜索方法，当 @confirm 事件触发时调用
 	const search = async (e) => {
-		queryParams.taskName = e.value
+		queryParams.keyword = e.value
 		await reGetList()
 	};
 

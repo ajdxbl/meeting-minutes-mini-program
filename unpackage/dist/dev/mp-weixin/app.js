@@ -12,6 +12,7 @@ if (!Math) {
   "./pages/my/index.js";
   "./pages/my/test.js";
   "./pages/my/opinion.js";
+  "./pages/list/MindMapHandler.js";
   "./subPackages/record/index.js";
   "./subPackages/upload/index.js";
 }
@@ -19,13 +20,34 @@ const _sfc_main = {
   __name: "App",
   setup(__props) {
     common_vendor.onLaunch(() => {
-      common_vendor.index.__f__("log", "at App.vue:5", "App Launch!");
+      common_vendor.index.__f__("log", "at App.vue:9", "App Launch!");
+      const updateManager = common_vendor.wx$1.getUpdateManager();
+      updateManager.onCheckForUpdate((res) => {
+        common_vendor.index.__f__("log", "at App.vue:17", "是否有新版本:", res.hasUpdate);
+      });
+      updateManager.onUpdateReady(() => {
+        common_vendor.wx$1.showModal({
+          title: "更新提示",
+          content: "发现新版本，是否重启小程序？",
+          success(res) {
+            if (res.confirm) {
+              updateManager.applyUpdate();
+            }
+          }
+        });
+      });
+      updateManager.onUpdateFailed(() => {
+        common_vendor.wx$1.showModal({
+          title: "更新失败",
+          content: "新版本下载失败，请删除并重新打开小程序。"
+        });
+      });
     });
     common_vendor.onShow(() => {
-      common_vendor.index.__f__("log", "at App.vue:8", "App Show!");
+      common_vendor.index.__f__("log", "at App.vue:41", "App Show!");
     });
     common_vendor.onHide(() => {
-      common_vendor.index.__f__("log", "at App.vue:11", "App Hide!");
+      common_vendor.index.__f__("log", "at App.vue:44", "App Hide!");
     });
     return () => {
     };

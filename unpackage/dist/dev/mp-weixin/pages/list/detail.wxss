@@ -49,7 +49,7 @@
 		right: 0;
 		background-color: white;
 		/* 设置背景颜色，避免内容滚动到下方时显示异常 */
-		z-index: 1;
+		z-index: 20;
 		/* 设置 z-index 确保在其他元素之上 */
 }
 .up-tabs_detail {
@@ -59,6 +59,72 @@
 .page-content {
 		flex: 1;
 		padding-bottom: 20px;
+}
+.content-switch {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 20px 4px 20px;
+}
+.content-switch-left {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+}
+.content-switch-tab {
+		padding: 6px 14px;
+		border-radius: 18px;
+		background-color: #f5f7fb;
+		font-size: 13px;
+		color: #606266;
+}
+.content-switch-tab__active {
+		background-color: #4f84ff;
+		color: #ffffff;
+}
+.content-switch-copy {
+		font-size: 13px;
+		color: #4f84ff;
+		padding: 4px 10px;
+		border-radius: 16px;
+		border: 1px solid #4f84ff;
+}
+.audio-player {
+		margin: 0 20px 10px 20px;
+		padding: 10px 15px;
+		background-color: #fff;
+		border-radius: 15px;
+}
+.audio-player-main {
+		display: flex;
+		flex-direction: column;
+}
+.audio-player-title {
+		font-size: 14px;
+		font-weight: 600;
+		margin-bottom: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.audio-player-controls {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+}
+.audio-player-slider {
+		flex: 1;
+		margin-left: 10px;
+}
+.audio-player-time {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		margin-top: 4px;
+		font-size: 12px;
+		color: #909399;
 }
 
 	/* .content_detail {
@@ -70,13 +136,58 @@
 		min-height: 100px;
 		/* 设置最小高度 */
 }
+.raw-segment-list {
+		padding: 8px 16px 16px 16px;
+    box-sizing: border-box;
+}
+.raw-segment-item {
+		margin-bottom: 16px;
+}
+.raw-segment-item--active .raw-segment-bubble {
+		background-color: #e3ecff;
+		border: 1px solid #4f84ff;
+}
+.raw-segment-meta {
+		font-size: 12px;
+		color: #909399;
+		margin-bottom: 4px;
+}
+.raw-segment-time {
+		font-size: 12px;
+		color: #a0a3b0;
+}
+.raw-segment-item--active .raw-segment-time {
+		background-color: #f0f2f5;
+		padding: 2px 6px;
+		border-radius: 10px;
+		color: #606266;
+}
+.raw-segment-bubble {
+		background-color: #f5f7ff;
+		border-radius: 8px;
+		padding: 10px 12px;
+}
+.raw-segment-text {
+		font-size: 14px;
+		line-height: 1.7;
+		color: #303133;
+}
  .u-textarea--disabled {
 		background-color: #fff !important;
 }
- .zero-markdown-view {
-		padding: 10px;
+ .zero-markdown-view, .textarea {
+		padding: 10px !important;
 		position: relative;
 		background-color: #fff;
-		border-radius: 15px;
+		border-radius: 15px !important;
 		margin: 10px 0;
+}
+ .u-textarea {
+		padding: 10px 15px !important;
+}
+ .u-textarea__field {
+		letter-spacing: 0.2em;
+		word-spacing: 0.1em;
+		line-height: 1.75;
+		color: #000 !important;
 }

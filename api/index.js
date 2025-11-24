@@ -39,3 +39,13 @@ export const updateAiTask = (params) => {
 export const cancelAiTask = (params) => {
   return request.put(`/business/aiTask/cancel/${params}`)
 }
+
+// 获取会议音频分段列表
+export const getmeetingSegment = (params) => {
+	return request.get(`/business/meetingSegment/list`,params)
+}
+
+// 获取会议音频分段详细信息
+export const getmeetingSegmentDetail = (params) => {
+	return request.get(`/business/meetingSegment/${params}`)
+}

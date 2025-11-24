@@ -1,14 +1,33 @@
 <template>
 	<view>
 		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
+
 			<!-- 用户头像 -->
 			<view class="user-avatar">
 				<up-icon class="user-avatar_img" size="20" :bold="true" name="close" @click="goBack"></up-icon>
 			</view>
-			<view class="nav-title">{{taskName.slice(0, -4)}}</view>
+			<!-- <view class="nav-title">{{taskName.slice(0, -4)}}</view> -->
+		</view>
+		<view class="up-detail-container video-container" :style="{top:navBarHeight + 'px'}" ref="videoContainer">
+			<view class="player">
+				<view v-if="audioUrl" class="audio-player">
+					<view class="audio-player-main">
+						<view class="audio-player-title">{{ taskName.slice(0, -4) }}</view>
+						<view class="audio-player-controls">
+							<up-icon :name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'" color="#007aff" size="30" :bold="true" @click="toggleAudioPlay"></up-icon>
+							<slider class="audio-player-slider" :value="audioProgress" @change="onAudioSeek" :max="100" :min="0" step="1" block-size="10"></slider>
+						</view>
+						<view class="audio-player-time">
+							<text>{{ formatAudioTime(audioCurrentTime) }}</text>
+							<text>{{ formatAudioTime(audioDuration) }}</text>
+						</view>
+					</view>
+				</view>
+			</view>
 		</view>
 		<!-- 标签页，使用 fixed 定位固定在顶部，位于导航栏下方 -->
-		<view class="up-detail-container" :style="{top:navBarHeight + 'px'}">
+		<view class="up-detail-container tabs-container" :style="{top:(navBarHeight + videoHeight) + 'px'}" ref="tabsContainer">
+
 			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="list1" :activeStyle="{
 		                    color: '#303133',
 		                    fontWeight: 'bold',
@@ -20,8 +39,15 @@
 		                }" @click="click">
 				<template #right>
 					<view style="padding-left: 4px;display: flex;gap: 2px;">
+						<up-button
+							v-if="!isEditContent"
+							@click="switchContentTab(contentTab === 'raw' ? 'opt' : 'raw')"
+							type="primary"
+							size="small"
+							text=""
+						>{{ contentTab === 'raw' ? '纪要' : '原文' }}</up-button>
 						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+						<up-button v-if="contentTab !== 'raw'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
 						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
@@ -30,11 +56,34 @@
 		<!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
 		<view class="page-content" :style="{paddingTop: textareaHeight + 'px'}">
 			<view class="content_detail">
-				<view v-show="showResult==0" class="detail_text" ref="detailTextRef">
+				<view v-show="showResult==0 && contentTab !== 'raw'" class="detail_text" ref="detailTextRef">
 					<up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
 					<zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
 				</view>
+				<scroll-view
+					v-if="contentTab === 'raw'"
+					class="raw-segment-list"
+					scroll-y
+					:scroll-with-animation="true"
+					:scroll-into-view="activeSegmentAnchor"
+				>
+					<view
+						v-for="item in meetingSegment"
+						:key="item.segmentId"
+						class="raw-segment-item"
+						:class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
+						:id="'seg-' + item.segmentId"
+						@click="seekToSegment(item)"
+					>
 
+						<view class="raw-segment-meta">
+							<text class="raw-segment-time">{{ item.segmentStartTime }}s - {{ item.segmentEndTime }}s</text>
+						</view>
+						<view class="raw-segment-bubble">
+							<text class="raw-segment-text">{{ item.segmentText }}</text>
+						</view>
+					</view>
+				</scroll-view>
 				<!-- <view v-else-if="showResult===1" class="detail_MindMap">
 		                     <mind-map :data="mindData" :width="400" :height="500" />
 		                </view> -->
@@ -47,6 +96,7 @@
 <script setup>
 	import {
 		ref,
+		computed,
 		getCurrentInstance,
 		onMounted,
 		onUnmounted,
@@ -60,7 +110,9 @@
 		listAiTask,
 		getAiTask,
 		getMindMap,
-		updateAiTask
+		updateAiTask,
+    getmeetingSegment,
+    getmeetingSegmentDetail
 	} from '../../api/index.js';
 	import {
 		onReady,
@@ -76,7 +128,9 @@
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
 	)
 	const newResText = ref('')
+	const rawText = ref('')
 	const isEditContent = ref(false)
+
 	// 创建响应式数据 
 	const list1 = reactive([{
 			name: '会议总结'
@@ -89,12 +143,26 @@
 	const textareaHeight = ref(0)
 	const textHeight = ref(0)
 	const tabsHeight = ref(0)
+	const videoHeight = ref(0)
 	const systemHeight = ref(0)
+	const audioUrl = ref('')
+	let innerAudioContext = null
+	const isAudioPlaying = ref(false)
+	const audioDuration = ref(0)
+	const audioCurrentTime = ref(0)
+	const audioProgress = ref(0)
+	const pendingSeekTime = ref(null)
+	const contentTab = ref('opt')
+	const activeSegmentId = ref(null)
+	const activeSegmentAnchor = computed(() =>
+		activeSegmentId.value ? 'seg-' + activeSegmentId.value : ''
+	)
 
 	const mindDataObj = ref()
 	const mindData = ref()
 
 	const showMindMap = ref(true);
+	const meetingSegment = ref([])
 
 	onLoad((options) => {
 		// 每次进入页面都重置 currentIndex
@@ -107,9 +175,46 @@
 			mindData.value = JSON.parse(options.taskMindMap)
 			mindDataObj.value = JSON.parse(options.taskMindXxcMap)
 			loadTaskDetail(taskId.value)
+      getMeetingSegment(taskId.value)
 			// 这里可调用获取详情的接口
 		}
+		if (options.audioUrl) {
+			audioUrl.value = decodeURIComponent(options.audioUrl)
+			initAudio()
+		}
 	})
+
+	const seekToSegment = (item) => {
+		if (!item) return
+		const start = parseSegmentTime(item.segmentStartTime)
+		// 先更新当前高亮，避免等待 onTimeUpdate 才变化
+		if (item.segmentId != null) {
+			activeSegmentId.value = item.segmentId
+		}
+		if (!audioUrl.value) {
+			uni.showToast({
+				title: '音频还在加载中，请稍后重试',
+				icon: 'none'
+			})
+			return
+		}
+		if (!innerAudioContext) {
+			initAudio()
+		}
+		if (!innerAudioContext) return
+		// 真机上如果音频还没完全就绪，duration 可能为 0，此时先记录 pendingSeekTime
+		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+			pendingSeekTime.value = start
+			// 首次播放或未就绪时，直接播放，待 onCanplay 中统一处理 seek
+			innerAudioContext.play()
+			return
+		}
+		pendingSeekTime.value = null
+		// 已就绪时，为兼容真机点击跳播，需要先暂停再 seek 再播放
+		innerAudioContext.pause()
+		innerAudioContext.seek(start)
+		innerAudioContext.play()
+	}
 
 	const goBack = () => {
 		uni.navigateBack()
@@ -172,8 +277,18 @@
 	const getDetail = async (id) => {
 		const res = await getAiTask(id)
 		if (res.data.code == 200) {
-			resText.value = res.data.data.taskContent;
+			const detail = res.data.data || {};
+			rawText.value = detail.taskRawContent || detail.taskContent;
+			resText.value = detail.taskContent;
 			newResText.value = resText.value
+			audioUrl.value = detail.ossUrl || audioUrl.value
+			if (audioUrl.value) {
+				if (innerAudioContext) {
+					innerAudioContext.src = audioUrl.value
+				} else {
+					initAudio()
+				}
+			}
 		} else {
 			uToastRef.value.show({
 				type: 'error',
@@ -189,29 +304,199 @@
 		mindData.value = null;
 	};
 
+	const switchContentTab = (type) => {
+		if (type === contentTab.value) return
+		contentTab.value = type
+	}
+
+	const copyCurrentContent = () => {
+		const text = contentTab.value === 'raw' ? rawText.value : newResText.value
+		if (!text) {
+			uni.showToast({
+				title: '暂无内容',
+				icon: 'none'
+			})
+			return
+		}
+		uni.setClipboardData({
+			data: text,
+			success() {
+				uni.showToast({
+					title: '已复制',
+					icon: 'none'
+				})
+			}
+		})
+	}
+
+	const initAudio = () => {
+		if (!audioUrl.value || innerAudioContext) return
+		innerAudioContext = uni.createInnerAudioContext()
+		innerAudioContext.src = audioUrl.value
+		innerAudioContext.obeyMuteSwitch = false
+		innerAudioContext.onCanplay(() => {
+			if (pendingSeekTime.value != null) {
+				innerAudioContext.seek(pendingSeekTime.value)
+				pendingSeekTime.value = null
+			}
+		})
+		innerAudioContext.onPlay(() => {
+			isAudioPlaying.value = true
+		})
+		innerAudioContext.onPause(() => {
+			isAudioPlaying.value = false
+		})
+		innerAudioContext.onStop(() => {
+			isAudioPlaying.value = false
+			audioCurrentTime.value = 0
+			audioProgress.value = 0
+		})
+		innerAudioContext.onEnded(() => {
+			isAudioPlaying.value = false
+			audioCurrentTime.value = 0
+			audioProgress.value = 0
+			activeSegmentId.value = null
+		})
+		innerAudioContext.onTimeUpdate(() => {
+			audioDuration.value = innerAudioContext.duration || 0
+			audioCurrentTime.value = innerAudioContext.currentTime || 0
+			if (audioDuration.value) {
+				audioProgress.value = Math.round(audioCurrentTime.value / audioDuration.value * 100)
+			}
+			// 根据当前播放时间高亮原文分段
+			const current = audioCurrentTime.value || 0
+			let foundId = null
+			if (Array.isArray(meetingSegment.value) && meetingSegment.value.length) {
+				for (const seg of meetingSegment.value) {
+					const start = parseSegmentTime(seg.segmentStartTime)
+					const end = parseSegmentTime(seg.segmentEndTime)
+					if (current >= start && current < end) {
+						foundId = seg.segmentId
+						break
+					}
+				}
+			}
+			activeSegmentId.value = foundId
+		})
+	}
+
+	const destroyAudio = () => {
+		if (innerAudioContext) {
+			innerAudioContext.stop()
+			innerAudioContext.destroy()
+			innerAudioContext = null
+		}
+	}
+
+	const toggleAudioPlay = () => {
+		if (!audioUrl.value) {
+			uni.showToast({
+				title: '暂无音频',
+				icon: 'none'
+			})
+			return
+		}
+		if (!innerAudioContext) {
+			initAudio()
+		}
+		if (!innerAudioContext) return
+		if (isAudioPlaying.value) {
+			innerAudioContext.pause()
+		} else {
+			innerAudioContext.play()
+		}
+	}
+
+	const onAudioSeek = (e) => {
+		if (!innerAudioContext || !audioDuration.value) return
+		const val = e.detail.value || 0
+		const time = audioDuration.value * val / 100
+		innerAudioContext.seek(time)
+	}
+
+	const formatAudioTime = (val) => {
+		const seconds = Math.floor(val || 0)
+		const m = Math.floor(seconds / 60)
+		const s = seconds % 60
+		const mm = m < 10 ? '0' + m : '' + m
+		const ss = s < 10 ? '0' + s : '' + s
+		return mm + ':' + ss
+	}
+
+	const parseSegmentTime = (val) => {
+		if (val === null || val === undefined || val === '') return 0
+		if (typeof val === 'number') return val
+		if (typeof val === 'string') {
+			const trimmed = val.trim()
+			if (!trimmed) return 0
+			const num = Number(trimmed)
+			if (!Number.isNaN(num)) return num
+			const parts = trimmed.split(':').map(p => Number(p))
+			if (parts.some(n => Number.isNaN(n))) return 0
+			if (parts.length === 3) {
+				return parts[0] * 3600 + parts[1] * 60 + parts[2]
+			}
+			if (parts.length === 2) {
+				return parts[0] * 60 + parts[1]
+			}
+		}
+		return 0
+	}
+
+  const getMeetingSegment = async () => {
+    const res = await getmeetingSegment({taskId:taskId.value})
+    if (res.data.code == 200) {
+      meetingSegment.value = res.data.rows
+    } else {
+      uToastRef.value.show({
+        type: 'error',
+        icon: false,
+        message: res.data.msg,
+        title: res.data.msg
+      });
+    }
+  }
+
+  const getMeetingSegmentDetail = async () => {
+    const res = await getmeetingSegmentDetail()
+    if (res.data.code == 200) {
+
+    } else {
+      uToastRef.value.show({
+        type: 'error',
+        icon: false,
+        message: res.data.msg,
+        title: res.data.msg
+      });
+    }
+  }
+
 	onReady(() => {
 		// 获取系统窗口高度
 		const systemInfo = uni.getSystemInfoSync()
+		systemHeight.value = systemInfo.windowHeight
 		nextTick(() => {
-			// 获取 tabs 组件高度
+			// 获取音频区域和 tabs 区域高度
 			uni.createSelectorQuery()
-				.select('.up-detail-container')
+				.select('.video-container')
 				.boundingClientRect(rect => {
-					tabsHeight.value = rect.height
-					// 计算文本域高度
-					textareaHeight.value =
-						navBarHeight.value +
-						tabsHeight.value
-					textHeight.value = systemHeight.value - navBarHeight.value - tabsHeight.value - 70 // 额外减点边距
+					videoHeight.value = rect ? rect.height : 0
+				})
+				.select('.tabs-container')
+				.boundingClientRect(rect => {
+					tabsHeight.value = rect ? rect.height : 0
+					// 计算文本域高度：导航栏 + 音频区域 + tabs
+					textareaHeight.value = navBarHeight.value + videoHeight.value + tabsHeight.value
+					textHeight.value = systemHeight.value - textareaHeight.value - 70 // 额外减点边距
 				})
 				.exec()
 
 			// 监听窗口变化
 			uni.onWindowResize(() => {
 				const newSystemInfo = uni.getSystemInfoSync()
-				textareaHeight.value =
-					navBarHeight.value +
-					tabsHeight.value
+				systemHeight.value = newSystemInfo.windowHeight
+				textareaHeight.value = navBarHeight.value + videoHeight.value + tabsHeight.value
+				textHeight.value = systemHeight.value - textareaHeight.value - 70
 			})
 		})
 	})
@@ -231,6 +516,10 @@
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
+	});
+
+	onUnmounted(() => {
+		destroyAudio()
 	});
 </script>
 
@@ -303,6 +592,83 @@
 		padding-bottom: 20px;
 	}
 
+	.content-switch {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 20px 4px 20px;
+	}
+
+	.content-switch-left {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.content-switch-tab {
+		padding: 6px 14px;
+		border-radius: 18px;
+		background-color: #f5f7fb;
+		font-size: 13px;
+		color: #606266;
+	}
+
+	.content-switch-tab__active {
+		background-color: #4f84ff;
+		color: #ffffff;
+	}
+
+	.content-switch-copy {
+		font-size: 13px;
+		color: #4f84ff;
+		padding: 4px 10px;
+		border-radius: 16px;
+		border: 1px solid #4f84ff;
+	}
+
+	.audio-player {
+		margin: 0 20px 10px 20px;
+		padding: 10px 15px;
+		background-color: #fff;
+		border-radius: 15px;
+	}
+
+	.audio-player-main {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.audio-player-title {
+		font-size: 14px;
+		font-weight: 600;
+		margin-bottom: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+	}
+
+	.audio-player-controls {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.audio-player-slider {
+		flex: 1;
+		margin-left: 10px;
+	}
+
+	.audio-player-time {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		margin-top: 4px;
+		font-size: 12px;
+		color: #909399;
+	}
+
 	/* .content_detail {
 		padding: 0 20px;
 	} */
@@ -312,6 +678,50 @@
 		/* 自动填充剩余空间 */
 		min-height: 100px;
 		/* 设置最小高度 */
+	}
+
+	.raw-segment-list {
+		padding: 8px 16px 16px 16px;
+    box-sizing: border-box;
+	}
+
+	.raw-segment-item {
+		margin-bottom: 16px;
+	}
+
+	.raw-segment-item--active .raw-segment-bubble {
+		background-color: #e3ecff;
+		border: 1px solid #4f84ff;
+	}
+
+	.raw-segment-meta {
+		font-size: 12px;
+		color: #909399;
+		margin-bottom: 4px;
+	}
+
+	.raw-segment-time {
+		font-size: 12px;
+		color: #a0a3b0;
+	}
+
+	.raw-segment-item--active .raw-segment-time {
+		background-color: #f0f2f5;
+		padding: 2px 6px;
+		border-radius: 10px;
+		color: #606266;
+	}
+
+	.raw-segment-bubble {
+		background-color: #f5f7ff;
+		border-radius: 8px;
+		padding: 10px 12px;
+	}
+
+	.raw-segment-text {
+		font-size: 14px;
+		line-height: 1.7;
+		color: #303133;
 	}
 
 	::v-deep .u-textarea--disabled {
