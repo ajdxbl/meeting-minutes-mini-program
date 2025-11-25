@@ -7,7 +7,7 @@ const utils_crypto = require("../utils/crypto.js");
 const utils_jsencrypt = require("../utils/jsencrypt.js");
 const encryptHeader = "encrypt-key";
 const instance = common_vendor.ajax.create({
-  baseURL: env.envConfig.baseURL,
+  baseURL: env.env.baseURL,
   header: {
     // Authorization: `Bearer ${store.state.userInfo.token}`,
     post: {
@@ -26,7 +26,7 @@ instance.interceptors.request.use(
       config.header = {
         ...config.header,
         "Authorization": `Bearer ${token}`,
-        "clientid": env.envConfig.VITE_APP_CLIENT_ID
+        "clientid": env.env.VITE_APP_CLIENT_ID
       };
     }
     {

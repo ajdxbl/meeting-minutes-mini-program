@@ -51,53 +51,17 @@
 </template>
 
 <script setup>
-import { ref, onUnmounted } from 'vue';
+import { ref } from 'vue';
 import { sendChatProcess } from '../../api/ai'
-import envConfig from '@/env.js'
-
-const emit = defineEmits(['click', 'send', 'quickAction', 'message'])
+import { useWebSocket } from '@/utils/useWebSocket'
+import env from '@/env'
+const emit = defineEmits(['click', 'send', 'quickAction'])
 
 const showPanel = ref(false)
 const inputValue = ref('')
-const socketConnected = ref(false)
-const websocketUrl = envConfig.websocket
-let socketTask = null
-
-const connectWebsocket = () => {
-	if (!websocketUrl) return
-	if (socketConnected.value || socketTask) return
-	socketTask = uni.connectSocket({
-		url: websocketUrl
-	})
-	if (!socketTask) return
-	socketTask.onOpen(() => {
-		socketConnected.value = true
-	})
-	socketTask.onError(() => {
-		socketConnected.value = false
-		socketTask = null
-	})
-	socketTask.onClose(() => {
-		socketConnected.value = false
-		socketTask = null
-	})
-	socketTask.onMessage((res) => {
-		emit('message', res.data)
-	})
-}
-
-const closeWebsocket = () => {
-	if (socketTask) {
-		try {
-			socketTask.close()
-		} catch (e) {}
-		socketTask = null
-	}
-	socketConnected.value = false
-}
+const { messages, isConnected, connect, sendMessage, close, onMessage } = useWebSocket(env.websocket)
 
 const openPanel = () => {
-	connectWebsocket()
 	showPanel.value = true
 	emit('click')
 }
@@ -119,10 +83,6 @@ const handleQuickAction = (type) => {
 		showPanel.value = true
 	}
 }
-
-onUnmounted(() => {
-	closeWebsocket()
-})
 </script>
 
 <style scoped>
