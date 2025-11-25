@@ -12,15 +12,28 @@
 			<view class="player">
 				<view v-if="audioUrl" class="audio-player">
 					<view class="audio-player-main">
-						<view class="audio-player-title">{{ taskName.slice(0, -4) }}</view>
-						<view class="audio-player-controls">
-							<up-icon :name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'" color="#007aff" size="30" :bold="true" @click="toggleAudioPlay"></up-icon>
-							<slider class="audio-player-slider" :value="audioProgress" @change="onAudioSeek" :max="100" :min="0" step="1" block-size="10"></slider>
-						</view>
-						<view class="audio-player-time">
-							<text>{{ formatAudioTime(audioCurrentTime) }}</text>
-							<text>{{ formatAudioTime(audioDuration) }}</text>
-						</view>
+						<up-icon
+							class="audio-player-play"
+							:name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'"
+							color="#007aff"
+							size="32"
+							:bold="true"
+							@click="toggleAudioPlay"
+						></up-icon>
+						<text class="audio-time-text">{{ formatAudioTime(audioCurrentTime) }}</text>
+						<slider
+							class="audio-player-slider"
+							:value="audioProgress"
+							@change="onAudioSeek"
+							:max="100"
+							:min="0"
+							step="1"
+							block-size="14"
+							activeColor="#007aff"
+							backgroundColor="#e3edff"
+							block-color="#007aff"
+						></slider>
+						<text class="audio-time-text">{{ formatAudioTime(audioDuration) }}</text>
 					</view>
 				</view>
 			</view>
@@ -644,44 +657,32 @@
 	}
 
 	.audio-player {
-		margin: 0 20px 10px 20px;
-		padding: 10px 15px;
-		background-color: #fff;
-		border-radius: 15px;
+		margin: 0 16px 10px 16px;
+		padding: 10px 16px;
+		background-color: #f5f9ff;
+		border-radius: 24px;
 	}
 
 	.audio-player-main {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.audio-player-title {
-		font-size: 14px;
-		font-weight: 600;
-		margin-bottom: 8px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-	}
-
-	.audio-player-controls {
 		display: flex;
 		flex-direction: row;
 		align-items: center;
 	}
 
-	.audio-player-slider {
-		flex: 1;
-		margin-left: 10px;
+	.audio-player-play {
+		margin-right: 12px;
 	}
 
-	.audio-player-time {
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		margin-top: 4px;
+	.audio-player-slider {
+		flex: 1;
+		margin: 0 12px;
+	}
+
+	.audio-time-text {
 		font-size: 12px;
-		color: #909399;
+		color: #303133;
+		min-width: 42px;
+		text-align: center;
 	}
 
 	/* .content_detail {

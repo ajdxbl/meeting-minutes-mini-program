@@ -354,7 +354,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/detail.vue:532", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/detail.vue:545", "获取设备信息失败:", error);
       }
     });
     common_vendor.onUnmounted(() => {
@@ -371,60 +371,59 @@ const _sfc_main = {
         c: navBarHeight.value + "px",
         d: audioUrl.value
       }, audioUrl.value ? {
-        e: common_vendor.t(taskName.value.slice(0, -4)),
-        f: common_vendor.o(toggleAudioPlay),
-        g: common_vendor.p({
+        e: common_vendor.o(toggleAudioPlay),
+        f: common_vendor.p({
           name: isAudioPlaying.value ? "pause-circle-fill" : "play-circle-fill",
           color: "#007aff",
-          size: "30",
+          size: "32",
           bold: true
         }),
+        g: common_vendor.t(formatAudioTime(audioCurrentTime.value)),
         h: audioProgress.value,
         i: common_vendor.o(onAudioSeek),
-        j: common_vendor.t(formatAudioTime(audioCurrentTime.value)),
-        k: common_vendor.t(formatAudioTime(audioDuration.value))
+        j: common_vendor.t(formatAudioTime(audioDuration.value))
       } : {}, {
-        l: navBarHeight.value + "px",
-        m: !isEditContent.value
+        k: navBarHeight.value + "px",
+        l: !isEditContent.value
       }, !isEditContent.value ? {
-        n: common_vendor.t(contentTab.value === "raw" ? "纪要" : "原文"),
-        o: common_vendor.o(($event) => switchContentTab(contentTab.value === "raw" ? "opt" : "raw")),
-        p: common_vendor.p({
+        m: common_vendor.t(contentTab.value === "raw" ? "纪要" : "原文"),
+        n: common_vendor.o(($event) => switchContentTab(contentTab.value === "raw" ? "opt" : "raw")),
+        o: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        q: isEditContent.value
+        p: isEditContent.value
       }, isEditContent.value ? {
-        r: common_vendor.o(saveContent),
-        s: common_vendor.p({
+        q: common_vendor.o(saveContent),
+        r: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        t: contentTab.value !== "raw"
+        s: contentTab.value !== "raw"
       }, contentTab.value !== "raw" ? {
-        v: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
-        w: common_vendor.o(showIsEdit),
-        x: common_vendor.p({
+        t: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
+        v: common_vendor.o(showIsEdit),
+        w: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        y: !isEditContent.value
+        x: !isEditContent.value
       }, !isEditContent.value ? {
-        z: common_vendor.o(gotoMind),
-        A: common_vendor.p({
+        y: common_vendor.o(gotoMind),
+        z: common_vendor.p({
           type: "primary",
           size: "small",
           text: "思维导图"
         })
       } : {}, {
-        B: common_vendor.o(click),
-        C: common_vendor.p({
+        A: common_vendor.o(click),
+        B: common_vendor.p({
           current: currentIndex.value,
           list: list1,
           activeStyle: {
@@ -438,11 +437,11 @@ const _sfc_main = {
             transform: "scale(1)"
           }
         }),
-        D: navBarHeight.value + videoHeight.value + "px",
-        E: isEditContent.value
+        C: navBarHeight.value + videoHeight.value + "px",
+        D: isEditContent.value
       }, isEditContent.value ? {
-        F: common_vendor.o(($event) => resText.value = $event),
-        G: common_vendor.p({
+        E: common_vendor.o(($event) => resText.value = $event),
+        F: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -450,14 +449,14 @@ const _sfc_main = {
           modelValue: resText.value
         })
       } : {
-        H: common_vendor.p({
+        G: common_vendor.p({
           markdown: newResText.value
         })
       }, {
-        I: showResult.value == 0 && contentTab.value !== "raw",
-        J: contentTab.value === "raw"
+        H: showResult.value == 0 && contentTab.value !== "raw",
+        I: contentTab.value === "raw"
       }, contentTab.value === "raw" ? {
-        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -468,10 +467,10 @@ const _sfc_main = {
             g: common_vendor.o(($event) => seekToSegment(item), item.segmentId)
           };
         }),
-        L: activeSegmentAnchor.value
+        K: activeSegmentAnchor.value
       } : {}, {
-        M: textareaHeight.value + "px",
-        N: common_vendor.gei(_ctx, "")
+        L: textareaHeight.value + "px",
+        M: common_vendor.gei(_ctx, "")
       });
     };
   }
