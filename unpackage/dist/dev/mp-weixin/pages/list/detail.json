@@ -6,6 +6,7 @@
     "up-button": "../../uni_modules/uview-plus/components/u-button/u-button",
     "up-tabs": "../../uni_modules/uview-plus/components/u-tabs/u-tabs",
     "up-textarea": "../../uni_modules/uview-plus/components/u-textarea/u-textarea",
-    "zero-markdown-view": "../../uni_modules/zero-markdown-view/components/zero-markdown-view/zero-markdown-view"
+    "zero-markdown-view": "../../uni_modules/zero-markdown-view/components/zero-markdown-view/zero-markdown-view",
+    "ai-qa-btn": "../../components/ai-qa-btn/ai-qa-btn"
   }
 }

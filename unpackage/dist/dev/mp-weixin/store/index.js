@@ -25,7 +25,7 @@ const useAuthStore = common_vendor.defineStore("auth", {
   actions: {
     // 微信登录
     async wxLogind(e, openidCode) {
-      const { data: { code, data, msg } } = await api_login.wxLogin({ "xcxCode": e, "code": openidCode, "clientId": env.env.VITE_APP_CLIENT_ID, "grantType": "xcx", "tenantId": "000000" });
+      const { data: { code, data, msg } } = await api_login.wxLogin({ "xcxCode": e, "code": openidCode, "clientId": env.envConfig.VITE_APP_CLIENT_ID, "grantType": "xcx", "tenantId": "000000" });
       if (code !== 200) {
         common_vendor.index.showToast({ title: msg, icon: "none" });
         return;

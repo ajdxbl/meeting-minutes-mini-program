@@ -16,8 +16,9 @@ const _easycom_up_tabs = () => "../../uni_modules/uview-plus/components/u-tabs/u
 const _easycom_up_textarea = () => "../../uni_modules/uview-plus/components/u-textarea/u-textarea.js";
 const _easycom_zero_markdown_view = () => "../../uni_modules/zero-markdown-view/components/zero-markdown-view/zero-markdown-view.js";
 if (!Math) {
-  (_easycom_up_icon + _easycom_up_button + _easycom_up_tabs + _easycom_up_textarea + _easycom_zero_markdown_view)();
+  (_easycom_up_icon + _easycom_up_button + _easycom_up_tabs + _easycom_up_textarea + _easycom_zero_markdown_view + AiQaBtn)();
 }
+const AiQaBtn = () => "../../components/ai-qa-btn/ai-qa-btn.js";
 const _sfc_main = {
   __name: "detail",
   setup(__props) {
@@ -197,7 +198,7 @@ const _sfc_main = {
         try {
           innerAudioContext.playbackRate = playbackRate.value;
         } catch (e) {
-          common_vendor.index.__f__("log", "at pages/list/detail.vue:438", "设置初始倍速失败", e);
+          common_vendor.index.__f__("log", "at pages/list/detail.vue:440", "设置初始倍速失败", e);
         }
       }
       innerAudioContext.onCanplay(() => {
@@ -209,7 +210,7 @@ const _sfc_main = {
           try {
             innerAudioContext.playbackRate = playbackRate.value;
           } catch (e) {
-            common_vendor.index.__f__("log", "at pages/list/detail.vue:451", "onCanplay 设置倍速失败", e);
+            common_vendor.index.__f__("log", "at pages/list/detail.vue:453", "onCanplay 设置倍速失败", e);
           }
         }
       });
@@ -398,9 +399,9 @@ const _sfc_main = {
           if (innerAudioContext) {
             try {
               innerAudioContext.playbackRate = playbackRate.value;
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:660", "延迟设置倍速至:", playbackRate.value);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:662", "延迟设置倍速至:", playbackRate.value);
             } catch (e) {
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:662", "延迟设置倍速失败", e);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:664", "延迟设置倍速失败", e);
             }
           }
         }, 100);
@@ -413,12 +414,12 @@ const _sfc_main = {
           setTimeout(() => {
             try {
               innerAudioContext.playbackRate = playbackRate.value;
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:678", "音频就绪后设置倍速至:", playbackRate.value);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:680", "音频就绪后设置倍速至:", playbackRate.value);
               if (!wasPlaying) {
                 innerAudioContext.pause();
               }
             } catch (e) {
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:683", "音频就绪后设置倍速失败", e);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:685", "音频就绪后设置倍速失败", e);
             }
           }, 200);
         }
@@ -426,9 +427,9 @@ const _sfc_main = {
       }
       try {
         innerAudioContext.playbackRate = playbackRate.value;
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:693", "倍速已切换至:", playbackRate.value);
+        common_vendor.index.__f__("log", "at pages/list/detail.vue:695", "倍速已切换至:", playbackRate.value);
       } catch (e) {
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:695", "当前平台不支持倍速播放", e);
+        common_vendor.index.__f__("log", "at pages/list/detail.vue:697", "当前平台不支持倍速播放", e);
         common_vendor.index.showToast({ title: "当前平台不支持倍速播放", icon: "none" });
       }
     };
@@ -461,7 +462,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/detail.vue:743", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/detail.vue:745", "获取设备信息失败:", error);
       }
     });
     common_vendor.onUnmounted(() => {

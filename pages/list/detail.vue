@@ -110,6 +110,7 @@
 
 			</view>
 		</view>
+		<ai-qa-btn />
 	</view>
 
 	<!-- 音频设置弹窗 -->
@@ -212,6 +213,7 @@
 		onLoad
 	} from '@dcloudio/uni-app' // 新增引入
 	import mindMap from '@/components/mind-map/mind-map.vue'
+	import AiQaBtn from '@/components/ai-qa-btn/ai-qa-btn.vue'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
