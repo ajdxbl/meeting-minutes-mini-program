@@ -61,6 +61,9 @@ const _sfc_main = {
     const mindData = common_vendor.ref();
     const showMindMap = common_vendor.ref(true);
     const meetingSegment = common_vendor.ref([]);
+    const showAudioSettings = common_vendor.ref(false);
+    common_vendor.ref(false);
+    const playbackRate = common_vendor.ref(1);
     common_vendor.onLoad((options) => {
       currentIndex.value = 0;
       showResult.value = 0;
@@ -190,10 +193,24 @@ const _sfc_main = {
       innerAudioContext = common_vendor.index.createInnerAudioContext();
       innerAudioContext.src = audioUrl.value;
       innerAudioContext.obeyMuteSwitch = false;
+      if (playbackRate.value !== 1) {
+        try {
+          innerAudioContext.playbackRate = playbackRate.value;
+        } catch (e) {
+          common_vendor.index.__f__("log", "at pages/list/detail.vue:438", "设置初始倍速失败", e);
+        }
+      }
       innerAudioContext.onCanplay(() => {
         if (pendingSeekTime.value != null) {
           innerAudioContext.seek(pendingSeekTime.value);
           pendingSeekTime.value = null;
+        }
+        if (playbackRate.value !== 1) {
+          try {
+            innerAudioContext.playbackRate = playbackRate.value;
+          } catch (e) {
+            common_vendor.index.__f__("log", "at pages/list/detail.vue:451", "onCanplay 设置倍速失败", e);
+          }
         }
       });
       innerAudioContext.onPlay(() => {
@@ -325,6 +342,96 @@ const _sfc_main = {
         });
       }
     };
+    const seekBackward = () => {
+      if (!audioUrl.value) {
+        common_vendor.index.showToast({ title: "暂无音频", icon: "none" });
+        return;
+      }
+      if (!innerAudioContext) {
+        initAudio();
+      }
+      if (!innerAudioContext)
+        return;
+      if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+        common_vendor.index.showToast({ title: "音频还在加载中，请稍后重试", icon: "none" });
+        return;
+      }
+      const newTime = Math.max(0, audioCurrentTime.value - 10);
+      const wasPlaying = isAudioPlaying.value;
+      innerAudioContext.pause();
+      innerAudioContext.seek(newTime);
+      if (wasPlaying) {
+        innerAudioContext.play();
+      }
+    };
+    const seekForward = () => {
+      if (!audioUrl.value) {
+        common_vendor.index.showToast({ title: "暂无音频", icon: "none" });
+        return;
+      }
+      if (!innerAudioContext) {
+        initAudio();
+      }
+      if (!innerAudioContext)
+        return;
+      if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+        common_vendor.index.showToast({ title: "音频还在加载中，请稍后重试", icon: "none" });
+        return;
+      }
+      const newTime = Math.min(audioDuration.value, audioCurrentTime.value + 10);
+      const wasPlaying = isAudioPlaying.value;
+      innerAudioContext.pause();
+      innerAudioContext.seek(newTime);
+      if (wasPlaying) {
+        innerAudioContext.play();
+      }
+    };
+    const setPlaybackRate = (rate) => {
+      playbackRate.value = rate;
+      if (!audioUrl.value) {
+        common_vendor.index.showToast({ title: "暂无音频", icon: "none" });
+        return;
+      }
+      if (!innerAudioContext) {
+        initAudio();
+        setTimeout(() => {
+          if (innerAudioContext) {
+            try {
+              innerAudioContext.playbackRate = playbackRate.value;
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:660", "延迟设置倍速至:", playbackRate.value);
+            } catch (e) {
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:662", "延迟设置倍速失败", e);
+            }
+          }
+        }, 100);
+        return;
+      }
+      if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+        const wasPlaying = isAudioPlaying.value;
+        if (!wasPlaying) {
+          innerAudioContext.play();
+          setTimeout(() => {
+            try {
+              innerAudioContext.playbackRate = playbackRate.value;
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:678", "音频就绪后设置倍速至:", playbackRate.value);
+              if (!wasPlaying) {
+                innerAudioContext.pause();
+              }
+            } catch (e) {
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:683", "音频就绪后设置倍速失败", e);
+            }
+          }, 200);
+        }
+        return;
+      }
+      try {
+        innerAudioContext.playbackRate = playbackRate.value;
+        common_vendor.index.__f__("log", "at pages/list/detail.vue:693", "倍速已切换至:", playbackRate.value);
+      } catch (e) {
+        common_vendor.index.__f__("log", "at pages/list/detail.vue:695", "当前平台不支持倍速播放", e);
+        common_vendor.index.showToast({ title: "当前平台不支持倍速播放", icon: "none" });
+      }
+    };
     common_vendor.onReady(() => {
       const systemInfo = common_vendor.index.getSystemInfoSync();
       systemHeight.value = systemInfo.windowHeight;
@@ -354,7 +461,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/detail.vue:545", "获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/detail.vue:743", "获取设备信息失败:", error);
       }
     });
     common_vendor.onUnmounted(() => {
@@ -369,61 +476,64 @@ const _sfc_main = {
           name: "close"
         }),
         c: navBarHeight.value + "px",
-        d: audioUrl.value
-      }, audioUrl.value ? {
-        e: common_vendor.o(toggleAudioPlay),
-        f: common_vendor.p({
+        d: common_vendor.o(toggleAudioPlay),
+        e: common_vendor.p({
           name: isAudioPlaying.value ? "pause-circle-fill" : "play-circle-fill",
           color: "#007aff",
           size: "32",
           bold: true
         }),
-        g: common_vendor.t(formatAudioTime(audioCurrentTime.value)),
-        h: audioProgress.value,
-        i: common_vendor.o(onAudioSeek),
-        j: common_vendor.t(formatAudioTime(audioDuration.value))
-      } : {}, {
-        k: navBarHeight.value + "px",
-        l: !isEditContent.value
+        f: common_vendor.t(formatAudioTime(audioCurrentTime.value)),
+        g: audioProgress.value,
+        h: common_vendor.o(onAudioSeek),
+        i: common_vendor.t(formatAudioTime(audioDuration.value)),
+        j: common_vendor.o(($event) => showAudioSettings.value = true),
+        k: common_vendor.p({
+          name: "setting",
+          color: "#606266",
+          size: "20"
+        }),
+        l: navBarHeight.value + "px",
+        m: !isEditContent.value
       }, !isEditContent.value ? {
-        m: common_vendor.t(contentTab.value === "raw" ? "纪要" : "原文"),
-        n: common_vendor.o(($event) => switchContentTab(contentTab.value === "raw" ? "opt" : "raw")),
-        o: common_vendor.p({
+        n: common_vendor.t(contentTab.value === "raw" ? "纪要" : "原文"),
+        o: common_vendor.o(($event) => switchContentTab(contentTab.value === "raw" ? "opt" : "raw")),
+        p: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        p: isEditContent.value
+        q: isEditContent.value
       }, isEditContent.value ? {
-        q: common_vendor.o(saveContent),
-        r: common_vendor.p({
+        r: common_vendor.o(saveContent),
+        s: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        s: contentTab.value !== "raw"
+        t: contentTab.value !== "raw"
       }, contentTab.value !== "raw" ? {
-        t: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
-        v: common_vendor.o(showIsEdit),
-        w: common_vendor.p({
+        v: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
+        w: common_vendor.o(showIsEdit),
+        x: common_vendor.p({
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        x: !isEditContent.value
+        y: !isEditContent.value
       }, !isEditContent.value ? {
-        y: common_vendor.o(gotoMind),
-        z: common_vendor.p({
+        z: common_vendor.o(gotoMind),
+        A: common_vendor.p({
           type: "primary",
           size: "small",
           text: "思维导图"
         })
       } : {}, {
-        A: common_vendor.o(click),
-        B: common_vendor.p({
+        B: common_vendor.o(click),
+        C: common_vendor.p({
           current: currentIndex.value,
           list: list1,
           activeStyle: {
@@ -437,11 +547,11 @@ const _sfc_main = {
             transform: "scale(1)"
           }
         }),
-        C: navBarHeight.value + videoHeight.value + "px",
-        D: isEditContent.value
+        D: navBarHeight.value + videoHeight.value + "px",
+        E: isEditContent.value
       }, isEditContent.value ? {
-        E: common_vendor.o(($event) => resText.value = $event),
-        F: common_vendor.p({
+        F: common_vendor.o(($event) => resText.value = $event),
+        G: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -449,14 +559,14 @@ const _sfc_main = {
           modelValue: resText.value
         })
       } : {
-        G: common_vendor.p({
+        H: common_vendor.p({
           markdown: newResText.value
         })
       }, {
-        H: showResult.value == 0 && contentTab.value !== "raw",
-        I: contentTab.value === "raw"
+        I: showResult.value == 0 && contentTab.value !== "raw",
+        J: contentTab.value === "raw"
       }, contentTab.value === "raw" ? {
-        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -467,11 +577,44 @@ const _sfc_main = {
             g: common_vendor.o(($event) => seekToSegment(item), item.segmentId)
           };
         }),
-        K: activeSegmentAnchor.value
+        L: activeSegmentAnchor.value
       } : {}, {
-        L: textareaHeight.value + "px",
-        M: common_vendor.gei(_ctx, "")
-      });
+        M: textareaHeight.value + "px",
+        N: showAudioSettings.value
+      }, showAudioSettings.value ? {
+        O: common_vendor.o(($event) => showAudioSettings.value = false),
+        P: common_vendor.p({
+          name: "close",
+          size: "20",
+          color: "#303133"
+        }),
+        Q: common_vendor.p({
+          name: "arrow-left",
+          size: "16",
+          color: "#007aff"
+        }),
+        R: common_vendor.o(seekBackward),
+        S: common_vendor.p({
+          name: "arrow-right",
+          size: "16",
+          color: "#007aff"
+        }),
+        T: common_vendor.o(seekForward),
+        U: playbackRate.value === 0.8 ? 1 : "",
+        V: common_vendor.o(($event) => setPlaybackRate(0.8)),
+        W: playbackRate.value === 1 ? 1 : "",
+        X: common_vendor.o(($event) => setPlaybackRate(1)),
+        Y: playbackRate.value === 1.25 ? 1 : "",
+        Z: common_vendor.o(($event) => setPlaybackRate(1.25)),
+        aa: playbackRate.value === 1.5 ? 1 : "",
+        ab: common_vendor.o(($event) => setPlaybackRate(1.5)),
+        ac: playbackRate.value === 2 ? 1 : "",
+        ad: common_vendor.o(($event) => setPlaybackRate(2)),
+        ae: common_vendor.o(($event) => showAudioSettings.value = false),
+        af: common_vendor.o(() => {
+        }),
+        ag: common_vendor.o(($event) => showAudioSettings.value = false)
+      } : {});
     };
   }
 };

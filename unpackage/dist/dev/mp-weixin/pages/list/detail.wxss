@@ -115,6 +115,109 @@
 		min-width: 42px;
 		text-align: center;
 }
+.audio-player-setting {
+		margin-left: 12px;
+}
+.audio-settings-mask {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		z-index: 9999;
+		display: flex;
+		align-items: flex-end;
+}
+.audio-settings-panel {
+		width: 100%;
+		background-color: #ffffff;
+		border-radius: 16px 16px 0 0;
+		padding: 20px;
+		max-height: 70vh;
+		overflow-y: auto;
+}
+.audio-settings-header {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+}
+.audio-settings-title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #303133;
+}
+.audio-settings-item {
+		margin-bottom: 20px;
+}
+.audio-settings-label {
+		font-size: 14px;
+		color: #303133;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+}
+.audio-settings-seek {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 12px;
+}
+.audio-seek-btn {
+		flex: 1;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 10px;
+		background-color: #f5f7fa;
+		border-radius: 8px;
+}
+.audio-seek-text {
+		font-size: 14px;
+		color: #007aff;
+}
+.audio-settings-speed {
+		padding: 8px 0;
+}
+.audio-speed-labels {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 8px;
+}
+.audio-speed-label {
+		flex: 1;
+		padding: 8px 12px;
+		text-align: center;
+		font-size: 14px;
+		color: #606266;
+		background-color: #f5f7fb;
+		border-radius: 8px;
+		transition: all 0.3s;
+}
+.audio-speed-current {
+		color: #ffffff;
+		background-color: #007aff;
+		font-weight: 600;
+}
+.audio-settings-footer {
+		margin-top: 24px;
+		display: flex;
+		justify-content: center;
+}
+.audio-settings-cancel {
+		padding: 12px 0;
+		text-align: center;
+		font-size: 14px;
+		color: #606266;
+}
 
 	/* .content_detail {
 		padding: 0 20px;

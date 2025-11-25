@@ -10,7 +10,7 @@
 		</view>
 		<view class="up-detail-container video-container" :style="{top:navBarHeight + 'px'}" ref="videoContainer">
 			<view class="player">
-				<view v-if="audioUrl" class="audio-player">
+				<view class="audio-player">
 					<view class="audio-player-main">
 						<up-icon
 							class="audio-player-play"
@@ -34,6 +34,13 @@
 							block-color="#007aff"
 						></slider>
 						<text class="audio-time-text">{{ formatAudioTime(audioDuration) }}</text>
+						<up-icon
+							class="audio-player-setting"
+							name="setting"
+							color="#606266"
+							size="20"
+							@click="showAudioSettings = true"
+						></up-icon>
 					</view>
 				</view>
 			</view>
@@ -101,6 +108,79 @@
 		                     <mind-map :data="mindData" :width="400" :height="500" />
 		                </view> -->
 
+			</view>
+		</view>
+	</view>
+
+	<!-- 音频设置弹窗 -->
+	<view v-if="showAudioSettings" class="audio-settings-mask" @click="showAudioSettings = false">
+		<view class="audio-settings-panel" @click.stop>
+			<view class="audio-settings-header">
+				<text class="audio-settings-title">设置</text>
+				<up-icon name="close" size="20" color="#303133" @click="showAudioSettings = false"></up-icon>
+			</view>
+
+			<view class="audio-settings-item">
+				<view class="audio-settings-seek">
+					<view class="audio-seek-btn" @click="seekBackward">
+						<up-icon name="arrow-left" size="16" color="#007aff"></up-icon>
+						<text class="audio-seek-text">快退10S</text>
+					</view>
+					<view class="audio-seek-btn" @click="seekForward">
+						<text class="audio-seek-text">快进10S</text>
+						<up-icon name="arrow-right" size="16" color="#007aff"></up-icon>
+					</view>
+				</view>
+			</view>
+
+			<view class="audio-settings-item">
+				<text class="audio-settings-label">倍速调整</text>
+			</view>
+
+			<view class="audio-settings-speed">
+				<view class="audio-speed-labels">
+					<view 
+						class="audio-speed-label" 
+						:class="{ 'audio-speed-current': playbackRate === 0.8 }"
+						@click="setPlaybackRate(0.8)"
+					>
+						<text>0.8X</text>
+					</view>
+					<view 
+						class="audio-speed-label" 
+						:class="{ 'audio-speed-current': playbackRate === 1.0 }"
+						@click="setPlaybackRate(1.0)"
+					>
+						<text>1.0X</text>
+					</view>
+					<view 
+						class="audio-speed-label" 
+						:class="{ 'audio-speed-current': playbackRate === 1.25 }"
+						@click="setPlaybackRate(1.25)"
+					>
+						<text>1.25X</text>
+					</view>
+					<view 
+						class="audio-speed-label" 
+						:class="{ 'audio-speed-current': playbackRate === 1.5 }"
+						@click="setPlaybackRate(1.5)"
+					>
+						<text>1.5X</text>
+					</view>
+					<view 
+						class="audio-speed-label" 
+						:class="{ 'audio-speed-current': playbackRate === 2.0 }"
+						@click="setPlaybackRate(2.0)"
+					>
+						<text>2.0X</text>
+					</view>
+				</view>
+			</view>
+
+			<view class="audio-settings-footer">
+				<view class="audio-settings-cancel" @click="showAudioSettings = false">
+					<text>取消</text>
+				</view>
 			</view>
 		</view>
 	</view>
@@ -176,6 +256,9 @@
 
 	const showMindMap = ref(true);
 	const meetingSegment = ref([])
+	const showAudioSettings = ref(false)
+	const skipSilence = ref(false)
+	const playbackRate = ref(1.0)
 
 	onLoad((options) => {
 		// 每次进入页面都重置 currentIndex
@@ -347,10 +430,26 @@
 		innerAudioContext = uni.createInnerAudioContext()
 		innerAudioContext.src = audioUrl.value
 		innerAudioContext.obeyMuteSwitch = false
+		// 设置初始倍速
+		if (playbackRate.value !== 1.0) {
+			try {
+				innerAudioContext.playbackRate = playbackRate.value
+			} catch (e) {
+				console.log('设置初始倍速失败', e)
+			}
+		}
 		innerAudioContext.onCanplay(() => {
 			if (pendingSeekTime.value != null) {
 				innerAudioContext.seek(pendingSeekTime.value)
 				pendingSeekTime.value = null
+			}
+			// 确保倍速设置生效
+			if (playbackRate.value !== 1.0) {
+				try {
+					innerAudioContext.playbackRate = playbackRate.value
+				} catch (e) {
+					console.log('onCanplay 设置倍速失败', e)
+				}
 			}
 		})
 		innerAudioContext.onPlay(() => {
@@ -498,6 +597,105 @@
       });
     }
   }
+
+	const seekBackward = () => {
+		if (!audioUrl.value) {
+			uni.showToast({ title: '暂无音频', icon: 'none' })
+			return
+		}
+		if (!innerAudioContext) {
+			initAudio()
+		}
+		if (!innerAudioContext) return
+		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+			uni.showToast({ title: '音频还在加载中，请稍后重试', icon: 'none' })
+			return
+		}
+		const newTime = Math.max(0, audioCurrentTime.value - 10)
+		// 真机上需要先暂停再seek再播放，确保跳转生效
+		const wasPlaying = isAudioPlaying.value
+		innerAudioContext.pause()
+		innerAudioContext.seek(newTime)
+		if (wasPlaying) {
+			innerAudioContext.play()
+		}
+	}
+
+	const seekForward = () => {
+		if (!audioUrl.value) {
+			uni.showToast({ title: '暂无音频', icon: 'none' })
+			return
+		}
+		if (!innerAudioContext) {
+			initAudio()
+		}
+		if (!innerAudioContext) return
+		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+			uni.showToast({ title: '音频还在加载中，请稍后重试', icon: 'none' })
+			return
+		}
+		const newTime = Math.min(audioDuration.value, audioCurrentTime.value + 10)
+		// 真机上需要先暂停再seek再播放，确保跳转生效
+		const wasPlaying = isAudioPlaying.value
+		innerAudioContext.pause()
+		innerAudioContext.seek(newTime)
+		if (wasPlaying) {
+			innerAudioContext.play()
+		}
+	}
+
+	const setPlaybackRate = (rate) => {
+		playbackRate.value = rate
+		if (!audioUrl.value) {
+			uni.showToast({ title: '暂无音频', icon: 'none' })
+			return
+		}
+		if (!innerAudioContext) {
+			initAudio()
+			// 延迟设置倍速，等待音频初始化完成
+			setTimeout(() => {
+				if (innerAudioContext) {
+					try {
+						innerAudioContext.playbackRate = playbackRate.value
+						console.log('延迟设置倍速至:', playbackRate.value)
+					} catch (e) {
+						console.log('延迟设置倍速失败', e)
+					}
+				}
+			}, 100)
+			return
+		}
+		
+		// 确保音频已经加载完成
+		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
+			// 如果音频未就绪，先尝试播放一下再设置倍速
+			const wasPlaying = isAudioPlaying.value
+			if (!wasPlaying) {
+				innerAudioContext.play()
+				setTimeout(() => {
+					try {
+						innerAudioContext.playbackRate = playbackRate.value
+						console.log('音频就绪后设置倍速至:', playbackRate.value)
+						if (!wasPlaying) {
+							innerAudioContext.pause()
+						}
+					} catch (e) {
+						console.log('音频就绪后设置倍速失败', e)
+					}
+				}, 200)
+			}
+			return
+		}
+		
+		// 立即设置倍速
+		try {
+			innerAudioContext.playbackRate = playbackRate.value
+			console.log('倍速已切换至:', playbackRate.value)
+		} catch (e) {
+			console.log('当前平台不支持倍速播放', e)
+			uni.showToast({ title: '当前平台不支持倍速播放', icon: 'none' })
+		}
+	}
 
 	onReady(() => {
 		// 获取系统窗口高度
@@ -683,6 +881,125 @@
 		color: #303133;
 		min-width: 42px;
 		text-align: center;
+	}
+
+	.audio-player-setting {
+		margin-left: 12px;
+	}
+
+	.audio-settings-mask {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		z-index: 9999;
+		display: flex;
+		align-items: flex-end;
+	}
+
+	.audio-settings-panel {
+		width: 100%;
+		background-color: #ffffff;
+		border-radius: 16px 16px 0 0;
+		padding: 20px;
+		max-height: 70vh;
+		overflow-y: auto;
+	}
+
+	.audio-settings-header {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+	}
+
+	.audio-settings-title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.audio-settings-item {
+		margin-bottom: 20px;
+	}
+
+	.audio-settings-label {
+		font-size: 14px;
+		color: #303133;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.audio-settings-seek {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 12px;
+	}
+
+	.audio-seek-btn {
+		flex: 1;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 10px;
+		background-color: #f5f7fa;
+		border-radius: 8px;
+	}
+
+	.audio-seek-text {
+		font-size: 14px;
+		color: #007aff;
+	}
+
+	.audio-settings-speed {
+		padding: 8px 0;
+	}
+
+	.audio-speed-labels {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.audio-speed-label {
+		flex: 1;
+		padding: 8px 12px;
+		text-align: center;
+		font-size: 14px;
+		color: #606266;
+		background-color: #f5f7fb;
+		border-radius: 8px;
+		transition: all 0.3s;
+	}
+
+	.audio-speed-current {
+		color: #ffffff;
+		background-color: #007aff;
+		font-weight: 600;
+	}
+
+	.audio-settings-footer {
+		margin-top: 24px;
+		display: flex;
+		justify-content: center;
+	}
+
+	.audio-settings-cancel {
+		padding: 12px 0;
+		text-align: center;
+		font-size: 14px;
+		color: #606266;
 	}
 
 	/* .content_detail {
