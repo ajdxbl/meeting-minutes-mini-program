@@ -56,6 +56,14 @@
 		padding: 10px;
 		/* 添加内边距 */
 }
+.tabs-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 6px;
+		padding-right: 8px;
+}
 .page-content {
 		flex: 1;
 		padding-bottom: 20px;
@@ -229,7 +237,7 @@
 		/* 设置最小高度 */
 }
 .raw-segment-list {
-		padding: 8px 16px 16px 16px;
+		padding: 8px 16px 50px 16px;
     box-sizing: border-box;
 }
 .raw-segment-item {

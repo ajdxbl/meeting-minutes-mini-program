@@ -49,25 +49,18 @@
 		<view class="up-detail-container tabs-container" :style="{top:(navBarHeight + videoHeight) + 'px'}" ref="tabsContainer">
 
 			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="list1" :activeStyle="{
-		                    color: '#303133',
-		                    fontWeight: 'bold',
-		                    transform: 'scale(1.05)'
-		                }" :inactiveStyle="{
-		                    color: '#606266',
-		                    fontWeight: 'bold',
-		                    transform: 'scale(1)'
-		                }" @click="click">
+			                	    color: '#303133',
+			                	    fontWeight: 'bold',
+			                	    transform: 'scale(1.05)'
+			                	}" :inactiveStyle="{
+			                	    color: '#606266',
+			                	    fontWeight: 'bold',
+			                	    transform: 'scale(1)'
+			                	}" @click="click">
 				<template #right>
-					<view style="padding-left: 4px;display: flex;gap: 2px;">
-						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+					<view class="tabs-actions">
+						<up-button v-if="contentTab !== 'raw' && isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
 						<up-button v-if="contentTab !== 'raw'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
-            <up-button
-							v-if="!isEditContent"
-							@click="switchContentTab(contentTab === 'raw' ? 'opt' : 'raw')"
-							type="primary"
-							size="small"
-							text=""
-						>{{ contentTab === 'raw' ? '纪要' : '原文' }}</up-button>
 						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
@@ -227,8 +220,12 @@
 	const isEditContent = ref(false)
 
 	// 创建响应式数据 
-	const list1 = reactive([{
-			name: '会议总结'
+	const list1 = reactive([
+		{
+			name: '会议纪要'
+		},
+		{
+			name: '原文记录'
 		},
 		// { name: '思维导图' },
 	]);
@@ -329,6 +326,10 @@
 		currentIndex.value = item.index;
 		if (item.index === 0) {
 			showResult.value = 0
+			contentTab.value = 'opt'
+		} else if (item.index === 1) {
+			showResult.value = 0
+			contentTab.value = 'raw'
 		}
 		// else if(item.index===1){
 		// 	showResult.value = 1
@@ -815,6 +816,15 @@
 		/* 添加内边距 */
 	}
 
+	.tabs-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 6px;
+		padding-right: 8px;
+	}
+
 	.page-content {
 		flex: 1;
 		padding-bottom: 20px;
@@ -1016,7 +1026,7 @@
 	}
 
 	.raw-segment-list {
-		padding: 8px 16px 16px 16px;
+		padding: 8px 16px 50px 16px;
     box-sizing: border-box;
 	}
 

@@ -17,16 +17,20 @@
 		onReady,
 		onLoad
 	} from '@dcloudio/uni-app' // 新增引入
+	import env from '@/env'
+  import { useAuthStore } from '@/store/index';
 
 	// 假设你需要传递一个参数，设置 URL 参数
-	let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
+	// let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
 	// let htmlUrl = ref('http://192.168.110.112:5500/index.html');
+	let htmlUrl = ref('http://127.0.0.1:5500/index.html');
 	// let htmlUrl = ref('https://witutu.github.io/mindMap');
 	const mindData = ref()
 	const taskId = ref(null)
 	const userId = ref(null)
 	let webViewContext = null; // 存储 webview 上下文
-
+  const authStore = useAuthStore();
+  
 	// 添加 webviewOnLoad 处理函数
 	const webviewOnLoad = (e) => {
 		console.log('WebView 加载完成');
@@ -274,7 +278,7 @@
 
 	onMounted(async () => {
 		if (!taskId.value) return
-		htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}`;
+		htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}&token=${authStore.userInfo.token}&clientid=${env.VITE_APP_CLIENT_ID}`;
 		console.log('URL:', htmlUrl.value);
 		
 		// 🔥 监听导出结果 - 简化版本
