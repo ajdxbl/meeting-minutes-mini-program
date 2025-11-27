@@ -59,15 +59,15 @@
 		                }" @click="click">
 				<template #right>
 					<view style="padding-left: 4px;display: flex;gap: 2px;">
-						<up-button
+						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+						<up-button v-if="contentTab !== 'raw'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+            <up-button
 							v-if="!isEditContent"
 							@click="switchContentTab(contentTab === 'raw' ? 'opt' : 'raw')"
 							type="primary"
 							size="small"
 							text=""
 						>{{ contentTab === 'raw' ? '纪要' : '原文' }}</up-button>
-						<up-button v-if="isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button v-if="contentTab !== 'raw'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
 						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
@@ -110,7 +110,7 @@
 
 			</view>
 		</view>
-		<ai-qa-btn />
+		<ai-qa-btn :task-id="taskId" />
 	</view>
 
 	<!-- 音频设置弹窗 -->
@@ -346,7 +346,7 @@
 		} = await updateAiTask({
 			userId: userStore.userId,
 			taskId: taskId.value,
-			taskContent: resText.value
+			taskSummary: resText.value
 		})
 		if (data.code == 200) {
 			uni.showToast({
@@ -377,7 +377,7 @@
 		if (res.data.code == 200) {
 			const detail = res.data.data || {};
 			rawText.value = detail.taskRawContent || detail.taskContent;
-			resText.value = detail.taskContent;
+			resText.value = detail.taskSummary;
 			newResText.value = resText.value
 			audioUrl.value = detail.ossUrl || audioUrl.value
 			if (audioUrl.value) {
@@ -1069,6 +1069,7 @@
 		background-color: #fff;
 		border-radius: 15px !important;
 		margin: 10px 0;
+    margin-bottom: 50px;
 	}
 	
 	::v-deep .u-textarea {

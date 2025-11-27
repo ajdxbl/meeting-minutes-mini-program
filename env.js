@@ -10,7 +10,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 let baseURL = `http://${URL}`
-let websocket = `wss://${URL}/resource/websocket`
+let websocket = `ws://${URL}/resource/websocket`
 
 if (process.env.NODE_ENV === 'production') {
   baseURL = `https://${URL}`
