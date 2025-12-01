@@ -7410,7 +7410,7 @@ function isConsoleWritable() {
 function initRuntimeSocketService() {
   const hosts = "192.168.110.110,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_heJ96s";
+  const id = "mp-weixin_2TEeZp";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -8365,6 +8365,8 @@ const onLaunch = /* @__PURE__ */ createHook(ON_LAUNCH);
 const onLoad = /* @__PURE__ */ createHook(ON_LOAD);
 const onReady = /* @__PURE__ */ createHook(ON_READY);
 const onPageScroll = /* @__PURE__ */ createHook(ON_PAGE_SCROLL);
+const onShareTimeline = /* @__PURE__ */ createHook(ON_SHARE_TIMELINE);
+const onShareAppMessage = /* @__PURE__ */ createHook(ON_SHARE_APP_MESSAGE);
 var isVue2 = false;
 function set(target, key, val) {
   if (Array.isArray(target)) {
@@ -34331,6 +34333,8 @@ exports.onLoad = onLoad;
 exports.onMounted = onMounted;
 exports.onPageScroll = onPageScroll;
 exports.onReady = onReady;
+exports.onShareAppMessage = onShareAppMessage;
+exports.onShareTimeline = onShareTimeline;
 exports.onShow = onShow;
 exports.onUnmounted = onUnmounted;
 exports.p = p;

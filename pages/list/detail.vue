@@ -59,9 +59,9 @@
 			                	}" @click="click">
 				<template #right>
 					<view class="tabs-actions">
-						<up-button v-if="contentTab !== 'raw' && isEditContent" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button v-if="contentTab !== 'raw'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
-						<up-button v-if="!isEditContent" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
+						<up-button v-if="contentTab !== 'raw' && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+						<up-button v-if="contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+						<up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
 			</up-tabs>
@@ -70,37 +70,51 @@
 		<view class="page-content" :style="{paddingTop: textareaHeight + 'px'}">
 			<view class="content_detail">
 				<view v-show="showResult==0 && contentTab !== 'raw'" class="detail_text" ref="detailTextRef">
-					<up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
-					<zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
+          <view v-show="taskStatus == '2'">
+            <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+            <zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
+          </view>
+
+          <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
+              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+              <view class="raw-segment-skeleton-line"></view>
+              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+          </view>
 				</view>
-				<scroll-view
-					v-if="contentTab === 'raw'"
-					class="raw-segment-list"
-					scroll-y
-					:scroll-with-animation="true"
-					:scroll-into-view="activeSegmentAnchor"
-				>
-					<view
-						v-for="item in meetingSegment"
-						:key="item.segmentId"
-						class="raw-segment-item"
-						:class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
-						:id="'seg-' + item.segmentId"
-						@click="seekToSegment(item)"
-					>
 
-						<view class="raw-segment-meta">
-							<text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
-						</view>
-						<view class="raw-segment-bubble">
-							<text class="raw-segment-text">{{ item.segmentText }}</text>
-						</view>
-					</view>
-				</scroll-view>
-				<!-- <view v-else-if="showResult===1" class="detail_MindMap">
-		                     <mind-map :data="mindData" :width="400" :height="500" />
-		                </view> -->
+        <view v-if="contentTab === 'raw'">
+          <scroll-view
+            
+            class="raw-segment-list"
+            scroll-y
+            :scroll-with-animation="true"
+            :scroll-into-view="activeSegmentAnchor"
+          >
 
+            <view
+              v-for="item in meetingSegment"
+              :key="item.segmentId"
+              class="raw-segment-item"
+              :class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
+              :id="'seg-' + item.segmentId"
+              @click="seekToSegment(item)"
+            >
+                <view v-show="item.segmentStatus == 'COMPLETED'">
+                  <view class="raw-segment-meta">
+                    <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
+                  </view>
+                  <view class="raw-segment-bubble">
+                    <text class="raw-segment-text">{{ item.segmentText }}</text>
+                  </view>
+                </view>	
+                <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="item.segmentStatus != 'COMPLETED'">
+                    <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+                    <view class="raw-segment-skeleton-line"></view>
+                    <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+                </view>
+            </view>
+          </scroll-view>
+        </view>
 			</view>
 		</view>
 		<ai-qa-btn :task-id="taskId" />
@@ -188,22 +202,28 @@
 		onMounted,
 		onUnmounted,
 		reactive,
-		nextTick
+		nextTick,
+		watch
 	} from 'vue';
 	import {
 		useAuthStore
 	} from '@/store/index.js';
 	import {
+		getToken
+	} from '@/utils/auth';
+	import {
 		listAiTask,
 		getAiTask,
 		getMindMap,
 		updateAiTask,
-    getmeetingSegment,
-    getmeetingSegmentDetail
+	    getmeetingSegment,
+	    getmeetingSegmentDetail
 	} from '../../api/index.js';
 	import {
 		onReady,
-		onLoad
+		onLoad,
+		onShareAppMessage,
+		onShareTimeline
 	} from '@dcloudio/uni-app' // 新增引入
 	import mindMap from '@/components/mind-map/mind-map.vue'
 	import AiQaBtn from '@/components/ai-qa-btn/ai-qa-btn.vue'
@@ -212,6 +232,7 @@
 	const userStore = useAuthStore();
 	const taskId = ref('') // 创建响应式变量
 	const taskName = ref('')
+  const taskStatus = ref('')
 	const resText = ref(
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
 	)
@@ -222,10 +243,10 @@
 	// 创建响应式数据 
 	const list1 = reactive([
 		{
-			name: '会议纪要'
+			name: '总结'
 		},
 		{
-			name: '原文记录'
+			name: '字幕'
 		},
 		// { name: '思维导图' },
 	]);
@@ -258,19 +279,26 @@
 	const showAudioSettings = ref(false)
 	const skipSilence = ref(false)
 	const playbackRate = ref(1.0)
+	const detailIntervalId = ref(null)
 
 	onLoad((options) => {
+		if (!getToken()) {
+			uni.navigateTo({
+				url: '/pages/login'
+			})
+			return
+		}
 		// 每次进入页面都重置 currentIndex
 		currentIndex.value = 0;
 		showResult.value = 0;
 		// 从路由参数获取 taskId
 		if (options.taskId) {
 			taskId.value = options.taskId
-			taskName.value = options.taskName
-			mindData.value = JSON.parse(options.taskMindMap)
-			mindDataObj.value = JSON.parse(options.taskMindXxcMap)
+			taskName.value = options.taskName || ''
+			mindData.value = options.taskMindMap ? JSON.parse(options.taskMindMap) : null
+			mindDataObj.value = options.taskMindXxcMap ? JSON.parse(options.taskMindXxcMap) : null
 			loadTaskDetail(taskId.value)
-      getMeetingSegment(taskId.value)
+	      getMeetingSegment(taskId.value)
 			// 这里可调用获取详情的接口
 		}
 		if (options.audioUrl) {
@@ -312,7 +340,9 @@
 	}
 
 	const goBack = () => {
-		uni.navigateBack()
+		uni.switchTab({
+			url: '/pages/list/index'
+		})
 		closeMindBox()
 	}
 
@@ -378,6 +408,7 @@
 		if (res.data.code == 200) {
 			const detail = res.data.data || {};
 			rawText.value = detail.taskRawContent || detail.taskContent;
+      taskStatus.value = detail.taskStatus
 			resText.value = detail.taskSummary;
 			newResText.value = resText.value
 			audioUrl.value = detail.ossUrl || audioUrl.value
@@ -556,6 +587,7 @@
 	const parseSegmentTime = (val) => {
 		if (val === null || val === undefined || val === '') return 0
 		if (typeof val === 'number') return val
+
 		if (typeof val === 'string') {
 			const trimmed = val.trim()
 			if (!trimmed) return 0
@@ -600,6 +632,33 @@
       });
     }
   }
+
+	 const startDetailPolling = () => {
+	   if (detailIntervalId.value || !taskId.value) return
+	   detailIntervalId.value = setInterval(async () => {
+	     try {
+	       await getDetail(taskId.value)
+	       await getMeetingSegment()
+	     } catch (e) {
+	       console.error('轮询任务详情失败', e)
+	     }
+	   }, 3000)
+	 }
+
+	 const stopDetailPolling = () => {
+	   if (detailIntervalId.value) {
+	     clearInterval(detailIntervalId.value)
+	     detailIntervalId.value = null
+	   }
+	 }
+
+	watch(taskStatus, (val) => {
+	  if (val != '2') {
+	    startDetailPolling()
+	  } else {
+	    stopDetailPolling()
+	  }
+	})
 
 	const seekBackward = () => {
 		if (!audioUrl.value) {
@@ -747,8 +806,27 @@
 		}
 	});
 
+	onShareAppMessage(() => {
+		const title = taskName.value ? taskName.value.slice(0, -4) + ' - 会议纪要' : '会议纪要详情';
+		const id = taskId.value || '';
+		return {
+			title,
+			path: `/pages/list/detail?taskId=${id}`
+		}
+	});
+
+	onShareTimeline(() => {
+		const title = taskName.value ? taskName.value.slice(0, -4) + ' - 会议纪要' : '会议纪要详情';
+		const id = taskId.value || '';
+		return {
+			title,
+			query: `taskId=${id}`
+		}
+	});
+
 	onUnmounted(() => {
 		destroyAudio()
+		stopDetailPolling()
 	});
 </script>
 
@@ -1061,6 +1139,37 @@
 		background-color: #f5f7ff;
 		border-radius: 8px;
 		padding: 10px 12px;
+	}
+
+	.raw-segment-bubble--skeleton {
+		background-color: #f5f6f8;
+		overflow: hidden;
+	}
+
+	.raw-segment-skeleton-line {
+		height: 10px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, #f2f3f5 25%, #e5e7ec 37%, #f2f3f5 63%);
+		background-size: 400% 100%;
+		animation: raw-segment-skeleton-loading 1.4s ease-in-out infinite;
+		margin-bottom: 6px;
+	}
+
+	.raw-segment-skeleton-line--short {
+		width: 40%;
+	}
+
+	.raw-segment-skeleton-line--long {
+		width: 90%;
+	}
+
+	@keyframes raw-segment-skeleton-loading {
+		0% {
+			background-position: 100% 50%;
+		}
+		100% {
+			background-position: 0 50%;
+		}
 	}
 
 	.raw-segment-text {

@@ -75,7 +75,7 @@
 										<uni-swipe-action-item v-for="item in value" :key="item.taskId"
 											:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
 											@click="bindClick($event,item)">
-											<view class="" @click="item.taskStatus != 0 && item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item)">
+											<view class="" @click="showDetail(item)">
 												<view class=""
 													style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
 													<view class="main-box_title">
@@ -202,7 +202,9 @@
 	import {
 		onShow,
 		onHide,
-		onPageScroll
+		onPageScroll,
+		onShareAppMessage,
+		onShareTimeline
 	} from '@dcloudio/uni-app'
 	import {
 		getToken,
@@ -568,6 +570,9 @@
 		uni.$on('clikTabNum', handleData);
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		isHomePageActive.value = true;
+		if (getToken()) {
+			await getList()
+		}
 		uni.$off('refreshHomeList');
 		uni.$on('refreshHomeList', (e) => {
 			if (e) {
@@ -580,6 +585,22 @@
 		}
 		if (lessTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
+		}
+	});
+
+	onShareAppMessage(() => {
+		return {
+			title: '智能会议纪要助手',
+			path: '/pages/home/index',
+			imageUrl: 'https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png'
+		}
+	});
+
+	onShareTimeline(() => {
+		return {
+			title: '智能会议纪要助手',
+			query: '',
+			imageUrl: 'https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png'
 		}
 	});
 

@@ -396,7 +396,7 @@ const _sfc_main = {
                 f: item.taskStatus == 4
               }, item.taskStatus == 4 ? {} : {}, {
                 g: common_vendor.t(item.taskContent),
-                h: common_vendor.o(($event) => item.taskStatus != 1 && item.taskStatus != 4 && showDetail(item), item.taskId),
+                h: common_vendor.o(($event) => showDetail(item), item.taskId),
                 i: item.taskId,
                 j: common_vendor.o(($event) => bindClick($event, item), item.taskId),
                 k: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),

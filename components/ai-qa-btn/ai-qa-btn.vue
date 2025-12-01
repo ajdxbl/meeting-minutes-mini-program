@@ -3,7 +3,7 @@
 		<view class="ai-qa-btn-wrapper" @click="openPanel">
 			<view class="ai-qa-btn">
 				<up-icon class="ai-qa-btn-icon" name="kefu-ermai" color="#ffffff" size="18"></up-icon>
-				<text class="ai-qa-btn-text">AI问答</text>
+				<text class="ai-qa-btn-text">会议助手</text>
 			</view>
 		</view>
 		<view v-if="showPanel" class="ai-qa-mask" @click="closePanel">
@@ -18,7 +18,7 @@
 								<up-icon name="kefu-ermai" size="40" color="#4f84ff"></up-icon>
 							</view>
 						</view>
-						<text class="ai-qa-welcome-title">欢迎👏来到听脑AI助手</text>
+						<text class="ai-qa-welcome-title">欢迎👏来到听悟会议助手</text>
 						<text class="ai-qa-welcome-desc">
 							我是你的会议AI搭档，可以帮你梳理内容、提炼要点和待办事项，有问题就交给我吧！
 						</text>

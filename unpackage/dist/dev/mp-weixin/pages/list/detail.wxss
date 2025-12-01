@@ -267,6 +267,32 @@
 		border-radius: 8px;
 		padding: 10px 12px;
 }
+.raw-segment-bubble--skeleton {
+		background-color: #f5f6f8;
+		overflow: hidden;
+}
+.raw-segment-skeleton-line {
+		height: 10px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, #f2f3f5 25%, #e5e7ec 37%, #f2f3f5 63%);
+		background-size: 400% 100%;
+		animation: raw-segment-skeleton-loading 1.4s ease-in-out infinite;
+		margin-bottom: 6px;
+}
+.raw-segment-skeleton-line--short {
+		width: 40%;
+}
+.raw-segment-skeleton-line--long {
+		width: 90%;
+}
+@keyframes raw-segment-skeleton-loading {
+0% {
+			background-position: 100% 50%;
+}
+100% {
+			background-position: 0 50%;
+}
+}
 .raw-segment-text {
 		font-size: 14px;
 		line-height: 1.7;
