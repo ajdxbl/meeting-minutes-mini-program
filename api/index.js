@@ -45,6 +45,11 @@ export const getmeetingSegment = (params) => {
 	return request.get(`/business/meetingSegment/list`,params)
 }
 
+// 修改会议音频分段列表
+export const putmeetingSegment = (params) => {
+	return request.put(`/business/meetingSegment/list`,params)
+}
+
 // 获取会议音频分段详细信息
 export const getmeetingSegmentDetail = (params) => {
 	return request.get(`/business/meetingSegment/${params}`)

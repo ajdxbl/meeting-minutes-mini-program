@@ -59,8 +59,8 @@
 			                	}" @click="click">
 				<template #right>
 					<view class="tabs-actions">
-						<up-button v-if="contentTab !== 'raw' && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button v-if="contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+						<up-button v-if="isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+						<up-button :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
 						<up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
@@ -92,6 +92,7 @@
           >
 
             <view
+              v-if="!isEditContent"
               v-for="item in meetingSegment"
               :key="item.segmentId"
               class="raw-segment-item"
@@ -104,7 +105,7 @@
                     <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
                   </view>
                   <view class="raw-segment-bubble">
-                    <text class="raw-segment-text">{{ item.segmentText }}</text>
+                    <text class="raw-segment-text">{{ item.translatedText? item.translatedText : item.segmentText }}</text>
                   </view>
                 </view>	
                 <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="item.segmentStatus != 'COMPLETED'">
@@ -113,7 +114,37 @@
                     <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
                 </view>
             </view>
+
+            <view class="raw-segment-item" v-else v-for="item in meetingSegment">
+              <view v-show="item.segmentStatus == 'COMPLETED'">
+                <view class="raw-segment-meta">
+                  <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
+                </view>
+                <view>
+                    <up-textarea
+                      v-if="item.translatedText"
+                      class="textarea segment-textarea"
+                      v-model="item.translatedText"
+                      placeholder="展示结果"
+                      border="bottom"
+                      :maxlength="-1"
+                      :autoHeight="true"
+                    ></up-textarea>
+                    <up-textarea
+                      v-else
+                      class="textarea segment-textarea"
+                      v-model="item.segmentText"
+                      placeholder="展示结果"
+                      border="bottom"
+                      :maxlength="-1"
+                      :autoHeight="true"
+                    ></up-textarea>
+                </view>
+              </view>	
+            </view>
           </scroll-view>
+
+
         </view>
 			</view>
 		</view>
@@ -216,8 +247,9 @@
 		getAiTask,
 		getMindMap,
 		updateAiTask,
-	    getmeetingSegment,
-	    getmeetingSegmentDetail
+    getmeetingSegment,
+    getmeetingSegmentDetail,
+    putmeetingSegment
 	} from '../../api/index.js';
 	import {
 		onReady,
@@ -232,7 +264,7 @@
 	const userStore = useAuthStore();
 	const taskId = ref('') // 创建响应式变量
 	const taskName = ref('')
-  const taskStatus = ref('')
+	const taskStatus = ref('')
 	const resText = ref(
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
 	)
@@ -250,7 +282,7 @@
 		},
 		// { name: '思维导图' },
 	]);
-	const currentIndex = ref(0)
+	const currentIndex = ref(1)
 	const showResult = ref(0)
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
@@ -265,7 +297,7 @@
 	const audioCurrentTime = ref(0)
 	const audioProgress = ref(0)
 	const pendingSeekTime = ref(null)
-	const contentTab = ref('opt')
+	const contentTab = ref('raw')
 	const activeSegmentId = ref(null)
 	const activeSegmentAnchor = computed(() =>
 		activeSegmentId.value ? 'seg-' + activeSegmentId.value : ''
@@ -280,6 +312,7 @@
 	const skipSilence = ref(false)
 	const playbackRate = ref(1.0)
 	const detailIntervalId = ref(null)
+	const detailstartgetDetail = ref(null)
 
 	onLoad((options) => {
 		if (!getToken()) {
@@ -289,8 +322,9 @@
 			return
 		}
 		// 每次进入页面都重置 currentIndex
-		currentIndex.value = 0;
+		currentIndex.value = 1;
 		showResult.value = 0;
+		contentTab.value = 'raw';
 		// 从路由参数获取 taskId
 		if (options.taskId) {
 			taskId.value = options.taskId
@@ -298,7 +332,7 @@
 			mindData.value = options.taskMindMap ? JSON.parse(options.taskMindMap) : null
 			mindDataObj.value = options.taskMindXxcMap ? JSON.parse(options.taskMindXxcMap) : null
 			loadTaskDetail(taskId.value)
-	      getMeetingSegment(taskId.value)
+		  getMeetingSegment(taskId.value)
 			// 这里可调用获取详情的接口
 		}
 		if (options.audioUrl) {
@@ -340,9 +374,17 @@
 	}
 
 	const goBack = () => {
-		uni.switchTab({
-			url: '/pages/list/index'
-		})
+		// 获取页面栈，判断是否有上一页
+		const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+		if (pages && pages.length > 1) {
+			// 有上一页，返回上一页
+			uni.navigateBack()
+		} else {
+			// 无上一页，从 tab 进来，回到列表页
+			uni.switchTab({
+				url: '/pages/list/index'
+			})
+		}
 		closeMindBox()
 	}
 
@@ -372,28 +414,34 @@
 	}
 	
 	const saveContent = async () => {
-		const {
-			data
-		} = await updateAiTask({
-			userId: userStore.userId,
-			taskId: taskId.value,
-			taskSummary: resText.value
-		})
-		if (data.code == 200) {
-			uni.showToast({
-				title: '修改成功',
-				icon: 'none'
-			});
-			await getDetail(taskId.value)
-			isEditContent.value = false
-			
-		} else {
-			uni.showToast({
-				title: data.msg,
-				icon: 'fail',
-				icon: 'none'
-			})
-		}
+    if(contentTab.value === 'opt') {
+      const { data } = await updateAiTask({
+        userId: userStore.userId,
+        taskId: taskId.value,
+        taskSummary: resText.value
+      })
+      if (data.code == 200) {
+        uni.showToast({
+          title: '修改成功',
+          icon: 'none'
+        });
+        await getDetail(taskId.value)
+        isEditContent.value = false
+        
+      } else {
+        uni.showToast({
+          title: data.msg,
+          icon: 'fail',
+          icon: 'none'
+        })
+      }
+    }else {
+      const { data } = await putmeetingSegment({
+        userId: userStore.userId,
+        taskId: taskId.value,
+        taskSummary: resText.value
+      })
+    }
 	}
 
 	const gotoMind = () => {
@@ -411,6 +459,7 @@
       taskStatus.value = detail.taskStatus
 			resText.value = detail.taskSummary;
 			newResText.value = resText.value
+      console.log('newResText.value',newResText.value)
 			audioUrl.value = detail.ossUrl || audioUrl.value
 			if (audioUrl.value) {
 				if (innerAudioContext) {
@@ -634,10 +683,9 @@
   }
 
 	 const startDetailPolling = () => {
-	   if (detailIntervalId.value || !taskId.value) return
+	   if (detailIntervalId.value) return
 	   detailIntervalId.value = setInterval(async () => {
 	     try {
-	       await getDetail(taskId.value)
 	       await getMeetingSegment()
 	     } catch (e) {
 	       console.error('轮询任务详情失败', e)
@@ -652,11 +700,41 @@
 	   }
 	 }
 
+   	const startgetDetail = () => {
+      console.log(taskId.value)
+      console.log(taskStatus.value)
+	   if (detailstartgetDetail.value || !taskId.value) return
+	   detailstartgetDetail.value = setInterval(async () => {
+	     try {
+	       await getDetail(taskId.value)
+	     } catch (e) {
+	       console.error('轮询任务详情失败', e)
+	     }
+	   }, 3000)
+	 }
+
+	 const stopgetDetail = () => {
+	   if (detailstartgetDetail.value) {
+	     clearInterval(detailstartgetDetail.value)
+	     detailstartgetDetail.value = null
+	   }
+	 }
+
 	watch(taskStatus, (val) => {
 	  if (val != '2') {
 	    startDetailPolling()
 	  } else {
 	    stopDetailPolling()
+	  }
+	})
+
+  watch(newResText, (val) => {
+    console.log('watch',val)
+	  if (val != '') {
+	    startgetDetail()
+	  } else {
+      console.log('watch.newResText',val)
+	    stopgetDetail()
 	  }
 	})
 
@@ -1200,5 +1278,14 @@
 		word-spacing: 0.1em;
 		line-height: 1.75;
 		color: #000 !important;
+	}
+
+	.segment-textarea {
+		margin-bottom: 10px !important;
+	}
+
+	::v-deep .segment-textarea .u-textarea__field {
+		max-height: 160px;
+		overflow-y: auto;
 	}
 </style>

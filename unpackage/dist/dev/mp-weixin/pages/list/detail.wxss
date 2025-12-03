@@ -318,3 +318,10 @@
 		line-height: 1.75;
 		color: #000 !important;
 }
+.segment-textarea {
+		margin-bottom: 10px !important;
+}
+ .segment-textarea .u-textarea__field {
+		max-height: 160px;
+		overflow-y: auto;
+}
