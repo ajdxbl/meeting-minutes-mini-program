@@ -71,4 +71,3 @@ const props = uni_modules_uviewPlus_libs_vue.defineMixin({
   }
 });
 exports.props = props;
-//# sourceMappingURL=../../../../../.sourcemap/mp-weixin/uni_modules/uview-plus/components/u-tabs/props.js.map

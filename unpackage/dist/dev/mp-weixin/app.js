@@ -20,10 +20,10 @@ const _sfc_main = {
   __name: "App",
   setup(__props) {
     common_vendor.onLaunch(() => {
-      common_vendor.index.__f__("log", "at App.vue:9", "App Launch!");
+      console.log("App Launch!");
       const updateManager = common_vendor.wx$1.getUpdateManager();
       updateManager.onCheckForUpdate((res) => {
-        common_vendor.index.__f__("log", "at App.vue:17", "是否有新版本:", res.hasUpdate);
+        console.log("是否有新版本:", res.hasUpdate);
       });
       updateManager.onUpdateReady(() => {
         common_vendor.wx$1.showModal({
@@ -44,10 +44,10 @@ const _sfc_main = {
       });
     });
     common_vendor.onShow(() => {
-      common_vendor.index.__f__("log", "at App.vue:41", "App Show!");
+      console.log("App Show!");
     });
     common_vendor.onHide(() => {
-      common_vendor.index.__f__("log", "at App.vue:44", "App Hide!");
+      console.log("App Hide!");
     });
     return () => {
     };
@@ -73,4 +73,3 @@ if (typeof document === "undefined") {
 }
 createApp().app.mount("#app");
 exports.createApp = createApp;
-//# sourceMappingURL=../.sourcemap/mp-weixin/app.js.map

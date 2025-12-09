@@ -128,11 +128,9 @@
 					fileName += '.mp4';
 				}
 				isUpIng.value = true
-				console.log('来这比那哈');
 				upLoadVedioFile(filePath, fileName)
 			},
 			fail: (err) => {
-				console.error('录音选择失败:', err)
 				uni.showToast({
 					title: '选择失败',
 					icon: 'none'
@@ -142,48 +140,258 @@
 		})
 	}
 
-	const upLoadVedioFile = (val, name) => {
-		console.log('来这边了啊：',name,'尼恩？',env.baseURL + '/business/meeting/getSimple');
-		// 执行上传
-		uni.uploadFile({
-			url: env.baseURL + '/business/meeting/getSimple',
-			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
-			filePath: val,
-			name: 'file', // 对应后端接收参数名
-			formData: {
-				sessionKey: userStore.userId,
-				topic: 'soundWebSocket',
-				fileName: name
-			},
-			header: {
-				'Content-Type': 'multipart/form-data',
-				'Authorization': 'Bearer ' + userStore.userInfo.token,
-				'clientid': env.VITE_APP_CLIENT_ID,
-			},
-			success: (res) => {
-				console.log(11111111);
-				uni.hideLoading()
-				uToastRef.value.show({
-					type: 'success',
-					message: '上传成功',
-					title: '上传成功'
+	// Minio分片上传类
+	class MinioMultipartUploader {
+		constructor(config = {}) {
+			this.baseURL = config.baseURL || '';
+			this.partSize = config.partSize || 10 * 1024 * 1024;
+			this.concurrency = config.concurrency || 5;
+			this.onProgress = config.onProgress || (() => {});
+			this.onError = config.onError || console.error;
+			this.token = config.token || '';
+			this.clientId = config.clientId || '';
+		}
+
+		async calculateOptimalSettings(fileSize) {
+			// 默认6个分片
+			const targetParts = 6;
+			const networkSpeed = 300; // 假设300Mbps
+			return { targetParts, networkSpeed };
+		}
+
+		async uploadFile(file, languageType = 'dialect') {
+			const initData = await this.initiateMultipartUpload(file);
+			const parts = await this.uploadAllParts(file, initData);
+			await this.completeMultipartUpload(initData, parts, languageType);
+			return { success: true, taskId: initData.taskId };
+		}
+
+		async initiateMultipartUpload(file) {
+			const settings = await this.calculateOptimalSettings(file.size);
+			
+			const formData = {
+				fileName: file.name,
+				fileSize: file.size,
+				targetParts: settings.targetParts
+			};
+
+			const response = await new Promise((resolve, reject) => {
+				uni.request({
+					url: `${this.baseURL}/business/meeting/initiateMultipartUpload`,
+					method: 'POST',
+					header: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId
+					},
+					data: formData,
+					success: (res) => resolve(res),
+					fail: (err) => reject(err)
 				});
-				uni.setStorageSync('needRefreshList', true);
-				uni.setStorageSync('needRefreshHome', true);
-				uni.switchTab({
-					url: '/pages/home/index'
-				});
-				isUpIng.value = false
-			},
-			fail: (err) => {
-				console.log(2222222222);
-				uni.showToast({
-					title: '上传失败，请重试',
-					icon: 'none'
-				});
-				isUpIng.value = false
+			});
+
+			const result = response.data;
+			if (result.code !== 200) {
+				throw new Error(result.msg || '初始化失败');
 			}
-		});
+
+			const data = result.data;
+			this.partSize = data.partSize;
+			this.concurrency = data.totalParts;
+
+			if (this.onAnalysis) {
+				this.onAnalysis({
+					networkSpeed: settings.networkSpeed,
+					targetParts: settings.targetParts,
+					partSize: data.partSize,
+					estimatedParts: data.totalParts,
+					concurrency: data.totalParts
+				});
+			}
+
+			return data;
+		}
+
+		async uploadAllParts(file, initData) {
+			const { partUrls, totalParts } = initData;
+			const parts = new Array(totalParts);
+			let uploadedSize = 0;
+			const startTime = Date.now();
+
+			// 读取文件内容
+			const fileContent = await this.readFile(file.path);
+
+			// 并行分片上传
+			for (let i = 0; i < totalParts; i += this.concurrency) {
+				const batch = [];
+				
+				for (let j = 0; j < this.concurrency && i + j < totalParts; j++) {
+					const index = i + j;
+					const partNumber = index + 1;
+					const start = index * this.partSize;
+					const end = Math.min(start + this.partSize, file.size);
+					const chunk = fileContent.slice(start, end);
+
+					batch.push(
+						this.uploadPart(chunk, partUrls[index].uploadUrl, partNumber)
+							.then(etag => {
+								parts[index] = `${partNumber}:${etag}`;
+								
+								uploadedSize += chunk.byteLength;
+								const progress = Math.round((uploadedSize / file.size) * 100);
+								const elapsed = (Date.now() - startTime) / 1000;
+								const speed = uploadedSize / elapsed / 1024 / 1024;
+								
+								this.onProgress(progress, partNumber, totalParts, speed, uploadedSize);
+							})
+					);
+				}
+				
+				await Promise.all(batch);
+			}
+
+			return parts;
+		}
+
+		async readFile(filePath) {
+			return new Promise((resolve, reject) => {
+				const fs = uni.getFileSystemManager();
+				fs.readFile({
+					filePath: filePath,
+					success: (res) => {
+						resolve(res.data);
+					},
+					fail: (err) => {
+						reject(new Error('读取文件失败: ' + err.errMsg));
+					}
+				});
+			});
+		}
+
+		async uploadPart(chunk, uploadUrl, partNumber, retries = 3) {
+			for (let attempt = 1; attempt <= retries; attempt++) {
+				try {
+					const response = await new Promise((resolve, reject) => {
+						uni.request({
+							url: uploadUrl,
+							method: 'PUT',
+							data: chunk,
+							header: {
+								'Content-Type': 'application/octet-stream'
+							},
+							dataType: 'text',
+							success: (res) => resolve(res),
+							fail: (err) => reject(err)
+						});
+					});
+
+					if (response.statusCode !== 200) {
+						throw new Error(`HTTP ${response.statusCode}`);
+					}
+
+					// 从响应头获取ETag并去除双引号
+					const etag = response.header.ETag || response.header.etag || '';
+					return etag.replace(/"/g, '');
+					
+				} catch (error) {
+					if (attempt < retries) {
+						const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
+						await new Promise(resolve => setTimeout(resolve, delay));
+					} else {
+						throw new Error(`分片${partNumber}上传失败: ${error.message}`);
+					}
+				}
+			}
+		}
+
+		async completeMultipartUpload(initData, parts, languageType) {
+			const formData = {
+				taskId: initData.taskId,
+				uploadId: initData.uploadId,
+				objectKey: initData.objectKey,
+				parts: parts.join(','),
+				languageType: languageType
+			};
+
+			const response = await new Promise((resolve, reject) => {
+				uni.request({
+					url: `${this.baseURL}/business/meeting/completeMultipartUpload`,
+					method: 'POST',
+					header: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId
+					},
+					data: formData,
+					success: (res) => resolve(res),
+					fail: (err) => reject(err)
+				});
+			});
+
+			const result = response.data;
+			if (result.code !== 200) {
+				throw new Error(result.msg || '完成上传失败');
+			}
+		}
+	}
+
+	const upLoadVedioFile = async (val, name) => {
+		try {
+			// 获取文件信息
+			const fileInfo = await new Promise((resolve, reject) => {
+				uni.getFileInfo({
+					filePath: val,
+					success: (res) => resolve(res),
+					fail: (err) => reject(err)
+				});
+			});
+
+			// 创建上传器
+			const uploader = new MinioMultipartUploader({
+				baseURL: env.baseURL,
+				token: userStore.userInfo.token,
+				clientId: env.VITE_APP_CLIENT_ID,
+				onProgress: (progress, currentPart, totalParts, speed, uploadedSize) => {
+					// 更新进度
+					uni.showLoading({
+						title: `上传中 ${progress}%`,
+						mask: true
+					});
+				},
+				onError: (error) => {
+					console.error('上传错误:', error);
+				}
+			});
+
+			// 执行分片上传
+			const result = await uploader.uploadFile({
+				path: val,
+				name: name,
+				size: fileInfo.size
+			}, 'dialect');
+
+			uni.hideLoading();
+			uToastRef.value.show({
+				type: 'success',
+				message: '上传成功',
+				title: '上传成功'
+			});
+			uni.setStorageSync('needRefreshList', true);
+			uni.setStorageSync('needRefreshHome', true);
+			uni.switchTab({
+				url: '/pages/home/index'
+			});
+			isUpIng.value = false;
+
+		} catch (error) {
+			uni.hideLoading();
+			uni.showToast({
+				title: '上传失败: ' + error.message,
+				icon: 'none',
+				duration: 3000
+			});
+			isUpIng.value = false;
+		}
 	}
 
 	onMounted(async () => {

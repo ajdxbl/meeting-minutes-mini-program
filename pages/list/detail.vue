@@ -48,7 +48,7 @@
 		<!-- 标签页，使用 fixed 定位固定在顶部，位于导航栏下方 -->
 		<view class="up-detail-container tabs-container" :style="{top:(navBarHeight + videoHeight) + 'px'}" ref="tabsContainer">
 
-			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="list1" :activeStyle="{
+			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="tabList" :activeStyle="{
 			                	    color: '#303133',
 			                	    fontWeight: 'bold',
 			                	    transform: 'scale(1.05)'
@@ -59,8 +59,8 @@
 			                	}" @click="click">
 				<template #right>
 					<view class="tabs-actions">
-						<up-button v-if="isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+						<up-button v-if="isMyInfo && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+						<up-button v-if="isMyInfo && contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
 						<up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
 					</view>
 				</template>
@@ -82,7 +82,7 @@
           </view>
 				</view>
 
-        <view v-if="contentTab === 'raw'">
+        <view v-if="contentTab === 'raw' && createTime">
           <scroll-view
             
             class="raw-segment-list"
@@ -313,6 +313,21 @@
 	const playbackRate = ref(1.0)
 	const detailIntervalId = ref(null)
 	const detailstartgetDetail = ref(null)
+	const createTime = ref()
+  const isMyInfo = ref(true)
+
+	// 根据 createTime 控制是否展示“字幕”tab：
+	// createTime === false 视为老数据，仅显示“总结”
+	const tabList = computed(() => {
+		if (createTime.value === false) {
+			return [
+				{
+					name: '总结'
+				}
+			]
+		}
+		return list1
+	})
 
 	onLoad((options) => {
 		if (!getToken()) {
@@ -456,10 +471,32 @@
 		if (res.data.code == 200) {
 			const detail = res.data.data || {};
 			rawText.value = detail.taskRawContent || detail.taskContent;
-      taskStatus.value = detail.taskStatus
+	    taskStatus.value = detail.taskStatus
 			resText.value = detail.taskSummary;
 			newResText.value = resText.value
-      console.log('newResText.value',newResText.value)
+	    const createTimeStr = detail.createTime
+	    isMyInfo.value = detail.userId == userStore.userId
+      if (createTimeStr) {
+        const recordDate = new Date(createTimeStr.replace(/-/g, '/'))
+        const cutoffDate = new Date('2025/12/04 11:00:00')
+        if(recordDate < cutoffDate){
+          createTime.value = false
+          currentIndex.value = 0
+          contentTab.value = 'opt'
+        }else {
+          createTime.value = true
+        }
+      } else {
+        createTime.value = false
+        currentIndex.value = 0
+        contentTab.value = 'opt'
+      }
+	    // 根据是否已有总结内容，控制 getDetail 轮询
+	    if (newResText.value) {
+	      stopgetDetail()
+	    } else {
+	      startgetDetail()
+	    }
 			audioUrl.value = detail.ossUrl || audioUrl.value
 			if (audioUrl.value) {
 				if (innerAudioContext) {
@@ -701,8 +738,6 @@
 	 }
 
    	const startgetDetail = () => {
-      console.log(taskId.value)
-      console.log(taskStatus.value)
 	   if (detailstartgetDetail.value || !taskId.value) return
 	   detailstartgetDetail.value = setInterval(async () => {
 	     try {
@@ -729,14 +764,12 @@
 	})
 
   watch(newResText, (val) => {
-    console.log('watch',val)
-	  if (val != '') {
-	    startgetDetail()
-	  } else {
-      console.log('watch.newResText',val)
+	  if (val) {
 	    stopgetDetail()
+	  } else {
+	    startgetDetail()
 	  }
-	})
+	}, { immediate: true })
 
 	const seekBackward = () => {
 		if (!audioUrl.value) {
@@ -797,7 +830,6 @@
 				if (innerAudioContext) {
 					try {
 						innerAudioContext.playbackRate = playbackRate.value
-						console.log('延迟设置倍速至:', playbackRate.value)
 					} catch (e) {
 						console.log('延迟设置倍速失败', e)
 					}
@@ -815,7 +847,6 @@
 				setTimeout(() => {
 					try {
 						innerAudioContext.playbackRate = playbackRate.value
-						console.log('音频就绪后设置倍速至:', playbackRate.value)
 						if (!wasPlaying) {
 							innerAudioContext.pause()
 						}
@@ -830,9 +861,7 @@
 		// 立即设置倍速
 		try {
 			innerAudioContext.playbackRate = playbackRate.value
-			console.log('倍速已切换至:', playbackRate.value)
 		} catch (e) {
-			console.log('当前平台不支持倍速播放', e)
 			uni.showToast({ title: '当前平台不支持倍速播放', icon: 'none' })
 		}
 	}

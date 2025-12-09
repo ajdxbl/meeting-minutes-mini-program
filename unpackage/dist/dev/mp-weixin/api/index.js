@@ -28,4 +28,3 @@ exports.getmeetingSegment = getmeetingSegment;
 exports.listAiTask = listAiTask;
 exports.putmeetingSegment = putmeetingSegment;
 exports.updateAiTask = updateAiTask;
-//# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

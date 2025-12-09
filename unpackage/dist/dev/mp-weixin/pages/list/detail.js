@@ -72,6 +72,18 @@ const _sfc_main = {
     const playbackRate = common_vendor.ref(1);
     const detailIntervalId = common_vendor.ref(null);
     const detailstartgetDetail = common_vendor.ref(null);
+    const createTime = common_vendor.ref();
+    const isMyInfo = common_vendor.ref(true);
+    const tabList = common_vendor.computed(() => {
+      if (createTime.value === false) {
+        return [
+          {
+            name: "总结"
+          }
+        ];
+      }
+      return list1;
+    });
     common_vendor.onLoad((options) => {
       if (!utils_auth.getToken()) {
         common_vendor.index.navigateTo({
@@ -194,7 +206,28 @@ const _sfc_main = {
         taskStatus.value = detail.taskStatus;
         resText.value = detail.taskSummary;
         newResText.value = resText.value;
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:462", "newResText.value", newResText.value);
+        const createTimeStr = detail.createTime;
+        isMyInfo.value = detail.userId == userStore.userId;
+        if (createTimeStr) {
+          const recordDate = new Date(createTimeStr.replace(/-/g, "/"));
+          const cutoffDate = /* @__PURE__ */ new Date("2025/12/04 11:00:00");
+          if (recordDate < cutoffDate) {
+            createTime.value = false;
+            currentIndex.value = 0;
+            contentTab.value = "opt";
+          } else {
+            createTime.value = true;
+          }
+        } else {
+          createTime.value = false;
+          currentIndex.value = 0;
+          contentTab.value = "opt";
+        }
+        if (newResText.value) {
+          stopgetDetail();
+        } else {
+          startgetDetail();
+        }
         audioUrl.value = detail.ossUrl || audioUrl.value;
         if (audioUrl.value) {
           if (innerAudioContext) {
@@ -226,7 +259,7 @@ const _sfc_main = {
         try {
           innerAudioContext.playbackRate = playbackRate.value;
         } catch (e) {
-          common_vendor.index.__f__("log", "at pages/list/detail.vue:521", "设置初始倍速失败", e);
+          console.log("设置初始倍速失败", e);
         }
       }
       innerAudioContext.onCanplay(() => {
@@ -238,7 +271,7 @@ const _sfc_main = {
           try {
             innerAudioContext.playbackRate = playbackRate.value;
           } catch (e) {
-            common_vendor.index.__f__("log", "at pages/list/detail.vue:534", "onCanplay 设置倍速失败", e);
+            console.log("onCanplay 设置倍速失败", e);
           }
         }
       });
@@ -378,7 +411,7 @@ const _sfc_main = {
         try {
           await getMeetingSegment();
         } catch (e) {
-          common_vendor.index.__f__("error", "at pages/list/detail.vue:691", "轮询任务详情失败", e);
+          console.error("轮询任务详情失败", e);
         }
       }, 3e3);
     };
@@ -389,15 +422,13 @@ const _sfc_main = {
       }
     };
     const startgetDetail = () => {
-      common_vendor.index.__f__("log", "at pages/list/detail.vue:704", taskId.value);
-      common_vendor.index.__f__("log", "at pages/list/detail.vue:705", taskStatus.value);
       if (detailstartgetDetail.value || !taskId.value)
         return;
       detailstartgetDetail.value = setInterval(async () => {
         try {
           await getDetail(taskId.value);
         } catch (e) {
-          common_vendor.index.__f__("error", "at pages/list/detail.vue:711", "轮询任务详情失败", e);
+          console.error("轮询任务详情失败", e);
         }
       }, 3e3);
     };
@@ -415,14 +446,12 @@ const _sfc_main = {
       }
     });
     common_vendor.watch(newResText, (val) => {
-      common_vendor.index.__f__("log", "at pages/list/detail.vue:732", "watch", val);
-      if (val != "") {
-        startgetDetail();
-      } else {
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:736", "watch.newResText", val);
+      if (val) {
         stopgetDetail();
+      } else {
+        startgetDetail();
       }
-    });
+    }, { immediate: true });
     const seekBackward = () => {
       if (!audioUrl.value) {
         common_vendor.index.showToast({ title: "暂无音频", icon: "none" });
@@ -479,9 +508,8 @@ const _sfc_main = {
           if (innerAudioContext) {
             try {
               innerAudioContext.playbackRate = playbackRate.value;
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:800", "延迟设置倍速至:", playbackRate.value);
             } catch (e) {
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:802", "延迟设置倍速失败", e);
+              console.log("延迟设置倍速失败", e);
             }
           }
         }, 100);
@@ -494,12 +522,11 @@ const _sfc_main = {
           setTimeout(() => {
             try {
               innerAudioContext.playbackRate = playbackRate.value;
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:818", "音频就绪后设置倍速至:", playbackRate.value);
               if (!wasPlaying) {
                 innerAudioContext.pause();
               }
             } catch (e) {
-              common_vendor.index.__f__("log", "at pages/list/detail.vue:823", "音频就绪后设置倍速失败", e);
+              console.log("音频就绪后设置倍速失败", e);
             }
           }, 200);
         }
@@ -507,9 +534,7 @@ const _sfc_main = {
       }
       try {
         innerAudioContext.playbackRate = playbackRate.value;
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:833", "倍速已切换至:", playbackRate.value);
       } catch (e) {
-        common_vendor.index.__f__("log", "at pages/list/detail.vue:835", "当前平台不支持倍速播放", e);
         common_vendor.index.showToast({ title: "当前平台不支持倍速播放", icon: "none" });
       }
     };
@@ -542,7 +567,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/detail.vue:883", "获取设备信息失败:", error);
+        console.error("获取设备信息失败:", error);
       }
     });
     common_vendor.onShareAppMessage(() => {
@@ -592,8 +617,8 @@ const _sfc_main = {
           size: "20"
         }),
         l: navBarHeight.value + "px",
-        m: isEditContent.value
-      }, isEditContent.value ? {
+        m: isMyInfo.value && isEditContent.value
+      }, isMyInfo.value && isEditContent.value ? {
         n: common_vendor.o(saveContent),
         o: common_vendor.p({
           disabled: taskStatus.value != "2",
@@ -602,28 +627,31 @@ const _sfc_main = {
           text: ""
         })
       } : {}, {
-        p: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
-        q: common_vendor.o(showIsEdit),
-        r: common_vendor.p({
+        p: isMyInfo.value && contentTab.value !== "raw"
+      }, isMyInfo.value && contentTab.value !== "raw" ? {
+        q: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
+        r: common_vendor.o(showIsEdit),
+        s: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: ""
-        }),
-        s: !isEditContent.value
+        })
+      } : {}, {
+        t: !isEditContent.value
       }, !isEditContent.value ? {
-        t: common_vendor.o(gotoMind),
-        v: common_vendor.p({
+        v: common_vendor.o(gotoMind),
+        w: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: "思维导图"
         })
       } : {}, {
-        w: common_vendor.o(click),
-        x: common_vendor.p({
+        x: common_vendor.o(click),
+        y: common_vendor.p({
           current: currentIndex.value,
-          list: list1,
+          list: tabList.value,
           activeStyle: {
             color: "#303133",
             fontWeight: "bold",
@@ -635,11 +663,11 @@ const _sfc_main = {
             transform: "scale(1)"
           }
         }),
-        y: navBarHeight.value + videoHeight.value + "px",
-        z: isEditContent.value
+        z: navBarHeight.value + videoHeight.value + "px",
+        A: isEditContent.value
       }, isEditContent.value ? {
-        A: common_vendor.o(($event) => resText.value = $event),
-        B: common_vendor.p({
+        B: common_vendor.o(($event) => resText.value = $event),
+        C: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -647,18 +675,18 @@ const _sfc_main = {
           modelValue: resText.value
         })
       } : {
-        C: common_vendor.p({
+        D: common_vendor.p({
           markdown: newResText.value
         })
       }, {
-        D: taskStatus.value == "2",
-        E: taskStatus.value != "2",
-        F: showResult.value == 0 && contentTab.value !== "raw",
-        G: contentTab.value === "raw"
-      }, contentTab.value === "raw" ? common_vendor.e({
-        H: !isEditContent.value
+        E: taskStatus.value == "2",
+        F: taskStatus.value != "2",
+        G: showResult.value == 0 && contentTab.value !== "raw",
+        H: contentTab.value === "raw" && createTime.value
+      }, contentTab.value === "raw" && createTime.value ? common_vendor.e({
+        I: !isEditContent.value
       }, !isEditContent.value ? {
-        I: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -672,7 +700,7 @@ const _sfc_main = {
           };
         })
       } : {
-        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return common_vendor.e({
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -702,50 +730,49 @@ const _sfc_main = {
           });
         })
       }, {
-        K: activeSegmentAnchor.value
+        L: activeSegmentAnchor.value
       }) : {}, {
-        L: textareaHeight.value + "px",
-        M: common_vendor.p({
+        M: textareaHeight.value + "px",
+        N: common_vendor.p({
           ["task-id"]: taskId.value
         }),
-        N: showAudioSettings.value
+        O: showAudioSettings.value
       }, showAudioSettings.value ? {
-        O: common_vendor.o(($event) => showAudioSettings.value = false),
-        P: common_vendor.p({
+        P: common_vendor.o(($event) => showAudioSettings.value = false),
+        Q: common_vendor.p({
           name: "close",
           size: "20",
           color: "#303133"
         }),
-        Q: common_vendor.p({
+        R: common_vendor.p({
           name: "arrow-left",
           size: "16",
           color: "#007aff"
         }),
-        R: common_vendor.o(seekBackward),
-        S: common_vendor.p({
+        S: common_vendor.o(seekBackward),
+        T: common_vendor.p({
           name: "arrow-right",
           size: "16",
           color: "#007aff"
         }),
-        T: common_vendor.o(seekForward),
-        U: playbackRate.value === 0.8 ? 1 : "",
-        V: common_vendor.o(($event) => setPlaybackRate(0.8)),
-        W: playbackRate.value === 1 ? 1 : "",
-        X: common_vendor.o(($event) => setPlaybackRate(1)),
-        Y: playbackRate.value === 1.25 ? 1 : "",
-        Z: common_vendor.o(($event) => setPlaybackRate(1.25)),
-        aa: playbackRate.value === 1.5 ? 1 : "",
-        ab: common_vendor.o(($event) => setPlaybackRate(1.5)),
-        ac: playbackRate.value === 2 ? 1 : "",
-        ad: common_vendor.o(($event) => setPlaybackRate(2)),
-        ae: common_vendor.o(($event) => showAudioSettings.value = false),
-        af: common_vendor.o(() => {
+        U: common_vendor.o(seekForward),
+        V: playbackRate.value === 0.8 ? 1 : "",
+        W: common_vendor.o(($event) => setPlaybackRate(0.8)),
+        X: playbackRate.value === 1 ? 1 : "",
+        Y: common_vendor.o(($event) => setPlaybackRate(1)),
+        Z: playbackRate.value === 1.25 ? 1 : "",
+        aa: common_vendor.o(($event) => setPlaybackRate(1.25)),
+        ab: playbackRate.value === 1.5 ? 1 : "",
+        ac: common_vendor.o(($event) => setPlaybackRate(1.5)),
+        ad: playbackRate.value === 2 ? 1 : "",
+        ae: common_vendor.o(($event) => setPlaybackRate(2)),
+        af: common_vendor.o(($event) => showAudioSettings.value = false),
+        ag: common_vendor.o(() => {
         }),
-        ag: common_vendor.o(($event) => showAudioSettings.value = false)
+        ah: common_vendor.o(($event) => showAudioSettings.value = false)
       } : {});
     };
   }
 };
 _sfc_main.__runtimeHooks = 6;
 wx.createPage(_sfc_main);
-//# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/list/detail.js.map

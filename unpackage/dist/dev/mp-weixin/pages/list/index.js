@@ -121,7 +121,7 @@ const _sfc_main = {
         }
         aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:310", "加载失败:", error);
+        console.error("加载失败:", error);
       } finally {
       }
     };
@@ -236,7 +236,7 @@ const _sfc_main = {
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
         scrollViewHeight.value = res.windowHeight - navBarHeight.value - tabTowHeight.value;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/list/index.vue:445", "获取设备信息失败:", error);
+        console.error("获取设备信息失败:", error);
       }
       if (recordStore.isRecording && !recordStore.isPaused)
         ;
@@ -476,4 +476,3 @@ const _sfc_main = {
 };
 _sfc_main.__runtimeHooks = 1;
 wx.createPage(_sfc_main);
-//# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/list/index.js.map

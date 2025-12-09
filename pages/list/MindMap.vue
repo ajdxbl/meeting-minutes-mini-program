@@ -21,9 +21,9 @@
   import { useAuthStore } from '@/store/index';
 
 	// 假设你需要传递一个参数，设置 URL 参数
-	// let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
+	let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
 	// let htmlUrl = ref('http://192.168.110.112:5500/index.html');
-	let htmlUrl = ref('http://127.0.0.1:5500/index.html');
+	// let htmlUrl = ref('http://127.0.0.1:5500/index.html');
 	// let htmlUrl = ref('https://witutu.github.io/mindMap');
 	const mindData = ref()
 	const taskId = ref(null)
@@ -279,8 +279,7 @@
 	onMounted(async () => {
 		if (!taskId.value) return
 		htmlUrl.value = `${htmlUrl.value}?data=${taskId.value}&userId=${userId.value}&token=${authStore.userInfo.token}&clientid=${env.VITE_APP_CLIENT_ID}`;
-		console.log('URL:', htmlUrl.value);
-		
+
 		// 🔥 监听导出结果 - 简化版本
 		uni.$on('exportResult', (result) => {
 			console.log('收到导出结果:', result);

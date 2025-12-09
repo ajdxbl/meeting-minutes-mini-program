@@ -176,7 +176,7 @@ function shallowMerge(target, source = {}) {
 }
 function error(err) {
   {
-    common_vendor.index.__f__("error", "at uni_modules/uview-plus/libs/function/index.js:304", `uView提示：${err}`);
+    console.error(`uView提示：${err}`);
   }
 }
 function randomArray(array = []) {
@@ -519,4 +519,3 @@ exports.queryParams = queryParams;
 exports.shallowMerge = shallowMerge;
 exports.sleep = sleep;
 exports.type2icon = type2icon;
-//# sourceMappingURL=../../../../../.sourcemap/mp-weixin/uni_modules/uview-plus/libs/function/index.js.map
