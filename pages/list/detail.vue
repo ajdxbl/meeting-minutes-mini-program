@@ -41,6 +41,14 @@
 							size="20"
 							@click="showAudioSettings = true"
 						></up-icon>
+
+            
+            <!-- 分享按钮 -->
+            <view class="share-button">
+              <button class="share-btn" open-type="share">
+                <up-icon name="share" size="20" color="#606266"></up-icon>
+              </button>
+            </view>
 					</view>
 				</view>
 			</view>
@@ -558,7 +566,19 @@
 				console.log('设置初始倍速失败', e)
 			}
 		}
+		// 监听音频元数据加载完成，尽早获取时长
+		if (innerAudioContext.onLoadedMetadata) {
+			innerAudioContext.onLoadedMetadata(() => {
+				if (innerAudioContext.duration && !Number.isNaN(innerAudioContext.duration)) {
+					audioDuration.value = innerAudioContext.duration
+				}
+			})
+		}
 		innerAudioContext.onCanplay(() => {
+			// 更新音频总时长
+			if (innerAudioContext.duration && !Number.isNaN(innerAudioContext.duration)) {
+				audioDuration.value = innerAudioContext.duration
+			}
 			if (pendingSeekTime.value != null) {
 				innerAudioContext.seek(pendingSeekTime.value)
 				pendingSeekTime.value = null
@@ -982,6 +1002,27 @@
 		margin-left: 2px;
 		font-size: 20px;
 		font-weight: 700;
+	}
+
+	.share-button {
+		margin-left: 12px;
+	}
+
+	.share-btn {
+		padding: 0;
+		margin: 0;
+		border: none;
+		background-color: transparent;
+		line-height: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 20px;
+		height: 20px;
+	}
+
+	.share-btn::after {
+		border: none;
 	}
 
 	.up-detail-container {

@@ -11,8 +11,16 @@
 					<view class="user-avatar">
 						<image :src="userPic" mode="aspectFit"></image>
 					</view>
-					<view class="text-line user-mian marlf10" v-if="getToken()">
-						{{userName}}
+					<view class="text-line marlf10" v-if="getToken()">
+						<view class="user-mian">{{userName}}</view>
+						<view class="user-team" v-if="currentTeamName">
+							<uni-icons type="flag-filled" size="12" color="#909399"></uni-icons>
+							<text>{{ currentTeamName }}</text>
+						</view>
+						<view class="user-team" v-else>
+							<uni-icons type="person" size="12" color="#909399"></uni-icons>
+							<text>个人空间</text>
+						</view>
 					</view>
 					<view class="text-line marlf10" v-else>
 						<view class="user-mian">
@@ -32,6 +40,12 @@
 					我的工具
 				</view>
 				<view class="tools-container">
+					<view class="item" @click="goTeam" v-show="getToken()">
+						<uni-icons type="person-filled" size="23" color="#000"></uni-icons>
+						<view class="item-text">
+							团队
+						</view>
+					</view>
 					<view class="item" @click="goLogin(1)">
 						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="23"
 							color="#000"></uni-icons>
@@ -84,12 +98,15 @@
 		onHide
 	} from '@dcloudio/uni-app'
 	import userPic from '@/static/image/logo1.png'
+	import { getCurrentTeamId } from '@/utils/team.js'
+	import { getMyTeams } from '@/api/team.js'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
 	const userInfo = ref(null)
 	const userName = ref(null)
 	const logoutDialog = ref(null)
+	const currentTeamName = ref('')  // 当前团队名称
 	
 	const goLogin = (val) => {
 		if(!getToken()){
@@ -120,6 +137,57 @@
 	const logoutClose = () => {
 		logoutDialog.value.close()
 	}
+	
+	const goTeam = () => {
+		if(!getToken()){
+			uni.redirectTo({
+				url:'/pages/login'
+			})
+			return
+		}
+		uni.navigateTo({
+			url:'/pages/my/team'
+		})
+	}
+	
+	// 加载当前团队信息
+	const loadCurrentTeam = async () => {
+		if (!getToken()) {
+			currentTeamName.value = ''
+			return
+		}
+		
+		const teamId = getCurrentTeamId()
+		if (!teamId) {
+			// 当前在个人空间
+			currentTeamName.value = ''
+			return
+		}
+		
+		try {
+			const res = await getMyTeams()
+			if (res.data.code === 200) {
+				const data = res.data.data
+				// 合并所有团队
+				const allTeams = [
+					...(data.ownedTeams || []),
+					...(data.joinedTeams || [])
+				]
+				// 查找当前团队
+				const currentTeam = allTeams.find(team => team.teamId === teamId)
+				if (currentTeam) {
+					currentTeamName.value = currentTeam.teamName
+				} else {
+					// 团队不存在，可能已被删除或移除
+					currentTeamName.value = ''
+					uni.removeStorageSync('currentTeamId')
+				}
+			}
+		} catch (error) {
+			console.error('加载团队信息失败:', error)
+			currentTeamName.value = ''
+		}
+	}
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
@@ -139,6 +207,8 @@
 			if(getToken()){
 				userInfo.value = uni.getStorageSync('loginInfo').user
 				userName.value = userInfo.value.userName
+				// 加载当前团队信息
+				loadCurrentTeam()
 			}
 		},500)
 	});
@@ -146,6 +216,10 @@
 	onShow(()=>{
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
+		// 刷新团队信息（从团队页面返回时可能切换了团队）
+		if(getToken()){
+			loadCurrentTeam()
+		}
 	})
 </script>
 
@@ -198,6 +272,19 @@
 		margin-top: 5px;
 	}
 	
+	.user-team {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 13px;
+		color: #909399;
+		margin-top: 6px;
+	}
+	
+	.user-team text {
+		color: #909399;
+	}
+	
 	.show-login {
 		padding: 5px 10px;
 		color: #fff;
@@ -223,6 +310,7 @@
 	
 	.item {
 		text-align: center;
+    margin-bottom: 20px;
 	}
 	
 	.item-text {

@@ -1,0 +1,19 @@
+需要添加以下图标文件到此目录：
+
+1. member.png - 成员图标（未选中状态）
+   建议：灰色的人群/团队图标
+   尺寸：81x81 像素（@3x）或 54x54 像素（@2x）
+
+2. member-click.png - 成员图标（选中状态）
+   建议：蓝色的人群/团队图标
+   尺寸：81x81 像素（@3x）或 54x54 像素（@2x）
+
+参考现有图标：
+- home.png / home-click.png
+- file.png / file-click.png
+- mine.png / mine-click.png
+
+图标风格应与现有tabbar图标保持一致。
+
+临时方案：
+如果暂时没有图标，可以复制 mine.png 和 mine-click.png 并重命名为 member.png 和 member-click.png 作为临时使用。

@@ -1,5 +1,32 @@
 <template>
 	<view class="" style="padding: 50px 40px;">
+		<!-- 语言类型选择 -->
+		<view class="language-selector">
+			<view class="language-label">语言类型</view>
+			<view class="language-options">
+				<view 
+					class="language-option" 
+					:class="{active: languageType === 'mandarin'}"
+					@click="selectLanguage('mandarin')"
+				>
+					<view class="option-radio">
+						<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
+					</view>
+					<text>普通话</text>
+				</view>
+				<view 
+					class="language-option" 
+					:class="{active: languageType === 'dialect'}"
+					@click="selectLanguage('dialect')"
+				>
+					<view class="option-radio">
+						<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
+					</view>
+					<text>方言</text>
+				</view>
+			</view>
+		</view>
+		
 		<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
 			<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
 			<view class="upBox-text">
@@ -63,6 +90,13 @@
 	const isUpIng = ref(false)
 	const message = ref(null)
 	const messageText = ref('正在上传中，请稍后上传文件')
+	const languageType = ref('mandarin') // 默认选择普通话
+	
+	const selectLanguage = (type) => {
+		if (!isUpIng.value) {
+			languageType.value = type
+		}
+	}
 
 	const uploadFile = () => {
 		uni.showActionSheet({
@@ -368,7 +402,7 @@
 				path: val,
 				name: name,
 				size: fileInfo.size
-			}, 'dialect');
+			}, languageType.value);
 
 			uni.hideLoading();
 			uToastRef.value.show({
@@ -438,5 +472,72 @@
 		color: #ffffff;
 		border-radius: 20px;
 		font-size: 20px;
+	}
+	
+	.language-selector {
+		margin-bottom: 30px;
+	}
+	
+	.language-label {
+		font-size: 16px;
+		color: #303133;
+		font-weight: 600;
+		margin-bottom: 15px;
+	}
+	
+	.language-options {
+		display: flex;
+		flex-direction: row;
+		gap: 20px;
+	}
+	
+	.language-option {
+		flex: 1;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 16px;
+		background-color: #f5f7fa;
+		border-radius: 8px;
+		border: 2px solid transparent;
+		transition: all 0.3s;
+	}
+	
+	.language-option.active {
+		background-color: #e3ecff;
+		border-color: #007aff;
+	}
+	
+	.language-option text {
+		font-size: 15px;
+		color: #606266;
+	}
+	
+	.language-option.active text {
+		color: #007aff;
+		font-weight: 600;
+	}
+	
+	.option-radio {
+		width: 18px;
+		height: 18px;
+		border: 2px solid #c0c4cc;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: all 0.3s;
+	}
+	
+	.language-option.active .option-radio {
+		border-color: #007aff;
+	}
+	
+	.option-radio-inner {
+		width: 10px;
+		height: 10px;
+		background-color: #007aff;
+		border-radius: 50%;
 	}
 </style>

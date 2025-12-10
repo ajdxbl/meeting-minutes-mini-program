@@ -262,7 +262,17 @@ const _sfc_main = {
           console.log("设置初始倍速失败", e);
         }
       }
+      if (innerAudioContext.onLoadedMetadata) {
+        innerAudioContext.onLoadedMetadata(() => {
+          if (innerAudioContext.duration && !Number.isNaN(innerAudioContext.duration)) {
+            audioDuration.value = innerAudioContext.duration;
+          }
+        });
+      }
       innerAudioContext.onCanplay(() => {
+        if (innerAudioContext.duration && !Number.isNaN(innerAudioContext.duration)) {
+          audioDuration.value = innerAudioContext.duration;
+        }
         if (pendingSeekTime.value != null) {
           innerAudioContext.seek(pendingSeekTime.value);
           pendingSeekTime.value = null;
@@ -616,40 +626,45 @@ const _sfc_main = {
           color: "#606266",
           size: "20"
         }),
-        l: navBarHeight.value + "px",
-        m: isMyInfo.value && isEditContent.value
+        l: common_vendor.p({
+          name: "share",
+          size: "20",
+          color: "#606266"
+        }),
+        m: navBarHeight.value + "px",
+        n: isMyInfo.value && isEditContent.value
       }, isMyInfo.value && isEditContent.value ? {
-        n: common_vendor.o(saveContent),
-        o: common_vendor.p({
+        o: common_vendor.o(saveContent),
+        p: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        p: isMyInfo.value && contentTab.value !== "raw"
+        q: isMyInfo.value && contentTab.value !== "raw"
       }, isMyInfo.value && contentTab.value !== "raw" ? {
-        q: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
-        r: common_vendor.o(showIsEdit),
-        s: common_vendor.p({
+        r: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
+        s: common_vendor.o(showIsEdit),
+        t: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        t: !isEditContent.value
+        v: !isEditContent.value
       }, !isEditContent.value ? {
-        v: common_vendor.o(gotoMind),
-        w: common_vendor.p({
+        w: common_vendor.o(gotoMind),
+        x: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: "思维导图"
         })
       } : {}, {
-        x: common_vendor.o(click),
-        y: common_vendor.p({
+        y: common_vendor.o(click),
+        z: common_vendor.p({
           current: currentIndex.value,
           list: tabList.value,
           activeStyle: {
@@ -663,11 +678,11 @@ const _sfc_main = {
             transform: "scale(1)"
           }
         }),
-        z: navBarHeight.value + videoHeight.value + "px",
-        A: isEditContent.value
+        A: navBarHeight.value + videoHeight.value + "px",
+        B: isEditContent.value
       }, isEditContent.value ? {
-        B: common_vendor.o(($event) => resText.value = $event),
-        C: common_vendor.p({
+        C: common_vendor.o(($event) => resText.value = $event),
+        D: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -675,18 +690,18 @@ const _sfc_main = {
           modelValue: resText.value
         })
       } : {
-        D: common_vendor.p({
+        E: common_vendor.p({
           markdown: newResText.value
         })
       }, {
-        E: taskStatus.value == "2",
-        F: taskStatus.value != "2",
-        G: showResult.value == 0 && contentTab.value !== "raw",
-        H: contentTab.value === "raw" && createTime.value
+        F: taskStatus.value == "2",
+        G: taskStatus.value != "2",
+        H: showResult.value == 0 && contentTab.value !== "raw",
+        I: contentTab.value === "raw" && createTime.value
       }, contentTab.value === "raw" && createTime.value ? common_vendor.e({
-        I: !isEditContent.value
+        J: !isEditContent.value
       }, !isEditContent.value ? {
-        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -700,13 +715,13 @@ const _sfc_main = {
           };
         })
       } : {
-        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        L: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return common_vendor.e({
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
             c: item.translatedText
           }, item.translatedText ? {
-            d: "5f838181-9-" + i0,
+            d: "5f838181-10-" + i0,
             e: common_vendor.o(($event) => item.translatedText = $event),
             f: common_vendor.p({
               placeholder: "展示结果",
@@ -716,7 +731,7 @@ const _sfc_main = {
               modelValue: item.translatedText
             })
           } : {
-            g: "5f838181-10-" + i0,
+            g: "5f838181-11-" + i0,
             h: common_vendor.o(($event) => item.segmentText = $event),
             i: common_vendor.p({
               placeholder: "展示结果",
@@ -730,46 +745,46 @@ const _sfc_main = {
           });
         })
       }, {
-        L: activeSegmentAnchor.value
+        M: activeSegmentAnchor.value
       }) : {}, {
-        M: textareaHeight.value + "px",
-        N: common_vendor.p({
+        N: textareaHeight.value + "px",
+        O: common_vendor.p({
           ["task-id"]: taskId.value
         }),
-        O: showAudioSettings.value
+        P: showAudioSettings.value
       }, showAudioSettings.value ? {
-        P: common_vendor.o(($event) => showAudioSettings.value = false),
-        Q: common_vendor.p({
+        Q: common_vendor.o(($event) => showAudioSettings.value = false),
+        R: common_vendor.p({
           name: "close",
           size: "20",
           color: "#303133"
         }),
-        R: common_vendor.p({
+        S: common_vendor.p({
           name: "arrow-left",
           size: "16",
           color: "#007aff"
         }),
-        S: common_vendor.o(seekBackward),
-        T: common_vendor.p({
+        T: common_vendor.o(seekBackward),
+        U: common_vendor.p({
           name: "arrow-right",
           size: "16",
           color: "#007aff"
         }),
-        U: common_vendor.o(seekForward),
-        V: playbackRate.value === 0.8 ? 1 : "",
-        W: common_vendor.o(($event) => setPlaybackRate(0.8)),
-        X: playbackRate.value === 1 ? 1 : "",
-        Y: common_vendor.o(($event) => setPlaybackRate(1)),
-        Z: playbackRate.value === 1.25 ? 1 : "",
-        aa: common_vendor.o(($event) => setPlaybackRate(1.25)),
-        ab: playbackRate.value === 1.5 ? 1 : "",
-        ac: common_vendor.o(($event) => setPlaybackRate(1.5)),
-        ad: playbackRate.value === 2 ? 1 : "",
-        ae: common_vendor.o(($event) => setPlaybackRate(2)),
-        af: common_vendor.o(($event) => showAudioSettings.value = false),
-        ag: common_vendor.o(() => {
+        V: common_vendor.o(seekForward),
+        W: playbackRate.value === 0.8 ? 1 : "",
+        X: common_vendor.o(($event) => setPlaybackRate(0.8)),
+        Y: playbackRate.value === 1 ? 1 : "",
+        Z: common_vendor.o(($event) => setPlaybackRate(1)),
+        aa: playbackRate.value === 1.25 ? 1 : "",
+        ab: common_vendor.o(($event) => setPlaybackRate(1.25)),
+        ac: playbackRate.value === 1.5 ? 1 : "",
+        ad: common_vendor.o(($event) => setPlaybackRate(1.5)),
+        ae: playbackRate.value === 2 ? 1 : "",
+        af: common_vendor.o(($event) => setPlaybackRate(2)),
+        ag: common_vendor.o(($event) => showAudioSettings.value = false),
+        ah: common_vendor.o(() => {
         }),
-        ah: common_vendor.o(($event) => showAudioSettings.value = false)
+        ai: common_vendor.o(($event) => showAudioSettings.value = false)
       } : {});
     };
   }

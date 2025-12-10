@@ -8,6 +8,8 @@
     "pages/my/index",
     "pages/my/test",
     "pages/my/opinion",
+    "pages/my/team",
+    "pages/member/index",
     "pages/list/MindMapHandler"
   ],
   "subPackages": [
@@ -42,6 +44,12 @@
         "iconPath": "/static/image/file.png",
         "selectedIconPath": "/static/image/file-click.png",
         "text": "会议记录"
+      },
+      {
+        "pagePath": "pages/member/index",
+        "iconPath": "static/image/member.png",
+        "selectedIconPath": "/static/image/member-click.png",
+        "text": "成员"
       },
       {
         "pagePath": "pages/my/index",

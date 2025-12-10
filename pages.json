@@ -67,6 +67,20 @@
 			}
 		},
 		{
+			"path": "pages/my/team",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/member/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
 			"path": "pages/list/MindMapHandler",
 			"style": {
 				"navigationBarTitleText": "导出处理中"
@@ -107,6 +121,11 @@
 			"iconPath": "/static/image/file.png",
 			"selectedIconPath": "/static/image/file-click.png",
 			"text": "会议记录"
+		}, {
+			"pagePath": "pages/member/index",
+			"iconPath": "static/image/member.png",
+			"selectedIconPath": "/static/image/member-click.png",
+			"text": "成员"
 		}, {
 			"pagePath": "pages/my/index",
 			"iconPath": "static/image/mine.png",

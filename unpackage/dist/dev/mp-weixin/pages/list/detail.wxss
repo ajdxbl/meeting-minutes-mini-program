@@ -41,6 +41,24 @@
 		font-size: 20px;
 		font-weight: 700;
 }
+.share-button {
+		margin-left: 12px;
+}
+.share-btn {
+		padding: 0;
+		margin: 0;
+		border: none;
+		background-color: transparent;
+		line-height: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 20px;
+		height: 20px;
+}
+.share-btn::after {
+		border: none;
+}
 .up-detail-container {
 		position: fixed;
 		/* 固定在顶部，位于导航栏下方 */

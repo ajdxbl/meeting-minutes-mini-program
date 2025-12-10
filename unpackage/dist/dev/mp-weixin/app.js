@@ -12,6 +12,8 @@ if (!Math) {
   "./pages/my/index.js";
   "./pages/my/test.js";
   "./pages/my/opinion.js";
+  "./pages/my/team.js";
+  "./pages/member/index.js";
   "./pages/list/MindMapHandler.js";
   "./subPackages/record/index.js";
   "./subPackages/upload/index.js";
