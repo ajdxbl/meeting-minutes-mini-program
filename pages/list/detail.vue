@@ -77,7 +77,7 @@
 		<!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
 		<view class="page-content" :style="{paddingTop: textareaHeight + 'px'}">
 			<view class="content_detail">
-				<view v-show="showResult==0 && contentTab !== 'raw'" class="detail_text" ref="detailTextRef">
+				<view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
           <view v-show="taskStatus == '2'">
             <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
             <zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
@@ -154,6 +154,19 @@
 
 
         </view>
+
+        <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
+          <view v-show="taskStatus == '2'">
+            <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+            <zero-markdown-view v-else :markdown="newMinutesText"></zero-markdown-view>
+          </view>
+
+          <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
+              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+              <view class="raw-segment-skeleton-line"></view>
+              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+          </view>
+				</view>
 			</view>
 		</view>
 		<ai-qa-btn :task-id="taskId" />
@@ -280,6 +293,8 @@
 	const rawText = ref('')
 	const isEditContent = ref(false)
 
+  const minutesText = ref('')
+  const newMinutesText = ref('')
 	// 创建响应式数据 
 	const list1 = reactive([
 		{
@@ -288,10 +303,10 @@
 		{
 			name: '字幕'
 		},
-		// { name: '思维导图' },
+		{ name: '纪要' },
 	]);
 	const currentIndex = ref(1)
-	const showResult = ref(0)
+	// const showResult = ref(0)
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
 	const textHeight = ref(0)
@@ -346,7 +361,7 @@
 		}
 		// 每次进入页面都重置 currentIndex
 		currentIndex.value = 1;
-		showResult.value = 0;
+		// showResult.value = 0;
 		contentTab.value = 'raw';
 		// 从路由参数获取 taskId
 		if (options.taskId) {
@@ -420,15 +435,15 @@
 	const click = (item) => {
 		currentIndex.value = item.index;
 		if (item.index === 0) {
-			showResult.value = 0
+			// showResult.value = 0
 			contentTab.value = 'opt'
 		} else if (item.index === 1) {
-			showResult.value = 0
+			// showResult.value = 0
 			contentTab.value = 'raw'
+		}else if(item.index=== 2){
+			// showResult.value = 0
+			contentTab.value = 'nmt'
 		}
-		// else if(item.index===1){
-		// 	showResult.value = 1
-		// }
 	}
 	
 	const showIsEdit = () => {
@@ -437,11 +452,12 @@
 	}
 	
 	const saveContent = async () => {
-    if(contentTab.value === 'opt') {
+    if(contentTab.value === 'opt' || contentTab.value === 'nmt') {
       const { data } = await updateAiTask({
         userId: userStore.userId,
         taskId: taskId.value,
-        taskSummary: resText.value
+        taskSummary: resText.value,
+        taskMinutes: minutesText.value
       })
       if (data.code == 200) {
         uni.showToast({
@@ -482,6 +498,9 @@
 	    taskStatus.value = detail.taskStatus
 			resText.value = detail.taskSummary;
 			newResText.value = resText.value
+
+      minutesText.value = detail.taskMinutes;
+			newMinutesText.value = minutesText.value
 	    const createTimeStr = detail.createTime
 	    isMyInfo.value = detail.userId == userStore.userId
       if (createTimeStr) {
@@ -1252,7 +1271,7 @@
 	}
 
 	.raw-segment-list {
-		padding: 8px 16px 50px 16px;
+		padding: 16px 16px 50px 16px;
     box-sizing: border-box;
 	}
 

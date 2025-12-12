@@ -163,30 +163,30 @@
 			currentTeamName.value = ''
 			return
 		}
-		
-		try {
-			const res = await getMyTeams()
-			if (res.data.code === 200) {
-				const data = res.data.data
-				// 合并所有团队
-				const allTeams = [
-					...(data.ownedTeams || []),
-					...(data.joinedTeams || [])
-				]
-				// 查找当前团队
-				const currentTeam = allTeams.find(team => team.teamId === teamId)
-				if (currentTeam) {
-					currentTeamName.value = currentTeam.teamName
-				} else {
-					// 团队不存在，可能已被删除或移除
-					currentTeamName.value = ''
-					uni.removeStorageSync('currentTeamId')
-				}
-			}
-		} catch (error) {
-			console.error('加载团队信息失败:', error)
-			currentTeamName.value = ''
-		}
+		currentTeamName.value = uni.getStorageSync('myTeams').teamName
+		// try {
+		// 	const res = await getMyTeams()
+		// 	if (res.data.code === 200) {
+		// 		const data = res.data.data
+		// 		// 合并所有团队
+		// 		const allTeams = [
+		// 			...(data.ownedTeams || []),
+		// 			...(data.joinedTeams || [])
+		// 		]
+		// 		// 查找当前团队
+		// 		const currentTeam = allTeams.find(team => team.teamId === teamId)
+		// 		if (currentTeam) {
+		// 			currentTeamName.value = currentTeam.teamName
+		// 		} else {
+		// 			// 团队不存在，可能已被删除或移除
+		// 			currentTeamName.value = ''
+		// 			uni.removeStorageSync('myTeams')
+		// 		}
+		// 	}
+		// } catch (error) {
+		// 	console.error('加载团队信息失败:', error)
+		// 	currentTeamName.value = ''
+		// }
 	}
 
 	onMounted(async () => {

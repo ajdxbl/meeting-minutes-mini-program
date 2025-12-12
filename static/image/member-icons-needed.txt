@@ -1,7 +1,14 @@
-需要添加以下图标文件到此目录：
+✅ 已创建临时成员图标
 
+当前状态：
+- member.png ✅ 已创建（复制自 mine.png）
+- member-click.png ✅ 已创建（复制自 mine-click.png）
+
+这是临时解决方案，建议后续替换为专门的成员/团队图标。
+
+建议的正式图标：
 1. member.png - 成员图标（未选中状态）
-   建议：灰色的人群/团队图标
+   建议：灰色的人群/团队图标（如：👥 多人图标）
    尺寸：81x81 像素（@3x）或 54x54 像素（@2x）
 
 2. member-click.png - 成员图标（选中状态）
@@ -14,6 +21,3 @@
 - mine.png / mine-click.png
 
 图标风格应与现有tabbar图标保持一致。
-
-临时方案：
-如果暂时没有图标，可以复制 mine.png 和 mine-click.png 并重命名为 member.png 和 member-click.png 作为临时使用。

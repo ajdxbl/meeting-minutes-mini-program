@@ -20,7 +20,15 @@ export const useRecordingStore = defineStore('recording', {
 			this.isRecording = true;
 			this.isPaused = false;
 			this.recorderInstance = instance; // 记录录音实例
-			this.upName = `${strFormatMinutesColumn(Date.now())} 录音.wav`;
+			// 生成简易时间格式: record_YYYYMMDD_HHMMSS.wav
+			const now = new Date();
+			const year = now.getFullYear();
+			const month = String(now.getMonth() + 1).padStart(2, '0');
+			const day = String(now.getDate()).padStart(2, '0');
+			const hours = String(now.getHours()).padStart(2, '0');
+			const minutes = String(now.getMinutes()).padStart(2, '0');
+			const seconds = String(now.getSeconds()).padStart(2, '0');
+			this.upName = `record_${year}${month}${day}_${hours}${minutes}${seconds}.wav`;
 		},
 		stopRecording(audioData, duration) {
 			this.isRecording = false;

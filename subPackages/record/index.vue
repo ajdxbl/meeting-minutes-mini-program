@@ -27,6 +27,45 @@
 					<view class="">
 						<Player ref="player" :reclog="reclog" />
 					</view>
+					
+					<!-- 语言类型选择 -->
+					<view class="language-selector" style="margin-top: 20px;">
+						<view class="language-label">语言类型</view>
+						<view class="language-options">
+							<view 
+								class="language-option" 
+								:class="{active: languageType === 'mandarin'}"
+								@click="selectLanguage('mandarin')"
+							>
+								<view class="option-radio">
+									<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
+								</view>
+								<text>普通话</text>
+							</view>
+							<view 
+								class="language-option" 
+								:class="{active: languageType === 'dialect'}"
+								@click="selectLanguage('dialect')"
+							>
+								<view class="option-radio">
+									<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
+								</view>
+								<text>方言</text>
+							</view>
+						</view>
+					</view>
+					
+					<!-- 上传按钮 -->
+					<view class="upload-btn-container" style="margin-top: 20px;">
+						<button 
+							class="upload-btn" 
+							@click="handleUpload"
+							:disabled="isUploading"
+							:style="{pointerEvents: isUploading ? 'none' : ''}"
+						>
+							{{ isUploading ? '上传中...' : '上传录音' }}
+						</button>
+					</view>
 				</view>
 			</view>
 			<view v-show="recordStore.isRecording" style="margin-top: 20px;">
@@ -200,8 +239,12 @@
 	import {
 		strFormatMonthTime
 	} from '@/utils/format.js'
+	import {
+		checkDailyUploadLimit
+	} from '@/api/index.js'
 	import env from '@/env'
-
+	import { getCurrentTeamId } from '@/utils/team.js'
+  
 	const recorderManager = uni.getRecorderManager();
 	const recordStore = useRecordingStore();
 
@@ -233,6 +276,8 @@
 	const isShowingDialog = ref(false)
 	const isLeave = ref(false)
 	const fromType = ref(null)
+	const languageType = ref('mandarin') // 默认选择普通话
+	const isUploading = ref(false) // 上传状态
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
@@ -308,7 +353,8 @@
 		const res = await listAiTask({
 			pageNum: 1,
 			pageSize: 2,
-			userId: userStore.userId
+			userId: userStore.userId,
+      teamId: getCurrentTeamId() || '',
 		})
 		lessTaskList.value = res.data.rows
 		if (lessTaskList.value.length == 0) {
@@ -383,45 +429,322 @@
 			});
 		});
 		tempShareFilePath.value = tempFilePath
-		upLoadVedioFile(tempFilePath, recordStore.upName)
+		// 移除自动上传，改为手动上传
+		// upLoadVedioFile(tempFilePath, recordStore.upName)
 	};
 
-	const upLoadVedioFile = (val, name) => {
-		// 执行上传
-		uni.uploadFile({
-			url: env.baseURL + '/business/meeting/getSimple',
-			// url: 'http://192.168.110.111:8003/business/meeting/getSimple',
-			filePath: val,
-			name: 'file', // 对应后端接收参数名
-			formData: {
-				sessionKey: userStore.userId,
-				topic: 'soundWebSocket',
-				fileName: name
-			},
-			header: {
-				'Content-Type': 'multipart/form-data',
-				'Authorization': 'Bearer ' + userStore.userInfo.token,
-				'clientid': env.VITE_APP_CLIENT_ID,
-			},
-			success: (res) => {
-				uni.hideLoading()
-				stillUp.value = '0'
-				uToastRef.value.show({
-					type: 'success',
-					message: '上传成功',
-					title: '上传成功'
+	// 选择语言类型
+	const selectLanguage = (type) => {
+		if (!isUploading.value) {
+			languageType.value = type
+		}
+	}
+	
+	// 手动上传
+	const handleUpload = async () => {
+		if (isUploading.value) return
+		if (!tempShareFilePath.value) {
+			uni.showToast({
+				title: '没有可上传的录音文件',
+				icon: 'none'
+			})
+			return
+		}
+		
+		// 检查每日上传次数限制
+		// const canUpload = await checkUploadLimit()
+		// if (!canUpload) {
+		// 	return
+		// }
+		
+		isUploading.value = true
+		upLoadVedioFile(tempShareFilePath.value, recordStore.upName)
+	}
+	
+	// 检查上传次数限制
+	// const checkUploadLimit = async () => {
+	// 	try {
+	// 		const res = await checkDailyUploadLimit()
+	// 		if (res.data.code === 200) {
+	// 			const data = res.data.data
+	// 			if (data.canUpload === false) {
+	// 				uni.showModal({
+	// 					title: '上传次数已达上限',
+	// 					content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
+	// 					showCancel: false,
+	// 					confirmText: '我知道了'
+	// 				})
+	// 				return false
+	// 			}
+	// 			return true
+	// 		} else {
+	// 			console.error('检查上传次数失败:', res.data.msg)
+	// 			return true
+	// 		}
+	// 	} catch (error) {
+	// 		console.error('检查上传次数异常:', error)
+	// 		return true
+	// 	}
+	// }
+	
+	// Minio分片上传类
+	class MinioMultipartUploader {
+		constructor(config = {}) {
+			this.baseURL = config.baseURL || '';
+			this.partSize = config.partSize || 10 * 1024 * 1024;
+			this.concurrency = config.concurrency || 5;
+			this.onProgress = config.onProgress || (() => {});
+			this.onError = config.onError || console.error;
+			this.token = config.token || '';
+			this.clientId = config.clientId || '';
+		}
+		
+		async calculateOptimalSettings(fileSize) {
+			const targetParts = 6;
+			const networkSpeed = 300;
+			return { targetParts, networkSpeed };
+		}
+		
+		async uploadFile(file, languageType = 'dialect') {
+			const initData = await this.initiateMultipartUpload(file);
+			const parts = await this.uploadAllParts(file, initData);
+			await this.completeMultipartUpload(initData, parts, languageType);
+			return initData;
+		}
+		
+		async initiateMultipartUpload(file) {
+			const settings = await this.calculateOptimalSettings(file.size);
+			
+			const formData = {
+				fileName: file.name,
+				fileSize: file.size,
+				targetParts: settings.targetParts
+			};
+
+			const response = await new Promise((resolve, reject) => {
+				uni.request({
+					url: `${this.baseURL}/business/meeting/initiateMultipartUpload`,
+					method: 'POST',
+					header: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId
+					},
+					data: formData,
+					success: (res) => resolve(res),
+					fail: (err) => reject(err)
 				});
-				// getList()
-			},
-			fail: (err) => {
-				stillUp.value = '0'
-				recordStore.upName = null
-				uni.showToast({
-					title: '上传失败，请重试',
-					icon: 'none'
+			});
+
+			const result = response.data;
+			if (result.code !== 200) {
+				throw new Error(result.msg || '初始化失败');
+			}
+
+			const data = result.data;
+			this.partSize = data.partSize;
+			this.concurrency = data.totalParts;
+
+			if (this.onAnalysis) {
+				this.onAnalysis({
+					networkSpeed: settings.networkSpeed,
+					targetParts: settings.targetParts,
+					partSize: data.partSize,
+					estimatedParts: data.totalParts,
+					concurrency: data.totalParts
 				});
 			}
-		});
+
+			return data;
+		}
+
+		async readFile(filePath) {
+			return new Promise((resolve, reject) => {
+				const fs = uni.getFileSystemManager();
+				fs.readFile({
+					filePath: filePath,
+					success: (res) => {
+						resolve(res.data);
+					},
+					fail: (err) => {
+						reject(new Error('读取文件失败: ' + err.errMsg));
+					}
+				});
+			});
+		}
+
+		async uploadAllParts(file, initData) {
+			const { partUrls, totalParts } = initData;
+			const parts = new Array(totalParts);
+			let uploadedSize = 0;
+			const startTime = Date.now();
+
+			// 读取文件内容
+			const fileContent = await this.readFile(file.path);
+
+			// 并行分片上传
+			for (let i = 0; i < totalParts; i += this.concurrency) {
+				const batch = [];
+				
+				for (let j = 0; j < this.concurrency && i + j < totalParts; j++) {
+					const index = i + j;
+					const partNumber = index + 1;
+					const start = index * this.partSize;
+					const end = Math.min(start + this.partSize, file.size);
+					const chunk = fileContent.slice(start, end);
+
+					batch.push(
+						this.uploadPart(chunk, partUrls[index].uploadUrl, partNumber)
+							.then(etag => {
+								parts[index] = `${partNumber}:${etag}`;
+								
+								uploadedSize += chunk.byteLength;
+								const progress = Math.round((uploadedSize / file.size) * 100);
+								const elapsed = (Date.now() - startTime) / 1000;
+								const speed = uploadedSize / elapsed / 1024 / 1024;
+								
+								this.onProgress(progress, partNumber, totalParts, speed, uploadedSize);
+							})
+					);
+				}
+				
+				await Promise.all(batch);
+			}
+
+			return parts;
+		}
+		
+		async uploadPart(chunk, uploadUrl, partNumber, retries = 3) {
+			for (let attempt = 1; attempt <= retries; attempt++) {
+				try {
+					const response = await new Promise((resolve, reject) => {
+						uni.request({
+							url: uploadUrl,
+							method: 'PUT',
+							data: chunk,
+							header: {
+								'Content-Type': 'application/octet-stream'
+							},
+							dataType: 'text',
+							success: (res) => resolve(res),
+							fail: (err) => reject(err)
+						});
+					});
+
+					if (response.statusCode !== 200) {
+						throw new Error(`HTTP ${response.statusCode}`);
+					}
+
+					// 从响应头获取ETag并去除双引号
+					const etag = response.header.ETag || response.header.etag || '';
+					return etag.replace(/"/g, '');
+					
+				} catch (error) {
+					if (attempt < retries) {
+						const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
+						await new Promise(resolve => setTimeout(resolve, delay));
+					} else {
+						throw new Error(`分片${partNumber}上传失败: ${error.message}`);
+					}
+				}
+			}
+		}
+		
+		async completeMultipartUpload(initData, parts, languageType) {
+      const formData = {
+				taskId: initData.taskId,
+				uploadId: initData.uploadId,
+				objectKey: initData.objectKey,
+				parts: parts.join(','),
+				languageType: languageType
+			};
+			return new Promise((resolve, reject) => {
+				uni.request({
+					url: `${this.baseURL}/business/meeting/completeMultipartUpload`,
+					method: 'POST',
+					data: formData,
+					header: {
+						'Authorization': `Bearer ${this.token}`,
+						'clientid': this.clientId
+					},
+					success: (res) => {
+						if (res.data.code === 200) {
+							resolve(res.data.data);
+						} else {
+							reject(new Error(res.data.msg || '完成上传失败'));
+						}
+					},
+					fail: reject
+				});
+			});
+		}
+	}
+	
+	const upLoadVedioFile = async (val, name) => {
+		try {
+			uni.showLoading({
+				title: '上传中...'
+			});
+			
+			// 获取文件信息
+			const fileInfo = await new Promise((resolve, reject) => {
+				uni.getFileInfo({
+					filePath: val,
+					success: resolve,
+					fail: reject
+				});
+			});
+			
+			const file = {
+				path: val,
+				name: name,
+				size: fileInfo.size
+			};
+			
+			// 创建上传器
+			const uploader = new MinioMultipartUploader({
+				baseURL: env.baseURL,
+				token: userStore.userInfo.token,
+				clientId: env.VITE_APP_CLIENT_ID,
+				onProgress: (progress) => {
+					uni.showLoading({
+						title: `上传中 ${progress}%`
+					});
+				},
+				onError: (error) => {
+					console.error('上传错误:', error);
+				}
+			});
+			
+			// 执行上传
+			await uploader.uploadFile(file, languageType.value);
+			
+			uni.hideLoading();
+			isUploading.value = false;
+			stillUp.value = '0';
+			
+			uToastRef.value.show({
+				type: 'success',
+				message: '上传成功',
+				title: '上传成功'
+			});
+			
+			// 设置需要刷新标记
+			uni.setStorageSync('needRefreshList', true);
+			uni.setStorageSync('needRefreshHome', true);
+			
+		} catch (error) {
+			console.error('上传失败:', error);
+			uni.hideLoading();
+			isUploading.value = false;
+			stillUp.value = '0';
+			recordStore.upName = null;
+			
+			uni.showToast({
+				title: error.message || '上传失败，请重试',
+				icon: 'none'
+			});
+		}
 	}
 
 	var recStop = async () => {
@@ -434,9 +757,9 @@
 			})
 			return
 		}
-		uni.showLoading({
-			title: '加载中'
-		})
+		// uni.showLoading({
+		// 	title: '加载中'
+		// })
 		uni.setKeepScreenOn({
 			keepScreenOn: false
 		})
@@ -884,5 +1207,103 @@
 		width: 95% !important;
 		border-radius: 20px;
 		font-size: 10px;
+	}
+
+	/* 语言选择器样式 */
+	.language-selector {
+		width: 100%;
+		padding: 0 20px;
+    box-sizing: border-box;
+	}
+
+	.language-label {
+		font-size: 16px;
+		color: #303133;
+		font-weight: 600;
+		margin-bottom: 15px;
+	}
+
+	.language-options {
+		display: flex;
+		flex-direction: row;
+		gap: 20px;
+	}
+
+	.language-option {
+		flex: 1;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 16px;
+		background-color: #f5f7fa;
+		border-radius: 8px;
+		border: 2px solid transparent;
+		transition: all 0.3s;
+		cursor: pointer;
+	}
+
+	.language-option.active {
+		background-color: #e3ecff;
+		border-color: #007aff;
+	}
+
+	.option-radio {
+		width: 18px;
+		height: 18px;
+		border: 2px solid #dcdfe6;
+		border-radius: 50%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		transition: all 0.3s;
+	}
+
+	.language-option.active .option-radio {
+		border-color: #007aff;
+	}
+
+	.option-radio-inner {
+		width: 10px;
+		height: 10px;
+		background-color: #007aff;
+		border-radius: 50%;
+	}
+
+	.language-option text {
+		font-size: 15px;
+		color: #606266;
+	}
+
+	.language-option.active text {
+		color: #007aff;
+		font-weight: 500;
+	}
+
+	/* 上传按钮样式 */
+	.upload-btn-container {
+		width: 100%;
+		padding: 0 20px;
+    box-sizing: border-box;
+	}
+
+	.upload-btn {
+		width: 100%;
+		background-color: #007aff;
+		color: #ffffff;
+		border-radius: 8px;
+		font-size: 16px;
+		padding: 14px 0;
+		border: none;
+		font-weight: 500;
+	}
+
+	.upload-btn:disabled {
+		background-color: #c0c4cc;
+		color: #ffffff;
+	}
+
+	.upload-btn::after {
+		border: none;
 	}
 </style>

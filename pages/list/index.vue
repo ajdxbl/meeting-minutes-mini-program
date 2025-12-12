@@ -176,6 +176,7 @@
 		saveToken,
 		removeToken
 	} from '@/utils/auth';
+	import { getCurrentTeamId } from '@/utils/team.js'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -191,6 +192,7 @@
 		pageNum: 1,
 		pageSize: 10,
 		userId: userStore.userId,
+    teamId: getCurrentTeamId() || '',
 		orderByColumn: 'create_time',
 		isAsc: 'desc'
 	})
@@ -260,6 +262,7 @@
 	/** 查询ai任务列表 */
 	const getList = async (isRefresh) => {
 		queryParams.userId = userStore.userId
+		queryParams.teamId = getCurrentTeamId() || ''
 		try {
 			if (isRefresh) {
 				// **仅获取第一页的数据**

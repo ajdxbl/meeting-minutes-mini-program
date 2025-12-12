@@ -81,6 +81,9 @@
 	import {
 		delOss
 	} from '@/api/my.js'
+	import {
+		checkDailyUploadLimit
+	} from '@/api/index.js'
 	import env from '@/env'
 
 
@@ -98,7 +101,13 @@
 		}
 	}
 
-	const uploadFile = () => {
+	const uploadFile = async () => {
+		// 检查每日上传次数限制
+		// const canUpload = await checkUploadLimit()
+		// if (!canUpload) {
+		// 	return
+		// }
+		
 		uni.showActionSheet({
 			itemList: ['录音', '文件'],
 			success: function(res) {
@@ -110,6 +119,35 @@
 			}
 		})
 	}
+	
+	// 检查上传次数限制
+	// const checkUploadLimit = async () => {
+	// 	try {
+	// 		const res = await checkDailyUploadLimit()
+	// 		if (res.data.code === 200) {
+	// 			const data = res.data.data
+	// 			if (data.canUpload === false) {
+	// 				// 超过上传次数限制
+	// 				uni.showModal({
+	// 					title: '上传次数已达上限',
+	// 					content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
+	// 					showCancel: false,
+	// 					confirmText: '我知道了'
+	// 				})
+	// 				return false
+	// 			}
+	// 			return true
+	// 		} else {
+	// 			// API返回错误，允许上传（降级处理）
+	// 			console.error('检查上传次数失败:', res.data.msg)
+	// 			return true
+	// 		}
+	// 	} catch (error) {
+	// 		// 网络错误，允许上传（降级处理）
+	// 		console.error('检查上传次数异常:', error)
+	// 		return true
+	// 	}
+	// }
 
 	const getRec = () => {
 		wx.chooseMessageFile({

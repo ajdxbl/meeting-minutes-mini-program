@@ -7,18 +7,18 @@
  * @returns {Number|null} 团队ID，null表示个人空间
  */
 export function getCurrentTeamId() {
-	return uni.getStorageSync('currentTeamId') || null
+	return uni.getStorageSync('myTeams').teamId || null
 }
 
 /**
  * 设置当前团队ID
- * @param {Number|null} teamId - 团队ID，null表示个人空间
+ * @param {Number|null} team - 团队ID，null表示个人空间
  */
-export function setCurrentTeamId(teamId) {
-	if (teamId === null) {
-		uni.removeStorageSync('currentTeamId')
+export function setCurrentTeamId(team) {
+	if (team === null) {
+		uni.removeStorageSync('myTeams')
 	} else {
-		uni.setStorageSync('currentTeamId', teamId)
+		uni.setStorageSync('myTeams', team)
 	}
 }
 
@@ -26,7 +26,7 @@ export function setCurrentTeamId(teamId) {
  * 清除当前团队ID（切换到个人空间）
  */
 export function clearCurrentTeamId() {
-	uni.removeStorageSync('currentTeamId')
+	uni.removeStorageSync('myTeams')
 }
 
 /**

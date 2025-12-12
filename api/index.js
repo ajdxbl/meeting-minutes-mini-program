@@ -54,3 +54,8 @@ export const putmeetingSegment = (params) => {
 export const getmeetingSegmentDetail = (params) => {
 	return request.get(`/business/meetingSegment/${params}`)
 }
+
+// 检查每日上传次数限制
+export const checkDailyUploadLimit = () => {
+	return request.get('/business/meeting/checkDailyUploadLimit')
+}

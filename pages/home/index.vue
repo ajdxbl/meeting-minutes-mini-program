@@ -230,6 +230,7 @@
 		strFormatMonth,
 		getWeekday
 	} from '@/utils/format.js'
+	import { getCurrentTeamId } from '@/utils/team.js'
 
 	const upPopupVal = ref(null)
 	const uToastRef = ref(null)
@@ -351,7 +352,8 @@
 
 	const getList = async () => {
 		const res = await listAiTask({
-			userId: userStore.userId
+			userId: userStore.userId,
+      teamId: getCurrentTeamId() || ''
 		})
 		lessTaskList.value = res.data.rows
 		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)

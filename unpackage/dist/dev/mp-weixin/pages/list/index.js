@@ -8,6 +8,7 @@ require("../../utils/globalRecorder.js");
 const utils_list = require("../../utils/list.js");
 const utils_format = require("../../utils/format.js");
 const utils_auth = require("../../utils/auth.js");
+const utils_team = require("../../utils/team.js");
 if (!Array) {
   const _easycom_uni_search_bar2 = common_vendor.resolveComponent("uni-search-bar");
   const _easycom_uni_swipe_action_item2 = common_vendor.resolveComponent("uni-swipe-action-item");
@@ -44,6 +45,7 @@ const _sfc_main = {
       pageNum: 1,
       pageSize: 10,
       userId: userStore.userId,
+      teamId: utils_team.getCurrentTeamId() || "",
       orderByColumn: "create_time",
       isAsc: "desc"
     });
@@ -88,6 +90,7 @@ const _sfc_main = {
     const getList = async (isRefresh) => {
       var _a;
       queryParams.userId = userStore.userId;
+      queryParams.teamId = utils_team.getCurrentTeamId() || "";
       try {
         if (isRefresh) {
           const refreshParams = {

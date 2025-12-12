@@ -23,7 +23,7 @@
 					<view 
 						class="team-item" 
 						:class="{ 'active': currentTeamId === null }"
-						@click="switchTeam(null)"
+						@click="switchTeam({teamId: null})"
 					>
 						<view class="team-avatar">
 							<view class="avatar-icon-display" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
@@ -45,7 +45,7 @@
 						v-for="team in teamList" 
 						:key="team.teamId"
 						:class="{ 'active': currentTeamId === team.teamId }"
-						@click="switchTeam(team.teamId)"
+						@click="switchTeam(team)"
 					>
 						<view class="team-avatar">
 							<view v-if="team.avatarIcon" class="avatar-icon-display" :style="{ backgroundColor: team.avatarIcon.bgColor }">
@@ -119,23 +119,23 @@
 		}, 500)
 	}
 	
-	const switchTeam = (teamId) => {
-		if (currentTeamId.value === teamId) {
+	const switchTeam = (team) => {
+		if (currentTeamId.value === team.teamId) {
 			// 已经是当前团队，不需要切换
 			return
 		}
 		
 		// 保存当前团队ID到本地存储
-		if (teamId === null) {
-			uni.removeStorageSync('currentTeamId')
+		if (team.teamId === null) {
+			uni.removeStorageSync('myTeams')
 		} else {
-			uni.setStorageSync('currentTeamId', teamId)
+			uni.setStorageSync('myTeams', team)
 		}
 		
-		currentTeamId.value = teamId
+		currentTeamId.value = team.teamId
 		
 		uni.showToast({
-			title: teamId === null ? '已切换到个人空间' : '已切换团队',
+			title: team.teamId === null ? '已切换到个人空间' : '已切换团队',
 			icon: 'success',
 			duration: 1500
 		})
@@ -202,7 +202,7 @@
 		}
 		
 		// 加载当前选中的团队ID
-		const savedTeamId = uni.getStorageSync('currentTeamId')
+		const savedTeamId = uni.getStorageSync('myTeams')
 		currentTeamId.value = savedTeamId || null
 	})
 	
