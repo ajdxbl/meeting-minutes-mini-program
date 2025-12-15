@@ -67,6 +67,7 @@
 		ref,
 		onMounted
 	} from 'vue';
+	import { onLoad } from '@dcloudio/uni-app'
 	import {
 		updateClientId
 	} from '@/api/user.js';
@@ -87,6 +88,7 @@
 	const phone = ref('');
 	const pwd = ref('');
 	const registerFlag = ref(false)
+	const inviteCodeParam = ref('')
 	// 定义响应式数据
 	const username = ref('');
 	const password = ref('');
@@ -142,6 +144,7 @@
 		username.value = ''
 		password.value = ''
 		repassword.value = ''
+
 	}
 
 	const verifyRegister = () => {
@@ -243,6 +246,13 @@
 	};
 
 	// 页面加载完成后执行
+	onLoad((options) => {
+		inviteCodeParam.value = (options && options.inviteCode) ? options.inviteCode : ''
+		if (inviteCodeParam.value) {
+			uni.setStorageSync('pendingInviteCode', inviteCodeParam.value)
+		}
+	})
+
 	onMounted(() => {});
 </script>
 <style>

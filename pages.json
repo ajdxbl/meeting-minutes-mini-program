@@ -74,10 +74,32 @@
 			}
 		},
 		{
+			"path": "pages/info/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/info/detail",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
 			"path": "pages/member/index",
 			"style": {
 				"navigationBarTitleText": "",
 				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/team/manage",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom",
+				"enableShareAppMessage": true
 			}
 		},
 		{
@@ -90,7 +112,6 @@
 	"subPackages": [{
 		"root": "subPackages",
 		"pages": [
-			// 最新的
 			{
 				"path": "record/index",
 				"style": {

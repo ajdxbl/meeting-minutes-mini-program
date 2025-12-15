@@ -9,7 +9,10 @@
     "pages/my/test",
     "pages/my/opinion",
     "pages/my/team",
+    "pages/info/index",
+    "pages/info/detail",
     "pages/member/index",
+    "pages/team/manage",
     "pages/list/MindMapHandler"
   ],
   "subPackages": [

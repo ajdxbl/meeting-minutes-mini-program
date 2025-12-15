@@ -13,7 +13,10 @@ if (!Math) {
   "./pages/my/test.js";
   "./pages/my/opinion.js";
   "./pages/my/team.js";
+  "./pages/info/index.js";
+  "./pages/info/detail.js";
   "./pages/member/index.js";
+  "./pages/team/manage.js";
   "./pages/list/MindMapHandler.js";
   "./subPackages/record/index.js";
   "./subPackages/upload/index.js";

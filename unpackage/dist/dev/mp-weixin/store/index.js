@@ -3,6 +3,7 @@ const common_vendor = require("../common/vendor.js");
 const utils_auth = require("../utils/auth.js");
 const api_login = require("../api/login.js");
 const env = require("../env.js");
+const utils_team = require("../utils/team.js");
 const useAuthStore = common_vendor.defineStore("auth", {
   // 状态
   state: () => ({
@@ -37,6 +38,17 @@ const useAuthStore = common_vendor.defineStore("auth", {
         utils_auth.saveToken(data.access_token);
         await this.getInfoData();
         common_vendor.index.showToast({ title: "登录成功", icon: "none" });
+        utils_team.clearCurrentTeamId();
+        const pendingInviteCode = common_vendor.index.getStorageSync("pendingInviteCode");
+        if (pendingInviteCode) {
+          common_vendor.index.removeStorageSync("pendingInviteCode");
+          setTimeout(() => {
+            common_vendor.index.redirectTo({
+              url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+            });
+          }, 600);
+          return;
+        }
         setTimeout(() => {
           common_vendor.index.switchTab({
             url: "/pages/home/index"
@@ -58,6 +70,17 @@ const useAuthStore = common_vendor.defineStore("auth", {
         utils_auth.saveToken(data.access_token);
         await this.getInfoData();
         common_vendor.index.showToast({ title: "登录成功", icon: "none" });
+        utils_team.clearCurrentTeamId();
+        const pendingInviteCode = common_vendor.index.getStorageSync("pendingInviteCode");
+        if (pendingInviteCode) {
+          common_vendor.index.removeStorageSync("pendingInviteCode");
+          setTimeout(() => {
+            common_vendor.index.redirectTo({
+              url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+            });
+          }, 600);
+          return;
+        }
         setTimeout(async () => {
           common_vendor.index.switchTab({
             url: "/pages/home/index",

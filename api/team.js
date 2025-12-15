@@ -111,7 +111,7 @@ export function acceptInvite(inviteCode) {
  * @param {Object} data - { teamId, phone, role }
  */
 export function inviteByPhone(data) {
-	return request.post('/business/teamInvitation/inviteByPhone', data)
+	return request.get(`/business/teamInvitation/inviteByPhone?phone=${data.phone}&teamId=${data.teamId}&inviterPhone=${data.inviterPhone}`)
 }
 
 /**
@@ -119,4 +119,12 @@ export function inviteByPhone(data) {
  */
 export function getMyPendingInvites() {
 	return request.get('/business/teamInvitation/myPendingInvites')
+}
+
+export function getInvitationDetail(invitationId) {
+	return request.get(`/business/teamInvitation/${invitationId}`)
+}
+
+export function deleteInvitation(invitationIds) {
+	return request.delete(`/business/teamInvitation/${invitationIds}`)
 }

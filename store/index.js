@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { getToken, saveToken, removeToken } from '@/utils/auth';
 import { wxLogin, getRouters, getInfo, login, loginOut } from '@/api/login.js';
 import env from '@/env'
+import { clearCurrentTeamId } from '@/utils/team.js'
 
 // 定义一个 store
 export const useAuthStore = defineStore('auth', {
@@ -38,16 +39,28 @@ export const useAuthStore = defineStore('auth', {
       saveToken(data.access_token)
       await this.getInfoData();
       uni.showToast({ title: '登录成功', icon: 'none' });
-      setTimeout(() => {
-        uni.switchTab({
-          url:'/pages/home/index'
-        });
-      }, 1000);
+	  clearCurrentTeamId();
+	  const pendingInviteCode = uni.getStorageSync('pendingInviteCode');
+	  if (pendingInviteCode) {
+		uni.removeStorageSync('pendingInviteCode');
+		setTimeout(() => {
+		  uni.redirectTo({
+			url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+		  });
+		}, 600);
+		return;
+	  }
+	  setTimeout(() => {
+		uni.switchTab({
+		  url:'/pages/home/index'
+		});
+	  }, 1000);
 	  }
 	},
   // 微信登录
 	async Logind (e, openidCode) {
 	  const { data: { code, data, msg } } = await wxLogin(e);
+
 	  if (code !== 200) {
 		uni.showToast({ title: msg, icon: 'none' });
 		return;
@@ -59,14 +72,25 @@ export const useAuthStore = defineStore('auth', {
 		saveToken(data.access_token)
 		await this.getInfoData();
 		uni.showToast({ title: '登录成功', icon: 'none' });
-		setTimeout(async() => {
-			uni.switchTab({
-				url:'/pages/home/index',
-				success: () => {
-					uni.$emit('refreshHomeList',true)
-					uni.$emit('refreshList',true)
-				}
+		clearCurrentTeamId();
+		const pendingInviteCode = uni.getStorageSync('pendingInviteCode');
+		if (pendingInviteCode) {
+		  uni.removeStorageSync('pendingInviteCode');
+		  setTimeout(() => {
+			uni.redirectTo({
+			  url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
 			});
+		  }, 600);
+		  return;
+		}
+		setTimeout(async() => {
+		  uni.switchTab({
+			url:'/pages/home/index',
+			success: () => {
+			  uni.$emit('refreshHomeList',true)
+			  uni.$emit('refreshList',true)
+			}
+		  });
 		}, 1000);
 	  }
 	},

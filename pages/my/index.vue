@@ -46,6 +46,19 @@
 							团队
 						</view>
 					</view>
+					<view class="item" @click="goInfo" v-show="getToken()">
+						<uni-icons type="email-filled" size="23" color="#000"></uni-icons>
+						<view class="info-badge" v-if="pendingInviteCount > 0">{{ pendingInviteCount > 99 ? '99+' : pendingInviteCount }}</view>
+						<view class="item-text">
+							信息
+						</view>
+					</view>
+					<view class="item" @click="goTeamManage" v-show="canManageTeam">
+						<uni-icons type="settings-filled" size="23" color="#000"></uni-icons>
+						<view class="item-text">
+							团队管理
+						</view>
+					</view>
 					<view class="item" @click="goLogin(1)">
 						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="23"
 							color="#000"></uni-icons>
@@ -82,6 +95,7 @@
 <script setup>
 	import {
 		ref,
+		computed,
 		onMounted
 	} from 'vue'
 	import {
@@ -99,7 +113,7 @@
 	} from '@dcloudio/uni-app'
 	import userPic from '@/static/image/logo1.png'
 	import { getCurrentTeamId } from '@/utils/team.js'
-	import { getMyTeams } from '@/api/team.js'
+	import { getMyTeams, getMyPendingInvites } from '@/api/team.js'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -107,6 +121,40 @@
 	const userName = ref(null)
 	const logoutDialog = ref(null)
 	const currentTeamName = ref('')  // 当前团队名称
+	const currentTeamRole = ref('')
+	const pendingInviteCount = ref(0)
+	const canManageTeam = ref(false)
+
+	const loadPendingInviteCount = async () => {
+		if (!getToken()) {
+			pendingInviteCount.value = 0
+			return
+		}
+		try {
+			const res = await getMyPendingInvites()
+			if (res.data.code === 200) {
+				pendingInviteCount.value = (res.data.data || []).length
+			} else {
+				pendingInviteCount.value = 0
+			}
+		} catch (e) {
+			pendingInviteCount.value = 0
+		}
+	}
+	const updateCanManageTeam = () => {
+		if (!getToken()) {
+			canManageTeam.value = false;
+			return false;
+		}
+		const team = uni.getStorageSync('myTeams')
+		if (!team || !team.teamId) {
+			canManageTeam.value = false;
+			return false;
+		}
+		const role = team.role || team.myRole;
+		canManageTeam.value = role === 'OWNER' || role === 'ADMIN';
+		return canManageTeam.value;
+	}
 	
 	const goLogin = (val) => {
 		if(!getToken()){
@@ -116,7 +164,6 @@
 			return
 		}
 		if(val == 1) {
-			console.log(222222222222);
 			uni.navigateTo({
 				url:'/pages/my/opinion'
 			})
@@ -150,10 +197,35 @@
 		})
 	}
 	
+	const goInfo = () => {
+		if (!getToken()) {
+			uni.redirectTo({
+				url: '/pages/login'
+			})
+			return
+		}
+		uni.navigateTo({
+			url: '/pages/info/index'
+		})
+	}
+	
+	const goTeamManage = () => {
+		if (!getToken()) {
+			uni.redirectTo({
+				url: '/pages/login'
+			})
+			return
+		}
+		uni.navigateTo({
+			url: '/pages/team/manage'
+		})
+	}
+	
 	// 加载当前团队信息
 	const loadCurrentTeam = async () => {
 		if (!getToken()) {
 			currentTeamName.value = ''
+			currentTeamRole.value = ''
 			return
 		}
 		
@@ -161,9 +233,11 @@
 		if (!teamId) {
 			// 当前在个人空间
 			currentTeamName.value = ''
+			currentTeamRole.value = ''
 			return
 		}
 		currentTeamName.value = uni.getStorageSync('myTeams').teamName
+		currentTeamRole.value = uni.getStorageSync('myTeams').role || uni.getStorageSync('myTeams').myRole || ''
 		// try {
 		// 	const res = await getMyTeams()
 		// 	if (res.data.code === 200) {
@@ -209,6 +283,7 @@
 				userName.value = userInfo.value.userName
 				// 加载当前团队信息
 				loadCurrentTeam()
+				loadPendingInviteCount()
 			}
 		},500)
 	});
@@ -218,7 +293,9 @@
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		// 刷新团队信息（从团队页面返回时可能切换了团队）
 		if(getToken()){
-			loadCurrentTeam()
+				loadCurrentTeam()
+				loadPendingInviteCount()
+				updateCanManageTeam()
 		}
 	})
 </script>
@@ -310,7 +387,24 @@
 	
 	.item {
 		text-align: center;
+		position: relative;
     margin-bottom: 20px;
+	}
+	
+	.info-badge {
+		position: absolute;
+		top: -4px;
+		right: 20px;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		background-color: #f56c6c;
+		color: #fff;
+		border-radius: 999px;
+		font-size: 11px;
+		line-height: 16px;
+		text-align: center;
+		box-sizing: border-box;
 	}
 	
 	.item-text {
