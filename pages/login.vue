@@ -3,7 +3,7 @@
 		<view class="img-a">
 		</view>
 		<view class="login-view" style="">
-			<view class="t-login" v-if="!registerFlag">
+			<view class="t-login" v-if="!registerFlag && !wxLoginFlag">
 				<form class="cl">
 					<view class="t-a">
 						<text class="txt">账号</text>
@@ -16,12 +16,13 @@
 					</view>
 					<view class="" style="display: flex; justify-content: space-around;">
 						<button @click="goRegister()" style="background-color: #67c23a;">去 注 册</button>
+						<button @click="wxLoginFlag=true" style="background-color: #67c23a;">微信一键登录</button>
 						<button @tap="verify()">登 录</button>
 					</view>
 				</form>
 				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
 			</view>
-			<view class="t-login" v-else>
+			<view class="t-login" v-else-if="registerFlag && !wxLoginFlag">
 				<form class="cl">
 					<view class="t-a">
 						<text class="txt">账号</text>
@@ -45,21 +46,23 @@
 				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
 			</view>
 		</view>
-		<!-- 		<view class="login-view" style="">
+		<view class="login-view" style="" v-if="wxLoginFlag">
 			<view class="t-login">
-				<u-icon name="arrow-left" color="#000000" custom-style="margin-left:-20px;margin-top:-20px" @click="goBack"></u-icon>
 				<view class="t-b-wx">
 					您好，
 					<br />
-					欢迎来到 中兴测绘
+					欢迎来到 会议听悟
 				</view>
-				<button open-type="getPhoneNumber" @getphonenumber="wxGetPhone">授权登录</button>
+        <view style="display: flex; justify-content: space-around;">
+          <button @click="wxLoginFlag=false, registerFlag=false" style="background-color: #67c23a;">账号密码登录</button>
+          <button open-type="getPhoneNumber" @getphonenumber="wxGetPhone">授权登录</button>
+        </view>
 				<view style="text-align: center;margin-top: 30rpx;">
 					<view class="text-gray">授权信息仅用于小程序登录</view>
 					<view class="text-gray">头像和昵称仅用于测试数功能展示</view>
 				</view>
 			</view>
-		</view> -->
+		</view>
 	</view>
 </template>
 <script setup>
@@ -93,6 +96,7 @@
 	const username = ref('');
 	const password = ref('');
 	const repassword = ref('');
+  const wxLoginFlag = ref(false)
 
 	// 验证登录信息
 	const verify = () => {
@@ -139,6 +143,7 @@
 
 	const goRegister = () => {
 		registerFlag.value = !registerFlag.value
+		wxLoginFlag.value = false
 		phone.value = ''
 		pwd.value = ''
 		username.value = ''
@@ -225,6 +230,7 @@
 		uni.login({
 			provider: 'weixin',
 			success: (res) => {
+        console.log(res)
 				if (!e.detail.code) {
 					uni.showToast({
 						title: '获取手机号失败',

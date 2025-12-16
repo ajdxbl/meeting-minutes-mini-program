@@ -96,7 +96,19 @@
 	const currentTeamId = ref(null)  // 当前选中的团队ID，null表示个人
 	
 	const goBack = () => {
-		uni.navigateBack()
+		try {
+			const pages = getCurrentPages && getCurrentPages()
+			if (pages && pages.length > 1) {
+				uni.navigateBack({
+					delta: 1,
+					fail: () => {
+						uni.switchTab({ url: '/pages/home/index' })
+					}
+				})
+				return
+			}
+		} catch (e) {}
+		uni.switchTab({ url: '/pages/home/index' })
 	}
 	
 	const getRoleText = (role) => {

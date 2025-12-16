@@ -18,47 +18,72 @@
 			</view>
 			
 			<view v-if="canInvite" style="margin-bottom: 10px;">
-				<view class="row" v-if="inviteCode">
-					<view class="code-text">{{ inviteCode }}</view>
-					<button class="btn-outline" @click="copyInviteCode">复制</button>
-				</view>
-				<view class="row" style="margin-top: 10px;">
-					<button class="btn" @click="generateWechatInvite" :disabled="generatingInvite">微信链接邀请</button>
-					<button v-if="inviteCode" class="btn-outline" open-type="share">分享</button>
-				</view>
-				<view class="row" style="margin-top: 10px;">
-					<input class="input" v-model="invitePhone" placeholder="手机号邀请" />
-					<button class="btn" @click="handleInviteByPhone">邀请</button>
-				</view>
+
 			</view>
 			
 			<view v-if="!isMember">
-				<view class="card-title">成员管理</view>
+				<view style="display: flex; justify-content: space-between;align-items: center;">
+          <view class="card-title" style="margin-bottom: 0;">成员管理</view>
+          <view><button class="btn" @click="openInvite()">邀请</button></view>
+        </view>
 				<view class="member-item" v-for="member in memberList" :key="member.memberId">
 					<view class="member-main">
 						<view class="member-name">{{ member.userName || '未知用户' }}</view>
-						<view class="member-role">{{ getRoleText(member.role) }}</view>
+
+            <view style="display: flex;     justify-content: space-between;">
+						  <view class="member-role">{{ getRoleText(member.role) }}</view>
+              <view @click="openMemberActions(member)"><uni-icons type="more-filled" size="20" color="#606266"></uni-icons></view>
+            </view>
 					</view>
-					<view class="member-actions" v-if="canOperateMember(member)">
-						<button class="btn-outline" v-if="canSetAdmin(member)" @click="setMemberRole(member, 'ADMIN')">设为管理员</button>
-						<button class="btn-outline" v-if="canSetMember(member)" @click="setMemberRole(member, 'MEMBER')">设为成员</button>
-						<button class="btn-danger" v-if="canTransferOwner(member)" @click="transferOwner(member)">转让所有权</button>
-					</view>
+
 				</view>
 				<view class="empty" v-if="memberList.length === 0">暂无成员</view>
 			</view>
 			
-
-			
 			<view class="jscard" v-if="canLeave">
-				<button class="btn-danger" @click="leaveCurrentTeam">退出团队</button>
+				<button class="btn-danger hBtn" @click="leaveCurrentTeam">退出团队</button>
 			</view>
 			
 			<view class="jscard" v-if="isOwner">
-				<button class="btn-danger" @click="dissolveTeam">解散团队</button>
+				<button class="btn-danger hBtn" @click="dissolveTeam">解散团队</button>
 			</view>
 		</view>
-		
+
+    <uni-popup ref="inviteMenbersPopup" background-color="#fff" type="bottom" borderRadius="20px 20px 0 0 ">
+			<view class="team-action-popup">
+				<view class="team-action-popup__title">
+					<view>邀请成员</view>
+				</view>
+        <view>
+          <view class="row" style="margin-top: 10px;">
+            <input class="input" v-model="invitePhone" placeholder="根据手机号邀请" />
+            <button class="btn" @click="handleInviteByPhone">邀请</button>
+          </view>
+
+          <view class="row" style="margin-top: 10px;">
+            <button class="btn" @click="generateWechatInvite" :disabled="generatingInvite">微信链接邀请</button>
+            <button v-if="inviteCode" class="btn-outline" open-type="share">分享</button>
+          </view>
+        </view>
+			</view>
+		</uni-popup>
+
+		<uni-popup ref="memberActionsPopup" background-color="#fff" type="bottom" borderRadius="20px 20px 0 0 ">
+			<view class="team-action-popup">
+				<view class="team-action-popup__title">
+					<view>成员操作</view>
+					<view style="font-size: 12px; color: #909399;" v-if="selectedMember">{{ selectedMember.userName || '未知用户' }} · {{ getRoleText(selectedMember.role) }}</view>
+				</view>
+				<view class="member-actions" v-if="canOperateSelectedMember">
+					<button class="btn-outline" v-if="canSetSelectedAdmin" @click="setMemberRole('ADMIN')">设为管理员</button>
+					<button class="btn-outline" v-if="canSetSelectedMember" @click="setMemberRole('MEMBER')">设为成员</button>
+					<button class="btn-danger" v-if="canTransferSelectedOwner" @click="removeMemberBtn()">移除成员</button>
+					<button class="btn-danger" v-if="canTransferSelectedOwner" @click="transferOwner()">转让所有权</button>
+				</view>
+				<view class="empty" v-else>暂无可用操作</view>
+			</view>
+		</uni-popup>
+
 		<uni-popup ref="teamActionPopup" background-color="#fff" type="bottom" borderRadius="20px 20px 0 0 ">
 			<view class="team-action-popup">
         <view v-if="canEditTeam" id="team-edit-card">
@@ -85,6 +110,7 @@
 	import { getToken } from '@/utils/auth'
 	import { getCurrentTeamId } from '@/utils/team.js'
 	import { getTeamDetail, getTeamMembers, updateMemberRole, inviteByPhone, updateTeam, deleteTeam, transferTeam, leaveTeam, generateInviteCode } from '@/api/team.js'
+  import { removeMember } from '../../api/team'
 	
 	const navBarHeight = ref(0)
 	const teamId = ref(null)
@@ -100,7 +126,10 @@
 	const editDescription = ref('')
 	const editTeamInfo = ref(false)
 	const teamActionPopup = ref(null)
-	
+  const inviteMenbersPopup = ref(null)
+  const memberActionsPopup = ref(null)
+	const selectedMember = ref(null)
+
 	const isOwner = computed(() => myRole.value === 'OWNER')
 	const isAdmin = computed(() => myRole.value === 'ADMIN')
 	const isMember = computed(() => myRole.value === 'MEMBER')
@@ -119,6 +148,22 @@
 	
 	const goBack = () => {
 		uni.navigateBack()
+	}
+
+	const openInvite = () => {
+		inviteMenbersPopup.value && inviteMenbersPopup.value.open()
+	}
+  const closeInviteMenbersPopup = () => {
+    inviteMenbersPopup.value && inviteMenbersPopup.value.close()
+  }
+	
+	const openMemberActions = (m) => {
+		selectedMember.value = m || null
+		memberActionsPopup.value && memberActionsPopup.value.open()
+	}
+
+	const closeMemberActions = () => {
+		memberActionsPopup.value && memberActionsPopup.value.close()
 	}
 	
 	const openTeamActions = () => {
@@ -214,63 +259,90 @@
 	const loadMembers = async () => {
 		const res = await getTeamMembers({ teamId: teamId.value, status: 'ACTIVE' })
 		if (res.data.code === 200) {
-			memberList.value = res.data.data || []
+			memberList.value = res.data.rows || []
 		} else {
 			memberList.value = []
 		}
 	}
 	
-	const canOperateMember = (member) => {
-		if (!member) return false
-		if (member.role === 'OWNER') return false
+	const canOperateSelectedMember = computed(() => {
+		if (!selectedMember.value) return false
+		if (selectedMember.value.role === 'OWNER') return false
 		if (isOwner.value) return true
-		if (isAdmin.value) return member.role === 'MEMBER'
+		if (isAdmin.value) return selectedMember.value.role === 'MEMBER'
 		return false
-	}
+	})
 	
-	const canSetAdmin = (member) => {
-		return canOperateMember(member) && member.role !== 'ADMIN'
-	}
+	const canSetSelectedAdmin = computed(() => {
+		if (!canOperateSelectedMember.value) return false
+		return selectedMember.value && selectedMember.value.role !== 'ADMIN'
+	})
 	
-	const canSetMember = (member) => {
-		return canOperateMember(member) && member.role !== 'MEMBER'
-	}
+	const canSetSelectedMember = computed(() => {
+		if (!canOperateSelectedMember.value) return false
+		return selectedMember.value && selectedMember.value.role !== 'MEMBER'
+	})
 	
-	const canTransferOwner = (member) => {
-		return isOwner.value && member && member.role !== 'OWNER'
-	}
+	const canTransferSelectedOwner = computed(() => {
+		return isOwner.value && selectedMember.value && selectedMember.value.role !== 'OWNER'
+	})
 	
-	const setMemberRole = async (member, role) => {
+	const setMemberRole = async (role) => {
 		const roleUpper = (role || '').toString().toUpperCase()
 		if (roleUpper !== 'ADMIN' && roleUpper !== 'MEMBER') return
+		if (!selectedMember.value) return
+		if (!canOperateSelectedMember.value) return
 		
 		uni.showModal({
 			title: '确认操作',
-			content: `确定将 ${member.userName || '该成员'} 设置为 ${getRoleText(roleUpper)} 吗？`,
+			content: `确定将 ${selectedMember.value.userName || '该成员'} 设置为 ${getRoleText(roleUpper)} 吗？`,
 			success: async (r) => {
 				if (!r.confirm) return
-				const res = await updateMemberRole(member.memberId, roleUpper)
+				const res = await updateMemberRole(selectedMember.value.memberId, roleUpper)
 				if (res.data.code === 200) {
 					uni.showToast({ title: '操作成功', icon: 'success' })
-					loadMembers()
+					await loadMembers()
+					closeMemberActions()
 				} else {
 					uni.showToast({ title: res.data.msg || '操作失败', icon: 'none' })
 				}
 			}
 		})
 	}
-	
-	const transferOwner = async (member) => {
-		uni.showModal({
-			title: '转让所有权',
-			content: `确认将团队所有权转让给 ${member.userName || '该成员'} 吗？`,
+  
+  const removeMemberBtn = async () => {
+    if (!selectedMember.value) return
+    uni.showModal({
+			title: '移除成员',
+			content: `确认将从团队中移除 ${selectedMember.value.userName || '该成员'} 吗？`,
 			success: async (r) => {
 				if (!r.confirm) return
-				const res = await transferTeam(teamId.value, member.userId)
+				const res = await removeMember(selectedMember.value.memberId)
+				if (res.data.code === 200) {
+					uni.showToast({ title: '移除成功', icon: 'success' })
+					await loadMembers()
+					closeMemberActions()
+				} else {
+					uni.showToast({ title: res.data.msg || '移除失败', icon: 'none' })
+				}
+			}
+		})
+  }
+	
+	const transferOwner = async () => {
+		if (!selectedMember.value) return
+		if (!canTransferSelectedOwner.value) return
+		uni.showModal({
+			title: '转让所有权',
+			content: `确认将团队所有权转让给 ${selectedMember.value.userName || '该成员'} 吗？`,
+			success: async (r) => {
+				if (!r.confirm) return
+				const res = await transferTeam(teamId.value, selectedMember.value.userId)
 				if (res.data.code === 200) {
 					uni.showToast({ title: '转让成功', icon: 'success' })
 					await loadMembers()
 					await loadTeamDetail()
+					closeMemberActions()
 					const team = uni.getStorageSync('myTeams')
 					if (team && team.teamId) {
 						team.myRole = 'ADMIN'
@@ -498,8 +570,8 @@
 	}
 	
 	.btn {
-		height: 36px;
-		line-height: 36px;
+		height: 30px;
+		line-height: 30px;
 		padding: 0 12px;
 		background-color: #2979ff;
 		color: #fff;
@@ -519,8 +591,8 @@
 	}
 	
 	.btn-danger {
-		height: 40px;
-		line-height: 40px;
+		height: 30px;
+		line-height: 30px;
 		padding: 0 10px;
 		background-color: #f56c6c;
 		color: #fff;
@@ -560,6 +632,7 @@
 	.member-role {
 		font-size: 12px;
 		color: #909399;
+    margin-right: 10px;
 	}
 	
 	.member-actions {
@@ -605,5 +678,9 @@
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .page-content .hBtn {
+    height: 40px;
+    line-height: 40px;
   }
 </style>

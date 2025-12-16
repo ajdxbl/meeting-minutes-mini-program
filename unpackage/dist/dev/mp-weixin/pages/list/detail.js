@@ -634,40 +634,39 @@ const _sfc_main = {
           size: "20",
           color: "#606266"
         }),
-        m: navBarHeight.value + "px",
-        n: isMyInfo.value && isEditContent.value
+        m: isMyInfo.value && isEditContent.value
       }, isMyInfo.value && isEditContent.value ? {
-        o: common_vendor.o(saveContent),
-        p: common_vendor.p({
+        n: common_vendor.o(saveContent),
+        o: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        q: isMyInfo.value && contentTab.value !== "raw"
+        p: isMyInfo.value && contentTab.value !== "raw"
       }, isMyInfo.value && contentTab.value !== "raw" ? {
-        r: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
-        s: common_vendor.o(showIsEdit),
-        t: common_vendor.p({
+        q: common_vendor.t(isEditContent.value ? "返回" : "编辑"),
+        r: common_vendor.o(showIsEdit),
+        s: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: ""
         })
       } : {}, {
-        v: !isEditContent.value
+        t: !isEditContent.value
       }, !isEditContent.value ? {
-        w: common_vendor.o(gotoMind),
-        x: common_vendor.p({
+        v: common_vendor.o(gotoMind),
+        w: common_vendor.p({
           disabled: taskStatus.value != "2",
           type: "primary",
           size: "small",
           text: "思维导图"
         })
       } : {}, {
-        y: common_vendor.o(click),
-        z: common_vendor.p({
+        x: common_vendor.o(click),
+        y: common_vendor.p({
           current: currentIndex.value,
           list: tabList.value,
           activeStyle: {
@@ -681,11 +680,10 @@ const _sfc_main = {
             transform: "scale(1)"
           }
         }),
-        A: navBarHeight.value + videoHeight.value + "px",
-        B: isEditContent.value
+        z: isEditContent.value
       }, isEditContent.value ? {
-        C: common_vendor.o(($event) => resText.value = $event),
-        D: common_vendor.p({
+        A: common_vendor.o(($event) => resText.value = $event),
+        B: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -693,18 +691,18 @@ const _sfc_main = {
           modelValue: resText.value
         })
       } : {
-        E: common_vendor.p({
+        C: common_vendor.p({
           markdown: newResText.value
         })
       }, {
-        F: taskStatus.value == "2",
-        G: taskStatus.value != "2",
-        H: contentTab.value === "opt",
-        I: contentTab.value === "raw" && createTime.value
+        D: taskStatus.value == "2",
+        E: taskStatus.value != "2",
+        F: contentTab.value === "opt",
+        G: contentTab.value === "raw" && createTime.value
       }, contentTab.value === "raw" && createTime.value ? common_vendor.e({
-        J: !isEditContent.value
+        H: !isEditContent.value
       }, !isEditContent.value ? {
-        K: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        I: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return {
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -718,7 +716,7 @@ const _sfc_main = {
           };
         })
       } : {
-        L: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
+        J: common_vendor.f(meetingSegment.value, (item, k0, i0) => {
           return common_vendor.e({
             a: common_vendor.t(formatSegmentDisplayTime(item.segmentStartTime)),
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
@@ -748,12 +746,12 @@ const _sfc_main = {
           });
         })
       }, {
-        M: activeSegmentAnchor.value
+        K: activeSegmentAnchor.value
       }) : {}, {
-        N: isEditContent.value
+        L: isEditContent.value
       }, isEditContent.value ? {
-        O: common_vendor.o(($event) => minutesText.value = $event),
-        P: common_vendor.p({
+        M: common_vendor.o(($event) => minutesText.value = $event),
+        N: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -761,51 +759,51 @@ const _sfc_main = {
           modelValue: minutesText.value
         })
       } : {
-        Q: common_vendor.p({
+        O: common_vendor.p({
           markdown: newMinutesText.value
         })
       }, {
-        R: taskStatus.value == "2",
-        S: taskStatus.value != "2",
-        T: contentTab.value === "nmt",
-        U: textareaHeight.value + "px",
-        V: common_vendor.p({
+        P: taskStatus.value == "2",
+        Q: taskStatus.value != "2",
+        R: contentTab.value === "nmt",
+        S: common_vendor.p({
           ["task-id"]: taskId.value
         }),
-        W: showAudioSettings.value
+        T: navBarHeight.value + "px",
+        U: showAudioSettings.value
       }, showAudioSettings.value ? {
-        X: common_vendor.o(($event) => showAudioSettings.value = false),
-        Y: common_vendor.p({
+        V: common_vendor.o(($event) => showAudioSettings.value = false),
+        W: common_vendor.p({
           name: "close",
           size: "20",
           color: "#303133"
         }),
-        Z: common_vendor.p({
+        X: common_vendor.p({
           name: "arrow-left",
           size: "16",
           color: "#007aff"
         }),
-        aa: common_vendor.o(seekBackward),
-        ab: common_vendor.p({
+        Y: common_vendor.o(seekBackward),
+        Z: common_vendor.p({
           name: "arrow-right",
           size: "16",
           color: "#007aff"
         }),
-        ac: common_vendor.o(seekForward),
-        ad: playbackRate.value === 0.8 ? 1 : "",
-        ae: common_vendor.o(($event) => setPlaybackRate(0.8)),
-        af: playbackRate.value === 1 ? 1 : "",
-        ag: common_vendor.o(($event) => setPlaybackRate(1)),
-        ah: playbackRate.value === 1.25 ? 1 : "",
-        ai: common_vendor.o(($event) => setPlaybackRate(1.25)),
-        aj: playbackRate.value === 1.5 ? 1 : "",
-        ak: common_vendor.o(($event) => setPlaybackRate(1.5)),
-        al: playbackRate.value === 2 ? 1 : "",
-        am: common_vendor.o(($event) => setPlaybackRate(2)),
-        an: common_vendor.o(($event) => showAudioSettings.value = false),
-        ao: common_vendor.o(() => {
+        aa: common_vendor.o(seekForward),
+        ab: playbackRate.value === 0.8 ? 1 : "",
+        ac: common_vendor.o(($event) => setPlaybackRate(0.8)),
+        ad: playbackRate.value === 1 ? 1 : "",
+        ae: common_vendor.o(($event) => setPlaybackRate(1)),
+        af: playbackRate.value === 1.25 ? 1 : "",
+        ag: common_vendor.o(($event) => setPlaybackRate(1.25)),
+        ah: playbackRate.value === 1.5 ? 1 : "",
+        ai: common_vendor.o(($event) => setPlaybackRate(1.5)),
+        aj: playbackRate.value === 2 ? 1 : "",
+        ak: common_vendor.o(($event) => setPlaybackRate(2)),
+        al: common_vendor.o(($event) => showAudioSettings.value = false),
+        am: common_vendor.o(() => {
         }),
-        ap: common_vendor.o(($event) => showAudioSettings.value = false)
+        an: common_vendor.o(($event) => showAudioSettings.value = false)
       } : {});
     };
   }

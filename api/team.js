@@ -106,6 +106,10 @@ export function acceptInvite(inviteCode) {
 	return request.post('/business/teamInvitation/accept', { inviteCode })
 }
 
+export function rejectInvite(inviteCode) {
+	return request.post('/business/teamInvitation/reject', { inviteCode })
+}
+
 /**
  * 通过手机号邀请成员
  * @param {Object} data - { teamId, phone, role }

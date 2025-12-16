@@ -15,6 +15,8 @@
 				<view class="meta">加入角色: {{ getRoleText(detail.role) }}</view>
 				<view class="meta">过期时间: {{ detail.expireTime || '-' }}</view>
 				<view class="meta">邀请码: {{ detail.inviteCode || '-' }}</view>
+
+        <view class="trashBox" @click="deleteMessage" v-if="invitationId"><uni-icons type="trash" size="20" color="#f56c6c"></uni-icons></view>
 			</view>
 			
 			<view class="card" v-else>
@@ -23,7 +25,7 @@
 			
 			<view class="actions" v-if="detail">
 				<button class="btn" @click="acceptCurrentInvite" :disabled="accepting">接受邀请</button>
-				<button class="btn-danger" v-if="invitationId" @click="deleteMessage">删除信息</button>
+				<button class="btn-danger" @click="rejectCurrentInvite" :disabled="accepting">拒绝邀请</button>
 			</view>
 		</view>
 	</view>
@@ -33,7 +35,7 @@
 	import { ref, onMounted } from 'vue'
 	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import { getToken } from '@/utils/auth'
-	import { acceptInvite, getInvitationDetail, deleteInvitation, previewInvite } from '@/api/team.js'
+	import { acceptInvite, rejectInvite, getInvitationDetail, deleteInvitation, previewInvite } from '@/api/team.js'
 	
 	const navBarHeight = ref(0)
 	const invitationId = ref(null)
@@ -51,9 +53,19 @@
 	}
 	
 	const goBack = () => {
-		uni.switchTab({
-			url: '/pages/home/index'
-		})
+		try {
+			const pages = getCurrentPages && getCurrentPages()
+			if (pages && pages.length > 1) {
+				uni.navigateBack({
+					delta: 1,
+					fail: () => {
+						uni.switchTab({ url: '/pages/home/index' })
+					}
+				})
+				return
+			}
+		} catch (e) {}
+		uni.switchTab({ url: '/pages/home/index' })
 	}
 	
 	const loadDetail = async () => {
@@ -91,9 +103,7 @@
 			if (res.data.code === 200) {
 				uni.showToast({ title: '已加入团队', icon: 'success' })
 				setTimeout(() => {
-					uni.switchTab({
-						url: '/pages/home/index'
-					})
+          goBack()
 				}, 800)
 			} else {
 				uni.showToast({ title: res.data.msg || '加入失败', icon: 'none' })
@@ -103,6 +113,34 @@
 		} finally {
 			accepting.value = false
 		}
+	}
+
+	const rejectCurrentInvite = async () => {
+		if (!detail.value || !detail.value.inviteCode) return
+		if (accepting.value) return
+		uni.showModal({
+			title: '拒绝邀请',
+			content: '确定拒绝该邀请吗？',
+			success: async (r) => {
+				if (!r.confirm) return
+				accepting.value = true
+				try {
+					const res = await rejectInvite(detail.value.inviteCode)
+					if (res.data.code === 200) {
+						uni.showToast({ title: '已拒绝', icon: 'success' })
+						setTimeout(() => {
+              goBack()
+						}, 500)
+					} else {
+						uni.showToast({ title: res.data.msg || '拒绝失败', icon: 'none' })
+					}
+				} catch (e) {
+					uni.showToast({ title: '拒绝失败', icon: 'none' })
+				} finally {
+					accepting.value = false
+				}
+			}
+		})
 	}
 	
 	const deleteMessage = async () => {
@@ -116,9 +154,7 @@
 				if (res.data.code === 200) {
 					uni.showToast({ title: '已删除', icon: 'success' })
 					setTimeout(() => {
-						uni.switchTab({
-							url: '/pages/home/index'
-						})
+              goBack()
 					}, 500)
 				} else {
 					uni.showToast({ title: res.data.msg || '删除失败', icon: 'none' })
@@ -194,8 +230,16 @@
 		padding: 15px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 		margin-bottom: 12px;
+    position: relative;
 	}
-	
+  
+	.trashBox {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    cursor: pointer;
+  }
+
 	.team-name {
 		font-size: 18px;
 		font-weight: 600;

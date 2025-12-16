@@ -27,7 +27,7 @@
 							未登录
 						</view>
 						<view class="user-info">
-							登录会议速记宝，体验更多功能
+							登录会议听悟，体验更多功能
 						</view>
 					</view>
 				</view>
@@ -152,7 +152,7 @@
 			return false;
 		}
 		const role = team.role || team.myRole;
-		canManageTeam.value = role === 'OWNER' || role === 'ADMIN';
+		canManageTeam.value = role === 'OWNER' || role === 'ADMIN' || role === 'MEMBER';
 		return canManageTeam.value;
 	}
 	

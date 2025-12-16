@@ -160,7 +160,7 @@
 			const res = await getTeamMembers({ teamId, status: 'ACTIVE' })
 			
 			if (res.data.code === 200) {
-				memberList.value = res.data.data || []
+				memberList.value = res.data.rows || []
 			} else {
 				console.error('加载成员列表失败:', res.data.msg)
 				memberList.value = []

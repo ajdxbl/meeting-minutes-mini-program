@@ -8,168 +8,170 @@
 			</view>
 			<!-- <view class="nav-title">{{taskName.slice(0, -4)}}</view> -->
 		</view>
-		<view class="up-detail-container video-container" :style="{top:navBarHeight + 'px'}" ref="videoContainer">
-			<view class="player">
-				<view class="audio-player">
-					<view class="audio-player-main">
-						<up-icon
-							class="audio-player-play"
-							:name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'"
-							color="#007aff"
-							size="32"
-							:bold="true"
-							@click="toggleAudioPlay"
-						></up-icon>
-						<text class="audio-time-text">{{ formatAudioTime(audioCurrentTime) }}</text>
-						<slider
-							class="audio-player-slider"
-							:value="audioProgress"
-							@change="onAudioSeek"
-							:max="100"
-							:min="0"
-							step="1"
-							block-size="14"
-							activeColor="#007aff"
-							backgroundColor="#e3edff"
-							block-color="#007aff"
-						></slider>
-						<text class="audio-time-text">{{ formatAudioTime(audioDuration) }}</text>
-						<up-icon
-							class="audio-player-setting"
-							name="setting"
-							color="#606266"
-							size="20"
-							@click="showAudioSettings = true"
-						></up-icon>
+    <view class="up-detail-container" :style="{top:navBarHeight + 'px'}">
+      <view class="video-container" ref="videoContainer">
+        <view class="player">
+          <view class="audio-player">
+            <view class="audio-player-main">
+              <up-icon
+                class="audio-player-play"
+                :name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'"
+                color="#007aff"
+                size="32"
+                :bold="true"
+                @click="toggleAudioPlay"
+              ></up-icon>
+              <text class="audio-time-text">{{ formatAudioTime(audioCurrentTime) }}</text>
+              <slider
+                class="audio-player-slider"
+                :value="audioProgress"
+                @change="onAudioSeek"
+                :max="100"
+                :min="0"
+                step="1"
+                block-size="14"
+                activeColor="#007aff"
+                backgroundColor="#e3edff"
+                block-color="#007aff"
+              ></slider>
+              <text class="audio-time-text">{{ formatAudioTime(audioDuration) }}</text>
+              <up-icon
+                class="audio-player-setting"
+                name="setting"
+                color="#606266"
+                size="20"
+                @click="showAudioSettings = true"
+              ></up-icon>
 
-            
-            <!-- 分享按钮 -->
-            <view class="share-button">
-              <button class="share-btn" open-type="share">
-                <up-icon name="share" size="20" color="#606266"></up-icon>
-              </button>
+              
+              <!-- 分享按钮 -->
+              <view class="share-button">
+                <button class="share-btn" open-type="share">
+                  <up-icon name="share" size="20" color="#606266"></up-icon>
+                </button>
+              </view>
             </view>
-					</view>
-				</view>
-			</view>
-		</view>
-		<!-- 标签页，使用 fixed 定位固定在顶部，位于导航栏下方 -->
-		<view class="up-detail-container tabs-container" :style="{top:(navBarHeight + videoHeight) + 'px'}" ref="tabsContainer">
+          </view>
+        </view>
+      </view>
+      <!-- 标签页，使用 fixed 定位固定在顶部，位于导航栏下方 -->
+      <view class="tabs-container" ref="tabsContainer">
 
-			<up-tabs class="up-tabs_detail" :current='currentIndex' :list="tabList" :activeStyle="{
-			                	    color: '#303133',
-			                	    fontWeight: 'bold',
-			                	    transform: 'scale(1.05)'
-			                	}" :inactiveStyle="{
-			                	    color: '#606266',
-			                	    fontWeight: 'bold',
-			                	    transform: 'scale(1)'
-			                	}" @click="click">
-				<template #right>
-					<view class="tabs-actions">
-						<up-button v-if="isMyInfo && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-						<up-button v-if="isMyInfo && contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
-						<up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
-					</view>
-				</template>
-			</up-tabs>
-		</view>
-		<!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
-		<view class="page-content" :style="{paddingTop: textareaHeight + 'px'}">
-			<view class="content_detail">
-				<view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
-          <view v-show="taskStatus == '2'">
-            <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
-            <zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
+        <up-tabs class="up-tabs_detail" :current='currentIndex' :list="tabList" :activeStyle="{
+                              color: '#303133',
+                              fontWeight: 'bold',
+                              transform: 'scale(1.05)'
+                          }" :inactiveStyle="{
+                              color: '#606266',
+                              fontWeight: 'bold',
+                              transform: 'scale(1)'
+                          }" @click="click">
+          <template #right>
+            <view class="tabs-actions">
+              <up-button v-if="isMyInfo && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
+              <up-button v-if="isMyInfo && contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+              <up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
+            </view>
+          </template>
+        </up-tabs>
+      </view>
+      <!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
+      <view class="page-content">
+        <view class="content_detail">
+          <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
+            <view v-show="taskStatus == '2'">
+              <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+              <zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
+            </view>
+
+            <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
+                <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+                <view class="raw-segment-skeleton-line"></view>
+                <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+            </view>
           </view>
 
-          <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
-              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
-              <view class="raw-segment-skeleton-line"></view>
-              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
-          </view>
-				</view>
-
-        <view v-if="contentTab === 'raw' && createTime">
-          <scroll-view
-            
-            class="raw-segment-list"
-            scroll-y
-            :scroll-with-animation="true"
-            :scroll-into-view="activeSegmentAnchor"
-          >
-
-            <view
-              v-if="!isEditContent"
-              v-for="item in meetingSegment"
-              :key="item.segmentId"
-              class="raw-segment-item"
-              :class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
-              :id="'seg-' + item.segmentId"
-              @click="seekToSegment(item)"
+          <view v-if="contentTab === 'raw' && createTime">
+            <scroll-view
+              
+              class="raw-segment-list"
+              scroll-y
+              :scroll-with-animation="true"
+              :scroll-into-view="activeSegmentAnchor"
             >
+
+              <view
+                v-if="!isEditContent"
+                v-for="item in meetingSegment"
+                :key="item.segmentId"
+                class="raw-segment-item"
+                :class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
+                :id="'seg-' + item.segmentId"
+                @click="seekToSegment(item)"
+              >
+                  <view v-show="item.segmentStatus == 'COMPLETED'">
+                    <view class="raw-segment-meta">
+                      <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
+                    </view>
+                    <view class="raw-segment-bubble">
+                      <text class="raw-segment-text">{{ item.translatedText? item.translatedText : item.segmentText }}</text>
+                    </view>
+                  </view>	
+                  <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="item.segmentStatus != 'COMPLETED'">
+                      <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+                      <view class="raw-segment-skeleton-line"></view>
+                      <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+                  </view>
+              </view>
+
+              <view class="raw-segment-item" v-else v-for="item in meetingSegment">
                 <view v-show="item.segmentStatus == 'COMPLETED'">
                   <view class="raw-segment-meta">
                     <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
                   </view>
-                  <view class="raw-segment-bubble">
-                    <text class="raw-segment-text">{{ item.translatedText? item.translatedText : item.segmentText }}</text>
+                  <view>
+                      <up-textarea
+                        v-if="item.translatedText"
+                        class="textarea segment-textarea"
+                        v-model="item.translatedText"
+                        placeholder="展示结果"
+                        border="bottom"
+                        :maxlength="-1"
+                        :autoHeight="true"
+                      ></up-textarea>
+                      <up-textarea
+                        v-else
+                        class="textarea segment-textarea"
+                        v-model="item.segmentText"
+                        placeholder="展示结果"
+                        border="bottom"
+                        :maxlength="-1"
+                        :autoHeight="true"
+                      ></up-textarea>
                   </view>
                 </view>	
-                <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="item.segmentStatus != 'COMPLETED'">
-                    <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
-                    <view class="raw-segment-skeleton-line"></view>
-                    <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
-                </view>
+              </view>
+            </scroll-view>
+
+
+          </view>
+
+          <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
+            <view v-show="taskStatus == '2'">
+              <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+              <zero-markdown-view v-else :markdown="newMinutesText"></zero-markdown-view>
             </view>
 
-            <view class="raw-segment-item" v-else v-for="item in meetingSegment">
-              <view v-show="item.segmentStatus == 'COMPLETED'">
-                <view class="raw-segment-meta">
-                  <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
-                </view>
-                <view>
-                    <up-textarea
-                      v-if="item.translatedText"
-                      class="textarea segment-textarea"
-                      v-model="item.translatedText"
-                      placeholder="展示结果"
-                      border="bottom"
-                      :maxlength="-1"
-                      :autoHeight="true"
-                    ></up-textarea>
-                    <up-textarea
-                      v-else
-                      class="textarea segment-textarea"
-                      v-model="item.segmentText"
-                      placeholder="展示结果"
-                      border="bottom"
-                      :maxlength="-1"
-                      :autoHeight="true"
-                    ></up-textarea>
-                </view>
-              </view>	
+            <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
+                <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+                <view class="raw-segment-skeleton-line"></view>
+                <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
             </view>
-          </scroll-view>
-
-
+          </view>
         </view>
-
-        <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
-          <view v-show="taskStatus == '2'">
-            <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
-            <zero-markdown-view v-else :markdown="newMinutesText"></zero-markdown-view>
-          </view>
-
-          <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
-              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
-              <view class="raw-segment-skeleton-line"></view>
-              <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
-          </view>
-				</view>
-			</view>
-		</view>
-		<ai-qa-btn :task-id="taskId" />
+      </view>
+      <ai-qa-btn :task-id="taskId" />
+    </view>
 	</view>
 
 	<!-- 音频设置弹窗 -->

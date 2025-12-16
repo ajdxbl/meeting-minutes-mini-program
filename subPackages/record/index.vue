@@ -136,7 +136,7 @@
 			<!-- 提示窗示例 -->
 			<uni-popup ref="alertDialogStop" type="dialog">
 				<uni-popup-dialog type="info" cancelText="知道了" confirmText="点击查看" title="实时录音已暂停"
-					content="会议速记宝小程序已被置于后台,实时录音已自动暂停。" @confirm="dialogStopConfirm"
+					content="会议听悟小程序已被置于后台,实时录音已自动暂停。" @confirm="dialogStopConfirm"
 					@close="dialogStopClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
