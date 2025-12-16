@@ -65,10 +65,13 @@
 		/* 使用 CSS 变量，根据导航栏高度调整位置 */
 		left: 0;
 		right: 0;
+		bottom: 0;
 		background-color: white;
 		/* 设置背景颜色，避免内容滚动到下方时显示异常 */
 		z-index: 20;
 		/* 设置 z-index 确保在其他元素之上 */
+		display: flex;
+		flex-direction: column;
 }
 .up-tabs_detail {
 		padding: 10px;
@@ -84,7 +87,8 @@
 }
 .page-content {
 		flex: 1;
-		padding-bottom: 20px;
+		box-sizing: border-box;
+		padding-bottom: 70px;
 }
 .content-switch {
 		display: flex;

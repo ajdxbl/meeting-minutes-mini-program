@@ -353,7 +353,9 @@
 	const getList = async () => {
 		const res = await listAiTask({
 			userId: userStore.userId,
-      teamId: getCurrentTeamId() || ''
+      teamId: getCurrentTeamId() || '',
+      pageNum: 1,
+      pageSize: 3
 		})
 		lessTaskList.value = res.data.rows
 		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
@@ -557,9 +559,6 @@
 			upTabsTopY = upTabsRect.top;
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
-		}
-		if (getToken()) {
-			await getList()
 		}
 	})
 

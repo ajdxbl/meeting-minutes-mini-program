@@ -76,7 +76,7 @@
         </up-tabs>
       </view>
       <!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
-      <view class="page-content">
+      <scroll-view class="page-content" scroll-y :style="{ height: contentScrollHeight + 'px' }">
         <view class="content_detail">
           <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
             <view v-show="taskStatus == '2'">
@@ -92,14 +92,7 @@
           </view>
 
           <view v-if="contentTab === 'raw' && createTime">
-            <scroll-view
-              
-              class="raw-segment-list"
-              scroll-y
-              :scroll-with-animation="true"
-              :scroll-into-view="activeSegmentAnchor"
-            >
-
+            <view class="raw-segment-list">
               <view
                 v-if="!isEditContent"
                 v-for="item in meetingSegment"
@@ -151,9 +144,7 @@
                   </view>
                 </view>	
               </view>
-            </scroll-view>
-
-
+            </view>
           </view>
 
           <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
@@ -169,7 +160,7 @@
             </view>
           </view>
         </view>
-      </view>
+      </scroll-view>
       <ai-qa-btn :task-id="taskId" />
     </view>
 	</view>
@@ -352,6 +343,11 @@
 			]
 		}
 		return list1
+	})
+
+	const contentScrollHeight = computed(() => {
+		const h = systemHeight.value - textareaHeight.value
+		return h > 0 ? h : 0
 	})
 
 	onLoad((options) => {
@@ -1052,10 +1048,13 @@
 		/* 使用 CSS 变量，根据导航栏高度调整位置 */
 		left: 0;
 		right: 0;
+		bottom: 0;
 		background-color: white;
 		/* 设置背景颜色，避免内容滚动到下方时显示异常 */
 		z-index: 20;
 		/* 设置 z-index 确保在其他元素之上 */
+		display: flex;
+		flex-direction: column;
 	}
 
 	.up-tabs_detail {
@@ -1074,7 +1073,8 @@
 
 	.page-content {
 		flex: 1;
-		padding-bottom: 20px;
+		box-sizing: border-box;
+		padding-bottom: 70px;
 	}
 
 	.content-switch {

@@ -61,7 +61,7 @@ const _sfc_main = {
     const pendingSeekTime = common_vendor.ref(null);
     const contentTab = common_vendor.ref("raw");
     const activeSegmentId = common_vendor.ref(null);
-    const activeSegmentAnchor = common_vendor.computed(
+    common_vendor.computed(
       () => activeSegmentId.value ? "seg-" + activeSegmentId.value : ""
     );
     const mindDataObj = common_vendor.ref();
@@ -84,6 +84,10 @@ const _sfc_main = {
         ];
       }
       return list1;
+    });
+    const contentScrollHeight = common_vendor.computed(() => {
+      const h = systemHeight.value - textareaHeight.value;
+      return h > 0 ? h : 0;
     });
     common_vendor.onLoad((options) => {
       if (!utils_auth.getToken()) {
@@ -745,13 +749,11 @@ const _sfc_main = {
             j: item.segmentStatus == "COMPLETED"
           });
         })
-      }, {
-        K: activeSegmentAnchor.value
       }) : {}, {
-        L: isEditContent.value
+        K: isEditContent.value
       }, isEditContent.value ? {
-        M: common_vendor.o(($event) => minutesText.value = $event),
-        N: common_vendor.p({
+        L: common_vendor.o(($event) => minutesText.value = $event),
+        M: common_vendor.p({
           placeholder: "展示结果",
           border: "bottom",
           height: textHeight.value,
@@ -759,13 +761,14 @@ const _sfc_main = {
           modelValue: minutesText.value
         })
       } : {
-        O: common_vendor.p({
+        N: common_vendor.p({
           markdown: newMinutesText.value
         })
       }, {
-        P: taskStatus.value == "2",
-        Q: taskStatus.value != "2",
-        R: contentTab.value === "nmt",
+        O: taskStatus.value == "2",
+        P: taskStatus.value != "2",
+        Q: contentTab.value === "nmt",
+        R: contentScrollHeight.value + "px",
         S: common_vendor.p({
           ["task-id"]: taskId.value
         }),
