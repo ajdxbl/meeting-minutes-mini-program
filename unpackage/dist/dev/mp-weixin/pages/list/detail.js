@@ -90,6 +90,29 @@ const _sfc_main = {
       return h > 0 ? h : 0;
     });
     common_vendor.onLoad((options) => {
+      const safeJsonParse = (val) => {
+        if (val == null)
+          return null;
+        if (typeof val !== "string")
+          return val;
+        const trimmed = val.trim();
+        if (!trimmed)
+          return null;
+        let text = trimmed;
+        try {
+          text = decodeURIComponent(text);
+        } catch (e) {
+        }
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          console.warn("[detail] route json parse failed", {
+            message: e == null ? void 0 : e.message,
+            input: text.length > 200 ? text.slice(0, 200) + "..." : text
+          });
+          return null;
+        }
+      };
       if (!utils_auth.getToken()) {
         common_vendor.index.navigateTo({
           url: "/pages/login"
@@ -101,8 +124,8 @@ const _sfc_main = {
       if (options.taskId) {
         taskId.value = options.taskId;
         taskName.value = options.taskName || "";
-        mindData.value = options.taskMindMap ? JSON.parse(options.taskMindMap) : null;
-        mindDataObj.value = options.taskMindXxcMap ? JSON.parse(options.taskMindXxcMap) : null;
+        mindData.value = safeJsonParse(options.taskMindMap);
+        mindDataObj.value = safeJsonParse(options.taskMindXxcMap);
         loadTaskDetail(taskId.value);
         getMeetingSegment(taskId.value);
       }

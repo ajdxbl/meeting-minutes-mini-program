@@ -9,6 +9,7 @@ if (!Math) {
   "./pages/list/detail.js";
   "./pages/list/MindMap.js";
   "./pages/login.js";
+  "./pages/invite/index.js";
   "./pages/my/index.js";
   "./pages/my/test.js";
   "./pages/my/opinion.js";

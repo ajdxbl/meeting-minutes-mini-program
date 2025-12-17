@@ -159,6 +159,18 @@
 				</view>
 			</uni-popup>
 		</view>
+		<uni-popup ref="uploadLimitDialog" type="dialog">
+			<view class="upload-limit-dialog">
+				<view class="upload-limit-title">上传次数已达上限</view>
+				<view class="upload-limit-content">
+					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，或等到明天再试。' }}
+				</view>
+				<view class="upload-limit-actions">
+					<button class="upload-limit-btn ghost" @click="closeUploadLimitDialog">我知道了</button>
+					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -203,7 +215,8 @@
 		onShow,
 		onReady,
 		onHide,
-		onLoad
+		onLoad,
+		onShareAppMessage
 	} from '@dcloudio/uni-app'
 	import {
 		sendMessageContent,
@@ -278,6 +291,20 @@
 	const fromType = ref(null)
 	const languageType = ref('mandarin') // 默认选择普通话
 	const isUploading = ref(false) // 上传状态
+	const uploadLimitDialog = ref(null)
+	const uploadLimitDialogContent = ref('')
+
+	const closeUploadLimitDialog = () => {
+		uploadLimitDialog.value && uploadLimitDialog.value.close()
+	}
+
+	onShareAppMessage(() => {
+		return {
+			title: '邀请你注册 会议听悟',
+			path: `/pages/invite/index?from=upload&inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
+			imageUrl: '/static/image/invite.jpg'
+		}
+	})
 
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
@@ -354,7 +381,7 @@
 			pageNum: 1,
 			pageSize: 2,
 			userId: userStore.userId,
-      teamId: getCurrentTeamId() || '',
+      teamId: getCurrentTeamId()? getCurrentTeamId():'',
 		})
 		lessTaskList.value = res.data.rows
 		if (lessTaskList.value.length == 0) {
@@ -472,12 +499,8 @@
 			if (res.data.code === 200) {
 				const data = res.data.data
 				if (data.canUpload === false) {
-					uni.showModal({
-						title: '上传次数已达上限',
-						content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
-						showCancel: false,
-						confirmText: '我知道了'
-					})
+					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，或等到明天再试。`
+					uploadLimitDialog.value && uploadLimitDialog.value.open()
 					return false
 				}
 				return true
@@ -526,7 +549,7 @@
 				`?fileName=${encodeURIComponent(fileName)}` +
 				`&fileSize=${encodeURIComponent(fileSize)}` +
 				`&targetParts=${encodeURIComponent(targetParts)}` +
-        `&teamId=${getCurrentTeamId()}`;
+        `&teamId=${getCurrentTeamId()?getCurrentTeamId():''}`;
 
 			const response = await new Promise((resolve, reject) => {
 				uni.request({
@@ -1311,5 +1334,53 @@
 
 	.upload-btn::after {
 		border: none;
+	}
+
+	.upload-limit-dialog {
+		width: 290px;
+		background-color: #ffffff;
+		border-radius: 14px;
+		padding: 18px 16px 14px 16px;
+		box-sizing: border-box;
+	}
+
+	.upload-limit-title {
+		font-size: 16px;
+		font-weight: 700;
+		color: #303133;
+		text-align: center;
+		margin-bottom: 10px;
+	}
+
+	.upload-limit-content {
+		font-size: 13px;
+		color: #606266;
+		line-height: 1.5;
+		text-align: left;
+	}
+
+	.upload-limit-actions {
+		margin-top: 14px;
+		display: flex;
+		flex-direction: row;
+		gap: 10px;
+	}
+
+	.upload-limit-btn {
+		flex: 1;
+		border-radius: 10px;
+		font-size: 14px;
+		padding: 10px 0;
+		line-height: 1;
+	}
+
+	.upload-limit-btn.ghost {
+		background-color: #f5f7fa;
+		color: #303133;
+	}
+
+	.upload-limit-btn.primary {
+		background-color: #007aff;
+		color: #ffffff;
 	}
 </style>

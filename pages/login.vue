@@ -200,10 +200,10 @@
 				clientId: env.VITE_APP_CLIENT_ID,
 				tenantId: "000000",
 				userType: 'xcx_user',
-				grantType: "xcx"
+				grantType: "xcx",
 			};
 			if (pendingInviterUserId) {
-				loginData.userId = pendingInviterUserId
+				loginData.inviterUserId = pendingInviterUserId
 			}
 			const {
 				data

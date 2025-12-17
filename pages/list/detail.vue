@@ -351,6 +351,28 @@
 	})
 
 	onLoad((options) => {
+		const safeJsonParse = (val) => {
+			if (val == null) return null
+			if (typeof val !== 'string') return val
+			const trimmed = val.trim()
+			if (!trimmed) return null
+			let text = trimmed
+			try {
+				text = decodeURIComponent(text)
+			} catch (e) {
+				// ignore decode errors
+			}
+			try {
+				return JSON.parse(text)
+			} catch (e) {
+				console.warn('[detail] route json parse failed', {
+					message: e?.message,
+					input: text.length > 200 ? text.slice(0, 200) + '...' : text
+				})
+				return null
+			}
+		}
+
 		if (!getToken()) {
 			uni.navigateTo({
 				url: '/pages/login'
@@ -365,8 +387,8 @@
 		if (options.taskId) {
 			taskId.value = options.taskId
 			taskName.value = options.taskName || ''
-			mindData.value = options.taskMindMap ? JSON.parse(options.taskMindMap) : null
-			mindDataObj.value = options.taskMindXxcMap ? JSON.parse(options.taskMindXxcMap) : null
+			mindData.value = safeJsonParse(options.taskMindMap)
+			mindDataObj.value = safeJsonParse(options.taskMindXxcMap)
 			loadTaskDetail(taskId.value)
 		  getMeetingSegment(taskId.value)
 			// 这里可调用获取详情的接口

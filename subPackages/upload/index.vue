@@ -121,17 +121,10 @@
 		}
 	}
 
-	onLoad((options) => {
-		const inviterUserId = options && options.inviterUserId ? String(options.inviterUserId) : ''
-		if (inviterUserId) {
-			uni.setStorageSync('pendingInviterUserId', inviterUserId)
-		}
-	})
-
 	onShareAppMessage(() => {
 		return {
 			title: '邀请你注册 会议听悟',
-			path: `/subPackages/upload/index?inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
+			path: `/pages/invite/index?from=upload&inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
       imageUrl: '/static/image/invite.jpg'
 		}
 	})
@@ -278,7 +271,7 @@
 				`?fileName=${encodeURIComponent(fileName)}` +
 				`&fileSize=${encodeURIComponent(fileSize)}` +
 				`&targetParts=${encodeURIComponent(targetParts)}` +
-				`&teamId=${getCurrentTeamId()}`;
+				`&teamId=${getCurrentTeamId()?getCurrentTeamId():''}`;
 
 			const response = await new Promise((resolve, reject) => {
 				uni.request({

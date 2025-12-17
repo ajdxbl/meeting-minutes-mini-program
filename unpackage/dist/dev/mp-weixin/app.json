@@ -5,6 +5,7 @@
     "pages/list/detail",
     "pages/list/MindMap",
     "pages/login",
+    "pages/invite/index",
     "pages/my/index",
     "pages/my/test",
     "pages/my/opinion",

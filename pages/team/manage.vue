@@ -247,13 +247,13 @@
 		if (!code) {
 			return {
 				title: '团队管理',
-				path: '/pages/team/manage',
+				path: '/pages/invite/index?from=team',
         imageUrl: '/static/image/injoin.jpg'
 			}
 		}
 		return {
 			title: `邀请你加入${teamName}`,
-			path: `/pages/info/detail?code=${encodeURIComponent(code)}`,
+			path: `/pages/invite/index?from=team&inviteCode=${encodeURIComponent(code)}`,
       imageUrl: '/static/image/injoin.jpg'
 		}
 	})
