@@ -21,9 +21,9 @@
   import { useAuthStore } from '@/store/index';
 
 	// 假设你需要传递一个参数，设置 URL 参数
-	// let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
+	let htmlUrl = ref('https://www.zxsl.zxmap.cn/jsMind');
 	// let htmlUrl = ref('http://192.168.110.112:5500/index.html');
-	let htmlUrl = ref('http://127.0.0.1:5500/index.html');
+	// let htmlUrl = ref('http://127.0.0.1:5500/index.html');
 	// let htmlUrl = ref('https://witutu.github.io/mindMap');
 	const mindData = ref()
 	const taskId = ref(null)

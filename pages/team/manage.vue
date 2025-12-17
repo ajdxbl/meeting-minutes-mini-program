@@ -9,7 +9,7 @@
 		
 		<view class="page-content">
 			<view class="team-info-card" v-if="teamDetail">
-				<view class="team-info-more" @click="openTeamActions">
+				<view class="team-info-more" v-if="!isMember" @click="openTeamActions">
 					<uni-icons type="more-filled" size="20" color="#606266"></uni-icons>
 				</view>
 				<view class="team-name">{{ teamDetail.teamName }}</view>
@@ -247,12 +247,14 @@
 		if (!code) {
 			return {
 				title: '团队管理',
-				path: '/pages/team/manage'
+				path: '/pages/team/manage',
+        imageUrl: '/static/image/injoin.jpg'
 			}
 		}
 		return {
 			title: `邀请你加入${teamName}`,
-			path: `/pages/info/detail?code=${encodeURIComponent(code)}`
+			path: `/pages/info/detail?code=${encodeURIComponent(code)}`,
+      imageUrl: '/static/image/injoin.jpg'
 		}
 	})
 	

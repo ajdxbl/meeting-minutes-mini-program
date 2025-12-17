@@ -452,40 +452,44 @@
 		}
 		
 		// 检查每日上传次数限制
-		// const canUpload = await checkUploadLimit()
-		// if (!canUpload) {
-		// 	return
-		// }
+		const canUpload = await checkUploadLimit()
+		if (!canUpload) {
+			return
+		}
 		
 		isUploading.value = true
-		upLoadVedioFile(tempShareFilePath.value, recordStore.upName)
+		try {
+			await upLoadVedioFile(tempShareFilePath.value, recordStore.upName)
+		} finally {
+			isUploading.value = false
+		}
 	}
 	
 	// 检查上传次数限制
-	// const checkUploadLimit = async () => {
-	// 	try {
-	// 		const res = await checkDailyUploadLimit()
-	// 		if (res.data.code === 200) {
-	// 			const data = res.data.data
-	// 			if (data.canUpload === false) {
-	// 				uni.showModal({
-	// 					title: '上传次数已达上限',
-	// 					content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
-	// 					showCancel: false,
-	// 					confirmText: '我知道了'
-	// 				})
-	// 				return false
-	// 			}
-	// 			return true
-	// 		} else {
-	// 			console.error('检查上传次数失败:', res.data.msg)
-	// 			return true
-	// 		}
-	// 	} catch (error) {
-	// 		console.error('检查上传次数异常:', error)
-	// 		return true
-	// 	}
-	// }
+	const checkUploadLimit = async () => {
+		try {
+			const res = await checkDailyUploadLimit()
+			if (res.data.code === 200) {
+				const data = res.data.data
+				if (data.canUpload === false) {
+					uni.showModal({
+						title: '上传次数已达上限',
+						content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
+						showCancel: false,
+						confirmText: '我知道了'
+					})
+					return false
+				}
+				return true
+			} else {
+				console.error('检查上传次数失败:', res.data.msg)
+				return true
+			}
+		} catch (error) {
+			console.error('检查上传次数异常:', error)
+			return true
+		}
+	}
 	
 	// Minio分片上传类
 	class MinioMultipartUploader {
@@ -515,22 +519,24 @@
 		async initiateMultipartUpload(file) {
 			const settings = await this.calculateOptimalSettings(file.size);
 			
-			const formData = {
-				fileName: file.name,
-				fileSize: file.size,
-				targetParts: settings.targetParts
-			};
+			const fileName = file && file.name ? file.name : '';
+			const fileSize = file && typeof file.size === 'number' ? file.size : '';
+			const targetParts = settings && settings.targetParts ? settings.targetParts : '';
+			const url = `${this.baseURL}/business/meeting/initiateMultipartUpload` +
+				`?fileName=${encodeURIComponent(fileName)}` +
+				`&fileSize=${encodeURIComponent(fileSize)}` +
+				`&targetParts=${encodeURIComponent(targetParts)}` +
+        `&teamId=${getCurrentTeamId()}`;
 
 			const response = await new Promise((resolve, reject) => {
 				uni.request({
-					url: `${this.baseURL}/business/meeting/initiateMultipartUpload`,
+					url,
 					method: 'POST',
 					header: {
-						'Content-Type': 'application/x-www-form-urlencoded',
 						'Authorization': 'Bearer ' + this.token,
 						'clientid': this.clientId
 					},
-					data: formData,
+					data: {},
 					success: (res) => resolve(res),
 					fail: (err) => reject(err)
 				});
@@ -720,7 +726,6 @@
 			await uploader.uploadFile(file, languageType.value);
 			
 			uni.hideLoading();
-			isUploading.value = false;
 			stillUp.value = '0';
 			
 			uToastRef.value.show({
@@ -736,7 +741,6 @@
 		} catch (error) {
 			console.error('上传失败:', error);
 			uni.hideLoading();
-			isUploading.value = false;
 			stillUp.value = '0';
 			recordStore.upName = null;
 			
@@ -744,6 +748,8 @@
 				title: error.message || '上传失败，请重试',
 				icon: 'none'
 			});
+		} finally {
+			isUploading.value = false
 		}
 	}
 

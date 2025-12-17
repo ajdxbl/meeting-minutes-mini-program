@@ -21,7 +21,11 @@ const getmeetingSegment = (params) => {
 const putmeetingSegment = (params) => {
   return api_request.instance.put(`/business/meetingSegment/list`, params);
 };
+const checkDailyUploadLimit = () => {
+  return api_request.instance.get("/business/meeting/checkDailyUploadLimit");
+};
 exports.cancelAiTask = cancelAiTask;
+exports.checkDailyUploadLimit = checkDailyUploadLimit;
 exports.delAiTask = delAiTask;
 exports.getAiTask = getAiTask;
 exports.getmeetingSegment = getmeetingSegment;

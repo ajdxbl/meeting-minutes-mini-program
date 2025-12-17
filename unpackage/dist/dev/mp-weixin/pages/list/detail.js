@@ -592,7 +592,8 @@ const _sfc_main = {
       const id = taskId.value || "";
       return {
         title,
-        path: `/pages/list/detail?taskId=${id}`
+        path: `/pages/list/detail?taskId=${id}`,
+        imageUrl: "/static/image/detail.jpg"
       };
     });
     common_vendor.onShareTimeline(() => {

@@ -122,7 +122,8 @@
 			{
 				"path": "upload/index",
 				"style": {
-					"navigationBarTitleText": "上传音视频"
+					"navigationBarTitleText": "上传音视频",
+					"enableShareAppMessage": true
 				}
 			}
 		]

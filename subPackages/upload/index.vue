@@ -58,6 +58,18 @@
 					:style="{ marginTop: 10 + 'px' }"></uni-popup-message>
 			</uni-popup>
 		</view>
+		<uni-popup ref="uploadLimitDialog" type="dialog">
+			<view class="upload-limit-dialog">
+				<view class="upload-limit-title">上传次数已达上限</view>
+				<view class="upload-limit-content">
+					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，或等到明天再试。' }}
+				</view>
+				<view class="upload-limit-actions">
+					<button class="upload-limit-btn ghost" @click="closeUploadLimitDialog">我知道了</button>
+					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -73,7 +85,9 @@
 	import {
 		onShow,
 		onReady,
-		onHide
+		onHide,
+		onLoad,
+		onShareAppMessage
 	} from '@dcloudio/uni-app'
 	import {
 		useAuthStore
@@ -85,7 +99,7 @@
 		checkDailyUploadLimit
 	} from '@/api/index.js'
 	import env from '@/env'
-
+	import { getCurrentTeamId } from '@/utils/team.js'
 
 	const userStore = useAuthStore();
 	const userId = ref(userStore.userId);
@@ -94,6 +108,12 @@
 	const message = ref(null)
 	const messageText = ref('正在上传中，请稍后上传文件')
 	const languageType = ref('mandarin') // 默认选择普通话
+	const uploadLimitDialog = ref(null)
+	const uploadLimitDialogContent = ref('')
+
+	const closeUploadLimitDialog = () => {
+		uploadLimitDialog.value && uploadLimitDialog.value.close()
+	}
 	
 	const selectLanguage = (type) => {
 		if (!isUpIng.value) {
@@ -101,12 +121,27 @@
 		}
 	}
 
+	onLoad((options) => {
+		const inviterUserId = options && options.inviterUserId ? String(options.inviterUserId) : ''
+		if (inviterUserId) {
+			uni.setStorageSync('pendingInviterUserId', inviterUserId)
+		}
+	})
+
+	onShareAppMessage(() => {
+		return {
+			title: '邀请你注册 会议听悟',
+			path: `/subPackages/upload/index?inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
+      imageUrl: '/static/image/invite.jpg'
+		}
+	})
+
 	const uploadFile = async () => {
 		// 检查每日上传次数限制
-		// const canUpload = await checkUploadLimit()
-		// if (!canUpload) {
-		// 	return
-		// }
+		const canUpload = await checkUploadLimit()
+		if (!canUpload) {
+			return
+		}
 		
 		uni.showActionSheet({
 			itemList: ['录音', '文件'],
@@ -121,33 +156,28 @@
 	}
 	
 	// 检查上传次数限制
-	// const checkUploadLimit = async () => {
-	// 	try {
-	// 		const res = await checkDailyUploadLimit()
-	// 		if (res.data.code === 200) {
-	// 			const data = res.data.data
-	// 			if (data.canUpload === false) {
-	// 				// 超过上传次数限制
-	// 				uni.showModal({
-	// 					title: '上传次数已达上限',
-	// 					content: data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。请明天再试。`,
-	// 					showCancel: false,
-	// 					confirmText: '我知道了'
-	// 				})
-	// 				return false
-	// 			}
-	// 			return true
-	// 		} else {
-	// 			// API返回错误，允许上传（降级处理）
-	// 			console.error('检查上传次数失败:', res.data.msg)
-	// 			return true
-	// 		}
-	// 	} catch (error) {
-	// 		// 网络错误，允许上传（降级处理）
-	// 		console.error('检查上传次数异常:', error)
-	// 		return true
-	// 	}
-	// }
+	const checkUploadLimit = async () => {
+		try {
+			const res = await checkDailyUploadLimit()
+			if (res.data.code === 200) {
+				const data = res.data.data
+				if (data.canUpload === false) {
+					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，或等到明天再试。`
+					uploadLimitDialog.value && uploadLimitDialog.value.open()
+					return false
+				}
+				return true
+			} else {
+				// API返回错误，允许上传（降级处理）
+				console.error('检查上传次数失败:', res.data.msg)
+				return true
+			}
+		} catch (error) {
+			// 网络错误，允许上传（降级处理）
+			console.error('检查上传次数异常:', error)
+			return true
+		}
+	}
 
 	const getRec = () => {
 		wx.chooseMessageFile({
@@ -241,22 +271,24 @@
 		async initiateMultipartUpload(file) {
 			const settings = await this.calculateOptimalSettings(file.size);
 			
-			const formData = {
-				fileName: file.name,
-				fileSize: file.size,
-				targetParts: settings.targetParts
-			};
+			const fileName = file && file.name ? file.name : '';
+			const fileSize = file && typeof file.size === 'number' ? file.size : '';
+			const targetParts = settings && settings.targetParts ? settings.targetParts : '';
+			const url = `${this.baseURL}/business/meeting/initiateMultipartUpload` +
+				`?fileName=${encodeURIComponent(fileName)}` +
+				`&fileSize=${encodeURIComponent(fileSize)}` +
+				`&targetParts=${encodeURIComponent(targetParts)}` +
+				`&teamId=${getCurrentTeamId()}`;
 
 			const response = await new Promise((resolve, reject) => {
 				uni.request({
-					url: `${this.baseURL}/business/meeting/initiateMultipartUpload`,
+					url,
 					method: 'POST',
 					header: {
-						'Content-Type': 'application/x-www-form-urlencoded',
 						'Authorization': 'Bearer ' + this.token,
 						'clientid': this.clientId
 					},
-					data: formData,
+					data: {},
 					success: (res) => resolve(res),
 					fail: (err) => reject(err)
 				});
@@ -390,7 +422,6 @@
 					url: `${this.baseURL}/business/meeting/completeMultipartUpload`,
 					method: 'POST',
 					header: {
-						'Content-Type': 'application/x-www-form-urlencoded',
 						'Authorization': 'Bearer ' + this.token,
 						'clientid': this.clientId
 					},
@@ -510,6 +541,54 @@
 		color: #ffffff;
 		border-radius: 20px;
 		font-size: 20px;
+	}
+
+	.upload-limit-dialog {
+		width: 290px;
+		background-color: #ffffff;
+		border-radius: 14px;
+		padding: 18px 16px 14px 16px;
+		box-sizing: border-box;
+	}
+
+	.upload-limit-title {
+		font-size: 16px;
+		font-weight: 700;
+		color: #303133;
+		text-align: center;
+		margin-bottom: 10px;
+	}
+
+	.upload-limit-content {
+		font-size: 13px;
+		color: #606266;
+		line-height: 1.5;
+		text-align: left;
+	}
+
+	.upload-limit-actions {
+		margin-top: 14px;
+		display: flex;
+		flex-direction: row;
+		gap: 10px;
+	}
+
+	.upload-limit-btn {
+		flex: 1;
+		border-radius: 10px;
+		font-size: 14px;
+		padding: 10px 0;
+		line-height: 1;
+	}
+
+	.upload-limit-btn.ghost {
+		background-color: #f5f7fa;
+		color: #303133;
+	}
+
+	.upload-limit-btn.primary {
+		background-color: #007aff;
+		color: #ffffff;
 	}
 	
 	.language-selector {

@@ -96,7 +96,7 @@
 	const username = ref('');
 	const password = ref('');
 	const repassword = ref('');
-  const wxLoginFlag = ref(false)
+  const wxLoginFlag = ref(true)
 
 	// 验证登录信息
 	const verify = () => {
@@ -193,6 +193,7 @@
 
 	const registerSub = async () => {
 		try {
+			const pendingInviterUserId = uni.getStorageSync('pendingInviterUserId')
 			const loginData = {
 				username: username.value,
 				password: password.value,
@@ -201,6 +202,9 @@
 				userType: 'xcx_user',
 				grantType: "xcx"
 			};
+			if (pendingInviterUserId) {
+				loginData.userId = pendingInviterUserId
+			}
 			const {
 				data
 			} = await register(loginData);
@@ -210,6 +214,9 @@
 						title: '注册成功',
 						icon: 'none'
 					});
+					if (pendingInviterUserId) {
+						uni.removeStorageSync('pendingInviterUserId')
+					}
 					registerFlag.value = !registerFlag.value
 				}, 1000)
 			}

@@ -26,7 +26,12 @@ const useAuthStore = common_vendor.defineStore("auth", {
   actions: {
     // 微信登录
     async wxLogind(e, openidCode) {
-      const { data: { code, data, msg } } = await api_login.wxLogin({ "xcxCode": e, "code": openidCode, "clientId": env.env.VITE_APP_CLIENT_ID, "grantType": "xcx", "tenantId": "000000" });
+      const pendingInviterUserId = common_vendor.index.getStorageSync("pendingInviterUserId");
+      const wxLoginParams = { "xcxCode": e, "code": openidCode, "clientId": env.env.VITE_APP_CLIENT_ID, "grantType": "xcx", "tenantId": "000000" };
+      if (pendingInviterUserId) {
+        wxLoginParams.inviterUserId = pendingInviterUserId;
+      }
+      const { data: { code, data, msg } } = await api_login.wxLogin(wxLoginParams);
       if (code !== 200) {
         common_vendor.index.showToast({ title: msg, icon: "none" });
         return;
@@ -39,6 +44,9 @@ const useAuthStore = common_vendor.defineStore("auth", {
         await this.getInfoData();
         common_vendor.index.showToast({ title: "登录成功", icon: "none" });
         utils_team.clearCurrentTeamId();
+        if (pendingInviterUserId) {
+          common_vendor.index.removeStorageSync("pendingInviterUserId");
+        }
         const pendingInviteCode = common_vendor.index.getStorageSync("pendingInviteCode");
         if (pendingInviteCode) {
           common_vendor.index.removeStorageSync("pendingInviteCode");

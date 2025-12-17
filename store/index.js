@@ -27,7 +27,12 @@ export const useAuthStore = defineStore('auth', {
   actions: {
 	// 微信登录
 	async wxLogind (e, openidCode) {
-	  const { data: { code, data, msg } } = await wxLogin({ 'xcxCode': e, 'code': openidCode,'clientId': env.VITE_APP_CLIENT_ID, 'grantType':"xcx", "tenantId": "000000" });
+	  const pendingInviterUserId = uni.getStorageSync('pendingInviterUserId');
+	  const wxLoginParams = { 'xcxCode': e, 'code': openidCode,'clientId': env.VITE_APP_CLIENT_ID, 'grantType':"xcx", "tenantId": "000000" };
+	  if (pendingInviterUserId) {
+		wxLoginParams.inviterUserId = pendingInviterUserId;
+	  }
+	  const { data: { code, data, msg } } = await wxLogin(wxLoginParams);
 	  if (code !== 200) {
 		uni.showToast({ title: msg, icon: 'none' });
 		return;
@@ -40,6 +45,9 @@ export const useAuthStore = defineStore('auth', {
       await this.getInfoData();
       uni.showToast({ title: '登录成功', icon: 'none' });
 	  clearCurrentTeamId();
+	  if (pendingInviterUserId) {
+		uni.removeStorageSync('pendingInviterUserId');
+	  }
 	  const pendingInviteCode = uni.getStorageSync('pendingInviteCode');
 	  if (pendingInviteCode) {
 		uni.removeStorageSync('pendingInviteCode');
