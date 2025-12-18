@@ -9,7 +9,7 @@
 		
 		<view class="page-content">
 			<view class="card">
-				<view class="card-title">我的待处理邀请</view>
+				<view class="card-title">待处理邀请</view>
 				
 				<view v-if="pendingInvites.length > 0">
 					<view class="invite-item" v-for="item in pendingInvites" :key="item.invitationId" @click="goDetail(item)">
@@ -31,6 +31,28 @@
 					<uni-icons type="info-filled" size="48" color="#dcdfe6"></uni-icons>
 					<view class="empty-text">暂无待处理邀请</view>
 				</view>
+
+				<view class="section-divider"></view>
+
+				<view class="card-title">受邀记录</view>
+				<view v-if="invitedRecords.length > 0">
+					<view class="invite-item" v-for="item in invitedRecords" :key="item.invitationId" @click="goDetail(item)">
+						<view class="invite-main">
+							<view class="team-name">{{ item.teamName || '-' }}</view>
+							<view class="right">
+								<view class="role">角色: {{ getRoleText(item.role) }}</view>
+							</view>
+						</view>
+						<view class="invite-meta">
+							<view class="meta-line">邀请人: {{ item.inviterName || '-' }}</view>
+							<view class="meta-line" v-if="item.expireTime">过期时间: {{ item.expireTime || '-' }}</view>
+						</view>
+					</view>
+				</view>
+				<view class="empty" v-else>
+					<uni-icons type="info-filled" size="48" color="#dcdfe6"></uni-icons>
+					<view class="empty-text">暂无受邀记录</view>
+				</view>
 			</view>
 		</view>
 	</view>
@@ -40,10 +62,11 @@
 	import { ref, onMounted } from 'vue'
 	import { onShow } from '@dcloudio/uni-app'
 	import { getToken } from '@/utils/auth'
-	import { getMyPendingInvites, deleteInvitation } from '@/api/team.js'
+	import { getMyPendingInvites, deleteInvitation, listTeamInvitations } from '@/api/team.js'
 	
 	const navBarHeight = ref(0)
 	const pendingInvites = ref([])
+	const invitedRecords = ref([])
 	
 	const getRoleText = (role) => {
 		const roleMap = {
@@ -95,6 +118,21 @@
 			pendingInvites.value = []
 		}
 	}
+
+	const loadInvitedRecords = async () => {
+		try {
+			const res = await listTeamInvitations()
+			if (res.data.code === 200) {
+				const list = res.data.rows || []
+				const pendingIds = new Set((pendingInvites.value || []).map(i => i && i.invitationId).filter(Boolean))
+				invitedRecords.value = (list || []).filter(i => i && !pendingIds.has(i.invitationId))
+			} else {
+				invitedRecords.value = []
+			}
+		} catch (e) {
+			invitedRecords.value = []
+		}
+	}
 	
 	onMounted(async () => {
 		try {
@@ -113,6 +151,7 @@
 			return
 		}
 		await loadPendingInvites()
+		await loadInvitedRecords()
 	})
 </script>
 
@@ -162,6 +201,12 @@
 		font-weight: 600;
 		color: #303133;
 		margin-bottom: 12px;
+	}
+
+	.section-divider {
+		height: 1px;
+		background-color: #f0f0f0;
+		margin: 14px 0;
 	}
 	
 	.invite-item {

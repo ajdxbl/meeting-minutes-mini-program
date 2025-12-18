@@ -29,7 +29,7 @@
 					</view>
 					
 					<!-- 语言类型选择 -->
-					<view class="language-selector" style="margin-top: 20px;">
+					<!-- <view class="language-selector" style="margin-top: 20px;">
 						<view class="language-label">语言类型</view>
 						<view class="language-options">
 							<view 
@@ -53,7 +53,7 @@
 								<text>方言</text>
 							</view>
 						</view>
-					</view>
+					</view> -->
 					
 					<!-- 上传按钮 -->
 					<view class="upload-btn-container" style="margin-top: 20px;">
@@ -461,11 +461,11 @@
 	};
 
 	// 选择语言类型
-	const selectLanguage = (type) => {
-		if (!isUploading.value) {
-			languageType.value = type
-		}
-	}
+	// const selectLanguage = (type) => {
+	// 	if (!isUploading.value) {
+	// 		languageType.value = type
+	// 	}
+	// }
 	
 	// 手动上传
 	const handleUpload = async () => {
@@ -532,10 +532,10 @@
 			return { targetParts, networkSpeed };
 		}
 		
-		async uploadFile(file, languageType = 'dialect') {
+		async uploadFile(file) {
 			const initData = await this.initiateMultipartUpload(file);
 			const parts = await this.uploadAllParts(file, initData);
-			await this.completeMultipartUpload(initData, parts, languageType);
+			await this.completeMultipartUpload(initData, parts);
 			return initData;
 		}
 		
@@ -679,13 +679,12 @@
 			}
 		}
 		
-		async completeMultipartUpload(initData, parts, languageType) {
+		async completeMultipartUpload(initData, parts) {
       const formData = {
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
 				parts: parts.join(','),
-				languageType: languageType
 			};
 			return new Promise((resolve, reject) => {
 				uni.request({
@@ -746,7 +745,7 @@
 			});
 			
 			// 执行上传
-			await uploader.uploadFile(file, languageType.value);
+			await uploader.uploadFile(file);
 			
 			uni.hideLoading();
 			stillUp.value = '0';

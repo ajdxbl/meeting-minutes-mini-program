@@ -125,6 +125,10 @@ export function getMyPendingInvites() {
 	return request.get('/business/teamInvitation/myPendingInvites')
 }
 
+export function listTeamInvitations(params) {
+	return request.get('/business/teamInvitation/list', params)
+}
+
 export function getInvitationDetail(invitationId) {
 	return request.get(`/business/teamInvitation/${invitationId}`)
 }

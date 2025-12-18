@@ -41,7 +41,8 @@ export const useAuthStore = defineStore('auth', {
       this.logined = true;
       this.userInfo.token = await data.access_token;
       uni.setStorageSync('isLogined', true);
-      saveToken(data.access_token)
+	  uni.setStorageSync('loginMethod', 'wx');
+	  saveToken(data.access_token)
       await this.getInfoData();
       uni.showToast({ title: '登录成功', icon: 'none' });
 	  clearCurrentTeamId();
@@ -77,6 +78,7 @@ export const useAuthStore = defineStore('auth', {
 		this.logined = true;
 		this.userInfo.token = data.access_token;
 		uni.setStorageSync('isLogined', true);
+		uni.setStorageSync('loginMethod', 'password');
 		saveToken(data.access_token)
 		await this.getInfoData();
 		uni.showToast({ title: '登录成功', icon: 'none' });
@@ -110,10 +112,10 @@ export const useAuthStore = defineStore('auth', {
 		}
 	},
     login(userInfo) {
-      // console.log(userInfo, 'userinfo set')
       this.logined = true;
       this.userInfo.token = userInfo.token;
       uni.setStorageSync('isLogined', true);
+      uni.setStorageSync('loginMethod', 'password');
       saveToken(userInfo.token);
     },
     async logout() {
@@ -121,6 +123,8 @@ export const useAuthStore = defineStore('auth', {
       uni.showToast({ title: '退出成功', icon: 'none' })
       this.logined = false;
       uni.setStorageSync('isLogined', false);
+      uni.removeStorageSync('loginMethod');
+      uni.removeStorageSync('wxBound');
       this.userInfo = {};
       removeToken();
     },

@@ -44,7 +44,7 @@ const _sfc_main = {
     const queryParams = common_vendor.reactive({
       pageNum: 1,
       pageSize: 10,
-      userId: userStore.userId,
+      userId: utils_team.getCurrentTeamId() ? "" : userStore.userId,
       teamId: utils_team.getCurrentTeamId() || "",
       orderByColumn: "create_time",
       isAsc: "desc"
@@ -89,8 +89,7 @@ const _sfc_main = {
     };
     const getList = async (isRefresh) => {
       var _a;
-      queryParams.userId = userStore.userId;
-      queryParams.teamId = utils_team.getCurrentTeamId() || "";
+      queryParams.userId = utils_team.getCurrentTeamId() ? "" : userStore.userId, queryParams.teamId = utils_team.getCurrentTeamId() || "";
       try {
         if (isRefresh) {
           const refreshParams = {
@@ -326,6 +325,9 @@ const _sfc_main = {
       isListPageActive.value = true;
       common_vendor.index.$emit("stopHomeWatch");
       common_vendor.index.$off("refreshList");
+      if (utils_auth.getToken()) {
+        await reGetList();
+      }
       common_vendor.index.$on("refreshList", (e) => {
         if (e) {
           reGetList();

@@ -191,7 +191,7 @@
 	const queryParams = reactive({
 		pageNum: 1,
 		pageSize: 10,
-		userId: userStore.userId,
+		userId: getCurrentTeamId() ? '' : userStore.userId,
     teamId: getCurrentTeamId() || '',
 		orderByColumn: 'create_time',
 		isAsc: 'desc'
@@ -261,7 +261,7 @@
 	/* 表格操作 */
 	/** 查询ai任务列表 */
 	const getList = async (isRefresh) => {
-		queryParams.userId = userStore.userId
+		queryParams.userId = getCurrentTeamId() ? '' : userStore.userId,
 		queryParams.teamId = getCurrentTeamId() || ''
 		try {
 			if (isRefresh) {
@@ -544,6 +544,9 @@
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
 		uni.$off('refreshList');
+    if (getToken()) {
+			await reGetList()
+		}
 		uni.$on('refreshList', (e) => {
 			if (e) {
 				reGetList()

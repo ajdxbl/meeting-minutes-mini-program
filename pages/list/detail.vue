@@ -6,9 +6,25 @@
 			<view class="user-avatar">
 				<up-icon class="user-avatar_img" size="20" :bold="true" name="close" @click="goBack"></up-icon>
 			</view>
-			<!-- <view class="nav-title">{{taskName.slice(0, -4)}}</view> -->
 		</view>
     <view class="up-detail-container" :style="{top:navBarHeight + 'px'}">
+			<view class="nav-top">
+        <view class="nav-title">{{taskName.slice(0, -4)}}</view>
+
+        <view style="display: flex;">
+          <!-- 分享按钮 -->
+          <view>
+            <button class="share-btn" open-type="share">
+              <up-icon name="share" size="20" color="#606266"></up-icon>
+            </button>
+          </view>
+
+                  <!-- 分享按钮 -->
+          <view class="share-button" @click="showMore = true">
+              <uni-icons type="more-filled" size="20"></uni-icons>
+          </view>
+        </view>
+      </view>
       <view class="video-container" ref="videoContainer">
         <view class="player">
           <view class="audio-player">
@@ -42,14 +58,6 @@
                 size="20"
                 @click="showAudioSettings = true"
               ></up-icon>
-
-              
-              <!-- 分享按钮 -->
-              <view class="share-button">
-                <button class="share-btn" open-type="share">
-                  <up-icon name="share" size="20" color="#606266"></up-icon>
-                </button>
-              </view>
             </view>
           </view>
         </view>
@@ -237,6 +245,24 @@
 			</view>
 		</view>
 	</view>
+
+  <!-- 更多设置弹窗 -->
+	<view v-if="showMore" class="audio-settings-mask" @click="showMore = false">
+		<view class="audio-settings-panel" @click.stop>
+			<view class="audio-settings-header">
+				<text class="audio-settings-title">更多设置</text>
+				<up-icon name="close" size="20" color="#303133" @click="showMore = false"></up-icon>
+			</view>
+
+
+
+			<view class="audio-settings-footer">
+				<view class="audio-settings-cancel" @click="showMore = false">
+					<text>取消</text>
+				</view>
+			</view>
+		</view>
+	</view>
 </template>
 
 <script setup>
@@ -257,9 +283,7 @@
 		getToken
 	} from '@/utils/auth';
 	import {
-		listAiTask,
 		getAiTask,
-		getMindMap,
 		updateAiTask,
     getmeetingSegment,
     getmeetingSegmentDetail,
@@ -325,6 +349,7 @@
 	const showMindMap = ref(true);
 	const meetingSegment = ref([])
 	const showAudioSettings = ref(false)
+  const showMore = ref(false)
 	const skipSilence = ref(false)
 	const playbackRate = ref(1.0)
 	const detailIntervalId = ref(null)
@@ -1018,9 +1043,6 @@
 		font-size: 19px;
 		font-weight: bold;
 		text-align: center;
-		position: absolute;
-		bottom: 10px;
-		/* width: 30%; */
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1079,6 +1101,13 @@
 		display: flex;
 		flex-direction: column;
 	}
+
+  .nav-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 32px;
+    align-items: center;
+  }
 
 	.up-tabs_detail {
 		padding: 10px;

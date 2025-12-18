@@ -40,6 +40,7 @@ const useAuthStore = common_vendor.defineStore("auth", {
         this.logined = true;
         this.userInfo.token = await data.access_token;
         common_vendor.index.setStorageSync("isLogined", true);
+        common_vendor.index.setStorageSync("loginMethod", "wx");
         utils_auth.saveToken(data.access_token);
         await this.getInfoData();
         common_vendor.index.showToast({ title: "登录成功", icon: "none" });
@@ -75,6 +76,7 @@ const useAuthStore = common_vendor.defineStore("auth", {
         this.logined = true;
         this.userInfo.token = data.access_token;
         common_vendor.index.setStorageSync("isLogined", true);
+        common_vendor.index.setStorageSync("loginMethod", "password");
         utils_auth.saveToken(data.access_token);
         await this.getInfoData();
         common_vendor.index.showToast({ title: "登录成功", icon: "none" });
@@ -111,6 +113,7 @@ const useAuthStore = common_vendor.defineStore("auth", {
       this.logined = true;
       this.userInfo.token = userInfo.token;
       common_vendor.index.setStorageSync("isLogined", true);
+      common_vendor.index.setStorageSync("loginMethod", "password");
       utils_auth.saveToken(userInfo.token);
     },
     async logout() {
@@ -118,6 +121,8 @@ const useAuthStore = common_vendor.defineStore("auth", {
       common_vendor.index.showToast({ title: "退出成功", icon: "none" });
       this.logined = false;
       common_vendor.index.setStorageSync("isLogined", false);
+      common_vendor.index.removeStorageSync("loginMethod");
+      common_vendor.index.removeStorageSync("wxBound");
       this.userInfo = {};
       utils_auth.removeToken();
     },

@@ -1,7 +1,7 @@
 <template>
 	<view class="" style="padding: 50px 40px;">
 		<!-- 语言类型选择 -->
-		<view class="language-selector">
+		<!-- <view class="language-selector">
 			<view class="language-label">语言类型</view>
 			<view class="language-options">
 				<view 
@@ -25,7 +25,7 @@
 					<text>方言</text>
 				</view>
 			</view>
-		</view>
+		</view> -->
 		
 		<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
 			<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
@@ -254,10 +254,10 @@
 			return { targetParts, networkSpeed };
 		}
 
-		async uploadFile(file, languageType = 'dialect') {
+		async uploadFile(file) {
 			const initData = await this.initiateMultipartUpload(file);
 			const parts = await this.uploadAllParts(file, initData);
-			await this.completeMultipartUpload(initData, parts, languageType);
+			await this.completeMultipartUpload(initData, parts);
 			return { success: true, taskId: initData.taskId };
 		}
 
@@ -401,13 +401,12 @@
 			}
 		}
 
-		async completeMultipartUpload(initData, parts, languageType) {
+		async completeMultipartUpload(initData, parts) {
 			const formData = {
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
 				parts: parts.join(','),
-				languageType: languageType
 			};
 
 			const response = await new Promise((resolve, reject) => {
@@ -464,7 +463,7 @@
 				path: val,
 				name: name,
 				size: fileInfo.size
-			}, languageType.value);
+			});
 
 			uni.hideLoading();
 			uToastRef.value.show({

@@ -352,7 +352,7 @@
 
 	const getList = async () => {
 		const res = await listAiTask({
-			userId: userStore.userId,
+			userId: getCurrentTeamId() ? '' : userStore.userId,
       teamId: getCurrentTeamId() || '',
       pageNum: 1,
       pageSize: 3

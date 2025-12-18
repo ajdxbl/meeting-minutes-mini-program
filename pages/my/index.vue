@@ -34,6 +34,16 @@
 				<view v-show="!getToken()" class="show-login" @click="goLogin()">
 					立即登录
 				</view>
+				<button
+					v-show="showBindWx"
+					class="show-login show-bindwx"
+					open-type="getPhoneNumber"
+					:disabled="bindingWx"
+					@getphonenumber="onBindWxGetPhoneNumber"
+					@click.stop
+				>
+					绑定微信
+				</button>
 			</view>
 			<view class="my-tools">
 				<view class="" style="font-size: 18px;padding-bottom: 20px;">
@@ -50,7 +60,7 @@
 						<uni-icons type="email-filled" size="23" color="#000"></uni-icons>
 						<view class="info-badge" v-if="pendingInviteCount > 0">{{ pendingInviteCount > 99 ? '99+' : pendingInviteCount }}</view>
 						<view class="item-text">
-							信息
+							邀请信息
 						</view>
 					</view>
 					<view class="item" @click="goTeamManage" v-show="canManageTeam">
@@ -114,6 +124,8 @@
 	import userPic from '@/static/image/logo1.png'
 	import { getCurrentTeamId } from '@/utils/team.js'
 	import { getMyTeams, getMyPendingInvites } from '@/api/team.js'
+	import { bindWx } from '@/api/login.js'
+	import env from '@/env'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -124,6 +136,89 @@
 	const currentTeamRole = ref('')
 	const pendingInviteCount = ref(0)
 	const canManageTeam = ref(false)
+	const bindingWx = ref(false)
+	const showBindWx = ref(false)
+
+	const isWxBound = (u) => {
+		return !!(
+			u?.openId ||
+			u?.openid ||
+			u?.wxOpenId ||
+			u?.wxopenid ||
+			u?.unionId ||
+			u?.unionid ||
+			u?.wxUnionId ||
+			u?.wxunionid ||
+			uni.getStorageSync('wxBound')
+		)
+	}
+
+	const refreshUserProfile = () => {
+		if (!getToken()) {
+			userInfo.value = null
+			userName.value = null
+			showBindWx.value = false
+			return
+		}
+		userInfo.value = (uni.getStorageSync('loginInfo') && uni.getStorageSync('loginInfo').user) ? uni.getStorageSync('loginInfo').user : null
+		userName.value = userInfo.value ? userInfo.value.userName : null
+		showBindWx.value = uni.getStorageSync('loginMethod') === 'password' && !isWxBound(userInfo.value)
+	}
+
+	const onBindWxGetPhoneNumber = async (e) => {
+		if (bindingWx.value) return
+		if (!getToken()) {
+			uni.redirectTo({
+				url: '/pages/login'
+			})
+			return
+		}
+		if (!e || !e.detail || !e.detail.code) {
+			uni.showToast({
+				title: '已取消授权',
+				icon: 'none'
+			})
+			return
+		}
+		bindingWx.value = true
+		try {
+			const loginRes = await new Promise((resolve, reject) => {
+				uni.login({
+					provider: 'weixin',
+					success: resolve,
+					fail: reject
+				})
+			})
+			const params = {
+				xcxCode: e.detail.code,
+				code: loginRes.code,
+				clientId: env.VITE_APP_CLIENT_ID,
+				tenantId: '000000'
+			}
+			const res = await bindWx(params)
+			if (res && res.data && res.data.code === 200) {
+				uni.showToast({
+					title: '绑定成功',
+					icon: 'none'
+				})
+				uni.setStorageSync('wxBound', true)
+				await userStore.getInfoData()
+				refreshUserProfile()
+			} else {
+				uni.showToast({
+					title: (res && res.data && res.data.msg) ? res.data.msg : '绑定失败',
+					icon: 'none'
+				})
+			}
+		} catch (error) {
+			uni.showToast({
+				title: '绑定失败',
+				icon: 'none'
+			})
+		} finally {
+			bindingWx.value = false
+		}
+	}
 
 	const loadPendingInviteCount = async () => {
 		if (!getToken()) {
@@ -279,8 +374,7 @@
 		}
 		setTimeout(()=>{
 			if(getToken()){
-				userInfo.value = uni.getStorageSync('loginInfo').user
-				userName.value = userInfo.value.userName
+				refreshUserProfile()
 				// 加载当前团队信息
 				loadCurrentTeam()
 				loadPendingInviteCount()
@@ -293,6 +387,7 @@
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 		// 刷新团队信息（从团队页面返回时可能切换了团队）
 		if(getToken()){
+				refreshUserProfile()
 				loadCurrentTeam()
 				loadPendingInviteCount()
 				updateCanManageTeam()
@@ -369,6 +464,12 @@
 		border-radius: 40px;
 		flex-shrink: 0;
 		font-size: 13px;
+	}
+
+	.show-bindwx {
+		margin-left: 10px;
+		border: none;
+		line-height: unset;
 	}
 	
 	.my-tools {

@@ -43,6 +43,10 @@ export const getInfo = () => {
   return request.get('system/user/getInfo')
 }
 
+export const bindWx = params => {
+  return request.post('/wxHb/bindWx', params, { header: { isEncrypt: true } })
+}
+
 // 注册
 export const register = params => {
   return request.post('/auth/register', params,{'header':{'isEncrypt': true}})
