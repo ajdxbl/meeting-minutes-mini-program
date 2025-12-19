@@ -1,66 +1,74 @@
 <template>
-	<view>
-		<view class="img-a">
-		</view>
-		<view class="login-view" style="">
-			<view class="t-login" v-if="!registerFlag && !wxLoginFlag">
-				<form class="cl">
-					<view class="t-a">
-						<text class="txt">账号</text>
-						<input type="number" name="phone" placeholder="请输入您的账号" maxlength="11" v-model="phone" />
-					</view>
-					<view class="t-a">
-						<text class="txt">密码</text>
-						<input password type="password" name="code" maxlength="18" placeholder="请输入您的密码"
-							v-model="pwd" />
-					</view>
-					<view class="" style="display: flex; justify-content: space-around;">
-						<button @click="goRegister()" style="background-color: #67c23a;">去 注 册</button>
-						<button @click="wxLoginFlag=true" style="background-color: #67c23a;">微信一键登录</button>
-						<button @tap="verify()">登 录</button>
-					</view>
-				</form>
-				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
+	<view class="login-page">
+		<view class="img-a"></view>
+		<view class="login-card">
+			<view class="login-brand">
+				<view class="login-brand__title">会议听悟</view>
 			</view>
-			<view class="t-login" v-else-if="registerFlag && !wxLoginFlag">
-				<form class="cl">
-					<view class="t-a">
-						<text class="txt">账号</text>
-						<input type="number" name="username" placeholder="请输入您的账号" maxlength="11" v-model="username" />
-					</view>
-					<view class="t-a">
-						<text class="txt">密码</text>
-						<input password type="password" name="password" maxlength="18" placeholder="请输入您的密码"
-							v-model="password" />
-					</view>
-					<view class="t-a">
-						<text class="txt">确认密码</text>
-						<input password type="password" name="repassword" maxlength="18" placeholder="请输入您的密码"
-							v-model="repassword" />
-					</view>
-					<view class="" style="display: flex; justify-content: space-around;">
-						<button @click="goRegister()">去 登 录</button>
-						<button @tap="verifyRegister()" style="background-color: #67c23a;">注 册</button>
-					</view>
-				</form>
-				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
+
+			<view v-if="wxLoginFlag" class="login-section">
+				<view class="wx-head">
+					<view class="wx-head__title">您好，欢迎来到 会议听悟</view>
+					<view class="wx-head__desc">授权信息仅用于小程序登录</view>
+				</view>
+				<view class="login-actions">
+					<button class="btn btn-wechat" open-type="getPhoneNumber" @getphonenumber="wxGetPhone">微信账号一键登录</button>
+					<button class="btn btn-ghost" @click="wxLoginFlag=false, registerFlag=false">使用账号密码登录</button>
+				</view>
+				<view class="login-tips">
+					<view class="text-gray">头像和昵称仅用于展示</view>
+				</view>
 			</view>
-		</view>
-		<view class="login-view" style="" v-if="wxLoginFlag">
-			<view class="t-login">
-				<view class="t-b-wx">
-					您好，
-					<br />
-					欢迎来到 会议听悟
+
+			<view v-else class="login-section">
+
+
+				<view class="t-login" v-if="!registerFlag">
+					<form class="cl">
+						<view class="t-a">
+							<text class="txt">账号</text>
+							<input type="number" name="phone" placeholder="请输入您的账号" maxlength="11" v-model="phone" />
+						</view>
+						<view class="t-a">
+							<text class="txt">密码</text>
+							<input password type="password" name="code" maxlength="18" placeholder="请输入您的密码"
+								v-model="pwd" />
+						</view>
+						<view class="login-form-actions">
+							<button class="btn btn-ghost" @click="goRegister()">去 注 册</button>
+							<button class="btn btn-primary" @tap="verify()">登 录</button>
+						</view>
+					</form>
 				</view>
-        <view style="display: flex; justify-content: space-around;">
-          <button @click="wxLoginFlag=false, registerFlag=false" style="background-color: #67c23a;">账号密码登录</button>
-          <button open-type="getPhoneNumber" @getphonenumber="wxGetPhone">授权登录</button>
-        </view>
-				<view style="text-align: center;margin-top: 30rpx;">
-					<view class="text-gray">授权信息仅用于小程序登录</view>
-					<view class="text-gray">头像和昵称仅用于测试数功能展示</view>
+
+				<view class="t-login" v-else>
+					<form class="cl">
+						<view class="t-a">
+							<text class="txt">账号</text>
+							<input type="number" name="username" placeholder="请输入您的账号" maxlength="11" v-model="username" />
+						</view>
+						<view class="t-a">
+							<text class="txt">密码</text>
+							<input password type="password" name="password" maxlength="18" placeholder="请输入您的密码"
+								v-model="password" />
+						</view>
+						<view class="t-a">
+							<text class="txt">确认密码</text>
+							<input password type="password" name="repassword" maxlength="18" placeholder="请输入您的密码"
+								v-model="repassword" />
+						</view>
+						<view class="login-form-actions">
+							<button class="btn btn-ghost" @click="goRegister()">去 登 录</button>
+							<button class="btn btn-primary" @tap="verifyRegister()">注 册</button>
+						</view>
+					</form>
 				</view>
+
+
+				<view class="login-actions login-actions--compact login-switch-wrap">
+					<button class="login-switch-btn" @click="wxLoginFlag=true">使用其他方式登录</button>
+				</view>
+				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
 			</view>
 		</view>
 	</view>
@@ -394,7 +402,7 @@
 		height: 50rpx;
 	}
 
-	.t-login .t-f {
+  .t-f {
 		text-align: center;
 		margin: 150rpx 0 0 0;
 		color: #666;
@@ -434,5 +442,186 @@
 		text-align: center;
 		height: 40rpx;
 		line-height: 40rpx;
+	}
+
+	.login-page {
+		min-height: 100vh;
+		background: #f5f7fb;
+	}
+
+	.login-card {
+		position: relative;
+		z-index: 2;
+		width: 100%;
+		margin-top: -80rpx;
+		border-radius: 28rpx 28rpx 0 0;
+		background: rgba(245, 247, 251, 0.98);
+		box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.06);
+		padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
+	}
+
+	.login-brand {
+		padding: 46rpx 40rpx 10rpx 40rpx;
+	}
+
+	.login-brand__title {
+		font-size: 44rpx;
+		font-weight: 900;
+		color: #1f2937;
+		letter-spacing: 2rpx;
+	}
+
+	.login-brand__subtitle {
+		margin-top: 10rpx;
+		font-size: 26rpx;
+		color: #6b7280;
+	}
+
+	.login-section {
+		padding: 10rpx 0 30rpx 0;
+	}
+
+	.wx-head {
+		padding: 10rpx 80rpx 10rpx 80rpx;
+	}
+
+	.wx-head__title {
+		font-size: 34rpx;
+		font-weight: 800;
+		color: #111827;
+		line-height: 48rpx;
+	}
+
+	.wx-head__desc {
+		margin-top: 10rpx;
+		font-size: 26rpx;
+		color: #6b7280;
+	}
+
+	.login-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 20rpx;
+		padding: 26rpx 40rpx 10rpx 40rpx;
+	}
+
+	.login-actions--compact {
+		padding-top: 10rpx;
+		padding-bottom: 0;
+	}
+
+	.login-switch-wrap {
+		align-items: center;
+		justify-content: center;
+	}
+
+	.login-switch-btn {
+		width: auto;
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		padding: 12rpx 26rpx;
+		border-radius: 999rpx;
+		color: #374151;
+		font-size: 26rpx;
+		font-weight: 700;
+	}
+
+	.login-switch-btn::after {
+		border: none;
+	}
+
+	.login-form-actions {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 20rpx;
+		margin-top: 10rpx;
+	}
+
+	.btn {
+		border-radius: 999rpx;
+		font-weight: 800;
+		font-size: 30rpx;
+		padding: 16rpx 28rpx;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.btn::after {
+		border: none;
+	}
+
+	.btn-primary {
+		background: #2563eb;
+		color: #fff;
+	}
+
+	.btn-wechat {
+		background: #07c160;
+		color: #fff;
+	}
+
+	.btn-wechat--small {
+		padding: 12rpx 26rpx;
+		font-size: 28rpx;
+	}
+
+	.btn-ghost {
+		background: rgba(17, 24, 39, 0.06);
+		color: #111827;
+	}
+
+	.login-tips {
+		padding: 14rpx 40rpx 0 40rpx;
+		text-align: center;
+	}
+
+	.login-form-actions .btn {
+		flex: 1;
+		width: auto;
+	}
+
+	.login-card .t-login {
+		width: auto;
+		margin: 0;
+		padding: 10rpx 40rpx 0 40rpx;
+		font-size: 28rpx;
+	}
+
+	.login-card .t-login input {
+		background: rgba(255, 255, 255, 0.8);
+		border-radius: 16rpx;
+		padding: 0 26rpx;
+		border-bottom: none;
+		margin-bottom: 26rpx;
+		box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+	}
+
+	.t-login button.btn {
+		border-radius: 999rpx;
+		font-weight: 800;
+		font-size: 30rpx;
+		padding: 16rpx 28rpx;
+	}
+
+	.t-login button.btn-primary {
+		background: #2563eb;
+		color: #fff;
+	}
+
+	.t-login button.btn-wechat {
+		background: #07c160;
+		color: #fff;
+	}
+
+	.t-login button.btn-ghost {
+		background: rgba(17, 24, 39, 0.06);
+		color: #111827;
+	}
+
+	.login-card .t-login .t-f {
+		margin: 80rpx 0 0 0;
 	}
 </style>

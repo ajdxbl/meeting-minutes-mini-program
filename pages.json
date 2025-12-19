@@ -33,6 +33,12 @@
 			}
 		},
 		{
+			"path": "pages/list/attachments",
+			"style": {
+				"navigationBarTitleText": "附件"
+			}
+		},
+		{
 			"path": "pages/list/MindMap",
 			"style": {
 				"navigationBarTitleText": "思维导图",

@@ -7,6 +7,7 @@ if (!Math) {
   "./pages/home/index.js";
   "./pages/list/index.js";
   "./pages/list/detail.js";
+  "./pages/list/attachments.js";
   "./pages/list/MindMap.js";
   "./pages/login.js";
   "./pages/invite/index.js";

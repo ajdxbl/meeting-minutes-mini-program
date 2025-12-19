@@ -32,40 +32,32 @@
 									:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
 									@click="bindClick($event,item)">
 									<view class="" @click="showDetail(item)">
-										<view class=""
-											style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+										<view class="card-header">
 											<view class="main-box_title">
 												{{item.taskName.slice(0, -4)}}
 											</view>
-											<view v-if="item.taskStatus == 0" class="flex-main"
-												style="flex-shrink: 0;padding-left: 15px;">
-												<view class="load-box">
-													<view class="load-box_line"></view>
-												</view>
-												<view class="load-title">
-													处理中
-												</view>
-											</view>
-											<view v-if="item.taskStatus == 1" class="flex-main"
-												style="flex-shrink: 0;padding-left: 15px;">
-												<button class="cancel-btn" @click.stop="cancelLoad(item.taskId)">
-												  撤销
-												</button>
-											</view>
-											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-												v-if="item.taskStatus == 3">
-												<view class="load-title" style="color: red">
-													失败
-												</view>
-											</view>
-											<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-												v-if="item.taskStatus == 4">
-												<view class="load-title" style="color: red">
-													已撤销
-												</view>
-											</view>
+											<view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
+											<view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
+											<button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
+											<view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
+											<view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
 										</view>
-										<view class="line2">{{ item.taskContent}}</view>
+										<view class="card-desc">{{ item.taskContent}}</view>
+										<view class="card-footer">
+											<view class="card-meta">
+												<view class="meta-item">
+													<uni-icons type="clock" size="14" color="#909399"></uni-icons>
+													<text class="meta-text">{{ formatMeetingTime(item) }}</text>
+												</view>
+												<view class="meta-item" v-if="formatAttendee(item)">
+													<uni-icons type="person" size="14" color="#909399"></uni-icons>
+													<text class="meta-text">{{ formatAttendee(item) }}</text>
+												</view>
+											</view>
+											<button v-if="item.taskStatus == 2" class="card-share-btn" open-type="share" :data-taskid="item.taskId" :data-taskname="item.taskName" @click.stop="prepareShare(item)">
+												<uni-icons type="paperplane" size="18" color="#909399"></uni-icons>
+											</button>
+										</view>
 									</view>
 								</uni-swipe-action-item>
 							</uni-swipe-action>
@@ -112,14 +104,13 @@
 					@confirm="delConfirm" @close="delClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
-		<up-toast ref="uToastRef"></up-toast>
-
-    <view>
+		<view>
 			<uni-popup ref="cancelTask" type="dialog">
 				<uni-popup-dialog type="info" cancelText="否" confirmText="是" title="结束任务" content="是否取消当前文件的处理?"
 					@confirm="cancelConfirm" @close="cancelClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
+		<up-toast ref="uToastRef"></up-toast>
 	</view>
 </template>
 
@@ -137,7 +128,9 @@
 		onShow,
 		onHide,
 		onPageScroll,
-		onReady
+		onReady,
+		onShareAppMessage,
+		onShareTimeline
 	} from '@dcloudio/uni-app'
 	import {
 		useAuthStore
@@ -200,6 +193,8 @@
 	// 新增状态变量
 	const loading = ref(false) // 加载中状态
 	const noMore = ref(false) // 数据全部加载完成标志
+	const pageRequestId = ref(0) // 分页加载请求序列号（用于丢弃过期响应）
+	const refreshRequestId = ref(0) // 轮询刷新请求序列号（用于丢弃过期响应）
 	const pattern = reactive({
 		icon: 'mic-filled'
 	})
@@ -228,6 +223,7 @@
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 	const isLoadFirst = ref(false)
 	const cancelTask = ref(null)
+	const shareTask = ref(null)
 
 	const goBack = () => {}
 
@@ -235,6 +231,60 @@
 		uni.navigateTo({
 			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
 		});
+	}
+
+	const prepareShare = (item) => {
+		shareTask.value = item || null
+	}
+
+	const getDayLabel = (dateStr) => {
+		if (!dateStr) return ''
+		const d = new Date(dateStr.replace(/-/g, '/'))
+		if (Number.isNaN(d.getTime())) return ''
+		const now = new Date()
+		const ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+		const today = ymd(now)
+		const target = ymd(d)
+		if (target === today) return '今天'
+		const y = new Date(now)
+		y.setDate(now.getDate() - 1)
+		if (target === ymd(y)) return '昨天'
+		return target
+	}
+
+	const pickFirst = (obj, keys) => {
+		for (const k of keys) {
+			const v = obj && obj[k]
+			if (v !== undefined && v !== null && v !== '') return v
+		}
+		return ''
+	}
+
+	const formatHm = (val) => {
+		if (!val) return ''
+		const str = String(val)
+		const t = str.includes(' ') ? str.split(' ')[1] : str
+		return t.length >= 5 ? t.slice(0, 5) : t
+	}
+
+	const formatMeetingTime = (item) => {
+		if (!item) return ''
+		const label = getDayLabel(item.createTime)
+		const direct = pickFirst(item, ['meetingTime', 'taskTime', 'timeRange'])
+		if (direct) return `${label} ${direct}`.trim()
+		const start = pickFirst(item, ['meetingStartTime', 'startTime', 'taskStartTime', 'beginTime'])
+		const end = pickFirst(item, ['meetingEndTime', 'endTime', 'taskEndTime', 'finishTime'])
+		if (start && end) return `${label} ${formatHm(start)}-${formatHm(end)}`.trim()
+		const ct = item.createTime ? formatHm(item.createTime) : ''
+		return `${label} ${ct}`.trim()
+	}
+
+	const formatAttendee = (item) => {
+		const raw = pickFirst(item, ['teamUserCount'])
+		if (raw === '' || raw === undefined || raw === null) return ''
+		const n = Number(raw)
+		if (!Number.isFinite(n)) return ''
+		return `${n}人参会`
 	}
 
 	const deepEqual = (obj1, obj2) => {
@@ -264,13 +314,22 @@
 		queryParams.userId = getCurrentTeamId() ? '' : userStore.userId,
 		queryParams.teamId = getCurrentTeamId() || ''
 		try {
+			if (!isRefresh) {
+				if (loading.value || noMore.value) return
+				loading.value = true
+			}
+
+			const localPageNum = isRefresh ? 1 : queryParams.pageNum
+			const reqId = isRefresh ? ++refreshRequestId.value : ++pageRequestId.value
+			const reqParams = {
+				...queryParams,
+				pageNum: localPageNum
+			}
+
 			if (isRefresh) {
 				// **仅获取第一页的数据**
-				const refreshParams = {
-					...queryParams,
-					pageNum: 1
-				};
-				const res = await listAiTask(refreshParams);
+				const res = await listAiTask(reqParams);
+				if (reqId !== refreshRequestId.value) return
 				const newData = res.data.rows;
 
 				// **仅更新 taskStatus === 0 的数据**
@@ -287,15 +346,27 @@
 				// queryParams.pageNum = 1;
 				// noMore.value = false;
 			} else {
-				const res = await listAiTask(queryParams)
+				const res = await listAiTask(reqParams)
+				if (reqId !== pageRequestId.value) return
 				const newData = res.data.rows;
 				// 首屏加载
-				if (queryParams.pageNum === 1) {
+				if (localPageNum === 1) {
 					aiTaskList.value = newData
 				}
 				// 滚动加载更多
 				else {
-					aiTaskList.value = [...aiTaskList.value, ...newData]
+					const indexById = new Map(aiTaskList.value.map((it, idx) => [it.taskId, idx]))
+					const merged = [...aiTaskList.value]
+					for (const it of newData) {
+						const existingIdx = indexById.get(it.taskId)
+						if (existingIdx !== undefined) {
+							merged[existingIdx] = it
+						} else {
+							merged.push(it)
+							indexById.set(it.taskId, merged.length - 1)
+						}
+					}
+					aiTaskList.value = merged
 				}
 
 				// 判断是否还有更多数据
@@ -305,21 +376,22 @@
 
 				// 页码递增（需要放在数据合并之后）
 				if (newData?.length > 0) {
-					queryParams.pageNum++
+					queryParams.pageNum = localPageNum + 1
 				}
 			}
 			aiNewTaskList.value = getNewDateArr(aiTaskList.value)
 		} catch (error) {
 			console.error('加载失败:', error)
 		} finally {
-			// loading.value = false
-			// uni.hideLoading()
+			if (!isRefresh) {
+				loading.value = false
+			}
 		}
 	};
 
 	// 滚动到底部触发
 	const onScrollToLower = () => {
-		if (!noMore.value) getList(false)
+		if (!noMore.value && !loading.value) getList(false)
 	}
 
 	// 定义搜索方法，当 @confirm 事件触发时调用
@@ -329,7 +401,8 @@
 	};
 
 	const clearSearch = async () => {
-		delete queryParams.taskName
+		delete queryParams.keyword
+		searchValue.value = ''
 		await reGetList()
 	}
 
@@ -413,7 +486,6 @@
 		} else {
 			uni.showToast({
 				title: '删除失败,请重试',
-				icon: 'fail',
 				icon: 'none'
 			})
 			alertDelDialog.value.close()
@@ -425,11 +497,13 @@
 		alertDelDialog.value.close()
 	}
 
-	const reGetList = () => {
+	const reGetList = async () => {
+		if (loading.value) return
+		pageRequestId.value++
 		aiTaskList.value = []
 		queryParams.pageNum = 1
 		noMore.value = false; // 重置加载状态
-		getList(false)
+		return getList(false)
 	}
 
 	onMounted(async () => {
@@ -447,18 +521,8 @@
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
 		}
-		if (recordStore.isRecording && !recordStore.isPaused) {
-			// 如果录音正在进行中，录音应该继续保持
-			// resumeRecording(); // 继续录音
-		} else if (recordStore.isPaused) {
-			// 如果录音被暂停，保持暂停
-			// 不需要恢复录音
-		}
 		queryParams.pageNum = 1 // 重置页码
 		noMore.value = false
-		if (getToken()&&!isLoadFirst.value) {
-			await reGetList()
-		}
 		if (recordStore.isRecording) {
 			uni.showToast({
 				title: '录音继续中，可点击右下角浮层回到录音页',
@@ -498,39 +562,18 @@
 		intervalId.value = null;
 	}
 
-  	const cancelLoad = (taskId) => {
+	const cancelLoad = (taskId) => {
 		changeId.value = taskId;
 		cancelTask.value.open();
 	}
 
-  const  cancelConfirm = async () => {
-    const res = await cancelAiTask(changeId.value)
-    if (res.data.code == 200) {
-      uni.showToast({
-        title: res.data.msg,
-        icon: 'none'
-      });
-      await getList()
-      uni.$emit('refreshList', true)
-      await cancelClose()
-    } else {
-      uni.showToast({
-        title: res.data.msg,
-        icon: 'fail',
-        icon: 'none'
-      })
-      cancelClose()
-    }
-  }
+	const cancelClose = () => {
+		cancelTask.value.close()
+	}
 
-  const cancelClose = () => {
-    cancelTask.value.close()
-  }
-
-	// 修改后的 watch
+	// 根据列表状态自动启停轮询
 	watch(aiTaskList, (newList) => {
 		if (!isListPageActive.value) return;
-
 		if (newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		} else {
@@ -540,13 +583,30 @@
 		deep: true
 	});
 
+	const cancelConfirm = async () => {
+		const res = await cancelAiTask(changeId.value)
+		if (res.data.code == 200) {
+			uni.showToast({
+				title: res.data.msg,
+				icon: 'none'
+			});
+			await reGetList()
+			uni.$emit('refreshHomeList', true)
+			await cancelClose()
+		} else {
+			uni.showToast({
+				title: res.data.msg,
+				icon: 'fail',
+				icon: 'none'
+			})
+			cancelClose()
+		}
+	}
+
 	onShow(async () => {
 		isListPageActive.value = true;
 		uni.$emit('stopHomeWatch'); // 通知首页停止监听
 		uni.$off('refreshList');
-    if (getToken()) {
-			await reGetList()
-		}
 		uni.$on('refreshList', (e) => {
 			if (e) {
 				reGetList()
@@ -556,17 +616,24 @@
 				// getList(false)
 			}
 		});
+
+		let shouldRefresh = false
+		if (getToken()) {
+			shouldRefresh = true
+		}
 		if (uni.getStorageSync('needRefreshList')) {
-			reGetList()
+			shouldRefresh = true
 			isLoadFirst.value = true
 			uni.removeStorageSync('needRefreshList');
+		}
+		if (shouldRefresh) {
+			await reGetList()
 		}
 		if (aiTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
 			startPolling();
 		}
 	});
 
-	// 页面隐藏时移除监听
 	onHide(() => {
 		isListPageActive.value = false;
 		clearInterval(intervalId.value);
@@ -601,6 +668,43 @@
 				.exec()
 		})
 	})
+
+	onShareAppMessage((res) => {
+		const dataset = res && res.target && res.target.dataset ? res.target.dataset : {}
+		const id = dataset.taskid || (shareTask.value && shareTask.value.taskId) || ''
+		const name = dataset.taskname || (shareTask.value && shareTask.value.taskName) || ''
+		if (res && res.from === 'button' && id) {
+			const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
+			return {
+				title,
+				path: `/pages/list/detail?taskId=${id}`,
+				imageUrl: '/static/image/detail.jpg'
+			}
+		}
+		return {
+			title: '智能会议纪要助手',
+			path: '/pages/list/index',
+			imageUrl: '/static/image/detail.jpg'
+		}
+	});
+
+	onShareTimeline(() => {
+		const id = (shareTask.value && shareTask.value.taskId) || ''
+		const name = (shareTask.value && shareTask.value.taskName) || ''
+		if (id) {
+			const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
+			return {
+				title,
+				query: `taskId=${id}`,
+				imageUrl: '/static/image/detail.jpg'
+			}
+		}
+		return {
+			title: '智能会议纪要助手',
+			query: '',
+			imageUrl: '/static/image/detail.jpg'
+		}
+	});
 </script>
 
 <style>
@@ -679,208 +783,113 @@
 		gap: 15px; */
 	}
 
-	.main-box {
-		width: 100%;
-		/* width: calc(50% - 10px); */
-		/* 固定宽度计算（减去间隙的一半） */
-		min-width: 0;
-		/* 防止内容溢出影响布局 */
-		border-radius: 15px;
-		border: 1px solid #ececec;
-		box-sizing: border-box;
-		padding: 20px 10px;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-		/* 添加以下属性确保内容不会撑开盒子 */
-		overflow: hidden;
-		word-break: break-word;
-		/* 长文本自动换行 */
-		margin-bottom: 20px;
-		/* 控制下方间距 */
-	}
-
-	.warning {
-		background-color: rgba(230, 162, 60, 0.3);
-		pointer-events: none;
-	}
-
-	.primary {
-		background-color: rgba(64, 158, 255, 0.3);
-	}
-
-	.success {
-		background-color: rgba(103, 194, 58, 0.3);
-	}
-
-	.danger {
-		background-color: rgba(250, 53, 52, 0.3);
-		pointer-events: none;
-	}
-
-	.main-box_title {
-		flex: 1;
-		display: -webkit-box;
-		/* 关键属性 */
-		-webkit-box-orient: vertical;
-		/* 文字垂直排列 */
-		-webkit-line-clamp: 1;
-		/* 限制显示两行 */
-		overflow: hidden;
-		text-overflow: ellipsis;
-		line-height: 1.5;
-		/* 建议设置行高，避免文字重叠 */
-		/* height: 3em; */
-		/* 两行高度（1.5行高 x 2） */
-		font-weight: 600;
-		font-size: 18px;
-		max-width: 90%;
-	}
-
-	.main-box_status {
-		/* display: flex;
-		flex-direction: row; */
-		/* margin-top: 10px; */
-		position: absolute;
-		right: 0;
-	}
-
-	.line2 {
-		word-break: break-all;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
-		font-size: 13px;
-		margin-top: 20rpx;
-		line-height: 1.5;
-		color: #404040;
-	}
-
-	.statusBar {
-		width: 120rpx;
-		line-height: 50rpx;
-		text-align: center;
-	}
-
-	/* 新增底部加载提示样式 */
-	.loading-footer {
-		width: 100%;
-		flex-basis: 100%;
-		text-align: center;
-		padding: 20rpx;
-		color: #999;
-		font-size: 26rpx;
-	}
-
-	.flex-main {
+	.card-header {
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
 		align-items: center;
 	}
 
-	.load-box {
-		width: 13px;
-		height: 13px;
-		position: relative;
-		border: 2px solid #ececec;
-		/* 圆环的粗细和颜色 */
-		border-radius: 50%;
-		/* 关键：设为圆形 */
-		background: transparent;
-		/* 背景透明 */
-	}
-
-	.load-title {
-		color: #000;
-		font-size: 13px;
-		margin-left: 10px;
-	}
-
-	.load-box_line {
-		position: absolute;
-		width: 100%;
-		height: 100%;
-		border-radius: 50%;
-		border-style: solid;
-		border-color: #5c98fb transparent transparent #5c98fb;
-		border-width: 2px 2px 0 0;
-		animation: animate 1s linear infinite normal;
-	}
-
-	@keyframes animate {
-		to {
-			transform: rotate(1turn);
-		}
-	}
-
-	.main-box_bottom {
-		margin-top: 8px;
-	}
-
-	.dialog-rename {
-		background: #fff;
-		border-radius: 15px;
-		padding: 0 20px;
-	}
-
-	.dialog-rename-title {
-		font-size: 16px;
-		font-weight: 500;
-		color: #909399;
-		padding: 20px;
-	}
-
-	.dialog-rename-input {
-		width: 50vw;
-		padding: 5px 10px;
-		border: 1px #eee solid;
-		border-radius: 14px;
-		font-size: 13px;
-		color: #555;
-		margin: 0 20px 20px 20px;
-	}
-
-	.flex-between-mian {
+	.status-badge {
+		flex-shrink: 0;
+		padding: 2px 10px;
+		border-radius: 999px;
+		font-size: 12px;
+		line-height: 18px;
 		display: flex;
-		flex-direction: row;
-		border-top-color: #f5f5f5;
-		border-top-style: solid;
-		border-top-width: 1px;
-	}
-
-	.dialog-rename_btn {
-		display: flex;
-		flex: 1;
-		flex-direction: row;
-		justify-content: center;
 		align-items: center;
-		height: 45px;
-		font-size: 16px;
-		color: #333;
+		justify-content: center;
+		border: 1px solid transparent;
+		background-color: #f5f7fb;
+		color: #606266;
 	}
 
-	.dialog-rename_btn__left {
-		border-left-color: #f0f0f0;
-		border-left-style: solid;
-		border-left-width: 1px;
+	.status-badge--success {
+		background-color: rgba(103, 194, 58, 0.12);
+		border-color: rgba(103, 194, 58, 0.28);
+		color: #2e7d32;
 	}
 
-	.loading-footer_home {
-		width: 100%;
-		margin-top: 20px;
+	.status-badge--processing {
+		background-color: rgba(79, 132, 255, 0.12);
+		border-color: rgba(79, 132, 255, 0.28);
+		color: #2b5bd7;
 	}
 
-	::v-deep .uni-swipe_text--center {
-		width: 100%;
-		min-width: 0;
-		border-radius: 15px;
-		border: 1px solid #ececec;
-		box-sizing: border-box;
-		padding: 20px 10px;
-		/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
-		overflow: hidden;
-		word-break: break-word;
+	.status-badge--danger {
+		background-color: rgba(250, 53, 52, 0.12);
+		border-color: rgba(250, 53, 52, 0.28);
+		color: #d93025;
+	}
+
+	.status-badge--muted {
+		background-color: rgba(144, 147, 153, 0.12);
+		border-color: rgba(144, 147, 153, 0.28);
+		color: #909399;
+	}
+
+	.status-badge--outline {
 		background-color: #fff;
+		border-color: #4f84ff;
+		color: #4f84ff;
+	}
+
+	.card-desc {
+		word-break: break-all;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: 13px;
+		margin-top: 10px;
+		line-height: 1.5;
+		color: #606266;
+	}
+
+	.card-footer {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.card-meta {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.meta-item {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 4px;
+		color: #909399;
+		font-size: 12px;
+		min-width: 0;
+	}
+
+	.meta-text {
+		white-space: nowrap;
+	}
+
+	.card-share-btn {
+		padding: 0;
+		margin: 0;
+		background-color: transparent;
+		border: none;
+		line-height: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.card-share-btn::after {
+		border: none;
+		background-color: transparent;
 	}
 
 	::v-deep .uni-swipe {

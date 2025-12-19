@@ -64,7 +64,7 @@
 				</view>
 				<view class="page-content">
 					<view class="content-main" style="overflow-y: unset;">
-						<view class="main-list" style="padding: 0 0 20px 0;">
+						<view class="main-list" style="padding: 0 0 40px 0;">
 							<view v-for="(value, key) in lessNewTaskList" :key="key">
 								<!-- 标题部分 -->
 								<view class="main-box_text">
@@ -76,41 +76,33 @@
 											:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
 											@click="bindClick($event,item)">
 											<view class="" @click="showDetail(item)">
-												<view class=""
-													style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+												<view class="card-header">
 													<view class="main-box_title">
 														{{item.taskName.slice(0, -4)}}
 													</view>
-													<view v-if="item.taskStatus == 0" class="flex-main"
-														style="flex-shrink: 0;padding-left: 15px;">
-														<view class="load-box">
-															<view class="load-box_line"></view>
-														</view>
-														<view class="load-title">
-															处理中
-														</view>
-													</view>
-													<view v-if="item.taskStatus == 1" class="flex-main"
-														style="flex-shrink: 0;padding-left: 15px;">
-														<button class="cancel-btn" @click.stop="cancelLoad(item.taskId)">
-															撤销
-														</button>
-													</view>
-													<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-														v-if="item.taskStatus == 3">
-														<view class="load-title" style="color: red">
-															失败
-														</view>
-													</view>
-													
-													<view class="flex-main" style="flex-shrink: 0;padding-left: 15px;"
-														v-if="item.taskStatus == 4">
-														<view class="load-title" style="color: red">
-															已撤销
-														</view>
-													</view>
+													<view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
+													<view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
+													<button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
+													<view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
+													<view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
 												</view>
-												<view class="line2">{{ item.taskContent}}</view>
+												<view class="card-desc">{{ item.taskContent}}</view>
+												<view class="card-footer">
+													<view class="card-meta">
+														<view class="meta-item">
+															<uni-icons type="clock" size="14" color="#909399"></uni-icons>
+															<text class="meta-text">{{ formatMeetingTime(item) }}</text>
+														</view>
+
+														<view class="meta-item" v-if="formatAttendee(item)">
+															<uni-icons type="person" size="14" color="#909399"></uni-icons>
+															<text class="meta-text">{{ formatAttendee(item) }}</text>
+														</view>
+													</view>
+													<button v-if="item.taskStatus == 2" class="card-share-btn" open-type="share" :data-taskid="item.taskId" :data-taskname="item.taskName" @click.stop="prepareShare(item)">
+														<uni-icons type="paperplane" size="18" color="#909399"></uni-icons>
+													</button>
+												</view>
 											</view>
 										</uni-swipe-action-item>
 									</uni-swipe-action>
@@ -246,6 +238,7 @@
 	let navBarBottomY = 0;
 	let upTabsTopY = 0;
 	const isHomePageActive = ref(false); // 是否在首页
+	const shareTask = ref(null)
 	const rightOptions = reactive([{
 		text: '重命名',
 		style: {
@@ -475,6 +468,60 @@
 		});
 	}
 
+	const prepareShare = (item) => {
+		shareTask.value = item || null
+	}
+
+	const getDayLabel = (dateStr) => {
+		if (!dateStr) return ''
+		const d = new Date(dateStr.replace(/-/g, '/'))
+		if (Number.isNaN(d.getTime())) return ''
+		const now = new Date()
+		const ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+		const today = ymd(now)
+		const target = ymd(d)
+		if (target === today) return '今天'
+		const y = new Date(now)
+		y.setDate(now.getDate() - 1)
+		if (target === ymd(y)) return '昨天'
+		return target
+	}
+
+	const pickFirst = (obj, keys) => {
+		for (const k of keys) {
+			const v = obj && obj[k]
+			if (v !== undefined && v !== null && v !== '') return v
+		}
+		return ''
+	}
+
+	const formatHm = (val) => {
+		if (!val) return ''
+		const str = String(val)
+		const t = str.includes(' ') ? str.split(' ')[1] : str
+		return t.length >= 5 ? t.slice(0, 5) : t
+	}
+
+	const formatMeetingTime = (item) => {
+		if (!item) return ''
+		const label = getDayLabel(item.createTime)
+		const direct = pickFirst(item, ['meetingTime', 'taskTime', 'timeRange'])
+		if (direct) return `${label} ${direct}`.trim()
+		const start = pickFirst(item, ['meetingStartTime', 'startTime', 'taskStartTime', 'beginTime'])
+		const end = pickFirst(item, ['meetingEndTime', 'endTime', 'taskEndTime', 'finishTime'])
+		if (start && end) return `${label} ${formatHm(start)}-${formatHm(end)}`.trim()
+		const ct = item.createTime ? formatHm(item.createTime) : ''
+		return `${label} ${ct}`.trim()
+	}
+
+	const formatAttendee = (item) => {
+		const raw = pickFirst(item, ['teamUserCount'])
+		if (raw === '' || raw === undefined || raw === null) return ''
+		const n = Number(raw)
+		if (!Number.isFinite(n)) return ''
+		return `${n}人参会`
+	}
+
 	// 检查 taskStatus 并设置定时器
 	const intervalId = ref(null); // 让 Vue 追踪 intervalId
 
@@ -589,7 +636,18 @@
 		}
 	});
 
-	onShareAppMessage(() => {
+	onShareAppMessage((res) => {
+		const dataset = res && res.target && res.target.dataset ? res.target.dataset : {}
+		const id = dataset.taskid || (shareTask.value && shareTask.value.taskId) || ''
+		const name = dataset.taskname || (shareTask.value && shareTask.value.taskName) || ''
+		if (res && res.from === 'button' && id) {
+			const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
+			return {
+				title,
+				path: `/pages/list/detail?taskId=${id}`,
+				imageUrl: '/static/image/detail.jpg'
+			}
+		}
 		return {
 			title: '智能会议纪要助手',
 			path: '/pages/home/index',
@@ -598,6 +656,16 @@
 	});
 
 	onShareTimeline(() => {
+		const id = (shareTask.value && shareTask.value.taskId) || ''
+		const name = (shareTask.value && shareTask.value.taskName) || ''
+		if (id) {
+			const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
+			return {
+				title,
+				query: `taskId=${id}`,
+				imageUrl: '/static/image/detail.jpg'
+			}
+		}
 		return {
 			title: '智能会议纪要助手',
 			query: '',
@@ -788,6 +856,114 @@
 
 	::v-deep .uni-swipe {
 		margin-bottom: 20px;
+	}
+
+	.card-header {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.status-badge {
+		flex-shrink: 0;
+		padding: 2px 10px;
+		border-radius: 999px;
+		font-size: 12px;
+		line-height: 18px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid transparent;
+		background-color: #f5f7fb;
+		color: #606266;
+	}
+
+	.status-badge--success {
+		background-color: rgba(103, 194, 58, 0.12);
+		border-color: rgba(103, 194, 58, 0.28);
+		color: #2e7d32;
+	}
+
+	.status-badge--processing {
+		background-color: rgba(79, 132, 255, 0.12);
+		border-color: rgba(79, 132, 255, 0.28);
+		color: #2b5bd7;
+	}
+
+	.status-badge--danger {
+		background-color: rgba(250, 53, 52, 0.12);
+		border-color: rgba(250, 53, 52, 0.28);
+		color: #d93025;
+	}
+
+	.status-badge--muted {
+		background-color: rgba(144, 147, 153, 0.12);
+		border-color: rgba(144, 147, 153, 0.28);
+		color: #909399;
+	}
+
+	.status-badge--outline {
+		background-color: #fff;
+		border-color: #4f84ff;
+		color: #4f84ff;
+	}
+
+	.card-desc {
+		word-break: break-all;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: 13px;
+		margin-top: 10px;
+		line-height: 1.5;
+		color: #606266;
+	}
+
+	.card-footer {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.card-meta {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.meta-item {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 4px;
+		color: #909399;
+		font-size: 12px;
+		min-width: 0;
+	}
+
+	.meta-text {
+		white-space: nowrap;
+	}
+
+	.card-share-btn {
+		padding: 0;
+		margin: 0;
+		background-color: transparent;
+		border: none;
+		line-height: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.card-share-btn::after {
+		border: none;
 	}
 
 	::v-deep .uni-swipe_button-group>.uni-swipe_button:nth-child(2) {

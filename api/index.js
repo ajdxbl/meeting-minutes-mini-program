@@ -55,6 +55,16 @@ export const getmeetingSegmentDetail = (params) => {
 	return request.get(`/business/meetingSegment/${params}`)
 }
 
+// 获取会议附件列表
+export const listMeetingFile = (params) => {
+	return request.get('/business/meetingFile/list', params)
+}
+
+// 删除会议附件（支持多个，fileIds 逗号分隔）
+export const deleteMeetingFile = (fileIds) => {
+	return request.delete(`/business/meetingFile/${fileIds}`)
+}
+
 // 检查每日上传次数限制
 export const checkDailyUploadLimit = () => {
 	return request.get('/business/meeting/checkDailyUploadLimit')

@@ -253,8 +253,11 @@
 				<text class="audio-settings-title">更多设置</text>
 				<up-icon name="close" size="20" color="#303133" @click="showMore = false"></up-icon>
 			</view>
-
-
+			<view class="more-settings-section">
+				<view class="more-settings-section__header">
+					<up-button :disabled="!taskId" size="small" type="primary" text="附件" @click="goToAttachments"></up-button>
+				</view>
+			</view>
 
 			<view class="audio-settings-footer">
 				<view class="audio-settings-cancel" @click="showMore = false">
@@ -469,6 +472,17 @@
 			})
 		}
 		closeMindBox()
+	}
+
+	const goToAttachments = () => {
+		if (!taskId.value) {
+			uni.showToast({ title: 'taskId 缺失', icon: 'none' })
+			return
+		}
+		showMore.value = false
+		uni.navigateTo({
+			url: '/pages/list/attachments?taskId=' + encodeURIComponent(taskId.value)
+		})
 	}
 
 	// 获取详情方法示例

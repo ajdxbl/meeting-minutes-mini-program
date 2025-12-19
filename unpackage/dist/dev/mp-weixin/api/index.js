@@ -21,14 +21,22 @@ const getmeetingSegment = (params) => {
 const putmeetingSegment = (params) => {
   return api_request.instance.put(`/business/meetingSegment/list`, params);
 };
+const listMeetingFile = (params) => {
+  return api_request.instance.get("/business/meetingFile/list", params);
+};
+const deleteMeetingFile = (fileIds) => {
+  return api_request.instance.delete(`/business/meetingFile/${fileIds}`);
+};
 const checkDailyUploadLimit = () => {
   return api_request.instance.get("/business/meeting/checkDailyUploadLimit");
 };
 exports.cancelAiTask = cancelAiTask;
 exports.checkDailyUploadLimit = checkDailyUploadLimit;
 exports.delAiTask = delAiTask;
+exports.deleteMeetingFile = deleteMeetingFile;
 exports.getAiTask = getAiTask;
 exports.getmeetingSegment = getmeetingSegment;
 exports.listAiTask = listAiTask;
+exports.listMeetingFile = listMeetingFile;
 exports.putmeetingSegment = putmeetingSegment;
 exports.updateAiTask = updateAiTask;

@@ -177,6 +177,16 @@ const _sfc_main = {
       }
       closeMindBox();
     };
+    const goToAttachments = () => {
+      if (!taskId.value) {
+        common_vendor.index.showToast({ title: "taskId 缺失", icon: "none" });
+        return;
+      }
+      showMore.value = false;
+      common_vendor.index.navigateTo({
+        url: "/pages/list/attachments?taskId=" + encodeURIComponent(taskId.value)
+      });
+    };
     const loadTaskDetail = async (id) => {
       await getDetail(id);
     };
@@ -849,10 +859,17 @@ const _sfc_main = {
           size: "20",
           color: "#303133"
         }),
-        av: common_vendor.o(($event) => showMore.value = false),
-        aw: common_vendor.o(() => {
+        av: common_vendor.o(goToAttachments),
+        aw: common_vendor.p({
+          disabled: !taskId.value,
+          size: "small",
+          type: "primary",
+          text: "附件"
         }),
-        ax: common_vendor.o(($event) => showMore.value = false)
+        ax: common_vendor.o(($event) => showMore.value = false),
+        ay: common_vendor.o(() => {
+        }),
+        az: common_vendor.o(($event) => showMore.value = false)
       } : {});
     };
   }

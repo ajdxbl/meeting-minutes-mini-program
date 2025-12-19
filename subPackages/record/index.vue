@@ -684,6 +684,7 @@
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
+        languageType: 'dialect',
 				parts: parts.join(','),
 			};
 			return new Promise((resolve, reject) => {

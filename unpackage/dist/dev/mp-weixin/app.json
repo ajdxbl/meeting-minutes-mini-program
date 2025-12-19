@@ -3,6 +3,7 @@
     "pages/home/index",
     "pages/list/index",
     "pages/list/detail",
+    "pages/list/attachments",
     "pages/list/MindMap",
     "pages/login",
     "pages/invite/index",

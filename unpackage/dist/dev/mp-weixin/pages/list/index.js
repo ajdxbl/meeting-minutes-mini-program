@@ -11,15 +11,17 @@ const utils_auth = require("../../utils/auth.js");
 const utils_team = require("../../utils/team.js");
 if (!Array) {
   const _easycom_uni_search_bar2 = common_vendor.resolveComponent("uni-search-bar");
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
   const _easycom_uni_swipe_action_item2 = common_vendor.resolveComponent("uni-swipe-action-item");
   const _easycom_uni_swipe_action2 = common_vendor.resolveComponent("uni-swipe-action");
   const _easycom_uni_fab2 = common_vendor.resolveComponent("uni-fab");
   const _easycom_uni_popup2 = common_vendor.resolveComponent("uni-popup");
   const _easycom_uni_popup_dialog2 = common_vendor.resolveComponent("uni-popup-dialog");
   const _easycom_up_toast2 = common_vendor.resolveComponent("up-toast");
-  (_easycom_uni_search_bar2 + _easycom_uni_swipe_action_item2 + _easycom_uni_swipe_action2 + _easycom_uni_fab2 + _easycom_uni_popup2 + _easycom_uni_popup_dialog2 + _easycom_up_toast2)();
+  (_easycom_uni_search_bar2 + _easycom_uni_icons2 + _easycom_uni_swipe_action_item2 + _easycom_uni_swipe_action2 + _easycom_uni_fab2 + _easycom_uni_popup2 + _easycom_uni_popup_dialog2 + _easycom_up_toast2)();
 }
 const _easycom_uni_search_bar = () => "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar.js";
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
 const _easycom_uni_swipe_action_item = () => "../../uni_modules/uni-swipe-action/components/uni-swipe-action-item/uni-swipe-action-item.js";
 const _easycom_uni_swipe_action = () => "../../uni_modules/uni-swipe-action/components/uni-swipe-action/uni-swipe-action.js";
 const _easycom_uni_fab = () => "../../uni_modules/uni-fab/components/uni-fab/uni-fab.js";
@@ -27,7 +29,7 @@ const _easycom_uni_popup = () => "../../uni_modules/uni-popup/components/uni-pop
 const _easycom_uni_popup_dialog = () => "../../uni_modules/uni-popup/components/uni-popup-dialog/uni-popup-dialog.js";
 const _easycom_up_toast = () => "../../uni_modules/uview-plus/components/u-toast/u-toast.js";
 if (!Math) {
-  (_easycom_uni_search_bar + _easycom_uni_swipe_action_item + _easycom_uni_swipe_action + _easycom_uni_fab + _easycom_uni_popup + _easycom_uni_popup_dialog + _easycom_up_toast)();
+  (_easycom_uni_search_bar + _easycom_uni_icons + _easycom_uni_swipe_action_item + _easycom_uni_swipe_action + _easycom_uni_fab + _easycom_uni_popup + _easycom_uni_popup_dialog + _easycom_up_toast)();
 }
 const _sfc_main = {
   __name: "index",
@@ -52,6 +54,8 @@ const _sfc_main = {
     common_vendor.ref();
     const loading = common_vendor.ref(false);
     const noMore = common_vendor.ref(false);
+    const pageRequestId = common_vendor.ref(0);
+    const refreshRequestId = common_vendor.ref(0);
     const pattern = common_vendor.reactive({
       icon: "mic-filled"
     });
@@ -82,21 +86,90 @@ const _sfc_main = {
     const intervalId = common_vendor.ref(null);
     const isLoadFirst = common_vendor.ref(false);
     const cancelTask = common_vendor.ref(null);
+    const shareTask = common_vendor.ref(null);
     const showDetail = (val) => {
       common_vendor.index.navigateTo({
         url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
       });
     };
+    const prepareShare = (item) => {
+      shareTask.value = item || null;
+    };
+    const getDayLabel = (dateStr) => {
+      if (!dateStr)
+        return "";
+      const d = new Date(dateStr.replace(/-/g, "/"));
+      if (Number.isNaN(d.getTime()))
+        return "";
+      const now = /* @__PURE__ */ new Date();
+      const ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const today = ymd(now);
+      const target = ymd(d);
+      if (target === today)
+        return "今天";
+      const y = new Date(now);
+      y.setDate(now.getDate() - 1);
+      if (target === ymd(y))
+        return "昨天";
+      return target;
+    };
+    const pickFirst = (obj, keys) => {
+      for (const k of keys) {
+        const v = obj && obj[k];
+        if (v !== void 0 && v !== null && v !== "")
+          return v;
+      }
+      return "";
+    };
+    const formatHm = (val) => {
+      if (!val)
+        return "";
+      const str = String(val);
+      const t = str.includes(" ") ? str.split(" ")[1] : str;
+      return t.length >= 5 ? t.slice(0, 5) : t;
+    };
+    const formatMeetingTime = (item) => {
+      if (!item)
+        return "";
+      const label = getDayLabel(item.createTime);
+      const direct = pickFirst(item, ["meetingTime", "taskTime", "timeRange"]);
+      if (direct)
+        return `${label} ${direct}`.trim();
+      const start = pickFirst(item, ["meetingStartTime", "startTime", "taskStartTime", "beginTime"]);
+      const end = pickFirst(item, ["meetingEndTime", "endTime", "taskEndTime", "finishTime"]);
+      if (start && end)
+        return `${label} ${formatHm(start)}-${formatHm(end)}`.trim();
+      const ct = item.createTime ? formatHm(item.createTime) : "";
+      return `${label} ${ct}`.trim();
+    };
+    const formatAttendee = (item) => {
+      const raw = pickFirst(item, ["teamUserCount"]);
+      if (raw === "" || raw === void 0 || raw === null)
+        return "";
+      const n = Number(raw);
+      if (!Number.isFinite(n))
+        return "";
+      return `${n}人参会`;
+    };
     const getList = async (isRefresh) => {
       var _a;
       queryParams.userId = utils_team.getCurrentTeamId() ? "" : userStore.userId, queryParams.teamId = utils_team.getCurrentTeamId() || "";
       try {
+        if (!isRefresh) {
+          if (loading.value || noMore.value)
+            return;
+          loading.value = true;
+        }
+        const localPageNum = isRefresh ? 1 : queryParams.pageNum;
+        const reqId = isRefresh ? ++refreshRequestId.value : ++pageRequestId.value;
+        const reqParams = {
+          ...queryParams,
+          pageNum: localPageNum
+        };
         if (isRefresh) {
-          const refreshParams = {
-            ...queryParams,
-            pageNum: 1
-          };
-          const res = await api_index.listAiTask(refreshParams);
+          const res = await api_index.listAiTask(reqParams);
+          if (reqId !== refreshRequestId.value)
+            return;
           const newData = res.data.rows;
           aiTaskList.value = aiTaskList.value.map((item) => {
             if (item.taskStatus == 0 || item.taskStatus == 1) {
@@ -107,28 +180,44 @@ const _sfc_main = {
             return item;
           });
         } else {
-          const res = await api_index.listAiTask(queryParams);
+          const res = await api_index.listAiTask(reqParams);
+          if (reqId !== pageRequestId.value)
+            return;
           const newData = res.data.rows;
-          if (queryParams.pageNum === 1) {
+          if (localPageNum === 1) {
             aiTaskList.value = newData;
           } else {
-            aiTaskList.value = [...aiTaskList.value, ...newData];
+            const indexById = new Map(aiTaskList.value.map((it, idx) => [it.taskId, idx]));
+            const merged = [...aiTaskList.value];
+            for (const it of newData) {
+              const existingIdx = indexById.get(it.taskId);
+              if (existingIdx !== void 0) {
+                merged[existingIdx] = it;
+              } else {
+                merged.push(it);
+                indexById.set(it.taskId, merged.length - 1);
+              }
+            }
+            aiTaskList.value = merged;
           }
           if (((_a = aiTaskList.value) == null ? void 0 : _a.length) >= res.data.total || (newData == null ? void 0 : newData.length) < queryParams.pageSize) {
             noMore.value = true;
           }
           if ((newData == null ? void 0 : newData.length) > 0) {
-            queryParams.pageNum++;
+            queryParams.pageNum = localPageNum + 1;
           }
         }
         aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
       } catch (error) {
         console.error("加载失败:", error);
       } finally {
+        if (!isRefresh) {
+          loading.value = false;
+        }
       }
     };
     const onScrollToLower = () => {
-      if (!noMore.value)
+      if (!noMore.value && !loading.value)
         getList(false);
     };
     const search = async (e) => {
@@ -136,7 +225,8 @@ const _sfc_main = {
       await reGetList();
     };
     const clearSearch = async () => {
-      delete queryParams.taskName;
+      delete queryParams.keyword;
+      searchValue.value = "";
       await reGetList();
     };
     const bindClick = async (e, item) => {
@@ -212,7 +302,6 @@ const _sfc_main = {
       } else {
         common_vendor.index.showToast({
           title: "删除失败,请重试",
-          icon: "fail",
           icon: "none"
         });
         alertDelDialog.value.close();
@@ -222,11 +311,14 @@ const _sfc_main = {
       changeId.value = null;
       alertDelDialog.value.close();
     };
-    const reGetList = () => {
+    const reGetList = async () => {
+      if (loading.value)
+        return;
+      pageRequestId.value++;
       aiTaskList.value = [];
       queryParams.pageNum = 1;
       noMore.value = false;
-      getList(false);
+      return getList(false);
     };
     common_vendor.onMounted(async () => {
       isListPageActive.value = true;
@@ -240,15 +332,8 @@ const _sfc_main = {
       } catch (error) {
         console.error("获取设备信息失败:", error);
       }
-      if (recordStore.isRecording && !recordStore.isPaused)
-        ;
-      else if (recordStore.isPaused)
-        ;
       queryParams.pageNum = 1;
       noMore.value = false;
-      if (utils_auth.getToken() && !isLoadFirst.value) {
-        await reGetList();
-      }
       if (recordStore.isRecording) {
         common_vendor.index.showToast({
           title: "录音继续中，可点击右下角浮层回到录音页",
@@ -287,25 +372,6 @@ const _sfc_main = {
       changeId.value = taskId;
       cancelTask.value.open();
     };
-    const cancelConfirm = async () => {
-      const res = await api_index.cancelAiTask(changeId.value);
-      if (res.data.code == 200) {
-        common_vendor.index.showToast({
-          title: res.data.msg,
-          icon: "none"
-        });
-        await getList();
-        common_vendor.index.$emit("refreshList", true);
-        await cancelClose();
-      } else {
-        common_vendor.index.showToast({
-          title: res.data.msg,
-          icon: "fail",
-          icon: "none"
-        });
-        cancelClose();
-      }
-    };
     const cancelClose = () => {
       cancelTask.value.close();
     };
@@ -320,23 +386,46 @@ const _sfc_main = {
     }, {
       deep: true
     });
+    const cancelConfirm = async () => {
+      const res = await api_index.cancelAiTask(changeId.value);
+      if (res.data.code == 200) {
+        common_vendor.index.showToast({
+          title: res.data.msg,
+          icon: "none"
+        });
+        await reGetList();
+        common_vendor.index.$emit("refreshHomeList", true);
+        await cancelClose();
+      } else {
+        common_vendor.index.showToast({
+          title: res.data.msg,
+          icon: "fail",
+          icon: "none"
+        });
+        cancelClose();
+      }
+    };
     common_vendor.onShow(async () => {
       var _a;
       isListPageActive.value = true;
       common_vendor.index.$emit("stopHomeWatch");
       common_vendor.index.$off("refreshList");
-      if (utils_auth.getToken()) {
-        await reGetList();
-      }
       common_vendor.index.$on("refreshList", (e) => {
         if (e) {
           reGetList();
         }
       });
+      let shouldRefresh = false;
+      if (utils_auth.getToken()) {
+        shouldRefresh = true;
+      }
       if (common_vendor.index.getStorageSync("needRefreshList")) {
-        reGetList();
+        shouldRefresh = true;
         isLoadFirst.value = true;
         common_vendor.index.removeStorageSync("needRefreshList");
+      }
+      if (shouldRefresh) {
+        await reGetList();
       }
       if ((_a = aiTaskList.value) == null ? void 0 : _a.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) {
         startPolling();
@@ -368,6 +457,41 @@ const _sfc_main = {
         }).exec();
       });
     });
+    common_vendor.onShareAppMessage((res) => {
+      const dataset = res && res.target && res.target.dataset ? res.target.dataset : {};
+      const id = dataset.taskid || shareTask.value && shareTask.value.taskId || "";
+      const name = dataset.taskname || shareTask.value && shareTask.value.taskName || "";
+      if (res && res.from === "button" && id) {
+        const title = name ? name.slice(0, -4) + " - 会议纪要" : "会议纪要详情";
+        return {
+          title,
+          path: `/pages/list/detail?taskId=${id}`,
+          imageUrl: "/static/image/detail.jpg"
+        };
+      }
+      return {
+        title: "智能会议纪要助手",
+        path: "/pages/list/index",
+        imageUrl: "/static/image/detail.jpg"
+      };
+    });
+    common_vendor.onShareTimeline(() => {
+      const id = shareTask.value && shareTask.value.taskId || "";
+      const name = shareTask.value && shareTask.value.taskName || "";
+      if (id) {
+        const title = name ? name.slice(0, -4) + " - 会议纪要" : "会议纪要详情";
+        return {
+          title,
+          query: `taskId=${id}`,
+          imageUrl: "/static/image/detail.jpg"
+        };
+      }
+      return {
+        title: "智能会议纪要助手",
+        query: "",
+        imageUrl: "/static/image/detail.jpg"
+      };
+    });
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: navBarHeight.value + "px",
@@ -390,22 +514,44 @@ const _sfc_main = {
             c: common_vendor.f(value, (item, k1, i1) => {
               return common_vendor.e({
                 a: common_vendor.t(item.taskName.slice(0, -4)),
-                b: item.taskStatus == 0
-              }, item.taskStatus == 0 ? {} : {}, {
-                c: item.taskStatus == 1
-              }, item.taskStatus == 1 ? {
-                d: common_vendor.o(($event) => cancelLoad(item.taskId), item.taskId)
+                b: item.taskStatus == 2
+              }, item.taskStatus == 2 ? {} : item.taskStatus == 0 ? {} : item.taskStatus == 1 ? {
+                e: common_vendor.o(($event) => cancelLoad(item.taskId), item.taskId)
+              } : item.taskStatus == 3 ? {} : item.taskStatus == 4 ? {} : {}, {
+                c: item.taskStatus == 0,
+                d: item.taskStatus == 1,
+                f: item.taskStatus == 3,
+                g: item.taskStatus == 4,
+                h: common_vendor.t(item.taskContent),
+                i: "45bacf5c-3-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                j: common_vendor.t(formatMeetingTime(item)),
+                k: formatAttendee(item)
+              }, formatAttendee(item) ? {
+                l: "45bacf5c-4-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                m: common_vendor.p({
+                  type: "person",
+                  size: "14",
+                  color: "#909399"
+                }),
+                n: common_vendor.t(formatAttendee(item))
               } : {}, {
-                e: item.taskStatus == 3
-              }, item.taskStatus == 3 ? {} : {}, {
-                f: item.taskStatus == 4
-              }, item.taskStatus == 4 ? {} : {}, {
-                g: common_vendor.t(item.taskContent),
-                h: common_vendor.o(($event) => showDetail(item), item.taskId),
-                i: item.taskId,
-                j: common_vendor.o(($event) => bindClick($event, item), item.taskId),
-                k: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
-                l: common_vendor.p({
+                o: item.taskStatus == 2
+              }, item.taskStatus == 2 ? {
+                p: "45bacf5c-5-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                q: common_vendor.p({
+                  type: "paperplane",
+                  size: "18",
+                  color: "#909399"
+                }),
+                r: item.taskId,
+                s: item.taskName,
+                t: common_vendor.o(($event) => prepareShare(item), item.taskId)
+              } : {}, {
+                v: common_vendor.o(($event) => showDetail(item), item.taskId),
+                w: item.taskId,
+                x: common_vendor.o(($event) => bindClick($event, item), item.taskId),
+                y: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
+                z: common_vendor.p({
                   ["right-options"]: item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []
                 })
               });
@@ -414,50 +560,52 @@ const _sfc_main = {
             e: key
           };
         }),
-        h: aiTaskList.value.length != 0
+        h: common_vendor.p({
+          type: "clock",
+          size: "14",
+          color: "#909399"
+        }),
+        i: aiTaskList.value.length != 0
       }, aiTaskList.value.length != 0 ? common_vendor.e({
-        i: noMore.value
+        j: noMore.value
       }, noMore.value ? {} : loading.value ? {} : {}, {
-        j: loading.value
+        k: loading.value
       }) : {
-        k: common_assets._imports_0
+        l: common_assets._imports_0
       }, {
-        l: common_vendor.o(onScrollToLower),
-        m: scrollViewHeight.value + "px",
-        n: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
-        o: common_vendor.sr("fab", "45bacf5c-3"),
-        p: common_vendor.o(fabClick),
-        q: common_vendor.p({
+        m: common_vendor.o(onScrollToLower),
+        n: scrollViewHeight.value + "px",
+        o: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
+        p: common_vendor.sr("fab", "45bacf5c-6"),
+        q: common_vendor.o(fabClick),
+        r: common_vendor.p({
           pattern,
           horizontal: "right"
         }),
-        r: newRecName.value,
-        s: common_vendor.o(($event) => newRecName.value = $event.detail.value),
-        t: common_vendor.o(dialogInputClose),
-        v: common_vendor.o(dialogInputConfirm),
-        w: common_vendor.sr(inputDialog, "45bacf5c-4", {
+        s: newRecName.value,
+        t: common_vendor.o(($event) => newRecName.value = $event.detail.value),
+        v: common_vendor.o(dialogInputClose),
+        w: common_vendor.o(dialogInputConfirm),
+        x: common_vendor.sr(inputDialog, "45bacf5c-7", {
           "k": "inputDialog"
         }),
-        x: common_vendor.p({
+        y: common_vendor.p({
           type: "dialog"
         }),
-        y: common_vendor.o(delConfirm),
-        z: common_vendor.o(delClose),
-        A: common_vendor.p({
+        z: common_vendor.o(delConfirm),
+        A: common_vendor.o(delClose),
+        B: common_vendor.p({
           type: "info",
           cancelText: "否",
           confirmText: "是",
           title: "删除",
           content: "是否删除当前数据?"
         }),
-        B: common_vendor.sr(alertDelDialog, "45bacf5c-5", {
+        C: common_vendor.sr(alertDelDialog, "45bacf5c-8", {
           "k": "alertDelDialog"
         }),
-        C: common_vendor.p({
+        D: common_vendor.p({
           type: "dialog"
-        }),
-        D: common_vendor.sr(uToastRef, "45bacf5c-7", {
-          "k": "uToastRef"
         }),
         E: common_vendor.o(cancelConfirm),
         F: common_vendor.o(cancelClose),
@@ -468,16 +616,19 @@ const _sfc_main = {
           title: "结束任务",
           content: "是否取消当前文件的处理?"
         }),
-        H: common_vendor.sr(cancelTask, "45bacf5c-8", {
+        H: common_vendor.sr(cancelTask, "45bacf5c-10", {
           "k": "cancelTask"
         }),
         I: common_vendor.p({
           type: "dialog"
         }),
-        J: common_vendor.gei(_ctx, "")
+        J: common_vendor.sr(uToastRef, "45bacf5c-12", {
+          "k": "uToastRef"
+        }),
+        K: common_vendor.gei(_ctx, "")
       });
     };
   }
 };
-_sfc_main.__runtimeHooks = 1;
+_sfc_main.__runtimeHooks = 7;
 wx.createPage(_sfc_main);

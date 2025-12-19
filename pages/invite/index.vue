@@ -4,18 +4,16 @@
 		<view class="invite-mask"></view>
 
 		<view class="invite-card">
+			<view class="invite-badge" v-if="fromType === 'team'">团队邀请</view>
 			<view class="invite-title">邀请你体验 会议听悟</view>
-			<view class="invite-desc">
-				一键记录会议内容，自动生成纪要与摘要。
-			</view>
-			<view class="invite-desc" v-if="fromType === 'team'">
-				你收到了一个团队邀请，登录后可查看并加入。
-			</view>
+			<view class="invite-desc">一键记录会议内容，自动生成纪要与摘要。</view>
+			<view class="invite-desc" v-if="fromType === 'team'">你收到了一个团队邀请，登录后可查看并加入。</view>
 
 			<view class="invite-actions">
 				<button class="btn ghost" @click="goLogin">去登录注册</button>
 				<button class="btn primary" @click="goExperience">体验功能</button>
 			</view>
+			<view class="invite-foot">点击即表示你同意遵守平台规则</view>
 		</view>
 	</view>
 </template>
@@ -47,11 +45,11 @@
 		if (inviteCode.value) params.push(`inviteCode=${encodeURIComponent(inviteCode.value)}`)
 		if (inviterUserId.value) params.push(`inviterUserId=${encodeURIComponent(inviterUserId.value)}`)
 		const qs = params.length ? `?${params.join('&')}` : ''
-		uni.navigateTo({ url: `/pages/login${qs}` })
+		uni.redirectTo({ url: `/pages/login${qs}` })
 	}
 
 	const goExperience = () => {
-		uni.switchTab({ url: '/pages/home/index' })
+		uni.reLaunch({ url: '/pages/home/index' })
 	}
 </script>
 
@@ -77,27 +75,43 @@
 		top: 0;
 		width: 100%;
 		height: 100%;
-		background: rgba(0, 0, 0, 0.45);
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.62) 70%, rgba(0, 0, 0, 0.70) 100%);
 	}
 
 	.invite-card {
 		position: absolute;
 		left: 50%;
-		bottom: 70px;
+		bottom: calc(76px + env(safe-area-inset-bottom));
 		transform: translateX(-50%);
 		width: calc(100% - 48px);
 		max-width: 360px;
-		background: rgba(255, 255, 255, 0.94);
-		border-radius: 18px;
-		padding: 18px 16px;
+		background: rgba(255, 255, 255, 0.92);
+		border-radius: 20px;
+		padding: 22px 18px;
 		box-sizing: border-box;
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(10px);
+	}
+
+	.invite-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 4px 10px;
+		border-radius: 999px;
+		font-size: 12px;
+		color: #1b5cff;
+		background: rgba(79, 132, 255, 0.12);
+		border: 1px solid rgba(79, 132, 255, 0.25);
+		margin: 0 auto 10px;
 	}
 
 	.invite-title {
-		font-size: 18px;
+		font-size: 20px;
 		font-weight: 700;
 		color: #303133;
 		text-align: center;
+		letter-spacing: 0.5px;
 	}
 
 	.invite-desc {
@@ -105,10 +119,11 @@
 		font-size: 13px;
 		line-height: 1.6;
 		color: #606266;
+		text-align: center;
 	}
 
 	.invite-actions {
-		margin-top: 16px;
+		margin-top: 18px;
 		display: flex;
 		flex-direction: row;
 		gap: 12px;
@@ -116,10 +131,15 @@
 
 	.btn {
 		flex: 1;
-		border-radius: 12px;
+		border-radius: 14px;
 		font-size: 14px;
 		padding: 12px 0;
 		line-height: 1;
+		font-weight: 600;
+	}
+
+	.btn::after {
+		border: none;
 	}
 
 	.btn.ghost {
@@ -130,5 +150,12 @@
 	.btn.primary {
 		background: #007aff;
 		color: #ffffff;
+	}
+
+	.invite-foot {
+		margin-top: 14px;
+		font-size: 12px;
+		color: #909399;
+		text-align: center;
 	}
 </style>

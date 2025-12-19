@@ -107,7 +107,7 @@
 	const isUpIng = ref(false)
 	const message = ref(null)
 	const messageText = ref('正在上传中，请稍后上传文件')
-	const languageType = ref('mandarin') // 默认选择普通话
+	const languageType = ref('dialect') // 默认选择普通话
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 
@@ -115,11 +115,11 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 	
-	const selectLanguage = (type) => {
-		if (!isUpIng.value) {
-			languageType.value = type
-		}
-	}
+	// const selectLanguage = (type) => {
+	// 	if (!isUpIng.value) {
+	// 		languageType.value = type
+	// 	}
+	// }
 
 	onShareAppMessage(() => {
 		return {
@@ -406,6 +406,7 @@
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
+        languageType: 'dialect',
 				parts: parts.join(','),
 			};
 
