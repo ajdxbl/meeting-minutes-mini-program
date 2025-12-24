@@ -1,13 +1,38 @@
 <template>
 	<view>
 		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
-			<view v-if="show" class="player-actions">
-				<button class="player-btn primary" @click="playStart">{{playing?T_pause:T_play}}</button>
-				<button class="player-btn ghost" @click="shareFile">{{T_download}}</button>
+			<view v-if="show" class="audio-player">
+				<view class="audio-player-main">
+					<up-icon
+						class="audio-player-play"
+						:name="playing ? 'pause-circle-fill' : 'play-circle-fill'"
+						color="#007aff"
+						size="32"
+						:bold="true"
+						@click="playStart"
+					></up-icon>
+					<text class="audio-time-text">{{player_currentTime}}</text>
+					<slider
+						class="audio-player-slider"
+						:value="player_position"
+						@change="setPlayerPosition"
+						:max="100"
+						:min="0"
+						step="1"
+						block-size="14"
+						activeColor="#007aff"
+						backgroundColor="#e3edff"
+						block-color="#007aff"
+					></slider>
+					<text class="audio-time-text">{{player_duration}}</text>
+					<button class="share-btn" @click="shareFile">
+						<up-icon class="audio-player-setting" name="share" color="#606266" size="20"></up-icon>
+					</button>
+				</view>
 			</view>
 			<view class="shareFileMsg"></view>
 			
-			<view v-if="show && showControlUI">
+			<!-- <view v-if="show && showControlUI">
 				<view style="padding-top:20px">
 					<slider :value="player_position" @change="setPlayerPosition" step="1" max="100" min="0"></slider>
 				</view>
@@ -15,7 +40,7 @@
 					<view style="flex:1">{{player_currentTime}}</view>
 					<view style="flex:1;text-align: right;">{{player_duration}}</view>
 				</view>
-			</view>
+			</view> -->
 			
 			<view class="h5Audio"></view>
 		</view>
@@ -372,36 +397,50 @@ defineExpose({
 </script>
 
 <style>
-	.player-actions {
-		padding: 0 20px;
+	.audio-player {
+		margin: 0 16px 10px 16px;
+		/* padding: 10px 16px; */
+		/* background-color: #f5f9ff; */
+		/* border-radius: 24px; */
+	}
+
+	.audio-player-main {
 		display: flex;
 		flex-direction: row;
-		gap: 12px;
+		align-items: center;
 	}
 
-	.player-btn {
+	.audio-player-play {
+		margin-right: 12px;
+	}
+
+	.audio-player-slider {
 		flex: 1;
-		height: 38px;
-		line-height: 38px;
-		border-radius: 10px;
-		font-size: 14px;
-		font-weight: 600;
+		margin: 0 12px;
+	}
+
+	.audio-time-text {
+		width: 44px;
+		font-size: 12px;
+		color: #606266;
+		text-align: center;
+	}
+
+	.audio-player-setting {
+		margin-left: 12px;
+	}
+
+	.share-btn {
 		padding: 0;
-		border: 1px solid transparent;
-	}
-
-	.player-btn::after {
+		margin: 0;
 		border: none;
+		background-color: transparent;
+		width: 20px;
+		height: 20px;
+		line-height: 20px;
 	}
 
-	.player-btn.primary {
-		background-color: #007aff;
-		color: #ffffff;
-	}
-
-	.player-btn.ghost {
-		background-color: #f5f7fa;
-		color: #007aff;
-		border-color: #cfe2ff;
+	.share-btn::after {
+		border: none;
 	}
 </style>

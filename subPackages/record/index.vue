@@ -85,7 +85,9 @@
 				</view>
 				<view class="page-content_main">
 					<view class="third-block">
-						<button class="rec-action-btn ghost" @click="cancelRec">取消</button>
+						<view class="" style="color: #000;" @click="cancelRec">
+							取消
+						</view>
 					</view>
 					<view class="third-block">
 						<view class="" v-if="!recordStore.isRecording">
@@ -100,7 +102,9 @@
 						</view>
 					</view>
 					<view class="third-block">
-						<button class="rec-action-btn danger" @click="recStop">完成</button>
+						<view class="" style="color: red;" @click="recStop">
+							完成
+						</view>
 					</view>
 				</view>
 			</view>
@@ -1326,6 +1330,7 @@
 		border: none;
 	}
 
+
 	.upload-btn:disabled {
 		background-color: #c0c4cc;
 		color: #ffffff;
@@ -1373,7 +1378,7 @@
 		line-height: 38px;
 		padding: 0;
 	}
-
+  
 	.upload-limit-btn.ghost {
 		background-color: #f5f7fa;
 		color: #303133;
@@ -1382,33 +1387,5 @@
 	.upload-limit-btn.primary {
 		background-color: #007aff;
 		color: #ffffff;
-	}
-
-	.rec-action-btn {
-		min-width: 88px;
-		height: 36px;
-		line-height: 36px;
-		border-radius: 999px;
-		font-size: 14px;
-		font-weight: 600;
-		padding: 0 16px;
-		border: 1px solid transparent;
-		background-color: transparent;
-	}
-
-	.rec-action-btn::after {
-		border: none;
-	}
-
-	.rec-action-btn.ghost {
-		color: #303133;
-		background-color: #f5f7fa;
-		border-color: #e4e7ed;
-	}
-
-	.rec-action-btn.danger {
-		background-color: #f56c6c;
-		color: #ffffff;
-		border-color: #f56c6c;
 	}
 </style>
