@@ -1,7 +1,7 @@
 <template>
 	<view class="" style="padding: 50px 40px;">
 		<!-- 语言类型选择 -->
-		<!-- <view class="language-selector">
+		<view class="language-selector">
 			<view class="language-label">语言类型</view>
 			<view class="language-options">
 				<view 
@@ -25,7 +25,7 @@
 					<text>方言</text>
 				</view>
 			</view>
-		</view> -->
+		</view>
 		
 		<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
 			<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
@@ -107,7 +107,7 @@
 	const isUpIng = ref(false)
 	const message = ref(null)
 	const messageText = ref('正在上传中，请稍后上传文件')
-	const languageType = ref('dialect') // 默认选择普通话
+	const languageType = ref('mandarin') // 默认选择普通话
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 
@@ -115,11 +115,11 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 	
-	// const selectLanguage = (type) => {
-	// 	if (!isUpIng.value) {
-	// 		languageType.value = type
-	// 	}
-	// }
+	const selectLanguage = (type) => {
+		if (!isUpIng.value) {
+			languageType.value = type
+		}
+	}
 
 	onShareAppMessage(() => {
 		return {
@@ -406,7 +406,7 @@
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
-        languageType: 'dialect',
+        languageType: languageType.value,
 				parts: parts.join(','),
 			};
 

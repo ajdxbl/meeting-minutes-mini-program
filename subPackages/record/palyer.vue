@@ -1,14 +1,9 @@
 <template>
 	<view>
 		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
-			<view v-if="show" style="padding:0 20px;display:flex;flex-direction:row;">
-				<view>
-					<up-button type="primary" size="small" :plain="true" text="镂空" @click="playStart">{{playing?T_pause:T_play}}</up-button>
-				</view>
-				<view style="flex:1"></view>
-				<view>
-					<up-button type="primary" icon="share" size="small" :plain="true" text="图标按钮" @click="shareFile">{{T_download}}</up-button>
-				</view>
+			<view v-if="show" class="player-actions">
+				<button class="player-btn primary" @click="playStart">{{playing?T_pause:T_play}}</button>
+				<button class="player-btn ghost" @click="shareFile">{{T_download}}</button>
 			</view>
 			<view class="shareFileMsg"></view>
 			
@@ -377,4 +372,36 @@ defineExpose({
 </script>
 
 <style>
+	.player-actions {
+		padding: 0 20px;
+		display: flex;
+		flex-direction: row;
+		gap: 12px;
+	}
+
+	.player-btn {
+		flex: 1;
+		height: 38px;
+		line-height: 38px;
+		border-radius: 10px;
+		font-size: 14px;
+		font-weight: 600;
+		padding: 0;
+		border: 1px solid transparent;
+	}
+
+	.player-btn::after {
+		border: none;
+	}
+
+	.player-btn.primary {
+		background-color: #007aff;
+		color: #ffffff;
+	}
+
+	.player-btn.ghost {
+		background-color: #f5f7fa;
+		color: #007aff;
+		border-color: #cfe2ff;
+	}
 </style>

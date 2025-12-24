@@ -29,7 +29,7 @@
 					</view>
 					
 					<!-- 语言类型选择 -->
-					<!-- <view class="language-selector" style="margin-top: 20px;">
+					<view class="language-selector" style="margin-top: 20px;">
 						<view class="language-label">语言类型</view>
 						<view class="language-options">
 							<view 
@@ -53,10 +53,10 @@
 								<text>方言</text>
 							</view>
 						</view>
-					</view> -->
+					</view>
 					
 					<!-- 上传按钮 -->
-					<view class="upload-btn-container" style="margin-top: 20px;">
+					<view class="upload-btn-container" style="margin-top: 80px;">
 						<button 
 							class="upload-btn" 
 							@click="handleUpload"
@@ -85,9 +85,7 @@
 				</view>
 				<view class="page-content_main">
 					<view class="third-block">
-						<view class="" style="color: #000;" @click="cancelRec">
-							取消
-						</view>
+						<button class="rec-action-btn ghost" @click="cancelRec">取消</button>
 					</view>
 					<view class="third-block">
 						<view class="" v-if="!recordStore.isRecording">
@@ -102,9 +100,7 @@
 						</view>
 					</view>
 					<view class="third-block">
-						<view class="" style="color: red;" @click="recStop">
-							完成
-						</view>
+						<button class="rec-action-btn danger" @click="recStop">完成</button>
 					</view>
 				</view>
 			</view>
@@ -461,11 +457,11 @@
 	};
 
 	// 选择语言类型
-	// const selectLanguage = (type) => {
-	// 	if (!isUploading.value) {
-	// 		languageType.value = type
-	// 	}
-	// }
+	const selectLanguage = (type) => {
+		if (!isUploading.value) {
+			languageType.value = type
+		}
+	}
 	
 	// 手动上传
 	const handleUpload = async () => {
@@ -684,7 +680,7 @@
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
-        languageType: 'dialect',
+        languageType: languageType.value,
 				parts: parts.join(','),
 			};
 			return new Promise((resolve, reject) => {
@@ -1265,8 +1261,9 @@
 		align-items: center;
 		gap: 8px;
 		padding: 12px 16px;
+		min-height: 42px;
 		background-color: #f5f7fa;
-		border-radius: 8px;
+		border-radius: 10px;
 		border: 2px solid transparent;
 		transition: all 0.3s;
 		cursor: pointer;
@@ -1320,11 +1317,13 @@
 		width: 100%;
 		background-color: #007aff;
 		color: #ffffff;
-		border-radius: 8px;
-		font-size: 16px;
-		padding: 14px 0;
+		border-radius: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		height: 44px;
+		line-height: 44px;
+		padding: 0;
 		border: none;
-		font-weight: 500;
 	}
 
 	.upload-btn:disabled {
@@ -1370,8 +1369,9 @@
 		flex: 1;
 		border-radius: 10px;
 		font-size: 14px;
-		padding: 10px 0;
-		line-height: 1;
+		height: 38px;
+		line-height: 38px;
+		padding: 0;
 	}
 
 	.upload-limit-btn.ghost {
@@ -1382,5 +1382,33 @@
 	.upload-limit-btn.primary {
 		background-color: #007aff;
 		color: #ffffff;
+	}
+
+	.rec-action-btn {
+		min-width: 88px;
+		height: 36px;
+		line-height: 36px;
+		border-radius: 999px;
+		font-size: 14px;
+		font-weight: 600;
+		padding: 0 16px;
+		border: 1px solid transparent;
+		background-color: transparent;
+	}
+
+	.rec-action-btn::after {
+		border: none;
+	}
+
+	.rec-action-btn.ghost {
+		color: #303133;
+		background-color: #f5f7fa;
+		border-color: #e4e7ed;
+	}
+
+	.rec-action-btn.danger {
+		background-color: #f56c6c;
+		color: #ffffff;
+		border-color: #f56c6c;
 	}
 </style>

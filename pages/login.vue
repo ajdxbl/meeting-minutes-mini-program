@@ -35,13 +35,13 @@
 								v-model="pwd" />
 						</view>
 						<view class="login-form-actions">
-							<button class="btn btn-ghost" @click="goRegister()">去 注 册</button>
+							<!-- <button class="btn btn-ghost" @click="goRegister()">去 注 册</button> -->
 							<button class="btn btn-primary" @tap="verify()">登 录</button>
 						</view>
 					</form>
 				</view>
 
-				<view class="t-login" v-else>
+				<!-- <view class="t-login" v-else>
 					<form class="cl">
 						<view class="t-a">
 							<text class="txt">账号</text>
@@ -62,7 +62,7 @@
 							<button class="btn btn-primary" @tap="verifyRegister()">注 册</button>
 						</view>
 					</form>
-				</view>
+				</view> -->
 
 
 				<view class="login-actions login-actions--compact login-switch-wrap">
