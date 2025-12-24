@@ -12,7 +12,7 @@
 				<view class="card-title">待处理邀请</view>
 				
 				<view v-if="pendingInvites.length > 0">
-					<view class="invite-item" v-for="item in pendingInvites" :key="item.invitationId" @click="goDetail(item)">
+					<view class="invite-item" v-for="item in pendingInvites" :key="item.invitationId" @click="goDetail(item, true)">
 						<view class="invite-main">
 							<view class="team-name">{{ item.teamName || '-' }}</view>
 							<view class="right">
@@ -34,9 +34,9 @@
 
 				<view class="section-divider"></view>
 
-				<view class="card-title">受邀记录</view>
+				<view class="card-title">邀请记录</view>
 				<view v-if="invitedRecords.length > 0">
-					<view class="invite-item" v-for="item in invitedRecords" :key="item.invitationId" @click="goDetail(item)">
+					<view class="invite-item" v-for="item in invitedRecords" :key="item.invitationId" @click="goDetail(item, false)">
 						<view class="invite-main">
 							<view class="team-name">{{ item.teamName || '-' }}</view>
 							<view class="right">
@@ -81,10 +81,10 @@
 		uni.navigateBack()
 	}
 	
-	const goDetail = (item) => {
+	const goDetail = (item,isRead) => {
 		if (!item || !item.invitationId) return
 		uni.navigateTo({
-			url: `/pages/info/detail?invitationId=${item.invitationId}`
+			url: `/pages/info/detail?invitationId=${item.invitationId}&isRead=${isRead}`
 		})
 	}
 	

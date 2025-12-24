@@ -81,8 +81,10 @@
 	.invite-card {
 		position: absolute;
 		left: 50%;
-		bottom: calc(76px + env(safe-area-inset-bottom));
-		transform: translateX(-50%);
+		/* bottom: calc(76px + env(safe-area-inset-bottom)); */
+		bottom: 50%;
+		/* transform: translateX(-50%); */
+		transform: translate(-50%, 50%);
 		width: calc(100% - 48px);
 		max-width: 360px;
 		background: rgba(255, 255, 255, 0.92);

@@ -917,4 +917,17 @@
 		font-size: 12px;
 		line-height: 1;
 	}
+
+  ::v-deep .uni-swipe_text--center {
+		width: 100%;
+		min-width: 0;
+		border-radius: 15px;
+		border: 1px solid #ececec;
+		box-sizing: border-box;
+		padding: 20px 10px;
+		/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
+		overflow: hidden;
+		word-break: break-word;
+		background-color: #fff;
+	}
 </style>

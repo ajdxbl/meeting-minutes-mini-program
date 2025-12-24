@@ -28,7 +28,7 @@
         </view>
 				<view class="member-item" v-for="member in memberList" :key="member.memberId">
 					<view class="member-main">
-						<view class="member-name">{{ member.userName || '未知用户' }}</view>
+						<view class="member-name">{{ member.userName || member.nickname || '未知用户' }}</view>
 
             <view style="display: flex;     justify-content: space-between;">
 						  <view class="member-role">{{ getRoleText(member.role) }}</view>
@@ -72,7 +72,7 @@
 			<view class="team-action-popup">
 				<view class="team-action-popup__title">
 					<view>成员操作</view>
-					<view style="font-size: 12px; color: #909399;" v-if="selectedMember">{{ selectedMember.userName || '未知用户' }} · {{ getRoleText(selectedMember.role) }}</view>
+					<view style="font-size: 12px; color: #909399;" v-if="selectedMember">{{ selectedMember.userName || selectedMember.nickname || '未知用户' }} · {{ getRoleText(selectedMember.role) }}</view>
 				</view>
 				<view class="member-actions" v-if="canOperateSelectedMember">
 					<button class="btn-outline" v-if="canSetSelectedAdmin" @click="setMemberRole('ADMIN')">设为管理员</button>

@@ -1,7 +1,7 @@
 <template>
 	<view class="member-page">
 		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
-			<view class="nav-title">成员</view>
+			<view class="nav-title">团队</view>
 		</view>
 		
 		<view class="page-content">
@@ -43,7 +43,7 @@
 							</view>
 						</view>
 						<view class="member-info">
-							<view class="member-name">{{ member.userName || '未知用户' }}</view>
+							<view class="member-name">{{ member.userName || member.nickname || '未知用户' }}</view>
 							<view class="member-meta">
 								<text class="join-time">{{ formatJoinTime(member.joinTime) }}</text>
 							</view>

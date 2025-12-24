@@ -54,7 +54,7 @@
         "pagePath": "pages/member/index",
         "iconPath": "static/image/member.png",
         "selectedIconPath": "/static/image/member-click.png",
-        "text": "成员"
+        "text": "团队"
       },
       {
         "pagePath": "pages/my/index",

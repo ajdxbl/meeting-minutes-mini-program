@@ -12,6 +12,8 @@
 				<view class="team-name">{{ detail.teamName || '-' }}</view>
 				<view class="meta">邀请人: {{ detail.inviterName || '-' }}</view>
 				<view class="meta">邀请人手机号: {{ detail.inviterPhone || '-' }}</view>
+        <view class="meta">被邀请人: {{ detail.invitedName || '-' }}</view>
+				<view class="meta">被邀请人手机号: {{ detail.invitedPhone || '-' }}</view>
 				<view class="meta">加入角色: {{ getRoleText(detail.role) }}</view>
 				<view class="meta">过期时间: {{ detail.expireTime || '-' }}</view>
 				<view class="meta">邀请码: {{ detail.inviteCode || '-' }}</view>
@@ -23,7 +25,7 @@
 				<view class="empty">暂无详情</view>
 			</view>
 			
-			<view class="actions" v-if="detail">
+			<view class="actions" v-if="detail && isRead">
 				<button class="btn" @click="acceptCurrentInvite" :disabled="accepting">接受邀请</button>
 				<button class="btn-danger" @click="rejectCurrentInvite" :disabled="accepting">拒绝邀请</button>
 			</view>
@@ -39,6 +41,7 @@
 	
 	const navBarHeight = ref(0)
 	const invitationId = ref(null)
+	const isRead = ref(false)
 	const inviteCode = ref('')
 	const detail = ref(null)
 	const accepting = ref(false)
@@ -165,6 +168,8 @@
 	
 	onLoad((options) => {
 		invitationId.value = options && options.invitationId ? options.invitationId : null
+		isRead.value = options && (options.isRead === true || options.isRead === 'true' || options.isRead === 1 || options.isRead === '1')
+    console.log('options', isRead.value)
 		inviteCode.value = options && options.code ? options.code : ''
 	})
 	

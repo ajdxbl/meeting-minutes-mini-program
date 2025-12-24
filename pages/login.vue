@@ -12,7 +12,7 @@
 					<view class="wx-head__desc">授权信息仅用于小程序登录</view>
 				</view>
 				<view class="login-actions">
-					<button class="btn btn-wechat" open-type="getPhoneNumber" @getphonenumber="wxGetPhone">微信账号一键登录</button>
+					<button class="btn btn-wechat" open-type="getPhoneNumber" @getphonenumber="wxGetPhone">手机号快捷登录</button>
 					<button class="btn btn-ghost" @click="wxLoginFlag=false, registerFlag=false">使用账号密码登录</button>
 				</view>
 				<view class="login-tips">
