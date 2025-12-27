@@ -202,10 +202,46 @@ const createAudio = (type,aBuf0,mime0,aBuf,duration,mime) => {
 
 const setPosFn =(e)=>{
 	var val=e.detail.value;
-	if(!audio.value)playFn();
+	if(!audio.value){
+		playFn();
+		setTimeout(()=>setPosFn(e),80);
+		return;
+	}
+	var sid=playSide.value;
+	startProgressTimer(audio.value, sid);
+	if(audio.value._ended){
+		audio.value._ended=false;
+	}
 	var time=Math.round(player_durationNum.value*val/100);
+	// 先更新一次UI，避免拖动后视觉卡住
+	player_position.value=val;
+	player_currentTime.value=formatTime(time);
+	try{ audio.value.pause(); }catch(err){}
 	audio.value.seek(time/1000);
 	audio.value.play();
+}
+
+const startProgressTimer = (audioObj, sid) => {
+	if (!audioObj) return;
+	if (audioObj.timer) return;
+	audioObj.timer = setInterval(() => {
+		if (playSide.value != sid) return;
+		if (!audioObj.timer) return;
+		const durMsFromAudio = audioObj.duration && !Number.isNaN(audioObj.duration)
+			? Math.round(audioObj.duration * 1000)
+			: 0
+		const dur = durMsFromAudio > 0 ? durMsFromAudio : (player_durationNum.value || 0)
+		if (!dur) return
+		const cur = Math.max(0, Math.round((audioObj.currentTime || 0) * 1000))
+		var pos = Math.min(100, Math.round(cur / dur * 100));
+		playing.value = !audioObj.paused;
+		if (durMsFromAudio > 0) {
+			player_durationNum.value = dur;
+			player_duration.value = formatTime(dur);
+		}
+		player_currentTime.value = formatTime(cur);
+		player_position.value = pos;
+	}, 100);
 }
 
 const playFn =()=>{
@@ -213,6 +249,13 @@ const playFn =()=>{
 	if(audio.value){
 		if(audio.value.sid==sid){
 			if(audio.value.paused){
+				if(audio.value._ended){
+					audio.value.seek(0);
+					audio.value._ended=false;
+					player_position.value=0;
+					player_currentTime.value="00:00";
+				}
+				startProgressTimer(audio.value, sid);
 				audio.value.play();
 			}else{
 				audio.value.pause();
@@ -228,18 +271,41 @@ const playFn =()=>{
 	audio.value.onError((res)=>{
 		reclog($T("JRu4::onError 播放错误：",":onError Playback error: ")+res.errMsg,1);
 	});
-	audio.value.timer=setInterval(()=>{
+
+	audio.value.onCanplay(()=>{
 		if(playSide.value!=sid)return;
-		if(!audio.value.duration)return;
-		var dur=Math.round(audio.value.duration*1000);
-		var cur=Math.round(audio.value.currentTime*1000);
-		var pos=!dur?0:Math.min(100,Math.round(cur/dur*100));
-		playing.value=!audio.value.paused;
-		player_durationNum.value=dur;
-		player_duration.value=formatTime(dur);
-		player_currentTime.value=formatTime(cur);
-		player_position.value=pos;
-	},100);//onTimeUpdate 没卵用
+		const durSec = audio.value && audio.value.duration;
+		if(durSec && !Number.isNaN(durSec) && durSec > 0){
+			const dur=Math.round(durSec*1000);
+			player_durationNum.value=dur;
+			player_duration.value=formatTime(dur);
+		}
+	});
+
+	audio.value.onEnded(()=>{
+		if(playSide.value!=sid)return;
+		audio.value._ended=true;
+		if(audio.value && audio.value.timer){
+			clearInterval(audio.value.timer);
+			audio.value.timer=null;
+		}
+		playing.value=false;
+		player_currentTime.value=player_duration.value;
+		player_position.value=100;
+	});
+
+	if(audio.value.onStop){
+		audio.value.onStop(()=>{
+			if(playSide.value!=sid)return;
+			if(audio.value && audio.value.timer){
+				clearInterval(audio.value.timer);
+				audio.value.timer=null;
+			}
+			playing.value=false;
+			player_position.value=100;
+		});
+	}
+	startProgressTimer(audio.value, sid);
 		
 	audio.value.seek(0);
 	audio.value.play();

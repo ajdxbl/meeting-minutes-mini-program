@@ -30,6 +30,9 @@ const deleteMeetingFile = (fileIds) => {
 const checkDailyUploadLimit = () => {
   return api_request.instance.get("/business/meeting/checkDailyUploadLimit");
 };
+const listSystemNotice = (params) => {
+  return api_request.instance.get("/system/notice/list", params);
+};
 exports.cancelAiTask = cancelAiTask;
 exports.checkDailyUploadLimit = checkDailyUploadLimit;
 exports.delAiTask = delAiTask;
@@ -38,5 +41,6 @@ exports.getAiTask = getAiTask;
 exports.getmeetingSegment = getmeetingSegment;
 exports.listAiTask = listAiTask;
 exports.listMeetingFile = listMeetingFile;
+exports.listSystemNotice = listSystemNotice;
 exports.putmeetingSegment = putmeetingSegment;
 exports.updateAiTask = updateAiTask;

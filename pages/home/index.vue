@@ -119,6 +119,10 @@
 				</view>
 			</view>
 		</view>
+		<view id="noticeBtn" class="notice-fab" @click="openNoticePopup(false)">
+			<uni-icons type="sound" size="22" color="#fff"></uni-icons>
+			<view class="notice-fab__text">公告</view>
+		</view>
 		<FileTools />
 		<view>
 			<!-- 普通弹窗 -->
@@ -179,6 +183,31 @@
 					@confirm="cancelConfirm" @close="cancelClose"></uni-popup-dialog>
 			</uni-popup>
 		</view>
+
+		<view>
+			<uni-popup ref="noticePopup" type="center" background-color="transparent" mask-background-color="rgba(0,0,0,0.55)" :isMaskClick="false" @maskClick="onNoticeMaskClick">
+				<view class="notice-card" :style="noticeCardStyle">
+					<view class="notice-card__header">
+						<view class="notice-card__title">公告</view>
+						<uni-icons type="closeempty" size="22" color="#363636" @click="closeNoticePopup(true)"></uni-icons>
+					</view>
+					<scroll-view class="notice-card__body" scroll-y="true">
+						<view v-if="noticeLoading" class="notice-card__empty">加载中...</view>
+						<view v-else-if="noticeList.length === 0" class="notice-card__empty">暂无公告</view>
+						<view v-else class="notice-card__list">
+							<view v-for="(n, idx) in noticeList" :key="n.noticeId || n.id || idx" class="notice-item">
+								<view class="notice-item__title">{{ n.noticeTitle || n.title || '公告' }}</view>
+								<rich-text class="notice-item__content" :nodes="n.noticeContent || n.content || ''"></rich-text>
+								<view class="notice-item__time" v-if="n.updateTime">{{ n.updateTime }}</view>
+							</view>
+						</view>
+					</scroll-view>
+					<view class="notice-card__footer">
+						<view class="notice-card__btn" @click="closeNoticePopup(true)">我知道了</view>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -210,8 +239,11 @@
 		listAiTask,
 		delAiTask,
 		updateAiTask,
-		cancelAiTask
+		cancelAiTask,
+		listSystemNotice
 	} from '../../api/index.js';
+	import env from '@/env'
+	import manifest from '@/manifest.json'
 	import {
 		getNewDateArr,
 		getLatestTwoData
@@ -260,6 +292,14 @@
 	const alertDelDialog = ref(null)
 	const cancelTask = ref(null)
 	const changeId = ref(null)
+	const noticePopup = ref(null)
+	const noticeList = ref([])
+	const noticeLoading = ref(false)
+	const noticeCardStyle = ref('')
+	const noticeClosing = ref(false)
+	const NOTICE_READ_VERSION_KEY = 'noticeReadVersion'
+	const NOTICE_READ_FINGERPRINT_KEY = 'noticeReadFingerprint'
+	const latestNoticeFingerprint = ref('')
 
 	const gotoRecord = (index) => {
 		// goLogin()
@@ -504,13 +544,13 @@
 
 	const formatMeetingTime = (item) => {
 		if (!item) return ''
-		const label = getDayLabel(item.createTime)
+		const label = getDayLabel(item.updateTime)
 		const direct = pickFirst(item, ['meetingTime', 'taskTime', 'timeRange'])
 		if (direct) return `${label} ${direct}`.trim()
 		const start = pickFirst(item, ['meetingStartTime', 'startTime', 'taskStartTime', 'beginTime'])
 		const end = pickFirst(item, ['meetingEndTime', 'endTime', 'taskEndTime', 'finishTime'])
 		if (start && end) return `${label} ${formatHm(start)}-${formatHm(end)}`.trim()
-		const ct = item.createTime ? formatHm(item.createTime) : ''
+		const ct = item.updateTime ? formatHm(item.updateTime) : ''
 		return `${label} ${ct}`.trim()
 	}
 
@@ -621,6 +661,7 @@
 		if (getToken()) {
 			await getList()
 		}
+		await initNoticeAutoPopup()
 		uni.$off('refreshHomeList');
 		uni.$on('refreshHomeList', (e) => {
 			if (e) {
@@ -678,6 +719,105 @@
 		uni.$off('clikTabNum', handleData);
 		isHomePageActive.value = false;
 	});
+
+	const fetchNoticeList = async () => {
+		noticeLoading.value = true
+		try {
+			const res = await listSystemNotice({
+				pageNum: 1,
+				pageSize: 10,
+				clientId: env.VITE_APP_CLIENT_ID,
+        status: '0'
+			})
+			const rows = res?.data?.rows || res?.data?.data || []
+			noticeList.value = Array.isArray(rows) ? rows : []
+			const first = noticeList.value && noticeList.value.length > 0 ? noticeList.value[0] : null
+			if (first) {
+				const id = first.noticeId || first.id || ''
+				const t = first.updateTime || first.update_time || first.modifyTime || first.updateTime || ''
+				latestNoticeFingerprint.value = `${id}_${t}`
+			} else {
+				latestNoticeFingerprint.value = ''
+			}
+		} finally {
+			noticeLoading.value = false
+		}
+	}
+
+	const openNoticePopup = async (isAuto) => {
+		await fetchNoticeList()
+		noticeCardStyle.value = ''
+		noticeClosing.value = false
+		noticePopup.value && noticePopup.value.open()
+	}
+
+	const onNoticeMaskClick = () => {
+		closeNoticePopup(true)
+	}
+
+	const closeNoticePopup = async (animated) => {
+		if (noticeClosing.value) return
+		if (!animated) {
+			noticeClosing.value = true
+			noticePopup.value && noticePopup.value.close()
+			if (latestNoticeFingerprint.value) {
+				uni.setStorageSync(NOTICE_READ_FINGERPRINT_KEY, latestNoticeFingerprint.value)
+			}
+			return
+		}
+		noticeClosing.value = true
+		try {
+			const [cardRect, btnRect] = await new Promise((resolve) => {
+				const q = uni.createSelectorQuery()
+				q.select('.notice-card').boundingClientRect()
+				q.select('#noticeBtn').boundingClientRect()
+				q.exec((res) => resolve(res || []))
+			})
+			if (!cardRect || !btnRect) {
+				closeNoticePopup(false)
+				return
+			}
+			const cardCx = cardRect.left + cardRect.width / 2
+			const cardCy = cardRect.top + cardRect.height / 2
+			const btnCx = btnRect.left + btnRect.width / 2
+			const btnCy = btnRect.top + btnRect.height / 2
+			const dx = btnCx - cardCx
+			const dy = btnCy - cardCy
+			noticeCardStyle.value = `transform: translate(${dx}px, ${dy}px) scale(0.12); opacity: 0; transition: transform 360ms ease, opacity 360ms ease;`
+			setTimeout(() => {
+				noticePopup.value && noticePopup.value.close()
+				if (latestNoticeFingerprint.value) {
+					uni.setStorageSync(NOTICE_READ_FINGERPRINT_KEY, latestNoticeFingerprint.value)
+				}
+			}, 380)
+		} catch (e) {
+			closeNoticePopup(false)
+		}
+	}
+
+	const initNoticeAutoPopup = async () => {
+		try {
+			const res = await listSystemNotice({
+				pageNum: 1,
+				pageSize: 1,
+				clientId: env.VITE_APP_CLIENT_ID,
+				status: '0'
+			})
+			const rows = res?.data?.rows || res?.data?.data || []
+			const first = Array.isArray(rows) && rows.length > 0 ? rows[0] : null
+			if (!first) return
+			const id = first.noticeId || first.id || ''
+			const t = first.updateTime || first.update_time || first.modifyTime || first.updateTime || ''
+			const fp = `${id}_${t}`
+			latestNoticeFingerprint.value = fp
+			const readFp = uni.getStorageSync(NOTICE_READ_FINGERPRINT_KEY) || ''
+			if (fp && fp !== readFp) {
+				openNoticePopup(true)
+			}
+		} catch (e) {
+			// ignore
+		}
+	}
 </script>
 
 <style>
@@ -685,6 +825,115 @@
 		/* position: relative; */
 		/* height: 100vh; */
 		/* 铺满整个屏幕高度 */
+	}
+
+	.notice-fab {
+		position: fixed;
+		right: 14px;
+		bottom: 110px;
+		z-index: 2;
+		width: 56px;
+		height: 56px;
+		border-radius: 999px;
+		background-color: #4f84ff;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 10px 24px rgba(79, 132, 255, 0.28);
+	}
+
+	.notice-fab__text {
+		margin-top: 2px;
+		font-size: 10px;
+		line-height: 1;
+		color: #fff;
+	}
+
+	.notice-card {
+		width: 80vw;
+		max-width: 520px;
+		background-color: #fff;
+		border-radius: 16px;
+		overflow: hidden;
+		opacity: 1;
+		transform: translate(0, 0) scale(1);
+		transform-origin: center;
+	}
+
+	.notice-card__header {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 14px 10px 14px;
+		border-bottom: 1px solid #f1f2f4;
+	}
+
+	.notice-card__title {
+		font-size: 16px;
+		font-weight: 700;
+		color: #1f2329;
+	}
+
+	.notice-card__body {
+		max-height: 52vh;
+		padding: 12px 14px;
+		box-sizing: border-box;
+	}
+
+	.notice-card__empty {
+		padding: 22px 0;
+		text-align: center;
+		color: #909399;
+		font-size: 13px;
+	}
+
+	.notice-item {
+		padding: 10px 0;
+		border-bottom: 1px solid #f5f7fb;
+	}
+
+	.notice-item:last-child {
+		border-bottom: none;
+	}
+
+	.notice-item__title {
+		font-size: 14px;
+		font-weight: 700;
+		color: #1f2329;
+    margin-bottom: 8px;
+  }
+
+	.notice-item__content {
+		font-size: 13px;
+		line-height: 1.6;
+		color: #606266;
+		word-break: break-word;
+	}
+
+	.notice-item__time {
+		margin-top: 8px;
+		font-size: 11px;
+		color: #909399;
+	}
+
+	.notice-card__footer {
+		padding: 12px 14px 14px 14px;
+		border-top: 1px solid #f1f2f4;
+	}
+
+	.notice-card__btn {
+		width: 100%;
+		height: 40px;
+		border-radius: 10px;
+		background-color: #4f84ff;
+		color: #fff;
+		font-size: 14px;
+		font-weight: 700;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.user-avatar {
@@ -973,4 +1222,5 @@
 	::v-deep .uni-searchbar {
 		padding: 10px 0;
 	}
+
 </style>

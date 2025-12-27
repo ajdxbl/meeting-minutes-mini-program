@@ -69,3 +69,8 @@ export const deleteMeetingFile = (fileIds) => {
 export const checkDailyUploadLimit = () => {
 	return request.get('/business/meeting/checkDailyUploadLimit')
 }
+
+// 公告列表
+export const listSystemNotice = (params) => {
+	return request.get('/system/notice/list', params)
+}
