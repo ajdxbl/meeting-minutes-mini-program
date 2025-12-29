@@ -829,8 +829,8 @@
 
 	.notice-fab {
 		position: fixed;
-		right: 14px;
-		bottom: 110px;
+		right: 10px;
+		bottom: 20px;
 		z-index: 2;
 		width: 56px;
 		height: 56px;

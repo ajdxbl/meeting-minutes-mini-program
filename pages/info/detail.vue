@@ -12,8 +12,8 @@
 				<view class="team-name">{{ detail.teamName || '-' }}</view>
 				<view class="meta">邀请人: {{ detail.inviterName || '-' }}</view>
 				<view class="meta">邀请人手机号: {{ detail.inviterPhone || '-' }}</view>
-        <view class="meta">被邀请人: {{ detail.invitedName || '-' }}</view>
-				<view class="meta">被邀请人手机号: {{ detail.invitedPhone || '-' }}</view>
+        <view class="meta" v-if="hasinvited">被邀请人: {{ detail.invitedName || '-' }}</view>
+				<view class="meta" v-if="hasinvited">被邀请人手机号: {{ detail.invitedPhone || '-' }}</view>
 				<view class="meta">加入角色: {{ getRoleText(detail.role) }}</view>
 				<view class="meta">过期时间: {{ detail.expireTime || '-' }}</view>
 				<view class="meta">邀请码: {{ detail.inviteCode || '-' }}</view>
@@ -42,6 +42,7 @@
 	const navBarHeight = ref(0)
 	const invitationId = ref(null)
 	const isRead = ref(false)
+  const hasinvited = ref(true)
 	const inviteCode = ref('')
 	const detail = ref(null)
 	const accepting = ref(false)
@@ -169,8 +170,13 @@
 	onLoad((options) => {
 		invitationId.value = options && options.invitationId ? options.invitationId : null
 		isRead.value = options && (options.isRead === true || options.isRead === 'true' || options.isRead === 1 || options.isRead === '1')
-    console.log('options', isRead.value)
-		inviteCode.value = options && options.code ? options.code : ''
+    hasinvited.value = true
+    console.log(options)
+    if(options && options.code) {
+      inviteCode.value = options.code
+      isRead.value = true
+      hasinvited.value = false
+    }
 	})
 	
 	onMounted(async () => {
