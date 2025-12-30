@@ -88,6 +88,10 @@ const _sfc_main = {
     const cancelTask = common_vendor.ref(null);
     const shareTask = common_vendor.ref(null);
     const showDetail = (val) => {
+      if (isOssInvalid(val)) {
+        common_vendor.index.showToast({ title: "文件上传异常中断，请重新上传", icon: "none" });
+        return;
+      }
       common_vendor.index.navigateTo({
         url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
       });
@@ -492,6 +496,15 @@ const _sfc_main = {
         imageUrl: "/static/image/detail.jpg"
       };
     });
+    const isOssInvalid = (item) => {
+      if (!item)
+        return true;
+      const ossId = item.ossId;
+      const ossUrl = item.ossUrl;
+      const ossIdEmpty = ossId === void 0 || ossId === null || ossId === "";
+      const ossUrlEmpty = ossUrl === void 0 || ossUrl === null || ossUrl === "";
+      return ossIdEmpty || ossUrlEmpty;
+    };
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: navBarHeight.value + "px",
@@ -514,45 +527,51 @@ const _sfc_main = {
             c: common_vendor.f(value, (item, k1, i1) => {
               return common_vendor.e({
                 a: common_vendor.t(item.taskName.slice(0, -4)),
-                b: item.taskStatus == 2
+                b: isOssInvalid(item)
+              }, isOssInvalid(item) ? {} : common_vendor.e({
+                c: item.taskStatus == 2
               }, item.taskStatus == 2 ? {} : item.taskStatus == 0 ? {} : item.taskStatus == 1 ? {
-                e: common_vendor.o(($event) => cancelLoad(item.taskId), item.taskId)
+                f: common_vendor.o(($event) => cancelLoad(item.taskId), item.taskId)
               } : item.taskStatus == 3 ? {} : item.taskStatus == 4 ? {} : {}, {
-                c: item.taskStatus == 0,
-                d: item.taskStatus == 1,
-                f: item.taskStatus == 3,
-                g: item.taskStatus == 4,
-                h: common_vendor.t(item.taskContent),
-                i: "45bacf5c-3-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
-                j: common_vendor.t(formatMeetingTime(item)),
-                k: formatAttendee(item)
+                d: item.taskStatus == 0,
+                e: item.taskStatus == 1,
+                g: item.taskStatus == 3,
+                h: item.taskStatus == 4
+              }), {
+                i: isOssInvalid(item)
+              }, isOssInvalid(item) ? {} : {
+                j: common_vendor.t(item.taskContent)
+              }, {
+                k: "45bacf5c-3-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                l: common_vendor.t(formatMeetingTime(item)),
+                m: formatAttendee(item)
               }, formatAttendee(item) ? {
-                l: "45bacf5c-4-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
-                m: common_vendor.p({
+                n: "45bacf5c-4-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                o: common_vendor.p({
                   type: "person",
                   size: "14",
                   color: "#909399"
                 }),
-                n: common_vendor.t(formatAttendee(item))
+                p: common_vendor.t(formatAttendee(item))
               } : {}, {
-                o: item.taskStatus == 2
+                q: item.taskStatus == 2
               }, item.taskStatus == 2 ? {
-                p: "45bacf5c-5-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
-                q: common_vendor.p({
+                r: "45bacf5c-5-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                s: common_vendor.p({
                   type: "paperplane",
                   size: "18",
                   color: "#909399"
                 }),
-                r: item.taskId,
-                s: item.taskName,
-                t: common_vendor.o(($event) => prepareShare(item), item.taskId)
+                t: item.taskId,
+                v: item.taskName,
+                w: common_vendor.o(($event) => prepareShare(item), item.taskId)
               } : {}, {
-                v: common_vendor.o(($event) => showDetail(item), item.taskId),
-                w: item.taskId,
-                x: common_vendor.o(($event) => bindClick($event, item), item.taskId),
-                y: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
-                z: common_vendor.p({
-                  ["right-options"]: item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []
+                x: common_vendor.o(($event) => showDetail(item), item.taskId),
+                y: item.taskId,
+                z: common_vendor.o(($event) => bindClick($event, item), item.taskId),
+                A: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
+                B: common_vendor.p({
+                  ["right-options"]: isOssInvalid(item) || item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []
                 })
               });
             }),

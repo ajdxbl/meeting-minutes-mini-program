@@ -73,20 +73,26 @@
 								<view class="">
 									<uni-swipe-action>
 										<uni-swipe-action-item v-for="item in value" :key="item.taskId"
-											:right-options="item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
+											:right-options="isOssInvalid(item) || item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []"
 											@click="bindClick($event,item)">
 											<view class="" @click="showDetail(item)">
 												<view class="card-header">
 													<view class="main-box_title">
 														{{item.taskName.slice(0, -4)}}
 													</view>
-													<view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
-													<view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
-													<button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
-													<view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
-													<view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
+                        <view v-if="isOssInvalid(item)">
+                            <view class="status-badge status-badge--danger">异常</view>
+                        </view> 
+                        <view v-else>
+                          <view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
+                          <view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
+                          <button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
+                          <view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
+                          <view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
+                        </view> 
 												</view>
-												<view class="card-desc">{{ item.taskContent}}</view>
+												<view v-if="isOssInvalid(item)" class="upload-error-tip">文件上传异常中断，请重新上传</view>
+												<view class="card-desc" v-else>{{ item.taskContent}}</view>
 												<view class="card-footer">
 													<view class="card-meta">
 														<view class="meta-item">
@@ -503,9 +509,22 @@
 	};
 
 	const showDetail = (val) => {
+		if (isOssInvalid(val)) {
+			uni.showToast({ title: '文件上传异常中断，请重新上传', icon: 'none' })
+			return
+		}
 		uni.navigateTo({
 			url: `/pages/list/detail?taskId=${val.taskId}&taskName=${val.taskName}&taskMindMap=${val.taskMindMap}&taskMindXxcMap=${val.taskMindXxcMap}`
 		});
+	}
+
+	const isOssInvalid = (item) => {
+		if (!item) return true
+		const ossId = item.ossId
+		const ossUrl = item.ossUrl
+		const ossIdEmpty = ossId === undefined || ossId === null || ossId === ''
+		const ossUrlEmpty = ossUrl === undefined || ossUrl === null || ossUrl === ''
+		return ossIdEmpty || ossUrlEmpty
 	}
 
 	const prepareShare = (item) => {
@@ -1168,6 +1187,17 @@
 		margin-top: 10px;
 		line-height: 1.5;
 		color: #606266;
+	}
+
+	.upload-error-tip {
+		margin-top: 10px;
+		padding: 8px 10px;
+		border-radius: 10px;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #ef4444;
+		background: rgba(239, 68, 68, 0.10);
+		border: 1px solid rgba(239, 68, 68, 0.18);
 	}
 
 	.card-footer {

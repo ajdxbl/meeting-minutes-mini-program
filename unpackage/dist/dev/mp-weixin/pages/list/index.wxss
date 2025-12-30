@@ -121,6 +121,16 @@
 		line-height: 1.5;
 		color: #606266;
 }
+.upload-error-tip {
+		margin-top: 10px;
+		padding: 8px 10px;
+		border-radius: 10px;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #ef4444;
+		background: rgba(239, 68, 68, 0.10);
+		border: 1px solid rgba(239, 68, 68, 0.18);
+}
 .card-footer {
 		margin-top: 12px;
 		display: flex;
