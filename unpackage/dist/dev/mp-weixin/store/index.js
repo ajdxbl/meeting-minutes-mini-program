@@ -50,10 +50,9 @@ const useAuthStore = common_vendor.defineStore("auth", {
         }
         const pendingInviteCode = common_vendor.index.getStorageSync("pendingInviteCode");
         if (pendingInviteCode) {
-          common_vendor.index.removeStorageSync("pendingInviteCode");
           setTimeout(() => {
             common_vendor.index.redirectTo({
-              url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+              url: `/pages/invite/index?from=team&inviteCode=${encodeURIComponent(pendingInviteCode)}`
             });
           }, 600);
           return;
@@ -83,10 +82,9 @@ const useAuthStore = common_vendor.defineStore("auth", {
         utils_team.clearCurrentTeamId();
         const pendingInviteCode = common_vendor.index.getStorageSync("pendingInviteCode");
         if (pendingInviteCode) {
-          common_vendor.index.removeStorageSync("pendingInviteCode");
           setTimeout(() => {
             common_vendor.index.redirectTo({
-              url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+              url: `/pages/invite/index?from=team&inviteCode=${encodeURIComponent(pendingInviteCode)}`
             });
           }, 600);
           return;

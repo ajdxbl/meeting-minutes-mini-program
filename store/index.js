@@ -51,10 +51,9 @@ export const useAuthStore = defineStore('auth', {
 	  }
 	  const pendingInviteCode = uni.getStorageSync('pendingInviteCode');
 	  if (pendingInviteCode) {
-		uni.removeStorageSync('pendingInviteCode');
 		setTimeout(() => {
 		  uni.redirectTo({
-			url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+			url: `/pages/invite/index?from=team&inviteCode=${encodeURIComponent(pendingInviteCode)}`
 		  });
 		}, 600);
 		return;
@@ -85,10 +84,9 @@ export const useAuthStore = defineStore('auth', {
 		clearCurrentTeamId();
 		const pendingInviteCode = uni.getStorageSync('pendingInviteCode');
 		if (pendingInviteCode) {
-		  uni.removeStorageSync('pendingInviteCode');
 		  setTimeout(() => {
 			uni.redirectTo({
-			  url: `/pages/info/detail?code=${encodeURIComponent(pendingInviteCode)}`
+			  url: `/pages/invite/index?from=team&inviteCode=${encodeURIComponent(pendingInviteCode)}`
 			});
 		  }, 600);
 		  return;

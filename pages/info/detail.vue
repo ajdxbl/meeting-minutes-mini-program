@@ -9,13 +9,15 @@
 		
 		<view class="page-content">
 			<view class="card" v-if="detail">
-				<view class="team-name">{{ detail.teamName || '-' }}</view>
+				<view class="team-header">
+					<view class="team-name">{{ detail.teamName || '-' }}</view>
+					<view v-if="detail.status == 'ACCEPTED'" class="status-tag accepted">已接受</view>
+					<view v-else-if="detail.status == 'REJECTED'" class="status-tag rejected">已拒绝</view>
+				</view>
 				<view class="meta">邀请人: {{ detail.inviterName || '-' }}</view>
-				<view class="meta">邀请人手机号: {{ detail.inviterPhone || '-' }}</view>
         <view class="meta" v-if="hasinvited">被邀请人: {{ detail.invitedName || '-' }}</view>
-				<view class="meta" v-if="hasinvited">被邀请人手机号: {{ detail.invitedPhone || '-' }}</view>
 				<view class="meta">加入角色: {{ getRoleText(detail.role) }}</view>
-				<view class="meta">过期时间: {{ detail.expireTime || '-' }}</view>
+				<!-- <view class="meta">过期时间: {{ detail.expireTime || '-' }}</view> -->
 				<view class="meta">邀请码: {{ detail.inviteCode || '-' }}</view>
 
         <view class="trashBox" @click="deleteMessage" v-if="invitationId"><uni-icons type="trash" size="20" color="#f56c6c"></uni-icons></view>
@@ -41,6 +43,7 @@
 	
 	const navBarHeight = ref(0)
 	const invitationId = ref(null)
+  const invitedUserId = ref(null)
 	const isRead = ref(false)
   const hasinvited = ref(true)
 	const inviteCode = ref('')
@@ -75,7 +78,7 @@
 	const loadDetail = async () => {
 		try {
 			if (invitationId.value) {
-				const res = await getInvitationDetail(invitationId.value)
+				const res = await getInvitationDetail(invitationId.value,invitedUserId.value)
 				if (res.data.code === 200) {
 					detail.value = res.data.data
 				} else {
@@ -170,8 +173,8 @@
 	onLoad((options) => {
 		invitationId.value = options && options.invitationId ? options.invitationId : null
 		isRead.value = options && (options.isRead === true || options.isRead === 'true' || options.isRead === 1 || options.isRead === '1')
+    invitedUserId.value = options && options.invitedUserId ? options.invitedUserId : null
     hasinvited.value = true
-    console.log(options)
     if(options && options.code) {
       inviteCode.value = options.code
       isRead.value = true
@@ -255,7 +258,35 @@
 		font-size: 18px;
 		font-weight: 600;
 		color: #303133;
+	}
+
+	.team-header {
+		display: flex;
+		align-items: center;
+		gap: 10px;
 		margin-bottom: 10px;
+	}
+
+	.status-tag {
+		flex: 0 0 auto;
+		font-size: 11px;
+		font-weight: 600;
+		padding: 2px 8px;
+		border-radius: 999px;
+		line-height: 18px;
+		height: 18px;
+	}
+
+	.status-tag.accepted {
+		color: #16a34a;
+		background: rgba(22, 163, 74, 0.10);
+		border: 1px solid rgba(22, 163, 74, 0.18);
+	}
+
+	.status-tag.rejected {
+		color: #ef4444;
+		background: rgba(239, 68, 68, 0.10);
+		border: 1px solid rgba(239, 68, 68, 0.18);
 	}
 	
 	.meta {

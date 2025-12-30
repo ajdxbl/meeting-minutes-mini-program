@@ -22,7 +22,7 @@
 						</view>
 						<view class="invite-meta">
 							<view class="meta-line">邀请人: {{ item.inviterName || '-' }}</view>
-							<view class="meta-line">过期时间: {{ item.expireTime || '-' }}</view>
+							<!-- <view class="meta-line">过期时间: {{ item.expireTime || '-' }}</view> -->
 						</view>
 					</view>
 				</view>
@@ -38,14 +38,18 @@
 				<view v-if="invitedRecords.length > 0">
 					<view class="invite-item" v-for="item in invitedRecords" :key="item.invitationId" @click="goDetail(item, false)">
 						<view class="invite-main">
-							<view class="team-name">{{ item.teamName || '-' }}</view>
+							<view class="team-left">
+								<view class="team-name">{{ item.teamName || '-' }}</view>
+								<view v-if="item.status === 'ACCEPTED'" class="status-tag accepted">已接受</view>
+								<view v-else-if="item.status === 'REJECTED'" class="status-tag rejected">已拒绝</view>
+							</view>
 							<view class="right">
 								<view class="role">角色: {{ getRoleText(item.role) }}</view>
 							</view>
 						</view>
 						<view class="invite-meta">
 							<view class="meta-line">邀请人: {{ item.inviterName || '-' }}</view>
-							<view class="meta-line" v-if="item.expireTime">过期时间: {{ item.expireTime || '-' }}</view>
+							<!-- <view class="meta-line" v-if="item.expireTime">过期时间: {{ item.expireTime || '-' }}</view> -->
 						</view>
 					</view>
 				</view>
@@ -84,7 +88,7 @@
 	const goDetail = (item,isRead) => {
 		if (!item || !item.invitationId) return
 		uni.navigateTo({
-			url: `/pages/info/detail?invitationId=${item.invitationId}&isRead=${isRead}`
+			url: `/pages/info/detail?invitationId=${item.invitationId}&isRead=${isRead}&invitedUserId=${item.invitedUserId}`
 		})
 	}
 	
@@ -229,6 +233,35 @@
 		font-size: 14px;
 		font-weight: 600;
 		color: #303133;
+	}
+
+	.team-left {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	.status-tag {
+		flex: 0 0 auto;
+		font-size: 11px;
+		font-weight: 600;
+		padding: 2px 8px;
+		border-radius: 999px;
+		line-height: 18px;
+		height: 18px;
+	}
+
+	.status-tag.accepted {
+		color: #16a34a;
+		background: rgba(22, 163, 74, 0.10);
+		border: 1px solid rgba(22, 163, 74, 0.18);
+	}
+
+	.status-tag.rejected {
+		color: #ef4444;
+		background: rgba(239, 68, 68, 0.10);
+		border: 1px solid rgba(239, 68, 68, 0.18);
 	}
 	
 	.right {

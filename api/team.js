@@ -129,8 +129,8 @@ export function listTeamInvitations(params) {
 	return request.get('/business/teamInvitation/list', params)
 }
 
-export function getInvitationDetail(invitationId) {
-	return request.get(`/business/teamInvitation/${invitationId}`)
+export function getInvitationDetail(invitationId,invitedUserId) {
+	return request.get(`/business/teamInvitation/${invitationId}?invitedUserId=${invitedUserId}`)
 }
 
 export function deleteInvitation(invitationIds) {
