@@ -588,7 +588,10 @@
 	watch(lessTaskList, (newList) => {
 		if (!isHomePageActive.value) return;
 
-		if (newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
+		if (
+			newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1") &&
+			!newList?.some(item => isOssInvalid(item))
+		) {
 			startPolling();
 		} else {
 			stopPolling();
@@ -602,7 +605,6 @@
 		if (!intervalId.value && isHomePageActive.value) {
 			intervalId.value = setInterval(() => {
 				getList();
-				uni.$emit('refreshList', true)
 			}, 3000);
 		}
 	}
@@ -691,7 +693,10 @@
 			getList()
 			uni.removeStorageSync('needRefreshHome');
 		}
-		if (lessTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
+		if (
+			lessTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1") &&
+			!lessTaskList.value?.some(item => isOssInvalid(item))
+		) {
 			startPolling();
 		}
 	});

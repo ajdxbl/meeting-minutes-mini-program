@@ -87,6 +87,7 @@ const _sfc_main = {
     const isLoadFirst = common_vendor.ref(false);
     const cancelTask = common_vendor.ref(null);
     const shareTask = common_vendor.ref(null);
+    let refreshListTimer = null;
     const showDetail = (val) => {
       if (isOssInvalid(val)) {
         common_vendor.index.showToast({ title: "文件上传异常中断，请重新上传", icon: "none" });
@@ -175,14 +176,19 @@ const _sfc_main = {
           if (reqId !== refreshRequestId.value)
             return;
           const newData = res.data.rows;
+          let updatedAny = false;
           aiTaskList.value = aiTaskList.value.map((item) => {
             if (item.taskStatus == 0 || item.taskStatus == 1) {
               const updatedItem = newData.find((newItem) => newItem.taskId == item.taskId);
-              updatedItem ? common_vendor.index.$emit("refreshHomeList", true) : "";
+              if (updatedItem)
+                updatedAny = true;
               return updatedItem ? updatedItem : item;
             }
             return item;
           });
+          if (updatedAny) {
+            common_vendor.index.$emit("refreshHomeList", true);
+          }
         } else {
           const res = await api_index.listAiTask(reqParams);
           if (reqId !== pageRequestId.value)
@@ -382,7 +388,7 @@ const _sfc_main = {
     common_vendor.watch(aiTaskList, (newList) => {
       if (!isListPageActive.value)
         return;
-      if (newList == null ? void 0 : newList.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) {
+      if ((newList == null ? void 0 : newList.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) && !(newList == null ? void 0 : newList.some((item) => isOssInvalid(item)))) {
         startPolling();
       } else {
         stopPolling();
@@ -410,13 +416,21 @@ const _sfc_main = {
       }
     };
     common_vendor.onShow(async () => {
-      var _a;
+      var _a, _b;
       isListPageActive.value = true;
       common_vendor.index.$emit("stopHomeWatch");
       common_vendor.index.$off("refreshList");
       common_vendor.index.$on("refreshList", (e) => {
+        var _a2;
         if (e) {
-          reGetList();
+          if ((_a2 = aiTaskList.value) == null ? void 0 : _a2.some((item) => isOssInvalid(item)))
+            return;
+          if (refreshListTimer)
+            return;
+          refreshListTimer = setTimeout(async () => {
+            refreshListTimer = null;
+            await reGetList();
+          }, 200);
         }
       });
       let shouldRefresh = false;
@@ -431,18 +445,26 @@ const _sfc_main = {
       if (shouldRefresh) {
         await reGetList();
       }
-      if ((_a = aiTaskList.value) == null ? void 0 : _a.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) {
+      if (((_a = aiTaskList.value) == null ? void 0 : _a.some((item) => item.taskStatus == "0" || item.taskStatus == "1")) && !((_b = aiTaskList.value) == null ? void 0 : _b.some((item) => isOssInvalid(item)))) {
         startPolling();
       }
     });
     common_vendor.onHide(() => {
       isListPageActive.value = false;
+      if (refreshListTimer) {
+        clearTimeout(refreshListTimer);
+        refreshListTimer = null;
+      }
       clearInterval(intervalId.value);
       intervalId.value = null;
     });
     common_vendor.onUnmounted(() => {
       isListPageActive.value = false;
       isLoadFirst.value = false;
+      if (refreshListTimer) {
+        clearTimeout(refreshListTimer);
+        refreshListTimer = null;
+      }
       if (intervalId.value) {
         clearInterval(intervalId.value);
         intervalId.value = null;

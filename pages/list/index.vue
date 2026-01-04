@@ -231,6 +231,7 @@
 	const isLoadFirst = ref(false)
 	const cancelTask = ref(null)
 	const shareTask = ref(null)
+	let refreshListTimer = null
 
 	const goBack = () => {}
 
@@ -342,16 +343,20 @@
 				const res = await listAiTask(reqParams);
 				if (reqId !== refreshRequestId.value) return
 				const newData = res.data.rows;
+				let updatedAny = false
 
 				// **仅更新 taskStatus === 0 的数据**
 				aiTaskList.value = aiTaskList.value.map(item => {
 					if (item.taskStatus == 0 || item.taskStatus == 1) {
 						const updatedItem = newData.find(newItem => newItem.taskId == item.taskId);
-						updatedItem ? uni.$emit('refreshHomeList', true) : ''
+						if (updatedItem) updatedAny = true
 						return updatedItem ? updatedItem : item; // 只替换有更新的任务
 					}
 					return item;
 				});
+				if (updatedAny) {
+					uni.$emit('refreshHomeList', true)
+				}
 
 				// 重置页码
 				// queryParams.pageNum = 1;
@@ -585,7 +590,10 @@
 	// 根据列表状态自动启停轮询
 	watch(aiTaskList, (newList) => {
 		if (!isListPageActive.value) return;
-		if (newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
+		if (
+			newList?.some(item => item.taskStatus == "0" || item.taskStatus == "1") &&
+			!newList?.some(item => isOssInvalid(item))
+		) {
 			startPolling();
 		} else {
 			stopPolling();
@@ -620,7 +628,12 @@
 		uni.$off('refreshList');
 		uni.$on('refreshList', (e) => {
 			if (e) {
-				reGetList()
+				if (aiTaskList.value?.some(item => isOssInvalid(item))) return
+				if (refreshListTimer) return
+				refreshListTimer = setTimeout(async () => {
+					refreshListTimer = null
+					await reGetList()
+				}, 200)
 				// queryParams.pageNum = 1
 				// noMore.value = false; // 重置加载状态
 				// aiTaskList.value = []
@@ -640,13 +653,20 @@
 		if (shouldRefresh) {
 			await reGetList()
 		}
-		if (aiTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1")) {
+		if (
+			aiTaskList.value?.some(item => item.taskStatus == "0" || item.taskStatus == "1") &&
+			!aiTaskList.value?.some(item => isOssInvalid(item))
+		) {
 			startPolling();
 		}
 	});
 
 	onHide(() => {
 		isListPageActive.value = false;
+		if (refreshListTimer) {
+			clearTimeout(refreshListTimer)
+			refreshListTimer = null
+		}
 		clearInterval(intervalId.value);
 		intervalId.value = null;
 	});
@@ -654,6 +674,10 @@
 	onUnmounted(() => {
 		isListPageActive.value = false;
 		isLoadFirst.value = false
+		if (refreshListTimer) {
+			clearTimeout(refreshListTimer)
+			refreshListTimer = null
+		}
 		if (intervalId.value) {
 			clearInterval(intervalId.value);
 			intervalId.value = null;
