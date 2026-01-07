@@ -115,14 +115,14 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 		bitRate: bitRate,
 		onProcess: function(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) {
 			recpowert = formatTime(duration, 1);
-			aBufData = buffers;
+			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null; // 仅保存最新的 buffer
 			durationData = duration;
 			powerLevelData = powerLevel
 			sampleRateData = sampleRate
 			mimeData = 'wav'; // 假设使用的是 wav 格式
 			// console.log('你是什么东西啊：',vue3This.waveView);
 			// 在小程序中直接在逻辑层绘制波形
-			if (vue3This.waveView) {
+			if (vue3This.waveView && buffers && buffers.length) {
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
 				// console.log('12121212121212', vue3This.waveView);
 			}
@@ -162,7 +162,7 @@ export function reconnectWaveView(vue3This, onProcessCallback) {
 
 			// 记录时长及缓冲区数据
 			recpowert = formatTime(duration, 1);
-			aBufData = buffers;
+			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
 			durationData = duration;
 			powerLevelData = powerLevel
 			sampleRateData = sampleRate
@@ -186,17 +186,41 @@ export function reconnectWaveView(vue3This, onProcessCallback) {
 
 /**
  * 停止录音，同时清理波形绘制实例
+ * @param {Function} onProcessCallback - 停止完成后的回调
+ * @param {Function} onError - 错误回调（可选）
  */
-export function stopRecording(onProcessCallback) {
-	if (recordingStatus) {
-		RecordApp.Stop(async (aBuf, duration, mime) => {
-			onProcessCallback(aBuf, duration, mime)
-			// aBufData = aBuf
-		})
+export function stopRecording(onProcessCallback, onError) {
+	// 优先检查 RecordApp 的实际录音状态，而不仅仅依赖 recordingStatus
+	const currentRec = RecordApp.GetCurrentRecOrNull();
+	
+	console.log('stopRecording 调用, recordingStatus:', recordingStatus, ', currentRec:', !!currentRec);
+	
+	if (recordingStatus || currentRec) {
+		// 先标记状态为停止中，防止重复调用
+		const wasRecording = recordingStatus;
 		recordingStatus = false;
-		store.stopRecording();
-		// 清理 waveView 实例
-		waveView = null;
+		
+		RecordApp.Stop((aBuf, duration, mime) => {
+			console.log('RecordApp.Stop 成功回调, duration:', duration, ', aBuf size:', aBuf ? aBuf.byteLength : 0);
+			// 清理波形实例
+			waveView = null;
+			if (typeof onProcessCallback === 'function') {
+				onProcessCallback(aBuf, duration, mime);
+			}
+		}, (errMsg) => {
+			console.error('RecordApp.Stop 失败:', errMsg);
+			// 错误时也要确保状态已重置
+			waveView = null;
+			if (typeof onError === 'function') {
+				onError(errMsg);
+			}
+		});
+	} else {
+		console.warn('stopRecording: 没有正在进行的录音');
+		// 没有录音在进行，直接回调空数据
+		if (typeof onProcessCallback === 'function') {
+			onProcessCallback(null, 0, '');
+		}
 	}
 }
 
@@ -241,8 +265,14 @@ export function getRecorder() {
 
 /**
  * 返回录音是否正在进行
+ * 同时检查 recordingStatus 和 RecordApp 的实际状态
  */
 export function isRecording() {
+	const currentRec = RecordApp.GetCurrentRecOrNull();
+	// 如果 RecordApp 有录音实例，说明确实在录音
+	if (currentRec) {
+		return true;
+	}
 	return recordingStatus;
 }
 

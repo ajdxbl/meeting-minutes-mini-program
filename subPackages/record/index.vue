@@ -778,38 +778,126 @@
 
 	var recStop = async () => {
 		reclog("正在结束录音...");
-		if (!recordStore.isRecording) {
+		
+		// 显示加载提示（先不关闭屏幕常亮，等录音完全停止后再关闭）
+		uni.showLoading({
+			title: '正在处理录音...',
+			mask: true
+		})
+		
+		// 根据当前录音时长动态计算超时时间
+		// 长时间录音（数小时）需要更长的处理时间来编码音频数据
+		const currentDuration = recordStore.duration || 0
+		// 基础超时60秒 + 每小时额外增加30秒，最长5分钟
+		const baseTimeout = 60000
+		const extraTimePerHour = 30000
+		const hours = currentDuration / (1000 * 60 * 60)
+		const dynamicTimeout = Math.min(baseTimeout + Math.ceil(hours) * extraTimePerHour, 300000)
+		
+		reclog(`录音时长: ${formatTime(currentDuration, false)}, 超时设置: ${dynamicTimeout / 1000}秒`)
+		
+		let stopResult = null
+		try {
+			stopResult = await new Promise((resolve, reject) => {
+				let settled = false
+				const timer = setTimeout(() => {
+					if (settled) return
+					settled = true
+					reject(new Error('STOP_TIMEOUT'))
+				}, dynamicTimeout)
+				
+				stopRecording(
+					(aBuf, duration, mime) => {
+						if (settled) return
+						settled = true
+						clearTimeout(timer)
+						resolve({ aBuf, duration, mime })
+					},
+					(errMsg) => {
+						if (settled) return
+						settled = true
+						clearTimeout(timer)
+						reject(new Error(errMsg || 'STOP_ERROR'))
+					}
+				)
+			})
+		} catch (e) {
 			uni.hideLoading()
+			// 停止失败时也要关闭屏幕常亮
+			uni.setKeepScreenOn({ keepScreenOn: false })
+			
+			const errMsg = e && e.message
+			let content = '结束录音失败，请重试或重新录音'
+			if (errMsg === 'STOP_TIMEOUT') {
+				content = '录音文件较大，处理超时。请稍后重试，或尝试分段录音'
+			}
 			uni.showModal({
 				title: '提示',
-				content: '请重新录音哦'
+				content: content
 			})
 			return
 		}
-		// uni.showLoading({
-		// 	title: '加载中'
-		// })
-		uni.setKeepScreenOn({
-			keepScreenOn: false
-		})
-		await recordStore.stopRecording()
-		await stopRecording(async (aBuf, duration, mime) => {
-			await recUploadLast(aBuf);
-			var aBuf_renderjs = "this.audioData";
+		
+		// 录音停止成功后，关闭屏幕常亮
+		uni.setKeepScreenOn({ keepScreenOn: false })
+
+		const aBuf = stopResult && stopResult.aBuf ? stopResult.aBuf : null
+		const duration = stopResult && typeof stopResult.duration === 'number' ? stopResult.duration : 0
+		const mime = stopResult && stopResult.mime ? stopResult.mime : ''
+		
+		if (!aBuf || (typeof aBuf.byteLength === 'number' && aBuf.byteLength <= 0)) {
+			uni.hideLoading()
+			uni.showModal({
+				title: '提示',
+				content: '未能生成录音文件，请重试或重新录音'
+			})
+			return
+		}
+		
+		// 长时间录音文件较大，更新提示
+		const fileSizeMB = aBuf.byteLength / (1024 * 1024)
+		if (fileSizeMB > 50) {
+			uni.showLoading({
+				title: `处理中(${fileSizeMB.toFixed(1)}MB)...`,
+				mask: true
+			})
+		}
+
+		// 包裹后续操作的错误处理
+		try {
+			recordStore.stopRecording(aBuf, duration)
+			await recUploadLast(aBuf)
+			
+			var aBuf_renderjs = "this.audioData"
 			var recSet = (RecordApp.GetCurrentRecOrNull() || {
 				set: {
 					type: "wav"
 				}
-			}).set;
+			}).set
+			
 			showPlayer.value = true
-			await vue3This.$refs.player?.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet,
-				Recorder, recordStore.upName);
+			
+			if (vue3This.$refs.player) {
+				await vue3This.$refs.player.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet, Recorder, recordStore.upName)
+			} else {
+				console.warn('播放器组件未就绪')
+			}
+			
+			uni.hideLoading()
 			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!\n数据正在处理，请返回等待。。。'
 			message.value.open()
-			// 方式2：使用本地缓存标记
-			uni.setStorageSync('needRefreshList', true);
-			uni.setStorageSync('needRefreshHome', true);
-		})
+			
+			// 使用本地缓存标记
+			uni.setStorageSync('needRefreshList', true)
+			uni.setStorageSync('needRefreshHome', true)
+		} catch (e) {
+			uni.hideLoading()
+			console.error('录音后处理失败:', e)
+			uni.showModal({
+				title: '提示',
+				content: '录音保存过程中出现问题，请重试'
+			})
+		}
 	}
 
 	// 暂停
