@@ -779,67 +779,73 @@
 	var recStop = async () => {
 		reclog("正在结束录音...");
 		
-		// 显示加载提示（先不关闭屏幕常亮，等录音完全停止后再关闭）
+		const currentDuration = recordStore.duration || 0
+		// 预估 WAV 文件大小: 采样率16000 * 16位(2字节) * 时长(秒)
+		const estimatedSizeMB = (currentDuration / 1000) * 16000 * 2 / (1024 * 1024)
+		
+		// 显示进度提示
 		uni.showLoading({
-			title: '正在处理录音...',
+			title: estimatedSizeMB > 50 ? `处理中(约${estimatedSizeMB.toFixed(0)}MB)...` : '正在处理录音...',
 			mask: true
 		})
 		
-		// 根据当前录音时长动态计算超时时间
-		// 长时间录音（数小时）需要更长的处理时间来编码音频数据
-		const currentDuration = recordStore.duration || 0
-		// 基础超时60秒 + 每小时额外增加30秒，最长5分钟
-		const baseTimeout = 60000
-		const extraTimePerHour = 30000
-		const hours = currentDuration / (1000 * 60 * 60)
-		const dynamicTimeout = Math.min(baseTimeout + Math.ceil(hours) * extraTimePerHour, 300000)
+		reclog(`录音时长: ${formatTime(currentDuration, false)}, 预估大小: ${estimatedSizeMB.toFixed(1)}MB`)
 		
-		reclog(`录音时长: ${formatTime(currentDuration, false)}, 超时设置: ${dynamicTimeout / 1000}秒`)
-		
+		// 关键优化：移除超时限制，使用轮询等待确保文件生成
 		let stopResult = null
-		try {
-			stopResult = await new Promise((resolve, reject) => {
-				let settled = false
-				const timer = setTimeout(() => {
-					if (settled) return
-					settled = true
-					reject(new Error('STOP_TIMEOUT'))
-				}, dynamicTimeout)
-				
-				stopRecording(
-					(aBuf, duration, mime) => {
-						if (settled) return
-						settled = true
-						clearTimeout(timer)
-						resolve({ aBuf, duration, mime })
-					},
-					(errMsg) => {
-						if (settled) return
-						settled = true
-						clearTimeout(timer)
-						reject(new Error(errMsg || 'STOP_ERROR'))
-					}
-				)
-			})
-		} catch (e) {
-			uni.hideLoading()
-			// 停止失败时也要关闭屏幕常亮
-			uni.setKeepScreenOn({ keepScreenOn: false })
-			
-			const errMsg = e && e.message
-			let content = '结束录音失败，请重试或重新录音'
-			if (errMsg === 'STOP_TIMEOUT') {
-				content = '录音文件较大，处理超时。请稍后重试，或尝试分段录音'
+		let stopCompleted = false
+		let stopError = null
+		
+		// 启动停止录音（不设超时，确保文件生成）
+		stopRecording(
+			(aBuf, duration, mime) => {
+				stopCompleted = true
+				stopResult = { aBuf, duration, mime }
+			},
+			(errMsg) => {
+				stopCompleted = true
+				stopError = errMsg
 			}
+		)
+		
+		// 轮询等待完成，同时更新进度提示让用户知道还在处理
+		const startTime = Date.now()
+		const checkInterval = 500
+		let progressDots = 0
+		
+		while (!stopCompleted) {
+			await new Promise(resolve => setTimeout(resolve, checkInterval))
+			
+			const elapsed = Math.floor((Date.now() - startTime) / 1000)
+			progressDots = (progressDots + 1) % 4
+			const dots = '.'.repeat(progressDots + 1)
+			
+			// 更新进度提示
+			if (estimatedSizeMB > 50) {
+				uni.showLoading({ title: `编码中${dots}(${elapsed}s)`, mask: true })
+			} else if (elapsed > 5) {
+				uni.showLoading({ title: `处理中${dots}(${elapsed}s)`, mask: true })
+			}
+			
+			// 超过10分钟记录警告（但不中断）
+			if (elapsed > 600 && elapsed % 60 === 0) {
+				reclog(`警告: 录音处理已超过${Math.floor(elapsed / 60)}分钟，仍在等待...`, '#f60')
+			}
+		}
+		
+		// 关闭屏幕常亮
+		uni.setKeepScreenOn({ keepScreenOn: false })
+		
+		// 处理错误
+		if (stopError) {
+			uni.hideLoading()
+			reclog(`录音停止失败: ${stopError}`, '#f00')
 			uni.showModal({
 				title: '提示',
-				content: content
+				content: '结束录音失败，请重试或重新录音'
 			})
 			return
 		}
-		
-		// 录音停止成功后，关闭屏幕常亮
-		uni.setKeepScreenOn({ keepScreenOn: false })
 
 		const aBuf = stopResult && stopResult.aBuf ? stopResult.aBuf : null
 		const duration = stopResult && typeof stopResult.duration === 'number' ? stopResult.duration : 0
@@ -854,14 +860,10 @@
 			return
 		}
 		
-		// 长时间录音文件较大，更新提示
 		const fileSizeMB = aBuf.byteLength / (1024 * 1024)
-		if (fileSizeMB > 50) {
-			uni.showLoading({
-				title: `处理中(${fileSizeMB.toFixed(1)}MB)...`,
-				mask: true
-			})
-		}
+		reclog(`录音文件生成成功: ${fileSizeMB.toFixed(2)}MB, 耗时: ${Math.floor((Date.now() - startTime) / 1000)}s`)
+		
+		uni.showLoading({ title: '保存文件中...', mask: true })
 
 		// 包裹后续操作的错误处理
 		try {
