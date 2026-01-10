@@ -190,7 +190,7 @@ function setConfig(configs) {
   uni_modules_uviewPlus_libs_function_index.shallowMerge(uni_modules_uviewPlus_libs_config_zIndex.zIndex, configs.zIndex || {});
 }
 if (common_vendor.index && common_vendor.index.upuiParams) {
-  console.log("setting uview-plus");
+  common_vendor.index.__f__("log", "at uni_modules/uview-plus/libs/config/props.js:204", "setting uview-plus");
   let temp = common_vendor.index.upuiParams();
   if (temp.httpIns) {
     temp.httpIns(uni_modules_uviewPlus_libs_function_http.http);
@@ -200,3 +200,4 @@ if (common_vendor.index && common_vendor.index.upuiParams) {
   }
 }
 exports.props = props;
+//# sourceMappingURL=../../../../../.sourcemap/mp-weixin/uni_modules/uview-plus/libs/config/props.js.map

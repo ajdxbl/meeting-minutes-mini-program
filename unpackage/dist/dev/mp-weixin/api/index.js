@@ -44,3 +44,4 @@ exports.listMeetingFile = listMeetingFile;
 exports.listSystemNotice = listSystemNotice;
 exports.putmeetingSegment = putmeetingSegment;
 exports.updateAiTask = updateAiTask;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

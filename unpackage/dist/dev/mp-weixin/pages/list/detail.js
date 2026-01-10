@@ -109,7 +109,7 @@ const _sfc_main = {
         try {
           return JSON.parse(text);
         } catch (e) {
-          console.warn("[detail] route json parse failed", {
+          common_vendor.index.__f__("warn", "at pages/list/detail.vue:396", "[detail] route json parse failed", {
             message: e == null ? void 0 : e.message,
             input: text.length > 200 ? text.slice(0, 200) + "..." : text
           });
@@ -302,7 +302,7 @@ const _sfc_main = {
         try {
           innerAudioContext.playbackRate = playbackRate.value;
         } catch (e) {
-          console.log("设置初始倍速失败", e);
+          common_vendor.index.__f__("log", "at pages/list/detail.vue:644", "设置初始倍速失败", e);
         }
       }
       if (innerAudioContext.onLoadedMetadata) {
@@ -324,7 +324,7 @@ const _sfc_main = {
           try {
             innerAudioContext.playbackRate = playbackRate.value;
           } catch (e) {
-            console.log("onCanplay 设置倍速失败", e);
+            common_vendor.index.__f__("log", "at pages/list/detail.vue:669", "onCanplay 设置倍速失败", e);
           }
         }
       });
@@ -464,7 +464,7 @@ const _sfc_main = {
         try {
           await getMeetingSegment();
         } catch (e) {
-          console.error("轮询任务详情失败", e);
+          common_vendor.index.__f__("error", "at pages/list/detail.vue:826", "轮询任务详情失败", e);
         }
       }, 3e3);
     };
@@ -481,7 +481,7 @@ const _sfc_main = {
         try {
           await getDetail(taskId.value);
         } catch (e) {
-          console.error("轮询任务详情失败", e);
+          common_vendor.index.__f__("error", "at pages/list/detail.vue:844", "轮询任务详情失败", e);
         }
       }, 3e3);
     };
@@ -562,7 +562,7 @@ const _sfc_main = {
             try {
               innerAudioContext.playbackRate = playbackRate.value;
             } catch (e) {
-              console.log("延迟设置倍速失败", e);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:932", "延迟设置倍速失败", e);
             }
           }
         }, 100);
@@ -579,7 +579,7 @@ const _sfc_main = {
                 innerAudioContext.pause();
               }
             } catch (e) {
-              console.log("音频就绪后设置倍速失败", e);
+              common_vendor.index.__f__("log", "at pages/list/detail.vue:952", "音频就绪后设置倍速失败", e);
             }
           }, 200);
         }
@@ -620,7 +620,7 @@ const _sfc_main = {
         const defaultNavBarHeight = res.platform === "ios" ? 44 : 48;
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
       } catch (error) {
-        console.error("获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/detail.vue:1010", "获取设备信息失败:", error);
       }
     });
     common_vendor.onShareAppMessage(() => {
@@ -769,7 +769,7 @@ const _sfc_main = {
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
             c: item.translatedText
           }, item.translatedText ? {
-            d: "5f838181-11-" + i0,
+            d: "e8e4a4ae-11-" + i0,
             e: common_vendor.o(($event) => item.translatedText = $event),
             f: common_vendor.p({
               placeholder: "展示结果",
@@ -779,7 +779,7 @@ const _sfc_main = {
               modelValue: item.translatedText
             })
           } : {
-            g: "5f838181-12-" + i0,
+            g: "e8e4a4ae-12-" + i0,
             h: common_vendor.o(($event) => item.segmentText = $event),
             i: common_vendor.p({
               placeholder: "展示结果",
@@ -876,3 +876,4 @@ const _sfc_main = {
 };
 _sfc_main.__runtimeHooks = 6;
 wx.createPage(_sfc_main);
+//# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/list/detail.js.map

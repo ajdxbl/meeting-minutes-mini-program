@@ -64,3 +64,4 @@ const uviewPlus = {
   install
 };
 exports.uviewPlus = uviewPlus;
+//# sourceMappingURL=../../../.sourcemap/mp-weixin/uni_modules/uview-plus/index.js.map

@@ -1,20 +1,17 @@
 // globalRecorder.js
 import Recorder from 'recorder-core';
-// 引入 WAV 录音引擎和波形绘制扩展（根据项目需要调整引入路径）
-import 'recorder-core/src/engine/wav.js';
+// 引入波形绘制扩展
 import 'recorder-core/src/extensions/waveview.js';
 /** 引入RecordApp **/
 import RecordApp from 'recorder-core/src/app-support/app.js'
 // #ifdef MP-WEIXIN
-//可选引入微信小程序支持文件
+// 可选引入微信小程序支持文件
 import 'recorder-core/src/app-support/app-miniProgram-wx-support.js'
 // #endif
 // #ifdef H5 || MP-WEIXIN
-//按需引入需要的录音格式编码器，用不到的不需要引入，减少程序体积；H5、renderjs中可以把编码器放到static文件夹里面用动态创建script来引入，免得这些文件太大
+// 引入 MP3 编码器（支持 takeoffEncodeChunk，文件更小）
 import 'recorder-core/src/engine/mp3.js'
 import 'recorder-core/src/engine/mp3-engine.js'
-import 'recorder-core/src/engine/wav.js'
-
 // #endif
 import {
 	useRecordingStore
@@ -22,10 +19,6 @@ import {
 import {
 	createPinia
 } from 'pinia';
-import {
-	onActivated,
-	nextTick
-} from 'vue';
 
 // 全局变量
 let recorder = null;
@@ -39,6 +32,10 @@ const pinia = createPinia(); // 创建 Pinia 实例
 let recordingStore = null;
 let durationData = 0; // 用于存储录音时长
 let mimeData = null; // 用于存储 mime 类型数据
+
+// 长时间录音优化：内存清理和实时编码数据收集
+let clearBufferIdx = 0; // 已清理的 buffer 索引
+let audioChunks = []; // 存储实时编码的音频片段
 
 export function getRecordingStore() {
 	if (!recordingStore) {
@@ -59,7 +56,7 @@ export function recReq() {
 	console.log('正在请求录音权限...');
 	RecordApp.RequestPermission(() => {
 		console.log('已获得录音权限，可以开始录音了');
-	}, (msg, isUserNotAllow) => {
+	}, (errMsg, isUserNotAllow) => {
 		if (isUserNotAllow) { //用户拒绝了录音权限
 			//这里你应当编写代码检查wx.getSetting中的scope.record录音权限，引导用户进行授权
 			wx.showModal({
@@ -71,7 +68,7 @@ export function recReq() {
 				}
 			});
 		}
-		console.log('请求录音权限失败');
+		console.log('请求录音权限失败:', errMsg);
 	});
 }
 
@@ -105,27 +102,47 @@ export function drawCanvas(vue3This, callback) {
 export function startRecordingWithVisualization(vue3This, options = {}, onProcessCallback) {
 	if (recordingStatus) return; // 如果已在录音，直接返回
 	const {
-		sampleRate = 16000, bitRate = 16
+		sampleRate = 16000, bitRate = 32
 	} = options;
 
-	// 启动录音
+	// 重置长时间录音相关变量
+	clearBufferIdx = 0;
+	audioChunks = [];
+
+	// 启动录音 - 使用 MP3 格式支持 takeoffEncodeChunk
 	RecordApp.Start({
-		type: 'wav',
+		type: 'mp3', // MP3 格式支持 takeoffEncodeChunk，且文件更小
 		sampleRate: sampleRate,
 		bitRate: bitRate,
+		
+		// 关键优化：实时获取编码后的音频片段，避免 Stop 时大数据回传
+		takeoffEncodeChunk: (chunkBytes) => {
+			// 实时收集编码后的数据，支持 2 小时长录音
+			audioChunks.push(new Uint8Array(chunkBytes));
+		},
+		
 		onProcess: function(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) {
 			recpowert = formatTime(duration, 1);
-			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null; // 仅保存最新的 buffer
+			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
 			durationData = duration;
-			powerLevelData = powerLevel
-			sampleRateData = sampleRate
-			mimeData = 'wav'; // 假设使用的是 wav 格式
-			// console.log('你是什么东西啊：',vue3This.waveView);
+			powerLevelData = powerLevel;
+			sampleRateData = sampleRate;
+			mimeData = 'mp3';
+			
 			// 在小程序中直接在逻辑层绘制波形
 			if (vue3This.waveView && buffers && buffers.length) {
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
-				// console.log('12121212121212', vue3This.waveView);
 			}
+			
+			// 关键优化：实时释放内存，支持 2 小时长录音
+			if (clearBufferIdx > newBufferIdx) { 
+				clearBufferIdx = 0; // 重新录音了就重置
+			}
+			for (let i = clearBufferIdx; i < newBufferIdx; i++) {
+				buffers[i] = null; // 释放已处理的 buffer
+			}
+			clearBufferIdx = newBufferIdx;
+			
 			// 调用用户自定义的处理回调（如果有）
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
@@ -164,22 +181,28 @@ export function reconnectWaveView(vue3This, onProcessCallback) {
 			recpowert = formatTime(duration, 1);
 			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
 			durationData = duration;
-			powerLevelData = powerLevel
-			sampleRateData = sampleRate
-			mimeData = 'wav';
-			// console.log('你是神恶魔东西：',buffers);
+			powerLevelData = powerLevel;
+			sampleRateData = sampleRate;
+			mimeData = 'mp3';
+			
 			// 触发 waveView 绘制
 			if (vue3This.waveView) {
-				// console.log('🌊 调用了 waveView.input()',vue3This.waveView);
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
 			}
+			
+			// 关键优化：实时释放内存，支持长时间录音
+			if (clearBufferIdx > newBufferIdx) { 
+				clearBufferIdx = 0;
+			}
+			for (let i = clearBufferIdx; i < newBufferIdx; i++) {
+				buffers[i] = null;
+			}
+			clearBufferIdx = newBufferIdx;
 
 			// 调用用户自定义的处理回调（如果有）
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
 			}
-
-			console.log('✅ 波形恢复完成');
 		};
 	}
 }
@@ -197,20 +220,41 @@ export function stopRecording(onProcessCallback, onError) {
 	
 	if (recordingStatus || currentRec) {
 		// 先标记状态为停止中，防止重复调用
-		const wasRecording = recordingStatus;
 		recordingStatus = false;
 		
 		RecordApp.Stop((aBuf, duration, mime) => {
 			console.log('RecordApp.Stop 成功回调, duration:', duration, ', aBuf size:', aBuf ? aBuf.byteLength : 0);
 			// 清理波形实例
 			waveView = null;
+			
+			// 关键优化：如果使用了 takeoffEncodeChunk，aBuf 长度为 0，需要手动合并
+			let finalBuffer = aBuf;
+			if (audioChunks.length > 0 && (!aBuf || aBuf.byteLength === 0)) {
+				console.log('合并音频片段, 片段数:', audioChunks.length);
+				// 合并所有音频片段
+				const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.length, 0);
+				const merged = new Uint8Array(totalLength);
+				let offset = 0;
+				for (const chunk of audioChunks) {
+					merged.set(chunk, offset);
+					offset += chunk.length;
+				}
+				finalBuffer = merged.buffer;
+				console.log('合并完成, 总大小:', finalBuffer.byteLength);
+			}
+			// 清理音频片段
+			audioChunks = [];
+			clearBufferIdx = 0;
+			
 			if (typeof onProcessCallback === 'function') {
-				onProcessCallback(aBuf, duration, mime);
+				onProcessCallback(finalBuffer, duration, mime);
 			}
 		}, (errMsg) => {
 			console.error('RecordApp.Stop 失败:', errMsg);
 			// 错误时也要确保状态已重置
 			waveView = null;
+			audioChunks = [];
+			clearBufferIdx = 0;
 			if (typeof onError === 'function') {
 				onError(errMsg);
 			}
@@ -238,10 +282,17 @@ export function pauseRecording(onProcessCallback) {
  * 继续录音
  */
 export function resumeRecording() {
-	console.log('进来继续');
-	if (recordingStatus && RecordApp.GetCurrentRecOrNull()) {
-		console.log('继续了吗？',RecordApp);
+	console.log('resumeRecording 调用, recordingStatus:', recordingStatus);
+	const currentRec = RecordApp.GetCurrentRecOrNull();
+	
+	// 只要有录音实例就可以继续，不严格依赖 recordingStatus
+	if (currentRec) {
+		console.log('正在恢复录音...');
 		RecordApp.Resume();
+		recordingStatus = true; // 确保状态正确
+		console.log('录音已恢复');
+	} else {
+		console.warn('resumeRecording: 没有录音实例可恢复');
 	}
 }
 
@@ -253,6 +304,9 @@ export function cancelRecording() {
 		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
 		recordingStatus = false;
 		waveView = null;
+		// 清理长时间录音相关变量
+		audioChunks = [];
+		clearBufferIdx = 0;
 	}
 }
 
@@ -313,7 +367,7 @@ export function formatTime(ms, showSS) {
 	if (h > 0) v += (h < 10 ? "0" : "") + h + ":";
 	v += (m < 10 ? "0" : "") + m + ":";
 	v += (s < 10 ? "0" : "") + s;
-	if (showSS) v += "." + ("00" + ss).substr(-3,2);
+	if (showSS) v += "." + ("00" + ss).substring(("00" + ss).length - 3, ("00" + ss).length - 1);
 	return v;
 }
 

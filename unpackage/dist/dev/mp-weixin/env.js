@@ -12,3 +12,4 @@ const env = {
   VITE_APP_ENCRYPT
 };
 exports.env = env;
+//# sourceMappingURL=../.sourcemap/mp-weixin/env.js.map

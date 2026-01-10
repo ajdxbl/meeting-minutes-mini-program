@@ -11,3 +11,4 @@ const globalMixin = {
   }
 };
 exports.globalMixin = globalMixin;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/mixins/index.js.map

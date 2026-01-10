@@ -64,3 +64,4 @@ instance.interceptors.response.use(
   }
 );
 exports.instance = instance;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/api/request.js.map
