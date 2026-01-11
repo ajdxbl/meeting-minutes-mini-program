@@ -521,10 +521,8 @@
 	const isOssInvalid = (item) => {
 		if (!item) return true
 		const ossId = item.ossId
-		const ossUrl = item.ossUrl
 		const ossIdEmpty = ossId === undefined || ossId === null || ossId === ''
-		const ossUrlEmpty = ossUrl === undefined || ossUrl === null || ossUrl === ''
-		return ossIdEmpty || ossUrlEmpty
+		return ossIdEmpty
 	}
 
 	const prepareShare = (item) => {

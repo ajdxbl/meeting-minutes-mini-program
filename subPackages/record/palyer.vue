@@ -316,9 +316,13 @@ const playFn =()=>{
 }
 const stopFn=()=>{
 	if(audio.value){
-		clearInterval(audio.value.timer);
+		if(audio.value.timer){
+			clearInterval(audio.value.timer);
+			audio.value.timer = null;
+		}
 		try{ audio.value.stop(); }catch(e){ }
-		audio.value.destroy();
+		try{ audio.value.destroy(); }catch(e){ }
+		audio.value = null;
 	}
 }
 
@@ -364,7 +368,7 @@ const playStart = () => {
 
 // 停止播放
 const playStop = () => {
-	if(stopFn) stopFn();
+	stopFn();
 };
 
 // 设置播放器位置

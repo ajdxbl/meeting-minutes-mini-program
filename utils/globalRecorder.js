@@ -21,7 +21,6 @@ import {
 } from 'pinia';
 
 // 全局变量
-let recorder = null;
 let recordingStatus = false;
 let waveView = null; // 用于存储波形绘制实例
 let recpowert = null;
@@ -242,9 +241,13 @@ export function stopRecording(onProcessCallback, onError) {
 				finalBuffer = merged.buffer;
 				console.log('合并完成, 总大小:', finalBuffer.byteLength);
 			}
-			// 清理音频片段
+			// 清理所有缓存数据，释放内存
 			audioChunks = [];
 			clearBufferIdx = 0;
+			aBufData = null;
+			powerLevelData = null;
+			sampleRateData = null;
+			durationData = 0;
 			
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(finalBuffer, duration, mime);
@@ -255,6 +258,10 @@ export function stopRecording(onProcessCallback, onError) {
 			waveView = null;
 			audioChunks = [];
 			clearBufferIdx = 0;
+			aBufData = null;
+			powerLevelData = null;
+			sampleRateData = null;
+			durationData = 0;
 			if (typeof onError === 'function') {
 				onError(errMsg);
 			}
@@ -300,13 +307,17 @@ export function resumeRecording() {
  * 取消录音
  */
 export function cancelRecording() {
-	if (recordingStatus) {
-		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
+	if (recordingStatus || RecordApp.GetCurrentRecOrNull()) {
+		RecordApp.Stop(); // 清理资源
 		recordingStatus = false;
 		waveView = null;
-		// 清理长时间录音相关变量
+		// 清理所有缓存数据，释放内存
 		audioChunks = [];
 		clearBufferIdx = 0;
+		aBufData = null;
+		powerLevelData = null;
+		sampleRateData = null;
+		durationData = 0;
 	}
 }
 
@@ -314,7 +325,7 @@ export function cancelRecording() {
  * 获取当前录音实例
  */
 export function getRecorder() {
-	return recorder;
+	return RecordApp.GetCurrentRecOrNull();
 }
 
 /**

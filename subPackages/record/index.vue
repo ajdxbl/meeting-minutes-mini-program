@@ -90,20 +90,28 @@
 						</view>
 					</view>
 					<view class="third-block">
-						<view class="" v-if="!recordStore.isRecording">
+						<view class="" v-if="!recordStore.isRecording && !showPlayer">
 							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#007aff"
 								@click="recStart"></uni-icons>
 						</view>
-						<view class="" v-else>
+						<view class="" v-else-if="recordStore.isRecording">
 							<up-icon v-if="!recordStore.isPaused" name="pause-circle-fill" color="#007aff" size="50"
 								@click="recPause"></up-icon>
 							<up-icon v-else name="play-circle-fill" color="#007aff" size="50"
 								@click="recResume"></up-icon>
 						</view>
+						<view class="" v-else>
+							<!-- 录音完成后显示重新录音图标 -->
+							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#007aff"
+								@click="reRecord"></uni-icons>
+						</view>
 					</view>
 					<view class="third-block">
-						<view class="" style="color: red;" @click="recStop">
+						<view class="" v-if="recordStore.isRecording" style="color: red;" @click="recStop">
 							完成
+						</view>
+						<view class="" v-else-if="showPlayer" style="color: #007aff;" @click="reRecord">
+							重新录音
 						</view>
 					</view>
 				</view>
@@ -186,7 +194,6 @@
 	//按需引入需要的录音格式编码器，用不到的不需要引入，减少程序体积；H5、renderjs中可以把编码器放到static文件夹里面用动态创建script来引入，免得这些文件太大
 	import 'recorder-core/src/engine/mp3.js'
 	import 'recorder-core/src/engine/mp3-engine.js'
-	import 'recorder-core/src/engine/wav.js'
 
 	//可选引入可视化插件
 	import 'recorder-core/src/extensions/waveview.js'
@@ -280,7 +287,7 @@
 	const tempShareFilePath = ref(null)
 	const upName = ref(null)
 	const showPlayer = ref(false)
-	const messageText = ref('我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!')
+	const messageText = ref('录音已完成，请点击上传按钮提交录音文件')
 	const message = ref(null)
 	const popup = ref(null)
 	const alertDialog = ref(null)
@@ -291,11 +298,62 @@
 	const fromType = ref(null)
 	const languageType = ref('mandarin') // 默认选择普通话
 	const isUploading = ref(false) // 上传状态
+	const isProcessing = ref(false) // 录音操作处理中状态，防止重复点击
+	const MAX_RECORDING_DURATION = 2.5 * 60 * 60 * 1000 // 最大录音时长 2.5 小时（毫秒）
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
+	}
+
+	// 清理临时录音文件（彻底清理所有音频临时文件）
+	const cleanupTempFiles = () => {
+		console.log('cleanupTempFiles 开始执行');
+		const fs = uni.getFileSystemManager();
+		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
+		console.log('userDataPath:', userDataPath);
+		
+		// 清理当前引用的文件
+		if (tempShareFilePath.value) {
+			console.log('清理当前引用文件:', tempShareFilePath.value);
+			try {
+				fs.unlinkSync(tempShareFilePath.value);
+				console.log('临时文件已删除:', tempShareFilePath.value);
+			} catch (err) {
+				console.warn('删除临时文件失败:', err);
+			}
+			tempShareFilePath.value = null;
+		}
+		
+		// 彻底清理所有音频临时文件
+		try {
+			const files = fs.readdirSync(userDataPath);
+			console.log('目录文件列表:', files);
+			let cleanedCount = 0;
+			for (const file of files) {
+				const lowerFile = file.toLowerCase();
+				// 清理所有音频文件和录音相关文件
+				if (lowerFile.endsWith('.mp3') || 
+					lowerFile.endsWith('.wav') || 
+					lowerFile.endsWith('.pcm') ||
+					file.startsWith('rec_') || 
+					file.startsWith('recordapp-')) {
+					const fullPath = userDataPath + '/' + file;
+					console.log('尝试删除:', fullPath);
+					try {
+						fs.unlinkSync(fullPath);
+						cleanedCount++;
+						console.log('删除成功:', file);
+					} catch (e) {
+						console.error('删除失败:', file, e);
+					}
+				}
+			}
+			console.log('cleanupTempFiles 清理完成, 共删除', cleanedCount, '个文件');
+		} catch (e) {
+			console.log('遍历目录失败:', e);
+		}
 	}
 
 	onShareAppMessage(() => {
@@ -333,7 +391,9 @@
 		}
 	});
 	onUnmounted(() => {
-		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
+		// 停止播放器
+		vue3This.$refs.player?.playStop();
+		cancelRecording(); // 使用 cancelRecording 确保资源完全释放
 	});
 	onShow(() => {
 		reclog("onShow");
@@ -358,6 +418,8 @@
 	})
 
 	const gotoTaskPage = () => {
+		// 停止播放器
+		vue3This.$refs.player?.playStop();
 		let url = null
 		if (fromType.value == 'list') {
 			url = '/pages/list/index'
@@ -415,49 +477,120 @@
 	};
 
 	var recStart = async () => {
-		vue3This.$refs.player?.setPlayBytes(null);
-		showPlayer.value = false
-		// 在微信小程序中调用
-		// await recordStore.startRecording();
-		// upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
-		// popup.value.close()
-		setTimeout(() => {
-			popup.value.close()
-		}, 500)
-		uni.setKeepScreenOn({
-			keepScreenOn: true
-		})
-		await startRecordingWithVisualization(vue3This, {
-			sampleRate: 16000,
-			bitRate: 16
-		}, (buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) => {
-			// 自定义的处理回调
-			recordStore.startRecording(RecordApp.GetCurrentRecOrNull()); // 存储录音实例
-			recordStore.duration = duration
-			recpowert.value = formatTime(duration, 1);
-		});
+		// 防止重复点击
+		if (isProcessing.value || recordStore.isRecording) return
+		isProcessing.value = true
+		
+		try {
+			vue3This.$refs.player?.setPlayBytes(null);
+			showPlayer.value = false
+			
+			// 开始新录音前清理旧的临时文件
+			cleanupTempFiles();
+			
+			// 在微信小程序中调用
+			// await recordStore.startRecording();
+			// upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
+			// popup.value.close()
+			setTimeout(() => {
+				popup.value.close()
+			}, 500)
+			uni.setKeepScreenOn({
+				keepScreenOn: true
+			})
+			await startRecordingWithVisualization(vue3This, {
+				sampleRate: 16000,
+				bitRate: 16
+			}, (buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) => {
+				// 自定义的处理回调
+				recordStore.startRecording(RecordApp.GetCurrentRecOrNull()); // 存储录音实例
+				recordStore.duration = duration
+				recpowert.value = formatTime(duration, 1);
+				
+				// 检查是否达到最大录音时长（2.5小时）
+				if (duration >= MAX_RECORDING_DURATION) {
+					// 自动停止录音
+					recStop();
+					uni.showModal({
+						title: '录音已结束',
+						content: '已达到最大录音时长（2.5小时），请上传录音文件',
+						showCancel: false,
+						confirmText: '去上传'
+					});
+				}
+			});
+		} catch (e) {
+			console.error('启动录音失败:', e)
+			uni.showToast({
+				title: '启动录音失败，请重试',
+				icon: 'none'
+			})
+		} finally {
+			isProcessing.value = false
+		}
 	}
 
 	// 上传解析文件
-	const recUploadLast = async (blob) => {
+	const recUploadLast = async (arrayBuffer) => {
 		recpowert.value = ''
+		const fs = uni.getFileSystemManager();
+		
+		// 获取用户数据目录路径（兼容微信小程序和其他平台）
+		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
+		
+		// 清理所有音频临时文件，避免存储空间满
+		try {
+			const files = fs.readdirSync(userDataPath);
+			console.log('清理前文件列表:', files, '目录:', userDataPath);
+			let cleanedCount = 0;
+			for (const file of files) {
+				// 跳过系统文件
+				if (file === 'miniprogramLog') continue;
+				
+				// 清理所有音频文件和录音相关文件
+				const lowerFile = file.toLowerCase();
+				const shouldDelete = lowerFile.endsWith('.mp3') || 
+					lowerFile.endsWith('.wav') || 
+					lowerFile.endsWith('.pcm') ||
+					file.startsWith('rec_') || 
+					file.startsWith('recordapp-');
+				
+				if (shouldDelete) {
+					const filePath = userDataPath + '/' + file;
+					console.log('尝试删除:', filePath);
+					try {
+						fs.unlinkSync(filePath);
+						cleanedCount++;
+						console.log('删除成功:', file);
+					} catch (unlinkErr) {
+						console.error('删除失败:', file, unlinkErr);
+					}
+				}
+			}
+			console.log('清理完成, 共删除', cleanedCount, '个文件');
+		} catch (e) {
+			console.error('清理旧文件失败:', e);
+		}
+		
 		// 将 ArrayBuffer 转换为临时文件路径（小程序专用）
-		const tempFilePath = await new Promise((resolve) => {
-			const fs = wx.getFileSystemManager();
-			const fileName = `rec_${Date.now()}.wav`;
+		const tempFilePath = await new Promise((resolve, reject) => {
+			const fileName = `rec_${Date.now()}.mp3`;
+			const fullPath = userDataPath + '/' + fileName;
+			console.log('准备写入文件:', fullPath, ', 大小:', arrayBuffer.byteLength);
 			fs.writeFile({
-				filePath: wx.env.USER_DATA_PATH + '/' + fileName,
-				data: blob,
-				encoding: 'binary',
-				success: () => resolve(wx.env.USER_DATA_PATH + '/' + fileName),
+				filePath: fullPath,
+				data: arrayBuffer,
+				success: () => {
+					console.log('文件写入成功:', fullPath);
+					resolve(fullPath);
+				},
 				fail(res) {
-					console.log('失败了', res);
+					console.error('写入文件失败:', res);
+					reject(new Error(res.errMsg || '写入文件失败'));
 				}
 			});
 		});
 		tempShareFilePath.value = tempFilePath
-		// 移除自动上传，改为手动上传
-		// upLoadVedioFile(tempFilePath, recordStore.upName)
 	};
 
 	// 选择语言类型
@@ -487,6 +620,11 @@
 		isUploading.value = true
 		try {
 			await upLoadVedioFile(tempShareFilePath.value, recordStore.upName)
+			// 上传成功后清除文件路径，防止重复上传
+			tempShareFilePath.value = null
+		} catch (error) {
+			// 上传失败时保留文件路径，允许重试
+			console.error('上传失败:', error)
 		} finally {
 			isUploading.value = false
 		}
@@ -533,9 +671,13 @@
 		}
 		
 		async uploadFile(file) {
+			console.log('开始上传文件:', file.name, ', 大小:', file.size);
 			const initData = await this.initiateMultipartUpload(file);
+			console.log('初始化完成, taskId:', initData.taskId, ', 分片数:', initData.totalParts);
 			const parts = await this.uploadAllParts(file, initData);
+			console.log('所有分片上传完成, 准备调用 completeMultipartUpload');
 			await this.completeMultipartUpload(initData, parts);
+			console.log('上传完成');
 			return initData;
 		}
 		
@@ -655,6 +797,7 @@
 								'Content-Type': 'application/octet-stream'
 							},
 							dataType: 'text',
+							timeout: 120000, // 2分钟超时，大文件需要更长时间
 							success: (res) => resolve(res),
 							fail: (err) => reject(err)
 						});
@@ -669,6 +812,7 @@
 					return etag.replace(/"/g, '');
 					
 				} catch (error) {
+					console.error(`分片${partNumber}上传失败(尝试${attempt}/${retries}):`, error.message);
 					if (attempt < retries) {
 						const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
 						await new Promise(resolve => setTimeout(resolve, delay));
@@ -680,11 +824,12 @@
 		}
 		
 		async completeMultipartUpload(initData, parts) {
-      const formData = {
+			console.log('开始调用 completeMultipartUpload, taskId:', initData.taskId, ', parts数量:', parts.length);
+			const formData = {
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
 				objectKey: initData.objectKey,
-        languageType: languageType.value,
+				languageType: languageType.value,
 				parts: parts.join(','),
 			};
 			return new Promise((resolve, reject) => {
@@ -696,14 +841,19 @@
 						'Authorization': `Bearer ${this.token}`,
 						'clientid': this.clientId
 					},
+					timeout: 60000, // 60秒超时
 					success: (res) => {
+						console.log('completeMultipartUpload 响应:', res.data);
 						if (res.data.code === 200) {
 							resolve(res.data.data);
 						} else {
 							reject(new Error(res.data.msg || '完成上传失败'));
 						}
 					},
-					fail: reject
+					fail: (err) => {
+						console.error('completeMultipartUpload 请求失败:', err);
+						reject(err);
+					}
 				});
 			});
 		}
@@ -751,15 +901,29 @@
 			uni.hideLoading();
 			stillUp.value = '0';
 			
-			uToastRef.value.show({
-				type: 'success',
-				message: '上传成功',
-				title: '上传成功'
-			});
+			// 上传成功后清理临时文件
+			cleanupTempFiles();
 			
 			// 设置需要刷新标记
 			uni.setStorageSync('needRefreshList', true);
 			uni.setStorageSync('needRefreshHome', true);
+			
+			// 上传成功后直接跳转
+			uni.showToast({
+				title: '上传成功',
+				icon: 'success',
+				duration: 1500
+			});
+			
+			if (fromType.value === 'list') {
+				uni.switchTab({
+					url: '/pages/list/index'
+				});
+			} else {
+				uni.switchTab({
+					url: '/pages/home/index'
+				});
+			}
 			
 		} catch (error) {
 			console.error('上传失败:', error);
@@ -771,21 +935,25 @@
 				title: error.message || '上传失败，请重试',
 				icon: 'none'
 			});
-		} finally {
-			isUploading.value = false
+			// 抛出错误让调用方知道上传失败
+			throw error;
 		}
 	}
 
 	var recStop = async () => {
+		// 防止重复点击
+		if (isProcessing.value) return
+		isProcessing.value = true
+		
 		reclog("正在结束录音...");
 		
 		const currentDuration = recordStore.duration || 0
-		// 预估 WAV 文件大小: 采样率16000 * 16位(2字节) * 时长(秒)
-		const estimatedSizeMB = (currentDuration / 1000) * 16000 * 2 / (1024 * 1024)
+		// 预估 MP3 文件大小: 16kbps * 时长(秒) / 8 / 1024 (KB)
+		const estimatedSizeMB = (currentDuration / 1000) * 16 / 8 / 1024
 		
 		// 显示进度提示
 		uni.showLoading({
-			title: estimatedSizeMB > 50 ? `处理中(约${estimatedSizeMB.toFixed(0)}MB)...` : '正在处理录音...',
+			title: estimatedSizeMB > 10 ? `处理中(约${estimatedSizeMB.toFixed(1)}MB)...` : '正在处理录音...',
 			mask: true
 		})
 		
@@ -821,7 +989,7 @@
 			const dots = '.'.repeat(progressDots + 1)
 			
 			// 更新进度提示
-			if (estimatedSizeMB > 50) {
+			if (estimatedSizeMB > 10) {
 				uni.showLoading({ title: `编码中${dots}(${elapsed}s)`, mask: true })
 			} else if (elapsed > 5) {
 				uni.showLoading({ title: `处理中${dots}(${elapsed}s)`, mask: true })
@@ -844,6 +1012,7 @@
 				title: '提示',
 				content: '结束录音失败，请重试或重新录音'
 			})
+			isProcessing.value = false
 			return
 		}
 
@@ -857,6 +1026,7 @@
 				title: '提示',
 				content: '未能生成录音文件，请重试或重新录音'
 			})
+			isProcessing.value = false
 			return
 		}
 		
@@ -867,26 +1037,32 @@
 
 		// 包裹后续操作的错误处理
 		try {
+			console.log('步骤1: 更新 store 状态')
 			recordStore.stopRecording(aBuf, duration)
+			
+			console.log('步骤2: 保存文件到本地, aBuf类型:', Object.prototype.toString.call(aBuf), ', 大小:', aBuf.byteLength)
 			await recUploadLast(aBuf)
+			console.log('步骤2完成: 文件保存成功')
 			
 			var aBuf_renderjs = "this.audioData"
 			var recSet = (RecordApp.GetCurrentRecOrNull() || {
 				set: {
-					type: "wav"
+					type: "mp3"
 				}
 			}).set
 			
 			showPlayer.value = true
 			
+			console.log('步骤3: 设置播放器')
 			if (vue3This.$refs.player) {
 				await vue3This.$refs.player.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet, Recorder, recordStore.upName)
+				console.log('步骤3完成: 播放器设置成功')
 			} else {
 				console.warn('播放器组件未就绪')
 			}
 			
 			uni.hideLoading()
-			messageText.value = '我们为了保护用户隐私，不后台存储用户录音，建议保存至文件助手，不然丢失!!!\n数据正在处理，请返回等待。。。'
+			messageText.value = '录音已完成！请选择语言类型后上传，选择"方言"可自动识别多种地方口音。'
 			message.value.open()
 			
 			// 使用本地缓存标记
@@ -895,10 +1071,13 @@
 		} catch (e) {
 			uni.hideLoading()
 			console.error('录音后处理失败:', e)
+			console.error('错误详情:', e.message, e.stack)
 			uni.showModal({
 				title: '提示',
-				content: '录音保存过程中出现问题，请重试'
+				content: '录音保存过程中出现问题，请重试\n' + (e.message || '')
 			})
+		} finally {
+			isProcessing.value = false
 		}
 	}
 
@@ -920,14 +1099,31 @@
 		// });
 	}
 
+	// 重新录音
+	const reRecord = () => {
+		// 关闭提示信息
+		message.value?.close();
+		// 清理临时文件
+		cleanupTempFiles();
+		// 重置播放器状态
+		showPlayer.value = false;
+		vue3This.$refs.player?.setPlayBytes(null);
+		// 开始新录音
+		recStart();
+	}
+
 	const cancelRec = () => {
 		isShowingDialog.value = true
 		alertDialog.value.open()
 	}
 
 	const dialogConfirm = async () => {
+		// 停止播放器
+		vue3This.$refs.player?.playStop();
 		await cancelRecording()
 		await recordStore.cancelRecording();
+		// 清理临时文件
+		cleanupTempFiles();
 		uni.showToast({
 			title: '取消成功',
 			duration: 2000

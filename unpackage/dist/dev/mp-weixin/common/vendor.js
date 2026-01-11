@@ -7419,9 +7419,9 @@ function isConsoleWritable() {
   return isWritable;
 }
 function initRuntimeSocketService() {
-  const hosts = "192.168.110.113,127.0.0.1,172.28.176.1";
+  const hosts = "192.168.110.113,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_B2eieA";
+  const id = "mp-weixin_oLt4ed";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -34275,82 +34275,6 @@ var JSEncrypt = (
     return JSEncrypt2;
   }()
 );
-(function(factory) {
-  var browser = typeof window == "object" && !!window.document;
-  var win = browser ? window : Object;
-  var rec = win.Recorder, ni = rec.i18n;
-  factory(rec, ni, ni.$T, browser);
-})(function(Recorder2, i18n, $T, isBrowser) {
-  Recorder2.prototype.enc_wav = {
-    stable: true,
-    fast: true,
-    getTestMsg: function() {
-      return $T("gPSE::支持位数8位、16位（填在比特率里面），采样率取值无限制；此编码器仅在pcm数据前加了一个44字节的wav头，编码出来的16位wav文件去掉开头的44字节即可得到pcm（注：其他wav编码器可能不是44字节）");
-    }
-  };
-  var NormalizeSet = function(set2) {
-    var bS = set2.bitRate, b = bS == 8 ? 8 : 16;
-    if (bS != b)
-      Recorder2.CLog($T("wyw9::WAV Info: 不支持{1}位，已更新成{2}位", 0, bS, b), 3);
-    set2.bitRate = b;
-  };
-  Recorder2.prototype.wav = function(res, True, False) {
-    var This = this, set2 = This.set;
-    NormalizeSet(set2);
-    var size2 = res.length, sampleRate = set2.sampleRate, bitRate = set2.bitRate;
-    var dataLength = size2 * (bitRate / 8);
-    var header = Recorder2.wav_header(1, 1, sampleRate, bitRate, dataLength);
-    var offset = header.length;
-    var bytes = new Uint8Array(offset + dataLength);
-    bytes.set(header);
-    if (bitRate == 8) {
-      for (var i = 0; i < size2; i++) {
-        var val = (res[i] >> 8) + 128;
-        bytes[offset++] = val;
-      }
-    } else {
-      bytes = new Int16Array(bytes.buffer);
-      bytes.set(res, offset / 2);
-    }
-    True(bytes.buffer, "audio/wav");
-  };
-  Recorder2.wav_header = function(format, numCh, sampleRate, bitRate, dataLength) {
-    var extSize = format == 1 ? 0 : 2;
-    var buffer2 = new ArrayBuffer(44 + extSize);
-    var data = new DataView(buffer2);
-    var offset = 0;
-    var writeString = function(str) {
-      for (var i = 0; i < str.length; i++, offset++) {
-        data.setUint8(offset, str.charCodeAt(i));
-      }
-    };
-    var write16 = function(v) {
-      data.setUint16(offset, v, true);
-      offset += 2;
-    };
-    var write32 = function(v) {
-      data.setUint32(offset, v, true);
-      offset += 4;
-    };
-    writeString("RIFF");
-    write32(36 + extSize + dataLength);
-    writeString("WAVE");
-    writeString("fmt ");
-    write32(16 + extSize);
-    write16(format);
-    write16(numCh);
-    write32(sampleRate);
-    write32(sampleRate * (numCh * bitRate / 8));
-    write16(numCh * bitRate / 8);
-    write16(bitRate);
-    if (format != 1) {
-      write16(0);
-    }
-    writeString("data");
-    write32(dataLength);
-    return new Uint8Array(buffer2);
-  };
-});
 exports.CryptoJS = CryptoJS;
 exports.JSEncrypt = JSEncrypt;
 exports.RecordApp = RecordApp;
