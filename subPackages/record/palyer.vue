@@ -392,13 +392,19 @@ const setPlayBytes = (aBuf,aBuf_renderjs,duration,mime,recSet,Recorder,name) => 
 	T_play.value = o.T_play;
 	T_download.value = o.T_download;
 	upName.value = name;
-	// for(var k in o){
-	// 	this[k]=o[k];
-	// }
 	
 	var end=()=>{
 		createAudio(recSet.type,aBuf0,mime0,aBuf,duration,mime)
 	}
+	
+	// 关键优化：MP3 格式可以直接播放，不需要转码成 WAV
+	// 只有 PCM 等原始格式才需要转码
+	if (recSet.type === 'mp3') {
+		console.log('MP3 格式直接播放，跳过转码');
+		end();
+		return;
+	}
+	
 	if(!RecordApp.UniIsApp() || RecordApp.UniWithoutAppRenderjs && !useAppRenderjs.value){
 		var wav=Recorder[recSet.type+"2wav"],t1=Date.now();
 		if(!wav) return end();

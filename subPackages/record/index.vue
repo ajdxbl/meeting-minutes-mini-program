@@ -299,7 +299,8 @@
 	const languageType = ref('mandarin') // 默认选择普通话
 	const isUploading = ref(false) // 上传状态
 	const isProcessing = ref(false) // 录音操作处理中状态，防止重复点击
-	const MAX_RECORDING_DURATION = 2.5 * 60 * 60 * 1000 // 最大录音时长 2.5 小时（毫秒）
+	const MAX_RECORDING_DURATION = 5 * 60 * 1000 // 最大录音时长（毫秒）
+	const MAX_DURATION_TEXT = `${MAX_RECORDING_DURATION / 1000 / 60}分钟` // 用于显示的时长文本
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 
@@ -307,53 +308,27 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 
-	// 清理临时录音文件（彻底清理所有音频临时文件）
+	// 清理临时录音文件
 	const cleanupTempFiles = () => {
-		console.log('cleanupTempFiles 开始执行');
 		const fs = uni.getFileSystemManager();
 		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
-		console.log('userDataPath:', userDataPath);
 		
 		// 清理当前引用的文件
 		if (tempShareFilePath.value) {
-			console.log('清理当前引用文件:', tempShareFilePath.value);
 			try {
 				fs.unlinkSync(tempShareFilePath.value);
-				console.log('临时文件已删除:', tempShareFilePath.value);
-			} catch (err) {
-				console.warn('删除临时文件失败:', err);
-			}
+			} catch (err) {}
 			tempShareFilePath.value = null;
 		}
 		
-		// 彻底清理所有音频临时文件
+		// 清理所有文件（只保留 miniprogramLog 目录）
 		try {
 			const files = fs.readdirSync(userDataPath);
-			console.log('目录文件列表:', files);
-			let cleanedCount = 0;
 			for (const file of files) {
-				const lowerFile = file.toLowerCase();
-				// 清理所有音频文件和录音相关文件
-				if (lowerFile.endsWith('.mp3') || 
-					lowerFile.endsWith('.wav') || 
-					lowerFile.endsWith('.pcm') ||
-					file.startsWith('rec_') || 
-					file.startsWith('recordapp-')) {
-					const fullPath = userDataPath + '/' + file;
-					console.log('尝试删除:', fullPath);
-					try {
-						fs.unlinkSync(fullPath);
-						cleanedCount++;
-						console.log('删除成功:', file);
-					} catch (e) {
-						console.error('删除失败:', file, e);
-					}
-				}
+				if (file === 'miniprogramLog') continue;
+				try { fs.unlinkSync(userDataPath + '/' + file); } catch (e) {}
 			}
-			console.log('cleanupTempFiles 清理完成, 共删除', cleanedCount, '个文件');
-		} catch (e) {
-			console.log('遍历目录失败:', e);
-		}
+		} catch (e) {}
 	}
 
 	onShareAppMessage(() => {
@@ -397,20 +372,16 @@
 	});
 	onShow(() => {
 		reclog("onShow");
-		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面可能还未准备好
+		if (vue3This.isMounted) RecordApp.UniPageOnShow(vue3This);
 		drawCanvas(vue3This, (view) => {})
-		console.log('小程序进入前台')
 		if (isLeave.value) {
 			alertDialogStop.value.open()
 		}
 	});
 
-	// 监听小程序进入后台
 	onHide(() => {
-		console.log('小程序进入后台')
 		isLeave.value = true
 		recPause()
-		// 可以在这里保存状态或暂停计时器等
 	})
 
 	onLoad((options) => {
@@ -507,13 +478,13 @@
 				recordStore.duration = duration
 				recpowert.value = formatTime(duration, 1);
 				
-				// 检查是否达到最大录音时长（2.5小时）
+				// 检查是否达到最大录音时长
 				if (duration >= MAX_RECORDING_DURATION) {
 					// 自动停止录音
 					recStop();
 					uni.showModal({
 						title: '录音已结束',
-						content: '已达到最大录音时长（2.5小时），请上传录音文件',
+						content: `已达到最大录音时长（${MAX_DURATION_TEXT}），请上传录音文件`,
 						showCancel: false,
 						confirmText: '去上传'
 					});
@@ -534,59 +505,74 @@
 	const recUploadLast = async (arrayBuffer) => {
 		recpowert.value = ''
 		const fs = uni.getFileSystemManager();
-		
-		// 获取用户数据目录路径（兼容微信小程序和其他平台）
 		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
 		
-		// 清理所有音频临时文件，避免存储空间满
-		try {
-			const files = fs.readdirSync(userDataPath);
-			console.log('清理前文件列表:', files, '目录:', userDataPath);
-			let cleanedCount = 0;
-			for (const file of files) {
-				// 跳过系统文件
-				if (file === 'miniprogramLog') continue;
-				
-				// 清理所有音频文件和录音相关文件
-				const lowerFile = file.toLowerCase();
-				const shouldDelete = lowerFile.endsWith('.mp3') || 
-					lowerFile.endsWith('.wav') || 
-					lowerFile.endsWith('.pcm') ||
-					file.startsWith('rec_') || 
-					file.startsWith('recordapp-');
-				
-				if (shouldDelete) {
+		// 强制清理所有文件，释放存储空间
+		const cleanAllFiles = () => {
+			// 清理 USER_DATA_PATH
+			try {
+				const files = fs.readdirSync(userDataPath);
+				for (const file of files) {
+					if (file === 'miniprogramLog') continue;
 					const filePath = userDataPath + '/' + file;
-					console.log('尝试删除:', filePath);
 					try {
-						fs.unlinkSync(filePath);
-						cleanedCount++;
-						console.log('删除成功:', file);
-					} catch (unlinkErr) {
-						console.error('删除失败:', file, unlinkErr);
-					}
+						const stat = fs.statSync(filePath);
+						if (stat.isDirectory()) {
+							const subFiles = fs.readdirSync(filePath);
+							for (const subFile of subFiles) {
+								try { fs.unlinkSync(filePath + '/' + subFile); } catch (e) {}
+							}
+							try { fs.rmdirSync(filePath); } catch (e) {}
+						} else {
+							fs.unlinkSync(filePath);
+						}
+					} catch (e) {}
 				}
+			} catch (e) {}
+			
+			// 尝试清理微信临时文件（录音产生的 tmp 文件）
+			if (typeof wx !== 'undefined' && wx.env && wx.env.USER_DATA_PATH) {
+				try {
+					// 获取存储信息并尝试清理
+					wx.getStorageInfo({
+						success: (res) => {
+							console.log('当前存储使用:', res.currentSize, 'KB, 限制:', res.limitSize, 'KB');
+						}
+					});
+				} catch (e) {}
 			}
-			console.log('清理完成, 共删除', cleanedCount, '个文件');
-		} catch (e) {
-			console.error('清理旧文件失败:', e);
+		};
+		
+		// 先清理一次
+		cleanAllFiles();
+		
+		// 检查文件大小
+		const fileSizeMB = arrayBuffer.byteLength / (1024 * 1024);
+		console.log(`准备写入录音文件: ${fileSizeMB.toFixed(2)}MB`);
+		
+		if (fileSizeMB > 150) {
+			console.warn(`录音文件较大(${fileSizeMB.toFixed(1)}MB)，可能超出存储限制`);
 		}
 		
-		// 将 ArrayBuffer 转换为临时文件路径（小程序专用）
+		// 将 ArrayBuffer 转换为临时文件路径
 		const tempFilePath = await new Promise((resolve, reject) => {
-			const fileName = `rec_${Date.now()}.mp3`;
-			const fullPath = userDataPath + '/' + fileName;
-			console.log('准备写入文件:', fullPath, ', 大小:', arrayBuffer.byteLength);
+			const fullPath = userDataPath + '/rec_' + Date.now() + '.mp3';
 			fs.writeFile({
 				filePath: fullPath,
 				data: arrayBuffer,
-				success: () => {
-					console.log('文件写入成功:', fullPath);
-					resolve(fullPath);
-				},
-				fail(res) {
-					console.error('写入文件失败:', res);
-					reject(new Error(res.errMsg || '写入文件失败'));
+				success: () => resolve(fullPath),
+				fail: (res) => {
+					console.error('首次写入失败，尝试清理后重试:', res.errMsg);
+					cleanAllFiles();
+					// 延迟一下再重试，给系统时间释放空间
+					setTimeout(() => {
+						fs.writeFile({
+							filePath: fullPath,
+							data: arrayBuffer,
+							success: () => resolve(fullPath),
+							fail: (res2) => reject(new Error(res2.errMsg || '写入文件失败，存储空间不足'))
+						});
+					}, 100);
 				}
 			});
 		});
@@ -671,13 +657,9 @@
 		}
 		
 		async uploadFile(file) {
-			console.log('开始上传文件:', file.name, ', 大小:', file.size);
 			const initData = await this.initiateMultipartUpload(file);
-			console.log('初始化完成, taskId:', initData.taskId, ', 分片数:', initData.totalParts);
 			const parts = await this.uploadAllParts(file, initData);
-			console.log('所有分片上传完成, 准备调用 completeMultipartUpload');
 			await this.completeMultipartUpload(initData, parts);
-			console.log('上传完成');
 			return initData;
 		}
 		
@@ -824,7 +806,6 @@
 		}
 		
 		async completeMultipartUpload(initData, parts) {
-			console.log('开始调用 completeMultipartUpload, taskId:', initData.taskId, ', parts数量:', parts.length);
 			const formData = {
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
@@ -841,19 +822,15 @@
 						'Authorization': `Bearer ${this.token}`,
 						'clientid': this.clientId
 					},
-					timeout: 60000, // 60秒超时
+					timeout: 60000,
 					success: (res) => {
-						console.log('completeMultipartUpload 响应:', res.data);
 						if (res.data.code === 200) {
 							resolve(res.data.data);
 						} else {
 							reject(new Error(res.data.msg || '完成上传失败'));
 						}
 					},
-					fail: (err) => {
-						console.error('completeMultipartUpload 请求失败:', err);
-						reject(err);
-					}
+					fail: (err) => reject(err)
 				});
 			});
 		}
@@ -1037,41 +1014,27 @@
 
 		// 包裹后续操作的错误处理
 		try {
-			console.log('步骤1: 更新 store 状态')
 			recordStore.stopRecording(aBuf, duration)
-			
-			console.log('步骤2: 保存文件到本地, aBuf类型:', Object.prototype.toString.call(aBuf), ', 大小:', aBuf.byteLength)
 			await recUploadLast(aBuf)
-			console.log('步骤2完成: 文件保存成功')
 			
 			var aBuf_renderjs = "this.audioData"
-			var recSet = (RecordApp.GetCurrentRecOrNull() || {
-				set: {
-					type: "mp3"
-				}
-			}).set
+			var recSet = (RecordApp.GetCurrentRecOrNull() || { set: { type: "mp3" } }).set
 			
 			showPlayer.value = true
 			
-			console.log('步骤3: 设置播放器')
 			if (vue3This.$refs.player) {
 				await vue3This.$refs.player.setPlayBytes(aBuf, aBuf_renderjs, duration, mime, recSet, Recorder, recordStore.upName)
-				console.log('步骤3完成: 播放器设置成功')
-			} else {
-				console.warn('播放器组件未就绪')
 			}
 			
 			uni.hideLoading()
 			messageText.value = '录音已完成！请选择语言类型后上传，选择"方言"可自动识别多种地方口音。'
 			message.value.open()
 			
-			// 使用本地缓存标记
 			uni.setStorageSync('needRefreshList', true)
 			uni.setStorageSync('needRefreshHome', true)
 		} catch (e) {
 			uni.hideLoading()
-			console.error('录音后处理失败:', e)
-			console.error('错误详情:', e.message, e.stack)
+			console.error('录音后处理失败:', e.message)
 			uni.showModal({
 				title: '提示',
 				content: '录音保存过程中出现问题，请重试\n' + (e.message || '')
@@ -1176,79 +1139,6 @@
 		if (showSS) v += "." + ("00" + ss).substr(-3, 2);
 		return v;
 	}
-
-	//测试用，兼容性问题
-	var isHBuilder_4_28 = false;
-	if ((!vue3This.$root || !vue3This.$root.$scope) && vue3This.$scope) {
-		isHBuilder_4_28 = true;
-	}
-	const HBuilder_4_28V = ref(isHBuilder_4_28);
-	const HBuilder_4_28Tips = ref('是否存在兼容问题：' + (isHBuilder_4_28 ? '存在' : '不存在') +
-		'，已知：仅限于使用vue3的组合式API写法时(setup)，在HBuilder 4.28.2024092502上存在和老版本不兼容问题（4.29已修复，其他新的版本未知），无法获取到vue3This.$root下面的属性，老版本4.24无此问题，使用选项式API也无此问题，新版本组件已做好了兼容适配。注意：当存在兼容问题时，别的测试页面中使用到的this.$XXX属性在组合式API中一样可能无法使用，比如this.$parent就不好使了'
-	);
-	if (isHBuilder_4_28) console.warn(HBuilder_4_28Tips.value);
-	else console.log(HBuilder_4_28Tips.value);
-
-	//测试用，打印this里面的对象
-	var traceThis = (function() {
-		var vals = ["逻辑层可用：<pre style='white-space:pre-wrap'>"];
-		var trace = (val) => {
-			if (/func/i.test(typeof val)) val = "[Func]";
-			try {
-				val = "" + val;
-			} catch (e) {
-				val = "[?" + (typeof val) + "]"
-			}
-			return '<span style="color:#bbb">=' + val.substr(0, 50) + '</span>';
-		}
-		for (var k in globalThis) {
-			//vals.push('globalThis.'+k);
-		}
-		for (var k in this) {
-			vals.push('this.' + k + trace(this[k]));
-		}
-		for (var k in this.$) {
-			vals.push('this.$.' + k + trace(this.$[k]));
-		}
-		vals.push('this.$root' + trace(this.$root));
-		for (var k in this.$root) {
-			vals.push('this.$root.' + k + trace(this.$root[k]));
-		}
-		vals.push('this.$root.$vm' + trace(this.$root.$vm));
-		vals.push('this.$vm' + trace(this.$vm));
-		for (var k in this.$root.$vm) {
-			vals.push('this.$root.$vm.' + k + trace(this.$root.$vm[k]));
-		}
-		vals.push('this.$root.$scope' + trace(this.$root.$scope));
-		vals.push('this.$scope' + trace(this.$scope));
-		if (this.$root.$scope) {
-			for (var k in this.$root.$scope) {
-				vals.push('this.$root.$scope.' + k + trace(this.$root.$scope[k]));
-			}
-			for (var k in this.$root.$scope.$page) {
-				vals.push('this.$root.$scope.$page.' + k + trace(this.$root.$scope.$page[k]));
-			}
-		} else {
-			if (this.$scope) {
-				for (var k in this.$scope) {
-					vals.push('this.$scope.' + k + trace(this.$scope[k]));
-				}
-				for (var k in this.$scope.$page) {
-					vals.push('this.$scope.$page.' + k + trace(this.$scope.$page[k]));
-				}
-			}
-			for (var k in this.$page) {
-				vals.push('this.$page.' + k + trace(this.$page[k]));
-			}
-		}
-		vals.push("</pre>");
-		traceThisHtml.value = vals.join("\n	");
-
-		setTimeout(() => {
-			RecordApp.UniWebViewEval(this, 'traceThis__vue3_capi()');
-		});
-	}).bind(vue3This);
-	const traceThisHtml = ref('');
 </script>
 
 <style>
