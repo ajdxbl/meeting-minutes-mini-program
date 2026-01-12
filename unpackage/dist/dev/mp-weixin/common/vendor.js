@@ -8395,6 +8395,11 @@ const onReady = /* @__PURE__ */ createLifeCycleHook(
   2
   /* HookFlags.PAGE */
 );
+const onBackPress = /* @__PURE__ */ createLifeCycleHook(
+  ON_BACK_PRESS,
+  2
+  /* HookFlags.PAGE */
+);
 const onPageScroll = /* @__PURE__ */ createLifeCycleHook(
   ON_PAGE_SCROLL,
   2
@@ -34294,6 +34299,7 @@ exports.initVueI18n = initVueI18n;
 exports.n = n;
 exports.nextTick$1 = nextTick$1;
 exports.o = o;
+exports.onBackPress = onBackPress;
 exports.onHide = onHide;
 exports.onLaunch = onLaunch;
 exports.onLoad = onLoad;

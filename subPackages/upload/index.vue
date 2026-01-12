@@ -1,59 +1,75 @@
 <template>
-	<view class="" style="padding: 50px 40px;">
-		<!-- 语言类型选择 -->
-		<view class="language-selector">
-			<view class="language-label">语言类型</view>
-			<view class="language-options">
-				<view 
-					class="language-option" 
-					:class="{active: languageType === 'mandarin'}"
-					@click="selectLanguage('mandarin')"
-				>
-					<view class="option-radio">
-						<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
+	<view class="page-container">
+		<!-- 顶部温馨提示条 -->
+		<view class="notice-bar">
+			<text class="notice-text">MP4视频文件体积较大，上传较慢，建议优先上传MP3音频文件。选择"方言"可自动识别多种地方口音。</text>
+		</view>
+		
+		<view class="page-content">
+			<!-- 语言类型选择 -->
+			<view class="language-selector">
+				<view class="language-label">语言类型</view>
+				<view class="language-options">
+					<view 
+						class="language-option" 
+						:class="{active: languageType === 'mandarin'}"
+						@click="selectLanguage('mandarin')"
+					>
+						<view class="option-radio">
+							<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
+						</view>
+						<text>普通话</text>
 					</view>
-					<text>普通话</text>
-				</view>
-				<view 
-					class="language-option" 
-					:class="{active: languageType === 'dialect'}"
-					@click="selectLanguage('dialect')"
-				>
-					<view class="option-radio">
-						<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
+					<view 
+						class="language-option" 
+						:class="{active: languageType === 'dialect'}"
+						@click="selectLanguage('dialect')"
+					>
+						<view class="option-radio">
+							<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
+						</view>
+						<text>方言</text>
 					</view>
-					<text>方言</text>
 				</view>
+			</view>
+			
+			<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
+				<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
+				<view class="upBox-text">
+					添加音视频
+				</view>
+			</view>
+			<view class="file-explain">
+				<view class="">
+					·音频支持
+				</view>
+				<view class="">
+					.mp3、.wav
+				</view>
+				<view class="">
+					·视频支持
+				</view>
+				<view class="">
+					.mp4
+				</view>
+			</view>
+			<view class="upBox-bottom" v-if="!isUpIng">
+				<button class="upBox-btn" @click="uploadFile">点击上传</button>
 			</view>
 		</view>
 		
-		<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
-			<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
-			<view class="upBox-text">
-				添加音视频
+		<!-- 全屏上传遮罩 -->
+		<view v-if="isUpIng" class="upload-mask">
+			<view class="upload-modal">
+				<view class="upload-icon">
+					<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="40" color="#007aff"></uni-icons>
+				</view>
+				<view class="upload-filename">{{ uploadFileName }}</view>
+				<view class="upload-status">正在上传，离开页面将取消上传</view>
+				<progress class="upload-progress" :percent="uploadProgress" active active-mode="forwards" stroke-width="6" activeColor="#007aff" backgroundColor="#e5e5e5" />
+				<view class="upload-percent">{{ uploadProgress }}%</view>
+				<button class="upload-cancel-btn" @click="handleCancelUpload">取消上传</button>
 			</view>
-		</view>
-		<view class="file-explain">
-			<view class="">
-				·音频支持
-			</view>
-			<view class="">
-				.mp3、.wav
-			</view>
-			<view class="">
-				·视频支持
-			</view>
-			<view class="">
-				.mp4
-			</view>
-		</view>
-		<view class="upBox-bottom" :style="{pointerEvents:isUpIng?'none':''}">
-			<button class="upBox-btn" @click="uploadFile">点击上传</button>
-		</view>
-		<view v-if="isUpIng" class="uploading-tip">
-			<view class="uploading-title">正在上传，请勿离开当前界面</view>
-			<progress :percent="uploadProgress" active active-mode="forwards" stroke-width="6" />
-			<view class="uploading-sub">{{ uploadProgress }}%</view>
 		</view>
 		<up-toast ref="uToastRef"></up-toast>
 		<view>
@@ -92,7 +108,8 @@
 		onReady,
 		onHide,
 		onLoad,
-		onShareAppMessage
+		onShareAppMessage,
+		onBackPress
 	} from '@dcloudio/uni-app'
 	import {
 		useAuthStore
@@ -116,6 +133,7 @@
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 	const uploadProgress = ref(0)
+	const uploadFileName = ref('') // 当前上传的文件名
 	const currentUploader = ref(null)
 	const currentUploadInitData = ref(null)
 	const isAborting = ref(false)
@@ -141,8 +159,14 @@
 	})
 
 	const uploadFile = async () => {
+		// 先显示 loading，再检查上传次数
+		uni.showLoading({ title: '请稍候...', mask: true })
+		
 		// 检查每日上传次数限制
 		const canUpload = await checkUploadLimit()
+		
+		uni.hideLoading()
+		
 		if (!canUpload) {
 			return
 		}
@@ -212,15 +236,12 @@
 					isUpIng.value = false
 					return
 				}
+				// 立即显示上传状态
 				isUpIng.value = true
+				uploadProgress.value = 0
+				uploadFileName.value = fileName
+				
 				upLoadVedioFile(filePath, fileName);
-				if (fileExtension === 'mp4') {
-					uni.showModal({
-						title: '温馨提示',
-						content: '当前选择为 MP4 视频文件，体积较大，上传较慢。建议优先上传 MP3 音频文件。',
-						showCancel: false
-					});
-				}
 			}
 		})
 	}
@@ -251,12 +272,8 @@
 				if (!lowerName.endsWith('.mp4')) {
 					fileName = fileName ? `${fileName}.mp4` : 'video.mp4'
 				}
-				uni.showModal({
-					title: '温馨提示',
-					content: '当前选择为 MP4 视频文件，体积较大，上传较慢。建议优先上传 MP3 音频文件。',
-					showCancel: false
-				});
 				isUpIng.value = true
+				uploadFileName.value = fileName
 				upLoadVedioFile(filePath, fileName)
 			},
 			fail: (err) => {
@@ -286,13 +303,8 @@
 		}
 
 		async calculateOptimalSettings(fileSize) {
-			const networkSpeed = 300; // 假设300Mbps
-			const desiredPartSize = 10 * 1024 * 1024;
-			const minParts = 6;
-			const maxParts = 18;
-			const calculated = Math.ceil(fileSize / desiredPartSize);
-			const targetParts = Math.max(minParts, Math.min(calculated, maxParts));
-			return { targetParts, networkSpeed };
+			// 固定返回6个分片
+			return { targetParts: 6, networkSpeed: 300 };
 		}
 
 		async uploadFile(file) {
@@ -669,6 +681,21 @@
 		}
 	}
 
+	// 手动取消上传
+	const handleCancelUpload = () => {
+		uni.showModal({
+			title: '取消上传',
+			content: '确定要取消当前上传吗？',
+			confirmText: '确定',
+			confirmColor: '#ff5a5f',
+			success: async (res) => {
+				if (res.confirm) {
+					await abortCurrentUpload()
+				}
+			}
+		})
+	}
+
 	const abortCurrentUpload = async () => {
 		if (!isUpIng.value) return
 		if (isAborting.value) return
@@ -701,16 +728,94 @@
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 	})
 
+	// 拦截返回按钮
+	onBackPress(() => {
+		if (isUpIng.value) {
+			showLeaveConfirm()
+			return true // 阻止默认返回
+		}
+		return false
+	})
+
+	// 显示离开确认弹窗
+	const showLeaveConfirm = () => {
+		uni.showModal({
+			title: '上传进行中',
+			content: '离开将取消当前上传，确定离开吗？',
+			confirmText: '离开',
+			confirmColor: '#ff5a5f',
+			success: async (res) => {
+				if (res.confirm) {
+					await abortCurrentUpload()
+					uni.navigateBack()
+				}
+			}
+		})
+	}
+
 	onHide(() => {
-		abortCurrentUpload()
+		// 页面隐藏时，如果正在上传，提示用户
+		if (isUpIng.value) {
+			uni.showToast({
+				title: '上传已取消',
+				icon: 'none'
+			})
+			// 确保调用 abort 清理后台数据
+			abortCurrentUploadSync()
+		}
 	})
 
 	onUnmounted(() => {
-		abortCurrentUpload()
+		// 页面销毁时确保清理
+		abortCurrentUploadSync()
 	})
+
+	// 同步版本的取消上传（用于 onHide/onUnmounted）
+	const abortCurrentUploadSync = () => {
+		const uploader = currentUploader.value
+		if (!uploader) return
+		
+		uploader.cancel()
+		
+		// 异步调用 abort 清理后台，即使页面销毁也要执行
+		if (uploader.getInitData()) {
+			uploader.abortMultipartUpload().catch(e => {
+				console.error('abort 失败:', e)
+			})
+		}
+		
+		isUpIng.value = false
+		uploadProgress.value = 0
+		uploadFileName.value = ''
+		currentUploader.value = null
+		currentUploadInitData.value = null
+		isAborting.value = false
+	}
 </script>
 
 <style>
+	.page-container {
+		min-height: 100vh;
+		background-color: #f5f7fb;
+	}
+	
+	/* 顶部温馨提示条 - 和 uni-popup-message warn 样式一致 */
+	.notice-bar {
+		padding: 12px 15px;
+		background-color: #fcf6ed;
+	}
+	
+	.notice-text {
+		font-size: 14px;
+		color: #e6a23c;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+	
+	.page-content {
+		padding: 30px 40px;
+	}
+	
 	.upBox {
 		border: 1px dotted #b6caec;
 		border-radius: 15px;
@@ -860,24 +965,76 @@
 		border-radius: 50%;
 	}
 	
-	.uploading-tip {
-		margin-top: 20px;
-		padding: 14px 12px;
-		background-color: #f5f7fa;
-		border-radius: 10px;
+	/* 全屏上传遮罩 */
+	.upload-mask {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 999;
 	}
-
-	.uploading-title {
+	
+	.upload-modal {
+		width: 280px;
+		background-color: #ffffff;
+		border-radius: 16px;
+		padding: 30px 24px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	
+	.upload-icon {
+		margin-bottom: 16px;
+	}
+	
+	.upload-filename {
 		font-size: 14px;
 		color: #303133;
-		margin-bottom: 10px;
 		font-weight: 600;
+		margin-bottom: 8px;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		text-align: center;
 	}
-
-	.uploading-sub {
-		margin-top: 8px;
+	
+	.upload-status {
 		font-size: 12px;
+		color: #909399;
+		margin-bottom: 20px;
+	}
+	
+	.upload-progress {
+		width: 100%;
+		margin-bottom: 8px;
+	}
+	
+	.upload-percent {
+		font-size: 24px;
+		color: #007aff;
+		font-weight: 700;
+		margin-bottom: 20px;
+	}
+	
+	.upload-cancel-btn {
+		width: 100%;
+		height: 40px;
+		line-height: 40px;
+		background-color: #f5f7fa;
 		color: #606266;
-		text-align: right;
+		border-radius: 20px;
+		font-size: 14px;
+		border: none;
+	}
+	
+	.upload-cancel-btn::after {
+		border: none;
 	}
 </style>
