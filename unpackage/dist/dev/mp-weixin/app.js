@@ -78,6 +78,15 @@ if (typeof document === "undefined") {
     } })
   };
 }
+try {
+  common_vendor.wx$1.setInnerAudioOption({
+    obeyMuteSwitch: false,
+    mixWithOther: true,
+    speakerOn: true
+  });
+} catch (e) {
+  common_vendor.index.__f__("log", "at main.js:53", "setInnerAudioOption error:", e);
+}
 createApp().app.mount("#app");
 exports.createApp = createApp;
 //# sourceMappingURL=../.sourcemap/mp-weixin/app.js.map

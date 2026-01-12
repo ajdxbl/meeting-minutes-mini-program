@@ -270,7 +270,9 @@ const playFn =()=>{
 		}
 		stopFn();
 	}
-	audio.value=uni.createInnerAudioContext();
+	
+	// 创建音频上下文（全局已在 main.js 设置 setInnerAudioOption）
+	audio.value = uni.createInnerAudioContext();
 	audio.value.src=playUrl_wav.value||playUrl.value;
 	audio.value.sid=sid;
 	
@@ -315,6 +317,7 @@ const playFn =()=>{
 		
 	audio.value.seek(0);
 	audio.value.play();
+	
 	if(playUrl_wav.value){
 		status($T("7ity::使用转码的wav播放",":Play using transcoded wav"));
 	}
