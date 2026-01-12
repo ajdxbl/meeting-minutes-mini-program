@@ -739,7 +739,7 @@ const _sfc_main = {
         })
       } : {
         F: common_vendor.p({
-          markdown: newResText.value
+          markdown: newResText.value || ""
         })
       }, {
         G: taskStatus.value == "2",
@@ -805,7 +805,7 @@ const _sfc_main = {
         })
       } : {
         Q: common_vendor.p({
-          markdown: newMinutesText.value
+          markdown: newMinutesText.value || ""
         })
       }, {
         R: taskStatus.value == "2",

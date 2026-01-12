@@ -299,8 +299,7 @@
 	const languageType = ref('mandarin') // 默认选择普通话
 	const isUploading = ref(false) // 上传状态
 	const isProcessing = ref(false) // 录音操作处理中状态，防止重复点击
-	const MAX_RECORDING_DURATION = 5 * 60 * 1000 // 最大录音时长（毫秒）
-	const MAX_DURATION_TEXT = `${MAX_RECORDING_DURATION / 1000 / 60}分钟` // 用于显示的时长文本
+	const MAX_RECORDING_DURATION = 2 * 60 * 60 * 1000 // 最大录音时长 2 小时（毫秒）
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
 
@@ -308,7 +307,7 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 
-	// 清理临时录音文件
+	// 清理临时录音文件（彻底清理所有音频临时文件）
 	const cleanupTempFiles = () => {
 		const fs = uni.getFileSystemManager();
 		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
@@ -317,18 +316,26 @@
 		if (tempShareFilePath.value) {
 			try {
 				fs.unlinkSync(tempShareFilePath.value);
-			} catch (err) {}
+			} catch (err) { }
 			tempShareFilePath.value = null;
 		}
 		
-		// 清理所有文件（只保留 miniprogramLog 目录）
+		// 彻底清理所有音频临时文件
 		try {
 			const files = fs.readdirSync(userDataPath);
 			for (const file of files) {
-				if (file === 'miniprogramLog') continue;
-				try { fs.unlinkSync(userDataPath + '/' + file); } catch (e) {}
+				const lowerFile = file.toLowerCase();
+				if (lowerFile.endsWith('.mp3') || 
+					lowerFile.endsWith('.wav') || 
+					lowerFile.endsWith('.pcm') ||
+					file.startsWith('rec_') || 
+					file.startsWith('recordapp-')) {
+					try {
+						fs.unlinkSync(userDataPath + '/' + file);
+					} catch (e) { }
+				}
 			}
-		} catch (e) {}
+		} catch (e) { }
 	}
 
 	onShareAppMessage(() => {
@@ -379,6 +386,7 @@
 		}
 	});
 
+	// 监听小程序进入后台
 	onHide(() => {
 		isLeave.value = true
 		recPause()
@@ -478,13 +486,13 @@
 				recordStore.duration = duration
 				recpowert.value = formatTime(duration, 1);
 				
-				// 检查是否达到最大录音时长
+				// 检查是否达到最大录音时长（2.5小时）
 				if (duration >= MAX_RECORDING_DURATION) {
 					// 自动停止录音
 					recStop();
 					uni.showModal({
 						title: '录音已结束',
-						content: `已达到最大录音时长（${MAX_DURATION_TEXT}），请上传录音文件`,
+						content: '已达到最大录音时长（2.5小时），请上传录音文件',
 						showCancel: false,
 						confirmText: '去上传'
 					});
@@ -507,52 +515,22 @@
 		const fs = uni.getFileSystemManager();
 		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
 		
-		// 强制清理所有文件，释放存储空间
-		const cleanAllFiles = () => {
-			// 清理 USER_DATA_PATH
-			try {
-				const files = fs.readdirSync(userDataPath);
-				for (const file of files) {
-					if (file === 'miniprogramLog') continue;
-					const filePath = userDataPath + '/' + file;
-					try {
-						const stat = fs.statSync(filePath);
-						if (stat.isDirectory()) {
-							const subFiles = fs.readdirSync(filePath);
-							for (const subFile of subFiles) {
-								try { fs.unlinkSync(filePath + '/' + subFile); } catch (e) {}
-							}
-							try { fs.rmdirSync(filePath); } catch (e) {}
-						} else {
-							fs.unlinkSync(filePath);
-						}
-					} catch (e) {}
+		// 清理所有音频临时文件，避免存储空间满
+		try {
+			const files = fs.readdirSync(userDataPath);
+			for (const file of files) {
+				if (file === 'miniprogramLog') continue;
+				const lowerFile = file.toLowerCase();
+				const shouldDelete = lowerFile.endsWith('.mp3') || 
+					lowerFile.endsWith('.wav') || 
+					lowerFile.endsWith('.pcm') ||
+					file.startsWith('rec_') || 
+					file.startsWith('recordapp-');
+				if (shouldDelete) {
+					try { fs.unlinkSync(userDataPath + '/' + file); } catch (e) { }
 				}
-			} catch (e) {}
-			
-			// 尝试清理微信临时文件（录音产生的 tmp 文件）
-			if (typeof wx !== 'undefined' && wx.env && wx.env.USER_DATA_PATH) {
-				try {
-					// 获取存储信息并尝试清理
-					wx.getStorageInfo({
-						success: (res) => {
-							console.log('当前存储使用:', res.currentSize, 'KB, 限制:', res.limitSize, 'KB');
-						}
-					});
-				} catch (e) {}
 			}
-		};
-		
-		// 先清理一次
-		cleanAllFiles();
-		
-		// 检查文件大小
-		const fileSizeMB = arrayBuffer.byteLength / (1024 * 1024);
-		console.log(`准备写入录音文件: ${fileSizeMB.toFixed(2)}MB`);
-		
-		if (fileSizeMB > 150) {
-			console.warn(`录音文件较大(${fileSizeMB.toFixed(1)}MB)，可能超出存储限制`);
-		}
+		} catch (e) { }
 		
 		// 将 ArrayBuffer 转换为临时文件路径
 		const tempFilePath = await new Promise((resolve, reject) => {
@@ -561,19 +539,7 @@
 				filePath: fullPath,
 				data: arrayBuffer,
 				success: () => resolve(fullPath),
-				fail: (res) => {
-					console.error('首次写入失败，尝试清理后重试:', res.errMsg);
-					cleanAllFiles();
-					// 延迟一下再重试，给系统时间释放空间
-					setTimeout(() => {
-						fs.writeFile({
-							filePath: fullPath,
-							data: arrayBuffer,
-							success: () => resolve(fullPath),
-							fail: (res2) => reject(new Error(res2.errMsg || '写入文件失败，存储空间不足'))
-						});
-					}, 100);
-				}
+				fail: (res) => reject(new Error(res.errMsg || '写入文件失败'))
 			});
 		});
 		tempShareFilePath.value = tempFilePath
@@ -806,6 +772,7 @@
 		}
 		
 		async completeMultipartUpload(initData, parts) {
+			console.log('开始调用 completeMultipartUpload, taskId:', initData.taskId, ', parts数量:', parts.length);
 			const formData = {
 				taskId: initData.taskId,
 				uploadId: initData.uploadId,
@@ -1012,13 +979,16 @@
 		
 		uni.showLoading({ title: '保存文件中...', mask: true })
 
-		// 包裹后续操作的错误处理
 		try {
 			recordStore.stopRecording(aBuf, duration)
 			await recUploadLast(aBuf)
 			
 			var aBuf_renderjs = "this.audioData"
-			var recSet = (RecordApp.GetCurrentRecOrNull() || { set: { type: "mp3" } }).set
+			var recSet = (RecordApp.GetCurrentRecOrNull() || {
+				set: {
+					type: "mp3"
+				}
+			}).set
 			
 			showPlayer.value = true
 			
@@ -1030,14 +1000,15 @@
 			messageText.value = '录音已完成！请选择语言类型后上传，选择"方言"可自动识别多种地方口音。'
 			message.value.open()
 			
+			// 使用本地缓存标记
 			uni.setStorageSync('needRefreshList', true)
 			uni.setStorageSync('needRefreshHome', true)
 		} catch (e) {
 			uni.hideLoading()
-			console.error('录音后处理失败:', e.message)
+			console.error('录音后处理失败:', e)
 			uni.showModal({
 				title: '提示',
-				content: '录音保存过程中出现问题，请重试\n' + (e.message || '')
+				content: '录音保存过程中出现问题，请重试'
 			})
 		} finally {
 			isProcessing.value = false

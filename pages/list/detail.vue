@@ -89,7 +89,7 @@
           <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
-              <zero-markdown-view v-else :markdown="newResText"></zero-markdown-view>
+              <zero-markdown-view v-else :markdown="newResText || ''"></zero-markdown-view>
             </view>
 
             <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
@@ -158,7 +158,7 @@
           <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
-              <zero-markdown-view v-else :markdown="newMinutesText"></zero-markdown-view>
+              <zero-markdown-view v-else :markdown="newMinutesText || ''"></zero-markdown-view>
             </view>
 
             <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">

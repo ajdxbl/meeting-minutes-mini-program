@@ -20,16 +20,6 @@ import {
 	createPinia
 } from 'pinia';
 
-// 过滤 recorder-core 的 "未补偿" 日志，这是正常的时间补偿机制
-const originalCLog = Recorder.CLog;
-Recorder.CLog = function(...args) {
-	// 过滤掉 "未补偿" 相关的日志
-	if (args.length > 0 && typeof args[0] === 'string' && args[0].includes('未补偿')) {
-		return;
-	}
-	originalCLog.apply(Recorder, args);
-};
-
 // 全局变量
 let recordingStatus = false;
 let waveView = null; // 用于存储波形绘制实例
@@ -61,7 +51,7 @@ const store = getRecordingStore()
 export function recReq() {
 	RecordApp.UniNativeUtsPlugin = {
 		nativePlugin: true
-	};
+	}; // 恢复原生插件配置值
 	RecordApp.RequestPermission(() => {
 		// 已获得录音权限
 	}, (errMsg, isUserNotAllow) => {
@@ -75,6 +65,7 @@ export function recReq() {
 				}
 			});
 		}
+		console.error('请求录音权限失败:', errMsg);
 	});
 }
 
