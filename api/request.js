@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/index';
 import { errorCode } from '@/utils/errorCode';
 import { encryptBase64, encryptWithAes, generateAesKey, decryptWithAes, decryptBase64 } from '@/utils/crypto';
 import { encrypt, decrypt } from '@/utils/jsencrypt';
+import { removeToken } from '@/utils/auth';
 
 const encryptHeader = 'encrypt-key';
 const instance = ajax.create({
@@ -78,16 +79,29 @@ instance.interceptors.response.use(
 
     const data = res.data
     if (data && data.code == 401) {
+		// token 过期，清除用户状态
+		const authStore = useAuthStore();
+		authStore.logined = false;
+		authStore.userInfo = {};
+		authStore.userId = '';
+		uni.setStorageSync('isLogined', false);
+		uni.removeStorageSync('loginMethod');
+		uni.removeStorageSync('loginInfo');
+		uni.removeStorageSync('wxBound');
+		removeToken();
+		
 		uni.showToast({
-		  icon: 'error',
-		  title: '请重新登录！'
+		  icon: 'none',
+		  title: '登录已过期，请重新登录'
 		})
-		// setTimeout(() => {
-		//   uni.navigateTo({
-		// 	url: '/pages/login'
-		//   })
-		// }, 1000);
-      return
+		
+		// 延迟跳转到登录页
+		setTimeout(() => {
+		  uni.reLaunch({
+			url: '/pages/login'
+		  })
+		}, 1500);
+      return Promise.reject(new Error('token expired'))
     }
     return res
   },
