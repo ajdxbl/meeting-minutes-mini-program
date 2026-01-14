@@ -58,19 +58,6 @@
 			</view>
 		</view>
 		
-		<!-- 全屏上传遮罩 -->
-		<view v-if="isUpIng" class="upload-mask">
-			<view class="upload-modal">
-				<view class="upload-icon">
-					<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="40" color="#007aff"></uni-icons>
-				</view>
-				<view class="upload-filename">{{ uploadFileName }}</view>
-				<view class="upload-status">正在上传，离开页面将取消上传</view>
-				<progress class="upload-progress" :percent="uploadProgress" active active-mode="forwards" stroke-width="6" activeColor="#007aff" backgroundColor="#e5e5e5" />
-				<view class="upload-percent">{{ uploadProgress }}%</view>
-				<button class="upload-cancel-btn" @click="handleCancelUpload">取消上传</button>
-			</view>
-		</view>
 		<up-toast ref="uToastRef"></up-toast>
 		<view>
 			<!-- 提示信息弹窗 -->
@@ -597,15 +584,24 @@
 		try {
 			uploadProgress.value = 0
 			currentUploadInitData.value = null
-			// 获取文件信息
+			
+			// 显示 loading（和录音页面样式一致）
+			uni.showLoading({
+				title: '上传中...'
+			});
+			
+			// 获取文件大小（用 stat，很快）
 			const fileInfo = await new Promise((resolve, reject) => {
-				uni.getFileInfo({
-					filePath: val,
-					success: (res) => resolve(res),
+				const fs = uni.getFileSystemManager();
+				fs.stat({
+					path: val,
+					success: (res) => resolve({ size: res.stats.size }),
 					fail: (err) => reject(err)
 				});
 			});
+			
 			if (fileInfo && typeof fileInfo.size === 'number' && fileInfo.size > MAX_UPLOAD_SIZE) {
+				uni.hideLoading();
 				uni.showToast({
 					title: '文件大小不能超过150MB',
 					icon: 'none',
@@ -617,7 +613,6 @@
 				currentUploadInitData.value = null
 				return
 			}
-			let lastProgressUpdateTime = 0;
 
 			// 创建上传器
 			const uploader = new MinioMultipartUploader({
@@ -625,10 +620,11 @@
 				token: userStore.userInfo.token,
 				clientId: env.VITE_APP_CLIENT_ID,
 				onProgress: (progress, currentPart, totalParts, speed, uploadedSize) => {
-					const now = Date.now();
-					if (now - lastProgressUpdateTime < 250) return;
-					lastProgressUpdateTime = now;
 					uploadProgress.value = progress;
+					// 更新 loading 显示进度（和录音页面样式一致）
+					uni.showLoading({
+						title: `上传中 ${progress}%`
+					});
 				},
 				onError: (error) => {
 					console.error('上传错误:', error);
@@ -644,6 +640,8 @@
 			});
 			currentUploadInitData.value = uploader.getInitData()
 
+			uni.hideLoading();
+			
 			if (uToastRef.value) {
 				uToastRef.value.show({
 					type: 'success',
@@ -661,6 +659,7 @@
 			currentUploadInitData.value = null
 
 		} catch (error) {
+			uni.hideLoading();
 			if (error && error.message === 'UPLOAD_CANCELLED') {
 				isUpIng.value = false
 				uploadProgress.value = 0
@@ -731,27 +730,11 @@
 	// 拦截返回按钮
 	onBackPress(() => {
 		if (isUpIng.value) {
-			showLeaveConfirm()
-			return true // 阻止默认返回
+			// 直接取消上传，不弹确认框
+			abortCurrentUploadSync()
 		}
-		return false
+		return false // 允许返回
 	})
-
-	// 显示离开确认弹窗
-	const showLeaveConfirm = () => {
-		uni.showModal({
-			title: '上传进行中',
-			content: '离开将取消当前上传，确定离开吗？',
-			confirmText: '离开',
-			confirmColor: '#ff5a5f',
-			success: async (res) => {
-				if (res.confirm) {
-					await abortCurrentUpload()
-					uni.navigateBack()
-				}
-			}
-		})
-	}
 
 	onHide(() => {
 		// 页面隐藏时，如果正在上传，提示用户
@@ -963,78 +946,5 @@
 		height: 10px;
 		background-color: #007aff;
 		border-radius: 50%;
-	}
-	
-	/* 全屏上传遮罩 */
-	.upload-mask {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background-color: rgba(0, 0, 0, 0.5);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 999;
-	}
-	
-	.upload-modal {
-		width: 280px;
-		background-color: #ffffff;
-		border-radius: 16px;
-		padding: 30px 24px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
-	
-	.upload-icon {
-		margin-bottom: 16px;
-	}
-	
-	.upload-filename {
-		font-size: 14px;
-		color: #303133;
-		font-weight: 600;
-		margin-bottom: 8px;
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		text-align: center;
-	}
-	
-	.upload-status {
-		font-size: 12px;
-		color: #909399;
-		margin-bottom: 20px;
-	}
-	
-	.upload-progress {
-		width: 100%;
-		margin-bottom: 8px;
-	}
-	
-	.upload-percent {
-		font-size: 24px;
-		color: #007aff;
-		font-weight: 700;
-		margin-bottom: 20px;
-	}
-	
-	.upload-cancel-btn {
-		width: 100%;
-		height: 40px;
-		line-height: 40px;
-		background-color: #f5f7fa;
-		color: #606266;
-		border-radius: 20px;
-		font-size: 14px;
-		border: none;
-	}
-	
-	.upload-cancel-btn::after {
-		border: none;
 	}
 </style>
