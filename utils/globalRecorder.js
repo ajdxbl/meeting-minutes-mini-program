@@ -48,31 +48,24 @@ export function getRecordingStore() {
 
 const store = getRecordingStore()
 
-/**
- * 请求录音权限（异步 Promise 版本）
- * @returns {Promise<boolean>} 是否获得权限
- */
 export function recReq() {
-	return new Promise((resolve) => {
-		RecordApp.UniNativeUtsPlugin = {
-			nativePlugin: true
-		};
-		RecordApp.RequestPermission(() => {
-			resolve(true);
-		}, (errMsg, isUserNotAllow) => {
-			if (isUserNotAllow) {
-				wx.showModal({
-					title: "需要录音权限",
-					content: "请到设置中允许小程序访问麦克风",
-					confirmText: "打开设置",
-					success: (res) => {
-						if (res.confirm) wx.openSetting();
-					}
-				});
-			}
-			console.error('请求录音权限失败:', errMsg);
-			resolve(false);
-		});
+	RecordApp.UniNativeUtsPlugin = {
+		nativePlugin: true
+	}; // 恢复原生插件配置值
+	RecordApp.RequestPermission(() => {
+		// 已获得录音权限
+	}, (errMsg, isUserNotAllow) => {
+		if (isUserNotAllow) {
+			wx.showModal({
+				title: "需要录音权限",
+				content: "请到设置中允许小程序访问麦克风",
+				confirmText: "打开设置",
+				success: (res) => {
+					if (res.confirm) wx.openSetting();
+				}
+			});
+		}
+		console.error('请求录音权限失败:', errMsg);
 	});
 }
 

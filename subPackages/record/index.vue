@@ -307,36 +307,22 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 
-	// 清理临时录音文件（异步版本，不阻塞主线程）
-	const cleanupTempFiles = async () => {
+	// 清理临时录音文件（彻底清理所有音频临时文件）
+	const cleanupTempFiles = () => {
 		const fs = uni.getFileSystemManager();
 		const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
 		
 		// 清理当前引用的文件
 		if (tempShareFilePath.value) {
 			try {
-				await new Promise((resolve) => {
-					fs.unlink({
-						filePath: tempShareFilePath.value,
-						success: resolve,
-						fail: resolve
-					});
-				});
+				fs.unlinkSync(tempShareFilePath.value);
 			} catch (err) { }
 			tempShareFilePath.value = null;
 		}
 		
-		// 异步读取目录
+		// 彻底清理所有音频临时文件
 		try {
-			const files = await new Promise((resolve, reject) => {
-				fs.readdir({
-					dirPath: userDataPath,
-					success: (res) => resolve(res.files || []),
-					fail: () => resolve([])
-				});
-			});
-			
-			// 异步删除文件（不等待完成，后台执行）
+			const files = fs.readdirSync(userDataPath);
 			for (const file of files) {
 				const lowerFile = file.toLowerCase();
 				if (lowerFile.endsWith('.mp3') || 
@@ -344,11 +330,9 @@
 					lowerFile.endsWith('.pcm') ||
 					file.startsWith('rec_') || 
 					file.startsWith('recordapp-')) {
-					fs.unlink({
-						filePath: userDataPath + '/' + file,
-						success: () => {},
-						fail: () => {}
-					});
+					try {
+						fs.unlinkSync(userDataPath + '/' + file);
+					} catch (e) { }
 				}
 			}
 		} catch (e) { }
@@ -377,16 +361,15 @@
 			console.error('获取设备信息失败:', error);
 		}
 		vue3This.isMounted = true;
-		RecordApp.UniPageOnShow(vue3This);
-		
-		// 显示"录音开启中..."弹窗
+		RecordApp.UniPageOnShow(vue3This); //onShow可能比mounted先执行，页面准备好了时再执行一次
 		popup.value.open()
-		
 		if (!recordStore.isRecording) {
-			// 等待下一帧确保 Canvas 准备好
-			await nextTick();
-			// 启动录音
-			await recStart();
+			nextTick(() => {
+				setTimeout(() => {
+					recReq();
+					recStart()
+				}, 500); // 适当延迟，确保 Canvas 加载完成
+			});
 		}
 	});
 	onUnmounted(() => {
@@ -481,23 +464,19 @@
 			vue3This.$refs.player?.setPlayBytes(null);
 			showPlayer.value = false
 			
-			// 异步清理旧的临时文件（不阻塞）
+			// 开始新录音前清理旧的临时文件
 			cleanupTempFiles();
 			
-			// 请求录音权限（等待完成）
-			const hasPermission = await recReq();
-			if (!hasPermission) {
-				popup.value?.close();
-				isProcessing.value = false;
-				return;
-			}
-			
-			// 保持屏幕常亮
+			// 在微信小程序中调用
+			// await recordStore.startRecording();
+			// upName.value = `${strFormatMonthTime(Date.now())} 录音.wav`;
+			// popup.value.close()
+			setTimeout(() => {
+				popup.value.close()
+			}, 500)
 			uni.setKeepScreenOn({
 				keepScreenOn: true
 			})
-			
-			// 启动录音
 			await startRecordingWithVisualization(vue3This, {
 				sampleRate: 16000,
 				bitRate: 16
@@ -507,24 +486,20 @@
 				recordStore.duration = duration
 				recpowert.value = formatTime(duration, 1);
 				
-				// 检查是否达到最大录音时长（2小时）
+				// 检查是否达到最大录音时长（2.5小时）
 				if (duration >= MAX_RECORDING_DURATION) {
 					// 自动停止录音
 					recStop();
 					uni.showModal({
 						title: '录音已结束',
-						content: '已达到最大录音时长（2小时），请上传录音文件',
+						content: '已达到最大录音时长（2.5小时），请上传录音文件',
 						showCancel: false,
 						confirmText: '去上传'
 					});
 				}
 			});
-			
-			// 录音启动成功后关闭弹窗
-			popup.value?.close();
 		} catch (e) {
 			console.error('启动录音失败:', e)
-			popup.value?.close();
 			uni.showToast({
 				title: '启动录音失败，请重试',
 				icon: 'none'
