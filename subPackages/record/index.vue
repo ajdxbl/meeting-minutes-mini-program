@@ -388,8 +388,11 @@
 
 	// 监听小程序进入后台
 	onHide(() => {
-		isLeave.value = true
-		recPause()
+		// 只有在录音进行中时才标记离开，录音完成后不需要提示
+		if (recordStore.isRecording && !showPlayer.value) {
+			isLeave.value = true
+			recPause()
+		}
 	})
 
 	onLoad((options) => {
