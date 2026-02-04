@@ -769,7 +769,7 @@ const _sfc_main = {
             b: common_vendor.t(formatSegmentDisplayTime(item.segmentEndTime)),
             c: item.translatedText
           }, item.translatedText ? {
-            d: "5f838181-11-" + i0,
+            d: "e8e4a4ae-11-" + i0,
             e: common_vendor.o(($event) => item.translatedText = $event),
             f: common_vendor.p({
               placeholder: "展示结果",
@@ -779,7 +779,7 @@ const _sfc_main = {
               modelValue: item.translatedText
             })
           } : {
-            g: "5f838181-12-" + i0,
+            g: "e8e4a4ae-12-" + i0,
             h: common_vendor.o(($event) => item.segmentText = $event),
             i: common_vendor.p({
               placeholder: "展示结果",

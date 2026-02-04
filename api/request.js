@@ -6,6 +6,7 @@ import { errorCode } from '@/utils/errorCode';
 import { encryptBase64, encryptWithAes, generateAesKey, decryptWithAes, decryptBase64 } from '@/utils/crypto';
 import { encrypt, decrypt } from '@/utils/jsencrypt';
 import { removeToken } from '@/utils/auth';
+import { removeToken } from '@/utils/auth';
 
 const encryptHeader = 'encrypt-key';
 const instance = ajax.create({

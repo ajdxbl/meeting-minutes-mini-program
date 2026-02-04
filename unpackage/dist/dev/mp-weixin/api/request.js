@@ -6,6 +6,7 @@ const utils_errorCode = require("../utils/errorCode.js");
 const utils_crypto = require("../utils/crypto.js");
 const utils_jsencrypt = require("../utils/jsencrypt.js");
 const utils_auth = require("../utils/auth.js");
+const utils_auth = require("../utils/auth.js");
 const encryptHeader = "encrypt-key";
 const instance = common_vendor.ajax.create({
   baseURL: env.env.baseURL,
@@ -96,4 +97,5 @@ instance.interceptors.response.use(
   }
 );
 exports.instance = instance;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/api/request.js.map
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/request.js.map

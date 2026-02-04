@@ -564,11 +564,11 @@ const _sfc_main = {
               }, isOssInvalid(item) ? {} : {
                 j: common_vendor.t(item.taskContent)
               }, {
-                k: "45bacf5c-3-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                k: "42e371ac-3-" + i0 + "-" + i1 + "," + ("42e371ac-2-" + i0 + "-" + i1),
                 l: common_vendor.t(formatMeetingTime(item)),
                 m: formatAttendee(item)
               }, formatAttendee(item) ? {
-                n: "45bacf5c-4-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                n: "42e371ac-4-" + i0 + "-" + i1 + "," + ("42e371ac-2-" + i0 + "-" + i1),
                 o: common_vendor.p({
                   type: "person",
                   size: "14",
@@ -578,7 +578,7 @@ const _sfc_main = {
               } : {}, {
                 q: item.taskStatus == 2
               }, item.taskStatus == 2 ? {
-                r: "45bacf5c-5-" + i0 + "-" + i1 + "," + ("45bacf5c-2-" + i0 + "-" + i1),
+                r: "42e371ac-5-" + i0 + "-" + i1 + "," + ("42e371ac-2-" + i0 + "-" + i1),
                 s: common_vendor.p({
                   type: "paperplane",
                   size: "18",
@@ -591,13 +591,13 @@ const _sfc_main = {
                 x: common_vendor.o(($event) => showDetail(item), item.taskId),
                 y: item.taskId,
                 z: common_vendor.o(($event) => bindClick($event, item), item.taskId),
-                A: "45bacf5c-2-" + i0 + "-" + i1 + "," + ("45bacf5c-1-" + i0),
+                A: "42e371ac-2-" + i0 + "-" + i1 + "," + ("42e371ac-1-" + i0),
                 B: common_vendor.p({
                   ["right-options"]: isOssInvalid(item) || item.taskStatus == 2 || item.taskStatus == 3 || item.taskStatus == 4 ? rightOptions : []
                 })
               });
             }),
-            d: "45bacf5c-1-" + i0,
+            d: "42e371ac-1-" + i0,
             e: key
           };
         }),
@@ -617,7 +617,7 @@ const _sfc_main = {
         m: common_vendor.o(onScrollToLower),
         n: scrollViewHeight.value + "px",
         o: `calc(${navBarHeight.value + tabTowHeight.value - 28}px)`,
-        p: common_vendor.sr("fab", "45bacf5c-6"),
+        p: common_vendor.sr("fab", "42e371ac-6"),
         q: common_vendor.o(fabClick),
         r: common_vendor.p({
           pattern,
@@ -627,7 +627,7 @@ const _sfc_main = {
         t: common_vendor.o(($event) => newRecName.value = $event.detail.value),
         v: common_vendor.o(dialogInputClose),
         w: common_vendor.o(dialogInputConfirm),
-        x: common_vendor.sr(inputDialog, "45bacf5c-7", {
+        x: common_vendor.sr(inputDialog, "42e371ac-7", {
           "k": "inputDialog"
         }),
         y: common_vendor.p({
@@ -642,7 +642,7 @@ const _sfc_main = {
           title: "删除",
           content: "是否删除当前数据?"
         }),
-        C: common_vendor.sr(alertDelDialog, "45bacf5c-8", {
+        C: common_vendor.sr(alertDelDialog, "42e371ac-8", {
           "k": "alertDelDialog"
         }),
         D: common_vendor.p({
@@ -657,13 +657,13 @@ const _sfc_main = {
           title: "结束任务",
           content: "是否取消当前文件的处理?"
         }),
-        H: common_vendor.sr(cancelTask, "45bacf5c-10", {
+        H: common_vendor.sr(cancelTask, "42e371ac-10", {
           "k": "cancelTask"
         }),
         I: common_vendor.p({
           type: "dialog"
         }),
-        J: common_vendor.sr(uToastRef, "45bacf5c-12", {
+        J: common_vendor.sr(uToastRef, "42e371ac-12", {
           "k": "uToastRef"
         }),
         K: common_vendor.gei(_ctx, "")
