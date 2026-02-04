@@ -3,7 +3,12 @@
 		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
 			<view v-if="show" class="audio-player">
 				<view class="audio-player-main">
+					<!-- 播放按钮：准备中显示 loading，否则显示播放/暂停 -->
+					<view v-if="isPreparing" class="audio-player-play" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+						<up-loading-icon size="24" color="#007aff"></up-loading-icon>
+					</view>
 					<up-icon
+						v-else
 						class="audio-player-play"
 						:name="playing ? 'pause-circle-fill' : 'play-circle-fill'"
 						color="#007aff"
@@ -66,6 +71,7 @@ const player_position = ref(0);
 const player_currentTime = ref("00:00");
 const player_duration = ref("00:00");
 const player_durationNum = ref(0);
+const isPreparing = ref(false); // 播放器准备中状态
 // 定义其他
 const playUrl = ref("");
 const playUrl_wav = ref("");
@@ -152,6 +158,7 @@ const createAudio = (type,aBuf0,mime0,aBuf,duration,mime) => {
 	show.value=false;
 	status("");
 	playing.value=false;
+	isPreparing.value=true; // 开始准备
 	player_durationNum.value=duration;
 	player_duration.value=formatTime(duration);
 	player_currentTime.value="00:00";
@@ -159,43 +166,37 @@ const createAudio = (type,aBuf0,mime0,aBuf,duration,mime) => {
 	aBuf0New.value = aBuf0
 	var fileName="recordapp-"+Date.now()+"."+type;
 	
-	var okEnd=()=>{
-		show.value=true;
-		status("");
-		RecordApp.CLog($T("GXCV::播放器创建完成，可以播放了",":The player is created and can be played"));
-	}
-	
-	
 	//使用uni自带的播放器播放，nvue里面不支持h5播放
 	if(useNvuePlayer.value){
 		showControlUI.value=true;
-		var saveBuf=(tag,sPath,sBuffer,next)=>{
-			RecordApp.UniSaveLocalFile(sPath,sBuffer,(path)=>{
-				reclog(tag+$T("FtgC::文件已保存在：",":File has been saved at: ")+path); next(path);
-			},(err)=>{
-				status(tag+$T("9AGy::保存文件失败，将无法播放：",":Failed to save the file and will not be able to play it: ")+err);
-			});
-		}
-		status($T("4xcp::正在将数据保存成本地文件以供播放...",":Saving data to local file for playback..."));
-		var path="",wavPath="";
-		var saveOk=()=>{
-			playUrl.value=path;
-			playUrl_wav.value=wavPath;
-			okEnd();
-		}
-		saveBuf("",fileName,aBuf0,(p)=>{
-			path=p;
-			pathNew.value = path
-			if(aBuf==aBuf0){ saveOk(); return; }
-			saveBuf($T("fU7N::[转码成wav播放]",":[Transcode to wav for playback]"),fileName+".wav",aBuf,(p)=>{
-				wavPath=p;
-				saveOk();
-			});
-		});
+		
+		// 先显示播放器界面（播放按钮显示 loading）
+		show.value = true;
+		
+		// 异步保存文件，完成后恢复播放按钮
+		setTimeout(() => {
+			const fs = uni.getFileSystemManager();
+			const userDataPath = typeof wx !== 'undefined' && wx.env ? wx.env.USER_DATA_PATH : (uni.env && uni.env.USER_DATA_PATH ? uni.env.USER_DATA_PATH : '');
+			const filePath = userDataPath + '/' + fileName;
+			
+			try {
+				// 同步写入文件
+				fs.writeFileSync(filePath, aBuf0, 'binary');
+				playUrl.value = filePath;
+				pathNew.value = filePath;
+				reclog($T("FtgC::文件已保存在：",":File has been saved at: ") + filePath);
+				RecordApp.CLog($T("GXCV::播放器创建完成，可以播放了",":The player is created and can be played"));
+			} catch (err) {
+				status($T("9AGy::保存文件失败，将无法播放：",":Failed to save the file and will not be able to play it: ") + (err.message || err));
+			} finally {
+				isPreparing.value = false; // 准备完成，恢复播放按钮
+			}
+		}, 50); // 延迟执行，让 UI 先渲染
 		return;
 	}
 
 	show.value=false;
+	isPreparing.value=false;
 	reclog($T("B1fH::当前环境未适配播放方式",":The current environment does not adapt to the playback method"),1);
 }
 
@@ -245,6 +246,11 @@ const startProgressTimer = (audioObj, sid) => {
 }
 
 const playFn =()=>{
+	// 准备中不允许播放
+	if (isPreparing.value) {
+		return;
+	}
+	
 	var sid=playSide.value;
 	if(audio.value){
 		if(audio.value.sid==sid){
@@ -264,7 +270,9 @@ const playFn =()=>{
 		}
 		stopFn();
 	}
-	audio.value=uni.createInnerAudioContext();
+	
+	// 创建音频上下文（全局已在 main.js 设置 setInnerAudioOption）
+	audio.value = uni.createInnerAudioContext();
 	audio.value.src=playUrl_wav.value||playUrl.value;
 	audio.value.sid=sid;
 	
@@ -309,16 +317,20 @@ const playFn =()=>{
 		
 	audio.value.seek(0);
 	audio.value.play();
+	
 	if(playUrl_wav.value){
 		status($T("7ity::使用转码的wav播放",":Play using transcoded wav"));
-		// status($T("ozU4::使用转码的wav播放",":Play using transcoded wav")); //微信小程序
 	}
 }
 const stopFn=()=>{
 	if(audio.value){
-		clearInterval(audio.value.timer);
+		if(audio.value.timer){
+			clearInterval(audio.value.timer);
+			audio.value.timer = null;
+		}
 		try{ audio.value.stop(); }catch(e){ }
-		audio.value.destroy();
+		try{ audio.value.destroy(); }catch(e){ }
+		audio.value = null;
 	}
 }
 
@@ -364,7 +376,7 @@ const playStart = () => {
 
 // 停止播放
 const playStop = () => {
-	if(stopFn) stopFn();
+	stopFn();
 };
 
 // 设置播放器位置
@@ -388,13 +400,19 @@ const setPlayBytes = (aBuf,aBuf_renderjs,duration,mime,recSet,Recorder,name) => 
 	T_play.value = o.T_play;
 	T_download.value = o.T_download;
 	upName.value = name;
-	// for(var k in o){
-	// 	this[k]=o[k];
-	// }
 	
 	var end=()=>{
 		createAudio(recSet.type,aBuf0,mime0,aBuf,duration,mime)
 	}
+	
+	// 关键优化：MP3 格式可以直接播放，不需要转码成 WAV
+	// 只有 PCM 等原始格式才需要转码
+	if (recSet.type === 'mp3') {
+		console.log('MP3 格式直接播放，跳过转码');
+		end();
+		return;
+	}
+	
 	if(!RecordApp.UniIsApp() || RecordApp.UniWithoutAppRenderjs && !useAppRenderjs.value){
 		var wav=Recorder[recSet.type+"2wav"],t1=Date.now();
 		if(!wav) return end();

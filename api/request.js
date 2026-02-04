@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/index';
 import { errorCode } from '@/utils/errorCode';
 import { encryptBase64, encryptWithAes, generateAesKey, decryptWithAes, decryptBase64 } from '@/utils/crypto';
 import { encrypt, decrypt } from '@/utils/jsencrypt';
+import { removeToken } from '@/utils/auth';
 
 const encryptHeader = 'encrypt-key';
 const instance = ajax.create({
@@ -55,6 +56,15 @@ instance.interceptors.request.use(
 // 响应拦截器
 instance.interceptors.response.use(
   res => {
+	const getCurrentRoute = () => {
+		try {
+			const pages = getCurrentPages && getCurrentPages()
+			const current = pages && pages.length ? pages[pages.length - 1] : null
+			return (current && current.route) ? current.route : ''
+		} catch (e) {
+			return ''
+		}
+	}
 	if (env.VITE_APP_ENCRYPT == 'true') {
 		// 加密后的 AES 秘钥
 		const keyStr = res.headers[encryptHeader];
@@ -72,22 +82,47 @@ instance.interceptors.response.use(
 		}
 	}
 	// 未设置状态码则默认成功状态
-	const code = res.data.code || HttpStatus.SUCCESS;
+	const code = res.data.code || 200;
 	// 获取错误信息
 	const msg = errorCode[code] || res.data.msg || errorCode['default'];
 
     const data = res.data
     if (data && data.code == 401) {
-		uni.showToast({
-		  icon: 'error',
-		  title: '请重新登录！'
-		})
-		// setTimeout(() => {
-		//   uni.navigateTo({
-		// 	url: '/pages/login'
-		//   })
-		// }, 1000);
-      return
+		const currentRoute = getCurrentRoute()
+		const skipAuthRedirect = !!(res && res.config && (
+			res.config.skipAuthRedirect === true ||
+			(res.config.header && res.config.header.skipAuthRedirect === true)
+		))
+		const shouldRedirectToLogin = !skipAuthRedirect && currentRoute !== 'pages/home/index'
+
+		// token 过期，清除用户状态
+		const authStore = useAuthStore();
+		const hadToken = !!(authStore && authStore.userInfo && authStore.userInfo.token)
+		authStore.logined = false;
+		authStore.userInfo = {};
+		authStore.userId = '';
+		uni.setStorageSync('isLogined', false);
+		uni.removeStorageSync('loginMethod');
+		uni.removeStorageSync('loginInfo');
+		uni.removeStorageSync('wxBound');
+		removeToken();
+		
+		if (hadToken) {
+			uni.showToast({
+				icon: 'none',
+				title: shouldRedirectToLogin ? '登录已过期，请重新登录' : '登录已过期，可继续体验'
+			})
+		}
+		
+		if (shouldRedirectToLogin) {
+			// 延迟跳转到登录页
+			setTimeout(() => {
+				uni.reLaunch({
+					url: '/pages/login'
+				})
+			}, 1500);
+		}
+      return Promise.reject(new Error('token expired'))
     }
     return res
   },

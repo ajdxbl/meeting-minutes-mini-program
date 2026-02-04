@@ -28,7 +28,7 @@ export const useRecordingStore = defineStore('recording', {
 			const hours = String(now.getHours()).padStart(2, '0');
 			const minutes = String(now.getMinutes()).padStart(2, '0');
 			const seconds = String(now.getSeconds()).padStart(2, '0');
-			this.upName = `record_${year}${month}${day}_${hours}${minutes}${seconds}.wav`;
+			this.upName = `record_${year}${month}${day}_${hours}${minutes}${seconds}.mp3`;
 		},
 		stopRecording(audioData, duration) {
 			this.isRecording = false;
@@ -51,14 +51,26 @@ export const useRecordingStore = defineStore('recording', {
 			this.isRecording = false;
 			this.isPaused = false;
 			this.recorderData = null;
-			this.duration = null;
+			this.audioBlob = null;
+			this.duration = 0;
 			this.recorderInstance = null;
+			this.upName = null;
 		},
 		setAudio(blob) {
 			this.audioBlob = blob;
 		},
 		toggleRecording() {
 			this.isRecording = !this.isRecording;
+		},
+		// 完整清理所有状态，释放内存
+		clearAll() {
+			this.isRecording = false;
+			this.isPaused = false;
+			this.recorderData = null;
+			this.audioBlob = null;
+			this.duration = 0;
+			this.recorderInstance = null;
+			this.upName = null;
 		},
 	},
 });

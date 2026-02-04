@@ -219,7 +219,7 @@ const _sfc_main = {
         }
         aiNewTaskList.value = utils_list.getNewDateArr(aiTaskList.value);
       } catch (error) {
-        console.error("加载失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:400", "加载失败:", error);
       } finally {
         if (!isRefresh) {
           loading.value = false;
@@ -340,7 +340,7 @@ const _sfc_main = {
         navBarHeight.value = statusBarHeight + defaultNavBarHeight;
         scrollViewHeight.value = res.windowHeight - navBarHeight.value - tabTowHeight.value;
       } catch (error) {
-        console.error("获取设备信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/list/index.vue:538", "获取设备信息失败:", error);
       }
       queryParams.pageNum = 1;
       noMore.value = false;
@@ -673,3 +673,4 @@ const _sfc_main = {
 };
 _sfc_main.__runtimeHooks = 7;
 wx.createPage(_sfc_main);
+//# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/list/index.js.map

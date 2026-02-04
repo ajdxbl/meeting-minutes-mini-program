@@ -5,6 +5,7 @@ const store_index = require("../store/index.js");
 const utils_errorCode = require("../utils/errorCode.js");
 const utils_crypto = require("../utils/crypto.js");
 const utils_jsencrypt = require("../utils/jsencrypt.js");
+const utils_auth = require("../utils/auth.js");
 const encryptHeader = "encrypt-key";
 const instance = common_vendor.ajax.create({
   baseURL: env.env.baseURL,
@@ -44,15 +45,46 @@ instance.interceptors.request.use(
 );
 instance.interceptors.response.use(
   (res) => {
-    const code = res.data.code || HttpStatus.SUCCESS;
+    const getCurrentRoute = () => {
+      try {
+        const pages = getCurrentPages && getCurrentPages();
+        const current = pages && pages.length ? pages[pages.length - 1] : null;
+        return current && current.route ? current.route : "";
+      } catch (e) {
+        return "";
+      }
+    };
+    const code = res.data.code || 200;
     utils_errorCode.errorCode[code] || res.data.msg || utils_errorCode.errorCode["default"];
     const data = res.data;
     if (data && data.code == 401) {
-      common_vendor.index.showToast({
-        icon: "error",
-        title: "请重新登录！"
-      });
-      return;
+      const currentRoute = getCurrentRoute();
+      const skipAuthRedirect = !!(res && res.config && (res.config.skipAuthRedirect === true || res.config.header && res.config.header.skipAuthRedirect === true));
+      const shouldRedirectToLogin = !skipAuthRedirect && currentRoute !== "pages/home/index";
+      const authStore = store_index.useAuthStore();
+      const hadToken = !!(authStore && authStore.userInfo && authStore.userInfo.token);
+      authStore.logined = false;
+      authStore.userInfo = {};
+      authStore.userId = "";
+      common_vendor.index.setStorageSync("isLogined", false);
+      common_vendor.index.removeStorageSync("loginMethod");
+      common_vendor.index.removeStorageSync("loginInfo");
+      common_vendor.index.removeStorageSync("wxBound");
+      utils_auth.removeToken();
+      if (hadToken) {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: shouldRedirectToLogin ? "登录已过期，请重新登录" : "登录已过期，可继续体验"
+        });
+      }
+      if (shouldRedirectToLogin) {
+        setTimeout(() => {
+          common_vendor.index.reLaunch({
+            url: "/pages/login"
+          });
+        }, 1500);
+      }
+      return Promise.reject(new Error("token expired"));
     }
     return res;
   },
@@ -64,3 +96,4 @@ instance.interceptors.response.use(
   }
 );
 exports.instance = instance;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/api/request.js.map

@@ -26,3 +26,4 @@ const removeToken = () => {
 exports.getToken = getToken;
 exports.removeToken = removeToken;
 exports.saveToken = saveToken;
+//# sourceMappingURL=../../.sourcemap/mp-weixin/utils/auth.js.map

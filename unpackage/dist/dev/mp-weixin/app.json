@@ -6,6 +6,7 @@
     "pages/list/attachments",
     "pages/list/MindMap",
     "pages/login",
+    "pages/agreement/index",
     "pages/invite/index",
     "pages/my/index",
     "pages/my/test",

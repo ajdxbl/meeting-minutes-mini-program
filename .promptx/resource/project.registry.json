@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "source": "project",
+  "metadata": {
+    "version": "2.0.0",
+    "description": "project 级资源注册表",
+    "createdAt": "2026-01-08T01:57:39.715Z",
+    "updatedAt": "2026-01-08T01:57:39.717Z",
+    "resourceCount": 1
+  },
+  "resources": [
+    {
+      "id": "uniapp-frontend-expert",
+      "source": "project",
+      "protocol": "role",
+      "name": "Uniapp Frontend Expert 角色",
+      "description": "专业角色，提供特定领域的专业能力",
+      "reference": "@project://.promptx/resource/role/uniapp-frontend-expert/uniapp-frontend-expert.role.md",
+      "metadata": {
+        "createdAt": "2026-01-08T01:57:39.717Z",
+        "updatedAt": "2026-01-08T01:57:39.717Z",
+        "scannedAt": "2026-01-08T01:57:39.717Z",
+        "path": "role/uniapp-frontend-expert/uniapp-frontend-expert.role.md"
+      }
+    }
+  ],
+  "stats": {
+    "totalResources": 1,
+    "byProtocol": {
+      "role": 1
+    },
+    "bySource": {
+      "project": 1
+    }
+  }
+}

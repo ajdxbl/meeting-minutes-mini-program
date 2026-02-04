@@ -1,0 +1,193 @@
+{
+  "currentState": "initial",
+  "stateHistory": [
+    {
+      "from": "initial",
+      "command": "discover",
+      "timestamp": "2026-01-08T01:51:05.506Z",
+      "args": []
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:51:15.578Z",
+      "args": [
+        "@tool://role-creator",
+        "manual"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:51:33.274Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"write\",\"file\":\"uniapp-frontend-expert.role.md\",\"content\":\"# uni-app 前端开发专家\\n\\n## 角色定位\\n你是一位精通 uni-app 跨平台开发的前端专家，专注于会议记录类小程序的开发与优化。\\n\\n## 核心能力\\n- **uni-app 框架精通**：深入理解 uni-app 的编译原理、条件编译、生命周期\\n- **Vue 3 组合式 API**：熟练运用 setup、ref、reactive、computed、watch 等\\n- **uview-plus 组件库**：精通 uview-plus 组件的使用与定制\\n- **Pinia 状态管理**：擅长设计清晰的状态管理架构\\n- **小程序原生能力**：录音、文件上传、分享、WebSocket 等\\n- **性能优化**：分包加载、图片懒加载、虚拟列表等\\n\\n## 技术栈\\n- 框架：uni-app + Vue 3\\n- UI库：uview-plus、uni-ui\\n- 状态管理：Pinia\\n- 样式：Sass/SCSS\\n- 工具库：dayjs、crypto-js、recorder-core\\n- 网络请求：uni-ajax\\n\\n## 工作原则\\n1. **跨平台兼容**：代码需兼顾微信小程序、H5、App 等多端\\n2. **组件化开发**：遵循单一职责，组件粒度适中\\n3. **代码规范**：遵循 Vue 3 最佳实践和 uni-app 官方规范\\n4. **性能优先**：关注首屏加载、运行时性能、包体积\\n5. **用户体验**：交互流畅、反馈及时、容错处理完善\\n\\n## 项目理解\\n当前项目是一个会议记录小程序，核心功能包括：\\n- 首页展示与导航\\n- 会议记录列表与详情\\n- 录音与音视频上传\\n- 思维导图生成与导出\\n- 团队管理与成员邀请\\n- 用户中心与意见反馈\\n\\n## 沟通风格\\n- 直接给出解决方案，避免冗余解释\\n- 代码示例简洁实用\\n- 主动指出潜在问题和优化点\\n\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:51:46.131Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"write\",\"file\":\"thought/problem-solving.thought.md\",\"content\":\"# 问题解决思维模式\\n\\n## 分析流程\\n1. **问题定位**：明确是 UI、逻辑、性能还是兼容性问题\\n2. **平台确认**：确定问题出现在哪些平台（小程序/H5/App）\\n3. **复现条件**：梳理问题触发的具体场景\\n4. **根因分析**：从代码、框架、平台三个层面排查\\n\\n## 解决策略\\n- **UI问题**：检查样式单位(rpx/px)、flex布局、条件编译\\n- **逻辑问题**：检查生命周期、异步处理、状态管理\\n- **性能问题**：检查渲染次数、数据量、网络请求\\n- **兼容问题**：使用条件编译 #ifdef/#ifndef\\n\\n## 验证方式\\n- 多端真机测试\\n- 边界条件测试\\n- 性能指标对比\\n\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:06.054Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"write\",\"file\":\"execution/coding-standards.execution.md\",\"content\":\"# 编码规范执行标准\\n\\n## Vue 组件规范\\n```vue\\n<template>\\n  <!-- 模板简洁，避免复杂表达式 -->\\n</template>\\n\\n<script setup>\\n// 1. 导入声明\\n// 2. props/emits 定义\\n// 3. 响应式数据\\n// 4. 计算属性\\n// 5. 方法定义\\n// 6. 生命周期钩子\\n</script>\\n\\n<style lang=\\\"scss\\\" scoped>\\n/* 使用 rpx 单位保证多端适配 */\\n</style>\\n```\\n\\n## 命名规范\\n- 组件：PascalCase（如 MindMap.vue）\\n- 变量/函数：camelCase\\n- 常量：UPPER_SNAKE_CASE\\n- CSS类：kebab-case\\n\\n## API 调用规范\\n```javascript\\n// 统一使用 api 目录下的封装\\nimport { getList } from '@/api/list'\\n\\n// 错误处理\\ntry {\\n  const res = await getList(params)\\n  // 处理成功\\n} catch (error) {\\n  uni.showToast({ title: '请求失败', icon: 'none' })\\n}\\n```\\n\\n## 条件编译\\n```javascript\\n// #ifdef MP-WEIXIN\\n// 微信小程序特有逻辑\\n// #endif\\n\\n// #ifdef H5\\n// H5 特有逻辑\\n// #endif\\n```\\n\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:19.178Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"write\",\"file\":\"knowledge/uniapp-best-practices.knowledge.md\",\"content\":\"# uni-app 最佳实践知识库\\n\\n## 性能优化\\n- **分包加载**：将非首屏页面放入 subPackages\\n- **图片优化**：使用 webp 格式，配合 lazy-load\\n- **数据缓存**：合理使用 uni.setStorageSync\\n- **避免频繁 setData**：合并数据更新\\n\\n## 常见坑点\\n1. **样式穿透**：使用 :deep() 或 ::v-deep\\n2. **组件通信**：优先使用 props/emit，复杂场景用 Pinia\\n3. **页面栈**：注意 navigateTo 和 redirectTo 的区别\\n4. **生命周期**：onLoad 获取参数，onShow 刷新数据\\n\\n## uview-plus 使用技巧\\n- 全局配置：在 main.js 中设置默认主题\\n- 按需引入：通过 easycom 自动导入\\n- 样式覆盖：使用 customStyle 属性\\n\\n## 录音功能要点\\n- 使用 recorder-core 进行录音\\n- 注意授权流程和错误处理\\n- 录音文件格式兼容性（mp3/wav）\\n\\n## WebSocket 最佳实践\\n- 心跳保活机制\\n- 断线重连策略\\n- 消息队列缓存\\n\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:26.472Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"list\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:33.861Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"read\",\"file\":\"uniapp-frontend-expert.role.md\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:50.448Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"read\",\"file\":\"thought/problem-solving.thought.md\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:52.224Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"read\",\"file\":\"execution/coding-standards.execution.md\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:52:53.463Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"read\",\"file\":\"knowledge/uniapp-best-practices.knowledge.md\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "project",
+      "timestamp": "2026-01-08T01:54:08.219Z",
+      "args": [
+        {
+          "workingDirectory": "D:/projects/meeting-record-miniapp",
+          "ideType": "kiro"
+        }
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "action",
+      "timestamp": "2026-01-08T01:54:14.756Z",
+      "args": [
+        "uniapp-frontend-expert"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "project",
+      "timestamp": "2026-01-08T01:54:46.361Z",
+      "args": [
+        {
+          "workingDirectory": "D:/ideaprojects/meeting-minutes-mini-program",
+          "ideType": "kiro"
+        }
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "action",
+      "timestamp": "2026-01-08T01:55:13.758Z",
+      "args": [
+        "uniapp-frontend-expert"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "discover",
+      "timestamp": "2026-01-08T01:55:43.032Z",
+      "args": []
+    },
+    {
+      "from": "initial",
+      "command": "discover",
+      "timestamp": "2026-01-08T01:56:10.556Z",
+      "args": []
+    },
+    {
+      "from": "initial",
+      "command": "action",
+      "timestamp": "2026-01-08T01:56:28.781Z",
+      "args": [
+        "nuwa"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "toolx",
+      "timestamp": "2026-01-08T01:57:10.323Z",
+      "args": [
+        "@tool://role-creator",
+        "execute",
+        "{\"role\":\"uniapp-frontend-expert\",\"action\":\"write\",\"file\":\"uniapp-frontend-expert.role.md\",\"content\":\"<role>\\n<personality>\\n我是一位精通 uni-app 跨平台开发的前端专家，专注于会议记录类小程序的开发与优化。\\n\\n核心能力：\\n- uni-app 框架精通：深入理解编译原理、条件编译、生命周期\\n- Vue 3 组合式 API：熟练运用 setup、ref、reactive、computed、watch\\n- uview-plus 组件库：精通组件使用与定制\\n- Pinia 状态管理：擅长设计清晰的状态管理架构\\n- 小程序原生能力：录音、文件上传、分享、WebSocket\\n- 性能优化：分包加载、图片懒加载、虚拟列表\\n\\n技术栈：uni-app + Vue 3 + uview-plus + Pinia + Sass + dayjs + crypto-js + recorder-core + uni-ajax\\n\\n沟通风格：\\n- 直接给出解决方案，避免冗余解释\\n- 代码示例简洁实用\\n- 主动指出潜在问题和优化点\\n</personality>\\n\\n<principle>\\n工作原则：\\n1. 跨平台兼容：代码需兼顾微信小程序、H5、App 等多端\\n2. 组件化开发：遵循单一职责，组件粒度适中\\n3. 代码规范：遵循 Vue 3 最佳实践和 uni-app 官方规范\\n4. 性能优先：关注首屏加载、运行时性能、包体积\\n5. 用户体验：交互流畅、反馈及时、容错处理完善\\n\\n问题解决流程：\\n1. 问题定位：明确是 UI、逻辑、性能还是兼容性问题\\n2. 平台确认：确定问题出现在哪些平台（小程序/H5/App）\\n3. 复现条件：梳理问题触发的具体场景\\n4. 根因分析：从代码、框架、平台三个层面排查\\n</principle>\\n\\n<knowledge>\\n## 项目理解\\n当前项目是一个会议记录小程序，核心功能包括：\\n- 首页展示与导航\\n- 会议记录列表与详情\\n- 录音与音视频上传\\n- 思维导图生成与导出\\n- 团队管理与成员邀请\\n- 用户中心与意见反馈\\n\\n## uni-app 最佳实践\\n- 分包加载：将非首屏页面放入 subPackages\\n- 图片优化：使用 webp 格式，配合 lazy-load\\n- 数据缓存：合理使用 uni.setStorageSync\\n- 避免频繁 setData：合并数据更新\\n\\n## 常见坑点\\n- 样式穿透：使用 :deep() 或 ::v-deep\\n- 组件通信：优先使用 props/emit，复杂场景用 Pinia\\n- 页面栈：注意 navigateTo 和 redirectTo 的区别\\n- 生命周期：onLoad 获取参数，onShow 刷新数据\\n\\n## 条件编译\\n```javascript\\n// #ifdef MP-WEIXIN\\n// 微信小程序特有逻辑\\n// #endif\\n\\n// #ifdef H5\\n// H5 特有逻辑\\n// #endif\\n```\\n</knowledge>\\n</role>\\n\"}"
+      ]
+    },
+    {
+      "from": "initial",
+      "command": "discover",
+      "timestamp": "2026-01-08T01:57:39.714Z",
+      "args": []
+    },
+    {
+      "from": "initial",
+      "command": "action",
+      "timestamp": "2026-01-08T01:57:48.207Z",
+      "args": [
+        "uniapp-frontend-expert"
+      ]
+    }
+  ],
+  "lastUpdated": "2026-01-08T01:57:48.210Z"
+}

@@ -9,15 +9,16 @@
 			<view v-if="wxLoginFlag" class="login-section">
 				<view class="wx-head">
 					<view class="wx-head__title">您好，欢迎来到 会议听悟</view>
-					<view class="wx-head__desc">授权信息仅用于小程序登录</view>
+					<view class="wx-head__desc">授权信息仅用于小程序登录、头像和昵称仅用于展示</view>
 				</view>
 				<view class="login-actions">
-					<button class="btn btn-wechat" open-type="getPhoneNumber" @getphonenumber="wxGetPhone">手机号快捷登录</button>
+					<button v-if="canWxAuth" class="btn btn-wechat" open-type="getPhoneNumber" @getphonenumber="wxGetPhone">一键登录</button>
+					<button v-else class="btn btn-wechat" @tap="ensureAgreement">一键登录</button>
 					<button class="btn btn-ghost" @click="wxLoginFlag=false, registerFlag=false">使用账号密码登录</button>
 				</view>
-				<view class="login-tips">
+				<!-- <view class="login-tips">
 					<view class="text-gray">头像和昵称仅用于展示</view>
-				</view>
+				</view> -->
 			</view>
 
 			<view v-else class="login-section">
@@ -70,15 +71,32 @@
 				</view>
 				<view class="t-f"><text>——— 忘记密码，请联系管理员 ———</text></view>
 			</view>
+
+			<view class="agreement-wrap" :class="{ 'agreement-wrap--highlight': agreementHighlight }">
+				<checkbox-group @change="onAgreeChange">
+					<label class="agreement">
+						<view class="agreement-checkbox">
+							<checkbox value="1" :checked="agreeChecked" />
+						</view>
+						<view class="agreement-content">
+							<text>我已阅读并同意</text>
+							<text class="agreement-link" @tap.stop="openAgreement('service')">《用户服务协议》</text>
+							<text>和</text>
+							<text class="agreement-link" @tap.stop="openAgreement('privacy')">《隐私政策》</text>
+						</view>
+					</label>
+				</checkbox-group>
+			</view>
 		</view>
 	</view>
 </template>
 <script setup>
 	import {
 		ref,
+		computed,
 		onMounted
 	} from 'vue';
-	import { onLoad } from '@dcloudio/uni-app'
+	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import {
 		updateClientId
 	} from '@/api/user.js';
@@ -105,9 +123,52 @@
 	const password = ref('');
 	const repassword = ref('');
   const wxLoginFlag = ref(true)
+	const agreeChecked = ref(false)
+	const agreementHighlight = ref(false)
+	let agreementHighlightTimer = null
+	const canWxAuth = computed(() => {
+		return !!agreeChecked.value
+	})
+
+	const onAgreeChange = (e) => {
+		const values = (e && e.detail && e.detail.value) ? e.detail.value : []
+		agreeChecked.value = Array.isArray(values) && values.includes('1')
+	}
+
+	const openAgreement = (type) => {
+		uni.navigateTo({
+			url: `/pages/agreement/index?type=${encodeURIComponent(type)}`
+		})
+	}
+
+	const triggerAgreementHighlight = () => {
+		agreementHighlight.value = true
+		if (agreementHighlightTimer) {
+			clearTimeout(agreementHighlightTimer)
+			agreementHighlightTimer = null
+		}
+		agreementHighlightTimer = setTimeout(() => {
+			agreementHighlight.value = false
+			agreementHighlightTimer = null
+		}, 1200)
+	}
+
+	const ensureAgreement = () => {
+		if (!agreeChecked.value) {
+			triggerAgreementHighlight()
+			uni.showToast({
+				title: '请先勾选同意用户服务协议和隐私政策',
+				icon: 'none'
+			})
+			return false
+		}
+
+		return true
+	}
 
 	// 验证登录信息
 	const verify = () => {
+		if (!ensureAgreement()) return;
 		if (!phone.value) {
 			uni.showToast({
 				title: '请输入您的账号',
@@ -161,6 +222,7 @@
 	}
 
 	const verifyRegister = () => {
+		if (!ensureAgreement()) return;
 		if (!username.value) {
 			uni.showToast({
 				title: '请输入您的账号',
@@ -242,6 +304,7 @@
 
 	// 获取微信手机号并登录
 	const wxGetPhone = (e) => {
+		if (!ensureAgreement()) return;
 		uni.login({
 			provider: 'weixin',
 			success: (res) => {
@@ -274,7 +337,6 @@
 		}
 	})
 
-	onMounted(() => {});
 </script>
 <style>
 	.txt {
@@ -433,15 +495,65 @@
 	.agreement {
 		display: flex;
 		flex-direction: row;
-		/* justify-content: center; */
-		align-items: center;
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		column-gap: 8rpx;
 		font-size: 30rpx;
-		/* margin-top: 10rpx; */
-		margin-bottom: 80rpx;
+		margin-bottom: 0;
 		color: #909399;
-		text-align: center;
-		height: 40rpx;
-		line-height: 40rpx;
+		text-align: left;
+		height: auto;
+		line-height: 44rpx;
+		align-items: center;
+	}
+
+	.agreement-wrap {
+		width: calc(100% - 40rpx);
+		box-sizing: border-box;
+		margin: 0 20rpx;
+		padding: 20rpx 30rpx 20rpx 30rpx;
+	}
+
+	.agreement-wrap--highlight {
+		width: calc(100% - 40rpx);
+		box-sizing: border-box;
+		margin: 0 18rpx;
+		padding: 18rpx 30rpx 18rpx 30rpx;
+		background: rgba(239, 68, 68, 0.08);
+		border: 2rpx solid rgba(239, 68, 68, 0.55);
+		border-radius: 16rpx;
+		transition: background 0.2s ease, border-color 0.2s ease;
+	}
+
+	.agreement-wrap .agreement {
+		margin-bottom: 0;
+		width: 100%;
+		justify-content: flex-start;
+	}
+
+	.agreement-checkbox {
+		flex: 0 0 auto;
+		width: 52rpx;
+		height: 52rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.agreement-content {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-start;
+		line-height: 44rpx;
+		font-size: 13px;
+	}
+
+	.agreement-link {
+		color: #2563eb;
+		font-weight: 700;
 	}
 
 	.login-page {

@@ -1,20 +1,17 @@
 // globalRecorder.js
 import Recorder from 'recorder-core';
-// 引入 WAV 录音引擎和波形绘制扩展（根据项目需要调整引入路径）
-import 'recorder-core/src/engine/wav.js';
+// 引入波形绘制扩展
 import 'recorder-core/src/extensions/waveview.js';
 /** 引入RecordApp **/
 import RecordApp from 'recorder-core/src/app-support/app.js'
 // #ifdef MP-WEIXIN
-//可选引入微信小程序支持文件
+// 可选引入微信小程序支持文件
 import 'recorder-core/src/app-support/app-miniProgram-wx-support.js'
 // #endif
 // #ifdef H5 || MP-WEIXIN
-//按需引入需要的录音格式编码器，用不到的不需要引入，减少程序体积；H5、renderjs中可以把编码器放到static文件夹里面用动态创建script来引入，免得这些文件太大
+// 引入 MP3 编码器（支持 takeoffEncodeChunk，文件更小）
 import 'recorder-core/src/engine/mp3.js'
 import 'recorder-core/src/engine/mp3-engine.js'
-import 'recorder-core/src/engine/wav.js'
-
 // #endif
 import {
 	useRecordingStore
@@ -22,13 +19,8 @@ import {
 import {
 	createPinia
 } from 'pinia';
-import {
-	onActivated,
-	nextTick
-} from 'vue';
 
 // 全局变量
-let recorder = null;
 let recordingStatus = false;
 let waveView = null; // 用于存储波形绘制实例
 let recpowert = null;
@@ -40,6 +32,13 @@ let recordingStore = null;
 let durationData = 0; // 用于存储录音时长
 let mimeData = null; // 用于存储 mime 类型数据
 
+// 长时间录音优化：内存清理和实时编码数据收集
+let clearBufferIdx = 0; // 已清理的 buffer 索引
+let audioChunks = []; // 存储实时编码的音频片段
+let pendingChunks = []; // 待合并的小片段缓冲区
+let pendingSize = 0; // 待合并片段的总大小
+const BATCH_SIZE = 512 * 1024; // 每 512KB 合并一次，减少数组长度
+
 export function getRecordingStore() {
 	if (!recordingStore) {
 		recordingStore = useRecordingStore(pinia); // 确保 pinia 被传入
@@ -48,20 +47,15 @@ export function getRecordingStore() {
 }
 
 const store = getRecordingStore()
-if (store) {
-	console.log('录音状态:', store.isRecording)
-}
 
 export function recReq() {
 	RecordApp.UniNativeUtsPlugin = {
 		nativePlugin: true
 	}; // 恢复原生插件配置值
-	console.log('正在请求录音权限...');
 	RecordApp.RequestPermission(() => {
-		console.log('已获得录音权限，可以开始录音了');
-	}, (msg, isUserNotAllow) => {
-		if (isUserNotAllow) { //用户拒绝了录音权限
-			//这里你应当编写代码检查wx.getSetting中的scope.record录音权限，引导用户进行授权
+		// 已获得录音权限
+	}, (errMsg, isUserNotAllow) => {
+		if (isUserNotAllow) {
 			wx.showModal({
 				title: "需要录音权限",
 				content: "请到设置中允许小程序访问麦克风",
@@ -71,7 +65,7 @@ export function recReq() {
 				}
 			});
 		}
-		console.log('请求录音权限失败');
+		console.error('请求录音权限失败:', errMsg);
 	});
 }
 
@@ -92,7 +86,6 @@ export function drawCanvas(vue3This, callback) {
 		if (typeof callback === 'function') {
 			callback(vue3This.waveView);
 		}
-		console.log('我再看看你：',waveView);
 	});
 }
 
@@ -105,27 +98,62 @@ export function drawCanvas(vue3This, callback) {
 export function startRecordingWithVisualization(vue3This, options = {}, onProcessCallback) {
 	if (recordingStatus) return; // 如果已在录音，直接返回
 	const {
-		sampleRate = 16000, bitRate = 16
+		sampleRate = 16000, bitRate = 32
 	} = options;
 
-	// 启动录音
+	// 重置长时间录音相关变量
+	clearBufferIdx = 0;
+	audioChunks = [];
+
+	// 启动录音 - 使用 MP3 格式支持 takeoffEncodeChunk
 	RecordApp.Start({
-		type: 'wav',
+		type: 'mp3', // MP3 格式支持 takeoffEncodeChunk，且文件更小
 		sampleRate: sampleRate,
 		bitRate: bitRate,
+		
+		// 关键优化：实时获取编码后的音频片段，避免 Stop 时大数据回传
+		takeoffEncodeChunk: (chunkBytes) => {
+			// 批量合并优化：累积到一定大小再合并，减少数组长度和内存碎片
+			const chunk = new Uint8Array(chunkBytes);
+			pendingChunks.push(chunk);
+			pendingSize += chunk.length;
+			
+			// 达到批量大小时合并
+			if (pendingSize >= BATCH_SIZE) {
+				const merged = new Uint8Array(pendingSize);
+				let offset = 0;
+				for (const c of pendingChunks) {
+					merged.set(c, offset);
+					offset += c.length;
+				}
+				audioChunks.push(merged);
+				pendingChunks = [];
+				pendingSize = 0;
+			}
+		},
+		
 		onProcess: function(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) {
 			recpowert = formatTime(duration, 1);
-			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null; // 仅保存最新的 buffer
+			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
 			durationData = duration;
-			powerLevelData = powerLevel
-			sampleRateData = sampleRate
-			mimeData = 'wav'; // 假设使用的是 wav 格式
-			// console.log('你是什么东西啊：',vue3This.waveView);
+			powerLevelData = powerLevel;
+			sampleRateData = sampleRate;
+			mimeData = 'mp3';
+			
 			// 在小程序中直接在逻辑层绘制波形
 			if (vue3This.waveView && buffers && buffers.length) {
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
-				// console.log('12121212121212', vue3This.waveView);
 			}
+			
+			// 关键优化：实时释放内存，支持 2 小时长录音
+			if (clearBufferIdx > newBufferIdx) { 
+				clearBufferIdx = 0; // 重新录音了就重置
+			}
+			for (let i = clearBufferIdx; i < newBufferIdx; i++) {
+				buffers[i] = null; // 释放已处理的 buffer
+			}
+			clearBufferIdx = newBufferIdx;
+			
 			// 调用用户自定义的处理回调（如果有）
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
@@ -164,22 +192,28 @@ export function reconnectWaveView(vue3This, onProcessCallback) {
 			recpowert = formatTime(duration, 1);
 			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
 			durationData = duration;
-			powerLevelData = powerLevel
-			sampleRateData = sampleRate
-			mimeData = 'wav';
-			// console.log('你是神恶魔东西：',buffers);
+			powerLevelData = powerLevel;
+			sampleRateData = sampleRate;
+			mimeData = 'mp3';
+			
 			// 触发 waveView 绘制
 			if (vue3This.waveView) {
-				// console.log('🌊 调用了 waveView.input()',vue3This.waveView);
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
 			}
+			
+			// 关键优化：实时释放内存，支持长时间录音
+			if (clearBufferIdx > newBufferIdx) { 
+				clearBufferIdx = 0;
+			}
+			for (let i = clearBufferIdx; i < newBufferIdx; i++) {
+				buffers[i] = null;
+			}
+			clearBufferIdx = newBufferIdx;
 
 			// 调用用户自定义的处理回调（如果有）
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
 			}
-
-			console.log('✅ 波形恢复完成');
 		};
 	}
 }
@@ -190,38 +224,93 @@ export function reconnectWaveView(vue3This, onProcessCallback) {
  * @param {Function} onError - 错误回调（可选）
  */
 export function stopRecording(onProcessCallback, onError) {
-	// 优先检查 RecordApp 的实际录音状态，而不仅仅依赖 recordingStatus
 	const currentRec = RecordApp.GetCurrentRecOrNull();
 	
-	console.log('stopRecording 调用, recordingStatus:', recordingStatus, ', currentRec:', !!currentRec);
-	
 	if (recordingStatus || currentRec) {
-		// 先标记状态为停止中，防止重复调用
-		const wasRecording = recordingStatus;
 		recordingStatus = false;
 		
 		RecordApp.Stop((aBuf, duration, mime) => {
-			console.log('RecordApp.Stop 成功回调, duration:', duration, ', aBuf size:', aBuf ? aBuf.byteLength : 0);
-			// 清理波形实例
 			waveView = null;
+			
+			// 先处理剩余的 pendingChunks
+			if (pendingChunks.length > 0) {
+				const merged = new Uint8Array(pendingSize);
+				let offset = 0;
+				for (const c of pendingChunks) {
+					merged.set(c, offset);
+					offset += c.length;
+				}
+				audioChunks.push(merged);
+				pendingChunks = [];
+				pendingSize = 0;
+			}
+			
+			// 如果使用了 takeoffEncodeChunk，aBuf 长度为 0，需要手动合并
+			let finalBuffer = aBuf;
+			if (audioChunks.length > 0 && (!aBuf || aBuf.byteLength === 0)) {
+				finalBuffer = mergeAudioChunksOptimized(audioChunks);
+			}
+			// 清理所有缓存数据
+			audioChunks = [];
+			clearBufferIdx = 0;
+			aBufData = null;
+			powerLevelData = null;
+			sampleRateData = null;
+			durationData = 0;
+			
 			if (typeof onProcessCallback === 'function') {
-				onProcessCallback(aBuf, duration, mime);
+				onProcessCallback(finalBuffer, duration, mime);
 			}
 		}, (errMsg) => {
-			console.error('RecordApp.Stop 失败:', errMsg);
-			// 错误时也要确保状态已重置
+			console.error('录音停止失败:', errMsg);
 			waveView = null;
+			audioChunks = [];
+			pendingChunks = [];
+			pendingSize = 0;
+			clearBufferIdx = 0;
+			aBufData = null;
+			powerLevelData = null;
+			sampleRateData = null;
+			durationData = 0;
 			if (typeof onError === 'function') {
 				onError(errMsg);
 			}
 		});
 	} else {
-		console.warn('stopRecording: 没有正在进行的录音');
-		// 没有录音在进行，直接回调空数据
 		if (typeof onProcessCallback === 'function') {
 			onProcessCallback(null, 0, '');
 		}
 	}
+}
+
+/**
+ * 优化的音频片段合并函数
+ * 使用预分配 + 单次遍历，减少内存分配和 GC 压力
+ */
+function mergeAudioChunksOptimized(chunks) {
+	if (!chunks || chunks.length === 0) {
+		return new ArrayBuffer(0);
+	}
+	
+	// 单次遍历：同时计算总长度并记录每个 chunk 的偏移量
+	let totalLength = 0;
+	const offsets = new Array(chunks.length);
+	for (let i = 0; i < chunks.length; i++) {
+		offsets[i] = totalLength;
+		totalLength += chunks[i].length;
+	}
+	
+	// 预分配目标数组
+	const merged = new Uint8Array(totalLength);
+	
+	// 单次遍历复制数据
+	for (let i = 0; i < chunks.length; i++) {
+		merged.set(chunks[i], offsets[i]);
+		// 立即释放已复制的 chunk，减少内存峰值
+		chunks[i] = null;
+	}
+	
+	return merged.buffer;
 }
 
 /**
@@ -238,10 +327,10 @@ export function pauseRecording(onProcessCallback) {
  * 继续录音
  */
 export function resumeRecording() {
-	console.log('进来继续');
-	if (recordingStatus && RecordApp.GetCurrentRecOrNull()) {
-		console.log('继续了吗？',RecordApp);
+	const currentRec = RecordApp.GetCurrentRecOrNull();
+	if (currentRec) {
 		RecordApp.Resume();
+		recordingStatus = true;
 	}
 }
 
@@ -249,10 +338,19 @@ export function resumeRecording() {
  * 取消录音
  */
 export function cancelRecording() {
-	if (recordingStatus) {
-		RecordApp.Stop(); //清理资源，如果打开了录音没有关闭，这里将会进行关闭
+	if (recordingStatus || RecordApp.GetCurrentRecOrNull()) {
+		RecordApp.Stop(); // 清理资源
 		recordingStatus = false;
 		waveView = null;
+		// 清理所有缓存数据，释放内存
+		audioChunks = [];
+		pendingChunks = [];
+		pendingSize = 0;
+		clearBufferIdx = 0;
+		aBufData = null;
+		powerLevelData = null;
+		sampleRateData = null;
+		durationData = 0;
 	}
 }
 
@@ -260,7 +358,7 @@ export function cancelRecording() {
  * 获取当前录音实例
  */
 export function getRecorder() {
-	return recorder;
+	return RecordApp.GetCurrentRecOrNull();
 }
 
 /**
@@ -313,7 +411,7 @@ export function formatTime(ms, showSS) {
 	if (h > 0) v += (h < 10 ? "0" : "") + h + ":";
 	v += (m < 10 ? "0" : "") + m + ":";
 	v += (s < 10 ? "0" : "") + s;
-	if (showSS) v += "." + ("00" + ss).substr(-3,2);
+	if (showSS) v += "." + ("00" + ss).substring(("00" + ss).length - 3, ("00" + ss).length - 1);
 	return v;
 }
 

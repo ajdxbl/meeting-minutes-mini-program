@@ -41,4 +41,15 @@ if (typeof document === 'undefined') {
     createElement: () => ({ addEventListener: () => {} })
   }
 }
+
+// 全局设置音频选项，iOS 静音模式下也能播放
+try {
+  wx.setInnerAudioOption({
+    obeyMuteSwitch: false,
+    mixWithOther: true,
+    speakerOn: true
+  });
+} catch (e) {
+  console.log('setInnerAudioOption error:', e);
+}
 // #endif

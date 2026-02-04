@@ -307,15 +307,9 @@
 	const NOTICE_READ_FINGERPRINT_KEY = 'noticeReadFingerprint'
 	const latestNoticeFingerprint = ref('')
 
-	const gotoRecord = (index) => {
-		// goLogin()
-		if (!getToken()) {
-			uToastRef.value.show({
-				type: 'default',
-				message: '请先登录',
-				title: '请先登录'
-			});
-			uni.navigateTo({
+	const fetchNoticeList = async () => {
+		noticeLoading.value = true
+		try {
 				url: '/pages/login'
 			})
 			return
@@ -521,10 +515,8 @@
 	const isOssInvalid = (item) => {
 		if (!item) return true
 		const ossId = item.ossId
-		const ossUrl = item.ossUrl
 		const ossIdEmpty = ossId === undefined || ossId === null || ossId === ''
-		const ossUrlEmpty = ossUrl === undefined || ossUrl === null || ossUrl === ''
-		return ossIdEmpty || ossUrlEmpty
+		return ossIdEmpty
 	}
 
 	const prepareShare = (item) => {
@@ -720,179 +712,71 @@
 		}
 	});
 
-	onShareTimeline(() => {
-		const id = (shareTask.value && shareTask.value.taskId) || ''
-		const name = (shareTask.value && shareTask.value.taskName) || ''
-		if (id) {
-			const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
-			return {
-				title,
-				query: `taskId=${id}`,
-				imageUrl: '/static/image/detail.jpg'
-			}
-		}
-		return {
-			title: '智能会议纪要助手',
-			query: '',
-			imageUrl: 'https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png'
-		}
-	});
-
-	// 页面隐藏时移除监听
-	onHide(() => {
-		uni.$off('clikTabNum', handleData);
-		isHomePageActive.value = false;
-	});
-
-	const fetchNoticeList = async () => {
-		noticeLoading.value = true
-		try {
-			const res = await listSystemNotice({
-				pageNum: 1,
-				pageSize: 10,
-				clientId: env.VITE_APP_CLIENT_ID,
-        status: '0'
-			})
-			const rows = res?.data?.rows || res?.data?.data || []
-			noticeList.value = Array.isArray(rows) ? rows : []
-			const first = noticeList.value && noticeList.value.length > 0 ? noticeList.value[0] : null
-			if (first) {
-				const id = first.noticeId || first.id || ''
-				const t = first.updateTime || first.update_time || first.modifyTime || first.updateTime || ''
-				latestNoticeFingerprint.value = `${id}_${t}`
-			} else {
-				latestNoticeFingerprint.value = ''
-			}
-		} finally {
-			noticeLoading.value = false
-		}
-	}
-
-	const openNoticePopup = async (isAuto) => {
-		await fetchNoticeList()
-		noticeCardStyle.value = ''
-		noticeClosing.value = false
-		noticePopup.value && noticePopup.value.open()
-	}
-
-	const onNoticeMaskClick = () => {
-		closeNoticePopup(true)
-	}
-
-	const closeNoticePopup = async (animated) => {
-		if (noticeClosing.value) return
-		if (!animated) {
-			noticeClosing.value = true
-			noticePopup.value && noticePopup.value.close()
-			if (latestNoticeFingerprint.value) {
-				uni.setStorageSync(NOTICE_READ_FINGERPRINT_KEY, latestNoticeFingerprint.value)
-			}
-			return
-		}
-		noticeClosing.value = true
-		try {
-			const [cardRect, btnRect] = await new Promise((resolve) => {
-				const q = uni.createSelectorQuery()
-				q.select('.notice-card').boundingClientRect()
-				q.select('#noticeBtn').boundingClientRect()
-				q.exec((res) => resolve(res || []))
-			})
-			if (!cardRect || !btnRect) {
-				closeNoticePopup(false)
-				return
-			}
-			const cardCx = cardRect.left + cardRect.width / 2
-			const cardCy = cardRect.top + cardRect.height / 2
-			const btnCx = btnRect.left + btnRect.width / 2
-			const btnCy = btnRect.top + btnRect.height / 2
-			const dx = btnCx - cardCx
-			const dy = btnCy - cardCy
-			noticeCardStyle.value = `transform: translate(${dx}px, ${dy}px) scale(0.12); opacity: 0; transition: transform 360ms ease, opacity 360ms ease;`
-			setTimeout(() => {
-				noticePopup.value && noticePopup.value.close()
-				if (latestNoticeFingerprint.value) {
-					uni.setStorageSync(NOTICE_READ_FINGERPRINT_KEY, latestNoticeFingerprint.value)
+		onShareTimeline(() => {
+			const id = (shareTask.value && shareTask.value.taskId) || ''
+			const name = (shareTask.value && shareTask.value.taskName) || ''
+			if (id) {
+				const title = name ? name.slice(0, -4) + ' - 会议纪要' : '会议纪要详情'
+				return {
+					title,
+					query: `taskId=${id}`,
+					imageUrl: '/static/image/detail.jpg'
 				}
-			}, 380)
-		} catch (e) {
-			closeNoticePopup(false)
-		}
-	}
-
-	const initNoticeAutoPopup = async () => {
-		try {
-			const res = await listSystemNotice({
-				pageNum: 1,
-				pageSize: 1,
-				clientId: env.VITE_APP_CLIENT_ID,
-				status: '0'
-			})
-			const rows = res?.data?.rows || res?.data?.data || []
-			const first = Array.isArray(rows) && rows.length > 0 ? rows[0] : null
-			if (!first) return
-			const id = first.noticeId || first.id || ''
-			const t = first.updateTime || first.update_time || first.modifyTime || first.updateTime || ''
-			const fp = `${id}_${t}`
-			latestNoticeFingerprint.value = fp
-			const readFp = uni.getStorageSync(NOTICE_READ_FINGERPRINT_KEY) || ''
-			if (fp && fp !== readFp) {
-				openNoticePopup(true)
 			}
-		} catch (e) {
-			// ignore
+			return {
+				title: '智能会议纪要助手',
+				query: '',
+				imageUrl: 'https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png'
+			}
+		});
+
+		// 页面隐藏时移除监听
+		onHide(() => {
+			uni.$off('clikTabNum', handleData);
+			isHomePageActive.value = false;
+			stopPolling();
+		});
+	</script>
+	<style>
+		.main {
+			/* position: relative; */
+			/* height: 100vh; */
+			/* 铺满整个屏幕高度 */
 		}
-	}
-</script>
 
-<style>
-	.main {
-		/* position: relative; */
-		/* height: 100vh; */
-		/* 铺满整个屏幕高度 */
-	}
+		.notice-fab {
+			position: fixed;
+			right: 10px;
+			bottom: 20px;
+			z-index: 2;
+			width: 56px;
+			height: 56px;
+			border-radius: 999px;
+			background-color: #4f84ff;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 10px 24px rgba(79, 132, 255, 0.28);
+		}
 
-	.notice-fab {
-		position: fixed;
-		right: 10px;
-		bottom: 20px;
-		z-index: 2;
-		width: 56px;
-		height: 56px;
-		border-radius: 999px;
-		background-color: #4f84ff;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		box-shadow: 0 10px 24px rgba(79, 132, 255, 0.28);
-	}
+		.notice-fab__text {
+			margin-top: 2px;
+			font-size: 10px;
+			line-height: 1;
+			color: #fff;
+		}
 
-	.notice-fab__text {
-		margin-top: 2px;
-		font-size: 10px;
-		line-height: 1;
-		color: #fff;
-	}
-
-	.notice-card {
-		width: 80vw;
-		max-width: 520px;
-		background-color: #fff;
-		border-radius: 16px;
-		overflow: hidden;
-		opacity: 1;
-		transform: translate(0, 0) scale(1);
-		transform-origin: center;
-	}
-
-	.notice-card__header {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
-		padding: 14px 14px 10px 14px;
-		border-bottom: 1px solid #f1f2f4;
-	}
+		.notice-card {
+			width: 80vw;
+			max-width: 520px;
+			background-color: #fff;
+			border-radius: 16px;
+			overflow: hidden;
+			opacity: 1;
+			transform: translate(0, 0) scale(1);
+			transform-origin: center;
+		}
 
 	.notice-card__title {
 		font-size: 16px;
