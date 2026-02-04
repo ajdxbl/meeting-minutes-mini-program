@@ -308,7 +308,6 @@
 		uni.login({
 			provider: 'weixin',
 			success: (res) => {
-        console.log(res)
 				if (!e.detail.code) {
 					uni.showToast({
 						title: '获取手机号失败',

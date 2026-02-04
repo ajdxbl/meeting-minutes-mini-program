@@ -26,13 +26,13 @@ instance.interceptors.request.use(
     const token = authStore.userInfo.token;
 	// 是否需要加密
 	const isEncrypt = config.header?.isEncrypt == true;
-  if (token) {
+	if (token) {
 		config.header = {
 			...config.header,
 			'Authorization': `Bearer ${token}`,
 			'clientid': env.VITE_APP_CLIENT_ID,
 		}
-  }
+	}
 	if (env.VITE_APP_ENCRYPT) {
 	  // 当开启参数加密
 	  if (isEncrypt && (config.method == 'POST' || config.method == 'PUT')) {

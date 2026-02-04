@@ -9,7 +9,7 @@ if (process.env.NODE_ENV === 'production') {
   URL = 'www.zxsl.zxmap.cn/ai-api'
 }
 
-let baseURL = `http://${URL}`
+let baseURL = `https://${URL}`
 let websocket = `ws://${URL}/resource/websocket`
 
 if (process.env.NODE_ENV === 'production') {
