@@ -125,7 +125,7 @@
 				</view>
 			</view>
 		</view>
-		<view id="noticeBtn" class="notice-fab" @click="openNoticePopup(false)">
+		<view v-if="getToken()" id="noticeBtn" class="notice-fab" @click="openNoticePopup(false)">
 			<uni-icons type="sound" size="22" color="#fff"></uni-icons>
 			<view class="notice-fab__text">公告</view>
 		</view>
