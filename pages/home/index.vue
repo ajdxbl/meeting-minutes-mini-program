@@ -389,15 +389,38 @@
 		}
 	}
 
+	const listFetchState = reactive({
+		lastFetchAt: 0,
+		inflight: null
+	})
+	const LIST_FETCH_MIN_INTERVAL = 800
+
 	const getList = async () => {
 		const res = await listAiTask({
 			userId: getCurrentTeamId() ? '' : userStore.userId,
-      teamId: getCurrentTeamId() || '',
-      pageNum: 1,
-      pageSize: 3
+			teamId: getCurrentTeamId() || '',
+			pageNum: 1,
+			pageSize: 3
 		})
 		lessTaskList.value = res.data.rows
 		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
+	}
+
+	const refreshListIfNeeded = (opts = {}) => {
+		if (!getToken()) return Promise.resolve()
+		if (!isHomePageActive.value) return Promise.resolve()
+		const force = !!opts.force
+		const now = Date.now()
+		if (!force && listFetchState.inflight) return listFetchState.inflight
+		if (!force && listFetchState.lastFetchAt && now - listFetchState.lastFetchAt < LIST_FETCH_MIN_INTERVAL) return Promise.resolve()
+		listFetchState.lastFetchAt = now
+		listFetchState.inflight = Promise.resolve()
+			.then(() => getList())
+			.catch(() => {})
+			.finally(() => {
+				listFetchState.inflight = null
+			})
+		return listFetchState.inflight
 	}
 
 	const goList = () => {
@@ -450,7 +473,7 @@
 				title: '修改成功',
 				icon: 'none'
 			});
-			await getList()
+			await refreshListIfNeeded({ force: true })
 			uni.$emit('refreshList', true)
 			await dialogInputClose()
 		} else {
@@ -472,7 +495,7 @@
 				title: '删除成功',
 				icon: 'none'
 			});
-			await getList()
+			await refreshListIfNeeded({ force: true })
 			uni.$emit('refreshList', true)
 			await delClose()
 		} else {
@@ -602,7 +625,7 @@
 	const startPolling = () => {
 		if (!intervalId.value && isHomePageActive.value) {
 			intervalId.value = setInterval(() => {
-				getList();
+				refreshListIfNeeded({ force: true });
 			}, 3000);
 		}
 	}
@@ -611,44 +634,55 @@
 		clearInterval(intervalId.value);
 		intervalId.value = null;
 	}
+
+	const onStopHomeWatch = () => {
+		isHomePageActive.value = false;
+		clearInterval(intervalId.value);
+		intervalId.value = null;
+	}
+
+	const onRefreshHomeList = (e) => {
+		if (e) {
+			refreshListIfNeeded({ force: true })
+		}
+	}
+
 	const cancelLoad = (taskId) => {
 		changeId.value = taskId;
 		cancelTask.value.open();
 	}
 
-  const  cancelConfirm = async () => {
-    const res = await cancelAiTask(changeId.value)
-    if (res.data.code == 200) {
-      uni.showToast({
-        title: res.data.msg,
-        icon: 'none'
-      });
-      await getList()
-      uni.$emit('refreshList', true)
-      await cancelClose()
-    } else {
-      uni.showToast({
-        title: res.data.msg,
-        icon: 'fail',
-        icon: 'none'
-      })
-      cancelClose()
-    }
-  }
+	const cancelConfirm = async () => {
+		const res = await cancelAiTask(changeId.value)
+		if (res.data.code == 200) {
+			uni.showToast({
+				title: res.data.msg,
+				icon: 'none'
+			});
+			await refreshListIfNeeded({ force: true })
+			uni.$emit('refreshList', true)
+			await cancelClose()
+		} else {
+			uni.showToast({
+				title: res.data.msg,
+				icon: 'fail',
+				icon: 'none'
+			})
+			cancelClose()
+		}
+	}
 
-  const cancelClose = () => {
-    cancelTask.value.close()
-  }
-
-	uni.$on('stopHomeWatch', () => {
-		isHomePageActive.value = false;
-		clearInterval(intervalId.value);
-		intervalId.value = null;
-	});
+	const cancelClose = () => {
+		cancelTask.value.close()
+	}
 
 	onMounted(async () => {
 		isHomePageActive.value = true;
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
+		uni.$on('stopHomeWatch', onStopHomeWatch);
+		uni.$on('clikTabNum', handleData);
+		uni.$off('refreshHomeList');
+		uni.$on('refreshHomeList', onRefreshHomeList);
 		try {
 			const res = await uni.getSystemInfo();
 			// 获取状态栏高度（刘海高度）
@@ -670,25 +704,21 @@
 
 	onUnmounted(() => {
 		isHomePageActive.value = false;
+		uni.$off('stopHomeWatch', onStopHomeWatch);
+		uni.$off('clikTabNum', handleData);
+		uni.$off('refreshHomeList', onRefreshHomeList);
 	});
 
 	// 页面显示时监听事件
 	onShow(async () => {
-		uni.$on('clikTabNum', handleData);
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		isHomePageActive.value = true;
-		if (getToken()) {
-			await getList()
-		}
-		await initNoticeAutoPopup()
-		uni.$off('refreshHomeList');
-		uni.$on('refreshHomeList', (e) => {
-			if (e) {
-				getList()
-			}
-		});
+		refreshListIfNeeded({ force: false })
+		Promise.resolve()
+			.then(() => initNoticeAutoPopup())
+			.catch(() => {})
 		if (uni.getStorageSync('needRefreshHome')) {
-			getList()
+			refreshListIfNeeded({ force: true })
 			uni.removeStorageSync('needRefreshHome');
 		}
 		if (
@@ -738,7 +768,6 @@
 
 	// 页面隐藏时移除监听
 	onHide(() => {
-		uni.$off('clikTabNum', handleData);
 		isHomePageActive.value = false;
 	});
 

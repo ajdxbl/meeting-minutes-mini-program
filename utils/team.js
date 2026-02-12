@@ -7,7 +7,25 @@
  * @returns {Number|null} 团队ID，null表示个人空间
  */
 export function getCurrentTeamId() {
-	return uni.getStorageSync('myTeams').teamId || null
+	try {
+		const v = uni.getStorageSync('myTeams')
+		return (v && v.teamId) ? v.teamId : null
+	} catch (e) {
+		return null
+	}
+}
+
+export function getCurrentTeamIdAsync() {
+	return new Promise((resolve) => {
+		uni.getStorage({
+			key: 'myTeams',
+			success: (res) => {
+				const v = res && res.data ? res.data : null
+				resolve((v && v.teamId) ? v.teamId : null)
+			},
+			fail: () => resolve(null)
+		})
+	})
 }
 
 /**
@@ -22,11 +40,40 @@ export function setCurrentTeamId(team) {
 	}
 }
 
+export function setCurrentTeamIdAsync(team) {
+	return new Promise((resolve) => {
+		if (team === null) {
+			uni.removeStorage({
+				key: 'myTeams',
+				success: () => resolve(true),
+				fail: () => resolve(false)
+			})
+			return
+		}
+		uni.setStorage({
+			key: 'myTeams',
+			data: team,
+			success: () => resolve(true),
+			fail: () => resolve(false)
+		})
+	})
+}
+
 /**
  * 清除当前团队ID（切换到个人空间）
  */
 export function clearCurrentTeamId() {
 	uni.removeStorageSync('myTeams')
+}
+
+export function clearCurrentTeamIdAsync() {
+	return new Promise((resolve) => {
+		uni.removeStorage({
+			key: 'myTeams',
+			success: () => resolve(true),
+			fail: () => resolve(false)
+		})
+	})
 }
 
 /**

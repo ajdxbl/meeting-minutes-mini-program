@@ -4,9 +4,13 @@
 		onShow,
 		onHide
 	} from '@dcloudio/uni-app'
+	import { useAuthStore } from '@/store/index.js'
 
 	onLaunch(() => {
-		console.log('App Launch!')
+		try {
+			const authStore = useAuthStore()
+			authStore.initFromStorage()
+		} catch (e) {}
 
 		// ✅ 仅在微信小程序平台运行更新逻辑
 		// process.env.UNI_PLATFORM 也是可用的方式
@@ -37,12 +41,8 @@
 		});
 		// #endif
 	})
-	onShow(() => {
-		console.log('App Show!')
-	})
-	onHide(() => {
-		console.log('App Hide!')
-	})
+	onShow(() => {})
+	onHide(() => {})
 </script>
 <style lang="scss">
 	/* 注意要写在第一行，同时给style标签加入lang="scss"属性 */
