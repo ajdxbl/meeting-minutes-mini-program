@@ -15,12 +15,13 @@
 					<view class="ai-qa-welcome" v-if="!chatList.length">
 						<view class="ai-qa-avatar-wrap">
 							<view class="ai-qa-avatar-circle">
-								<up-icon name="kefu-ermai" size="40" color="#4f84ff"></up-icon>
+								<up-icon name="kefu-ermai" size="40" color="#fff"></up-icon>
 							</view>
 						</view>
 						<text class="ai-qa-welcome-title">欢迎👏来到听悟会议助手</text>
 						<text class="ai-qa-welcome-desc">
-							我是你的会议AI搭档，可以帮你梳理内容、提炼要点和待办事项，有问题就交给我吧！
+							<!-- 我是你的会议AI搭档，可以帮你梳理内容、提炼要点和待办事项，有问题就交给我吧！ -->
+							您需要我做些什么？例如可以说：帮我整理待办事项。
 						</text>
 					</view>
 					<view class="ai-qa-chat-area">

@@ -1,5 +1,5 @@
-// let URL = '192.168.110.113:8003'
-let URL = 'www.zxsl.zxmap.cn/ai-api'
+let URL = '192.168.10.113:8003'
+// let URL = 'www.zxsl.zxmap.cn/ai-api'
 
 // 客户端id
 let VITE_APP_CLIENT_ID = 'be6047b278a7a0f3a0e8313cf7a84383'
@@ -9,7 +9,7 @@ if (process.env.NODE_ENV === 'production') {
   URL = 'www.zxsl.zxmap.cn/ai-api'
 }
 
-let baseURL = `https://${URL}`
+let baseURL = `http://${URL}`
 let websocket = `ws://${URL}/resource/websocket`
 
 if (process.env.NODE_ENV === 'production') {

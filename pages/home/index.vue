@@ -396,14 +396,30 @@
 	const LIST_FETCH_MIN_INTERVAL = 800
 
 	const getList = async () => {
-		const res = await listAiTask({
-			userId: getCurrentTeamId() ? '' : userStore.userId,
-			teamId: getCurrentTeamId() || '',
-			pageNum: 1,
-			pageSize: 3
-		})
-		lessTaskList.value = res.data.rows
-		lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
+		try {
+			const res = await listAiTask({
+				userId: getCurrentTeamId() ? '' : userStore.userId,
+				teamId: getCurrentTeamId() || '',
+				pageNum: 1,
+				pageSize: 3
+			})
+			const payload = res && res.data ? res.data : res
+			const code = payload && (payload.code !== undefined ? payload.code : payload.status)
+			if (code !== undefined && code !== null && Number(code) !== 200) {
+				return
+			}
+			const rows =
+				(payload && payload.rows) ||
+				(payload && payload.data && payload.data.rows) ||
+				(payload && payload.data && payload.data.data && payload.data.data.rows) ||
+				(payload && payload.data && payload.data.data) ||
+				[]
+			const safeRows = Array.isArray(rows) ? rows : []
+			lessTaskList.value = safeRows
+			lessNewTaskList.value = getLatestTwoData(lessTaskList.value)
+		} catch (e) {
+			// ignore
+		}
 	}
 
 	const refreshListIfNeeded = (opts = {}) => {
