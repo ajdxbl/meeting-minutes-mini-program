@@ -85,8 +85,20 @@
       </view>
       <!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
       <scroll-view class="page-content" scroll-y :style="{ height: contentScrollHeight + 'px' }">
-        <view class="content_detail">
+        <view v-if="!canShowContent" class="content_detail">
+          <view class="ad-gate">
+			<view style="margin-bottom: 40px;"><text class="ad-gate__title">请完成广告观看后显示内容</text></view>
+            <up-button class="ad-gate__btn" type="primary" text="解锁内容" @click="retryWatchAd"></up-button>
+          </view>
+        </view>
+        <view v-else class="content_detail">
           <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
+            <view class="tab-copy-row">
+              <view class="tab-copy-row__spacer"></view>
+              <view class="tab-copy-btn" @click="copySummaryText">
+                <text>复制</text>
+              </view>
+            </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
               <zero-markdown-view v-else :markdown="newResText || ''"></zero-markdown-view>
@@ -100,6 +112,12 @@
           </view>
 
           <view v-if="contentTab === 'raw' && createTime">
+            <view class="tab-copy-row">
+              <view class="tab-copy-row__spacer"></view>
+              <view class="tab-copy-btn" @click="copyRawText">
+                <text>复制</text>
+              </view>
+            </view>
             <view class="raw-segment-list">
               <view
                 v-if="!isEditContent"
@@ -156,6 +174,12 @@
           </view>
 
           <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
+            <view class="tab-copy-row">
+              <view class="tab-copy-row__spacer"></view>
+              <view class="tab-copy-btn" @click="copyMinutesText">
+                <text>复制</text>
+              </view>
+            </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
               <zero-markdown-view v-else :markdown="newMinutesText || ''"></zero-markdown-view>
@@ -255,7 +279,8 @@
 			</view>
 			<view class="more-settings-section">
 				<view class="more-settings-section__header">
-					<up-button :disabled="!taskId" size="small" type="primary" text="附件" @click="goToAttachments"></up-button>
+					<up-button class="more-settings-section__btn" :disabled="!taskId" size="small" type="primary" text="导出DOC" @click="handleExportDoc"></up-button>
+					<up-button class="more-settings-section__btn" :disabled="!taskId" size="small" type="primary" text="附件" @click="goToAttachments"></up-button>
 				</view>
 			</view>
 
@@ -306,6 +331,10 @@
 	const taskId = ref('') // 创建响应式变量
 	const taskName = ref('')
 	const taskStatus = ref('')
+	let videoAd = null
+	let isPageAlive = true
+	let windowResizeHandler = null
+
 	const resText = ref(
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
 	)
@@ -359,6 +388,9 @@
 	const detailstartgetDetail = ref(null)
 	const createTime = ref()
   const isMyInfo = ref(true)
+	const adRequired = ref(false)
+	const adCompleted = ref(false)
+	const canShowContent = computed(() => !adRequired.value || adCompleted.value)
 
 	// 根据 createTime 控制是否展示“字幕”tab：
 	// createTime === false 视为老数据，仅显示“总结”
@@ -383,7 +415,9 @@
 			if (val == null) return null
 			if (typeof val !== 'string') return val
 			const trimmed = val.trim()
+
 			if (!trimmed) return null
+
 			let text = trimmed
 			try {
 				text = decodeURIComponent(text)
@@ -407,25 +441,245 @@
 			})
 			return
 		}
-		// 每次进入页面都重置 currentIndex
-		currentIndex.value = 1;
-		// showResult.value = 0;
-		contentTab.value = 'raw';
-		// 从路由参数获取 taskId
-		if (options.taskId) {
-			taskId.value = options.taskId
-			taskName.value = options.taskName || ''
-			mindData.value = safeJsonParse(options.taskMindMap)
-			mindDataObj.value = safeJsonParse(options.taskMindXxcMap)
-			loadTaskDetail(taskId.value)
-		  getMeetingSegment(taskId.value)
-			// 这里可调用获取详情的接口
+
+		let didProceedInit = false
+		const proceedInit = async () => {
+			if (didProceedInit) return
+			if (!isPageAlive) return
+			didProceedInit = true
+			currentIndex.value = 1
+			contentTab.value = 'raw'
+
+			if (options?.taskId) {
+				taskId.value = options.taskId
+				taskName.value = options.taskName || ''
+				mindData.value = safeJsonParse(options.taskMindMap)
+				mindDataObj.value = safeJsonParse(options.taskMindXxcMap)
+				await loadTaskDetail(taskId.value)
+				if (!isPageAlive) return
+				await getMeetingSegment(taskId.value)
+			}
+			if (options?.audioUrl) {
+				audioUrl.value = decodeURIComponent(options.audioUrl)
+				initAudio()
+			}
 		}
-		if (options.audioUrl) {
-			audioUrl.value = decodeURIComponent(options.audioUrl)
-			initAudio()
+
+		const ensureProceedInit = () => {
+			proceedInit().catch(() => {})
+		}
+
+		const isFromShare = options?.fromShare === '1' || options?.fromShare === 1
+		if (isFromShare) {
+			adRequired.value = false
+			ensureProceedInit()
+			return
+		}
+
+		if (typeof wx !== 'undefined' && wx.createRewardedVideoAd) {
+			try {
+				videoAd = wx.createRewardedVideoAd({ adUnitId: 'adunit-60218cff9cabc5a3' })
+				adRequired.value = true
+				adCompleted.value = false
+				videoAd.onLoad(() => {})
+				videoAd.onError((err) => {
+					console.error('激励视频广告加载失败', err)
+					adRequired.value = false
+					ensureProceedInit()
+				})
+				videoAd.onClose((res) => {
+					if (!isPageAlive) return
+					if (res && res.isEnded) {
+						adCompleted.value = true
+						ensureProceedInit()
+						return
+					}
+					// 未看完：停留在提示态
+					adCompleted.value = false
+				})
+			} catch (e) {
+				videoAd = null
+			}
+		}
+
+		if (videoAd) {
+			videoAd
+				.show()
+				.catch(() => {
+					videoAd
+						.load()
+						.then(() => videoAd.show())
+						.catch((err) => {
+							console.error('激励视频 广告显示失败', err)
+							adRequired.value = false
+							ensureProceedInit()
+						})
+				})
+		} else {
+			adRequired.value = false
+			ensureProceedInit()
 		}
 	})
+
+	const retryWatchAd = async () => {
+		if (!isPageAlive) return
+		if (!videoAd) {
+			uni.showToast({ title: '当前环境不支持广告', icon: 'none' })
+			adRequired.value = false
+			return
+		}
+		try {
+			await videoAd.show()
+		} catch (e) {
+			try {
+				await videoAd.load()
+				await videoAd.show()
+			} catch (err) {
+				console.error('激励视频 广告显示失败', err)
+				adRequired.value = false
+				// 兜底：允许展示内容
+				adCompleted.value = true
+			}
+		}
+	}
+
+	const handleExportDoc = async () => {
+		if (!taskId.value) {
+			uni.showToast({ title: 'taskId 缺失', icon: 'none' })
+			return
+		}
+		showMore.value = false
+		uni.showActionSheet({
+			itemList: ['保存到本地', '分享到微信'],
+			success: async (res) => {
+				if (res.tapIndex === 0) {
+					await saveDocToLocal()
+					return
+				}
+				if (res.tapIndex === 1) {
+					await shareDocToWeChat()
+				}
+			}
+		})
+	}
+
+	const getExportDocTitle = () => {
+		const base = taskName.value ? taskName.value.slice(0, -4) : '会议纪要'
+		return String(base || '会议纪要')
+			.replace(/[\\/:*?"<>|]/g, '_')
+			.trim() || '会议纪要'
+	}
+
+	const escapeHtml = (val) => {
+		return String(val || '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;')
+	}
+
+	const buildExportDocHtml = () => {
+		const title = getExportDocTitle()
+		const summary = newResText.value || resText.value
+		const minutes = newMinutesText.value || minutesText.value
+		const body = [
+			`<h2>${escapeHtml(title)}</h2>`,
+			'<h3>总结</h3>',
+			`<pre style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(summary)}</pre>`,
+			'<h3>纪要</h3>',
+			`<pre style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(minutes)}</pre>`
+		].join('\n')
+		return [
+			'<!DOCTYPE html>',
+			'<html>',
+			'<head>',
+			'<meta charset="utf-8" />',
+			`<title>${escapeHtml(title)}</title>`,
+			'</head>',
+			'<body>',
+			body,
+			'</body>',
+			'</html>'
+		].join('\n')
+	}
+
+	const generateDocTempFile = async () => {
+		if (typeof wx === 'undefined' || !wx.getFileSystemManager) {
+			uni.showToast({ title: '当前环境不支持导出', icon: 'none' })
+			return ''
+		}
+		const html = buildExportDocHtml()
+		const fileName = `${getExportDocTitle()}_${Date.now()}.doc`
+		const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`
+		try {
+			const fs = wx.getFileSystemManager()
+			await new Promise((resolve, reject) => {
+				fs.writeFile({
+					filePath,
+					data: html,
+					encoding: 'utf8',
+					success: resolve,
+					fail: reject
+				})
+			})
+			return filePath
+		} catch (e) {
+			uni.showToast({ title: '导出失败', icon: 'none' })
+			return ''
+		}
+	}
+
+	const saveDocToLocal = async () => {
+		try {
+			uni.showLoading({ title: '导出中', mask: true })
+			const tempDocPath = await generateDocTempFile()
+			if (!tempDocPath) return
+			const savedPath = await new Promise((resolve, reject) => {
+				uni.saveFile({
+					tempFilePath: tempDocPath,
+					success: (res) => resolve(res?.savedFilePath || ''),
+					fail: reject
+				})
+			})
+			if (!savedPath) {
+				uni.showToast({ title: '保存失败', icon: 'none' })
+				return
+			}
+			uni.showToast({ title: '已保存', icon: 'none' })
+			try {
+				await uni.openDocument({ filePath: savedPath, showMenu: true })
+			} catch (e) {}
+		} catch (e) {
+			uni.showToast({ title: '保存失败', icon: 'none' })
+		} finally {
+			uni.hideLoading()
+		}
+	}
+
+	const shareDocToWeChat = async () => {
+		try {
+			uni.showLoading({ title: '准备分享', mask: true })
+			const tempDocPath = await generateDocTempFile()
+			if (!tempDocPath) return
+			if (typeof wx !== 'undefined' && typeof wx.shareFileMessage === 'function') {
+				await new Promise((resolve, reject) => {
+					wx.shareFileMessage({
+						filePath: tempDocPath,
+						fileName: `${getExportDocTitle()}.doc`,
+						success: resolve,
+						fail: reject
+					})
+				})
+				return
+			}
+			uni.showToast({ title: '当前微信版本不支持文件分享', icon: 'none' })
+		} catch (e) {
+			uni.showToast({ title: '分享失败', icon: 'none' })
+		} finally {
+			uni.hideLoading()
+		}
+	}
 
 	const seekToSegment = (item) => {
 		if (!item) return
@@ -445,11 +699,11 @@
 			initAudio()
 		}
 		if (!innerAudioContext) return
-		// 真机上如果音频还没完全就绪，duration 可能为 0，此时先记录 pendingSeekTime
 		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
-			pendingSeekTime.value = start
-			// 首次播放或未就绪时，直接播放，待 onCanplay 中统一处理 seek
-			innerAudioContext.play()
+			uni.showToast({
+				title: '音频还在加载中，请稍后重试',
+				icon: 'none'
+			})
 			return
 		}
 		pendingSeekTime.value = null
@@ -869,6 +1123,38 @@
 	  }
 	}, { immediate: true })
 
+	const copyToClipboard = (text) => {
+		const val = String(text || '').trim()
+		if (!val) {
+			uni.showToast({ title: '暂无内容', icon: 'none' })
+			return
+		}
+		uni.setClipboardData({
+			data: val,
+			success() {
+				uni.showToast({ title: '已复制', icon: 'none' })
+			}
+		})
+	}
+
+	const copySummaryText = () => {
+		copyToClipboard(newResText.value || resText.value)
+	}
+
+	const copyMinutesText = () => {
+		copyToClipboard(newMinutesText.value || minutesText.value)
+	}
+
+	const copyRawText = () => {
+		const list = Array.isArray(meetingSegment.value) ? meetingSegment.value : []
+		const text = list
+			.map((seg) => (seg?.translatedText ? seg.translatedText : seg?.segmentText) || '')
+			.map((t) => String(t).trim())
+			.filter(Boolean)
+			.join('\n')
+		copyToClipboard(text)
+	}
+
 	const seekBackward = () => {
 		if (!audioUrl.value) {
 			uni.showToast({ title: '暂无音频', icon: 'none' })
@@ -968,7 +1254,7 @@
 		// 获取系统窗口高度
 		const systemInfo = uni.getSystemInfoSync()
 		systemHeight.value = systemInfo.windowHeight
-		nextTick(() => {
+			nextTick(() => {
 			// 获取音频区域和 tabs 区域高度
 			uni.createSelectorQuery()
 				.select('.video-container')
@@ -985,12 +1271,14 @@
 				.exec()
 
 			// 监听窗口变化
-			uni.onWindowResize(() => {
+			windowResizeHandler = () => {
+				if (!isPageAlive) return
 				const newSystemInfo = uni.getSystemInfoSync()
 				systemHeight.value = newSystemInfo.windowHeight
 				textareaHeight.value = navBarHeight.value + videoHeight.value + tabsHeight.value
 				textHeight.value = systemHeight.value - textareaHeight.value - 70
-			})
+			}
+			uni.onWindowResize(windowResizeHandler)
 		})
 	})
 
@@ -1016,8 +1304,8 @@
 		const id = taskId.value || '';
 		return {
 			title,
-			path: `/pages/list/detail?taskId=${id}`,
-      imageUrl: '/static/image/detail.jpg'
+			path: `/pages/list/detail?taskId=${id}&fromShare=1`,
+			imageUrl: '/static/image/detail.jpg'
 		}
 	});
 
@@ -1026,13 +1314,29 @@
 		const id = taskId.value || '';
 		return {
 			title,
-			query: `taskId=${id}`
+			query: `taskId=${id}&fromShare=1`
 		}
 	});
 
 	onUnmounted(() => {
+		isPageAlive = false
 		destroyAudio()
 		stopDetailPolling()
+		stopgetDetail()
+		if (windowResizeHandler) {
+			try {
+				uni.offWindowResize(windowResizeHandler)
+			} catch (e) {}
+			windowResizeHandler = null
+		}
+		if (videoAd) {
+			try {
+				if (typeof videoAd.offLoad === 'function') videoAd.offLoad()
+				if (typeof videoAd.offError === 'function') videoAd.offError()
+				if (typeof videoAd.offClose === 'function') videoAd.offClose()
+			} catch (e) {}
+			videoAd = null
+		}
 	});
 </script>
 
@@ -1179,6 +1483,28 @@
 		border: 1px solid #4f84ff;
 	}
 
+	.tab-copy-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 0 16px 6px 16px;
+	}
+
+	.tab-copy-row__spacer {
+		flex: 1;
+	}
+
+	.tab-copy-btn {
+		padding: 6px 12px;
+		border-radius: 16px;
+		border: 1px solid #4f84ff;
+		color: #4f84ff;
+		font-size: 13px;
+		line-height: 1;
+		background-color: rgba(79, 132, 255, 0.06);
+	}
+
 	.audio-player {
 		margin: 0 16px 10px 16px;
 		padding: 10px 16px;
@@ -1234,26 +1560,6 @@
 	}
 
 	.audio-settings-header {
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 20px;
-	}
-
-	.audio-settings-title {
-		font-size: 16px;
-		font-weight: 600;
-		color: #303133;
-	}
-
-	.audio-settings-item {
-		margin-bottom: 20px;
-	}
-
-	.audio-settings-label {
-		font-size: 14px;
-		color: #303133;
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
@@ -1444,5 +1750,40 @@
 	::v-deep .segment-textarea .u-textarea__field {
 		max-height: 160px;
 		overflow-y: auto;
+	}
+	.ad-gate{
+		padding: 20px;
+		box-sizing: border-box;
+	}
+
+	.more-settings-section {
+		margin-top: 6px;
+	}
+
+	.more-settings-section__header {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.more-settings-section__btn {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.more-settings-section__btn ::v-deep .u-button {
+		width: 100%;
+		height: 40px;
+		border-radius: 12px;
+		font-size: 14px;
+		font-weight: 600;
+		box-shadow: 0 8px 18px rgba(79, 132, 255, 0.12);
+	}
+
+	.more-settings-section__btn[disabled] ::v-deep .u-button {
+		box-shadow: none;
+		opacity: 0.6;
 	}
 </style>
