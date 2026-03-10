@@ -76,6 +76,12 @@
 					<canvas v-show="!isShowingDialog" canvas-id="recwave" id="recwave" type="2d"
 						class="recwave-WaveView" style="width: 100vw;height: 100px;"></canvas>
 				</view>
+				<view v-if="recordStore.isRecording" class="asr-box">
+					<view class="asr-title">实时转写</view>
+					<view class="asr-content">
+						<text class="asr-text">{{ asrText }}<text class="asr-partial">{{ asrPartial }}</text></text>
+					</view>
+				</view>
 			</view>
 			<!-- 控制按钮 -->
 			<view class="page-content_bottom">
@@ -218,6 +224,7 @@
 		watch,
 		nextTick
 	} from 'vue';
+	import pako from 'pako'
 	import {
 		onShow,
 		onReady,
@@ -302,6 +309,426 @@
 	const MAX_RECORDING_DURATION = 2 * 60 * 60 * 1000 // 最大录音时长 2 小时（毫秒）
 	const uploadLimitDialog = ref(null)
 	const uploadLimitDialogContent = ref('')
+	const asrText = ref('')
+	const asrPartial = ref('')
+
+	let volcAsrClient = null
+	let asrBufferIdx = 0
+	let asrSeq = 1
+	let asrStarted = false
+	let asrReady = false
+	let asrPending = []
+	const ASR_PENDING_MAX = 80
+
+	const startAsrSession = () => {
+		try {
+			asrReady = false
+			asrPending = []
+			asrSeq = 1
+			asrStarted = true
+			asrPartial.value = ''
+			try {
+				volcAsrClient && volcAsrClient.close()
+			} catch (e) {}
+			volcAsrClient = null
+
+			const requestId = Date.now().toString(16) + '-' + Math.random().toString(16).slice(2)
+			volcAsrClient = new VolcAsrWsClient({
+				url: env.VOLC_ASR_WS_URL,
+				appKey: env.VOLC_ASR_APP_KEY,
+				accessKey: env.VOLC_ASR_ACCESS_KEY,
+				resourceId: env.VOLC_ASR_RESOURCE_ID,
+				requestId,
+				onResult: (obj) => {
+					try {
+						const text = obj && obj.result && obj.result.text ? obj.result.text : ''
+						const isFinal = obj && obj.result && (obj.result.is_final === true || obj.result.final === true)
+						if (text) {
+							if (isFinal) {
+								asrText.value += text
+								asrPartial.value = ''
+							} else {
+								asrPartial.value = text
+							}
+						}
+					} catch (e) {}
+				},
+				onError: (e) => {
+					console.error('ASR error:', e)
+				}
+			})
+			volcAsrClient.connect().then(async () => {
+				const initReq = {
+					user: { uid: requestId },
+					audio: {
+						format: 'pcm',
+						rate: 16000,
+						bits: 16,
+						channel: 1,
+						codec: 'raw',
+						enable_punc: true,
+						enable_ddc: true
+					}
+				}
+				await volcAsrClient.sendInit(initReq, asrSeq++)
+				asrReady = true
+				try {
+					if (volcAsrClient && volcAsrClient.socketOpen && asrPending && asrPending.length) {
+						const pending = asrPending
+						asrPending = []
+						for (let i = 0; i < pending.length; i++) {
+							volcAsrClient.sendAudio(pending[i], asrSeq++, false).catch(() => {})
+						}
+					}
+				} catch (e) {}
+			}).catch((e) => {
+				console.error('ASR connect/init failed:', e)
+			})
+		} catch (e) {
+			console.error('ASR start failed:', e)
+		}
+	}
+
+	const toU8Exact = (chunk) => {
+		if (!chunk) return null
+		if (chunk instanceof Uint8Array) return chunk
+		if (chunk.buffer && typeof chunk.byteOffset === 'number' && typeof chunk.byteLength === 'number') {
+			return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+		}
+		if (chunk instanceof ArrayBuffer) return new Uint8Array(chunk)
+		return null
+	}
+
+	class VolcAsrWsClient {
+		static utf8Encode(str) {
+			const s = unescape(encodeURIComponent(str))
+			const u8 = new Uint8Array(s.length)
+			for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i)
+			return u8
+		}
+		static utf8Decode(u8) {
+			let s = ''
+			for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i])
+			return decodeURIComponent(escape(s))
+		}
+
+		constructor(config = {}) {
+			this.url = config.url
+			this.appKey = config.appKey
+			this.accessKey = config.accessKey
+			this.resourceId = config.resourceId
+			this.requestId = config.requestId
+			this.onResult = config.onResult || (() => {})
+			this.onError = config.onError || (() => {})
+			this.socketOpen = false
+			this.socketTask = null
+			this.closed = false
+			this.lastError = null
+		}
+
+		_generateHeader(messageType, flags, serialMethod, compressionType) {
+			const PROTOCOL_VERSION = 0b0001
+			const headerSize = 0b0001
+			const reserved = 0x00
+			const header = new Uint8Array(4)
+			header[0] = (PROTOCOL_VERSION << 4) | headerSize
+			header[1] = (messageType << 4) | flags
+			header[2] = (serialMethod << 4) | compressionType
+			header[3] = reserved
+			return header
+		}
+
+		_int32BE(num) {
+			const buf = new ArrayBuffer(4)
+			new DataView(buf).setInt32(0, num, false)
+			return new Uint8Array(buf)
+		}
+
+		_uint32BE(num) {
+			const buf = new ArrayBuffer(4)
+			new DataView(buf).setUint32(0, num >>> 0, false)
+			return new Uint8Array(buf)
+		}
+
+		_concatBytes(...chunks) {
+			let total = 0
+			for (const c of chunks) total += c.byteLength
+			const out = new Uint8Array(total)
+			let offset = 0
+			for (const c of chunks) {
+				out.set(c, offset)
+				offset += c.byteLength
+			}
+			return out
+		}
+
+		_parseServerResponse(arrayBuffer) {
+			const u8 = new Uint8Array(arrayBuffer)
+			if (u8.length < 4) return null
+			const headerSize = u8[0] & 0x0f
+			const messageType = u8[1] >> 4
+			const flags = u8[1] & 0x0f
+			const serialMethod = u8[2] >> 4
+			const compressionType = u8[2] & 0x0f
+			let payload = u8.slice(headerSize * 4)
+
+			const hasSeq = (flags & 0x01) === 0x01
+			const isLast = (flags & 0x02) === 0x02
+			let seq = null
+			if (hasSeq && payload.length >= 4) {
+				seq = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getInt32(0, false)
+				payload = payload.slice(4)
+			}
+
+			const FULL_SERVER_RESPONSE = 0b1001
+			const SERVER_ACK = 0b1011
+			const SERVER_ERROR_RESPONSE = 0b1111
+
+			let payloadSize = null
+			let payloadMsgBytes = null
+
+			if (messageType === FULL_SERVER_RESPONSE) {
+				if (payload.length < 4) return { messageType, seq, isLast }
+				payloadSize = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint32(0, false)
+				payloadMsgBytes = payload.slice(4)
+			} else if (messageType === SERVER_ACK) {
+				if (payload.length < 4) return { messageType, seq, isLast }
+				const ackSeq = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getInt32(0, false)
+				let size = null
+				let msg = null
+				if (payload.length >= 8) {
+					size = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint32(4, false)
+					msg = payload.slice(8)
+				}
+				return { messageType, seq, ackSeq, payloadSize: size, payloadMsgBytes: msg, serialMethod, compressionType, isLast }
+			} else if (messageType === SERVER_ERROR_RESPONSE) {
+				if (payload.length < 8) return { messageType, seq, isLast }
+				const code = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint32(0, false)
+				payloadSize = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint32(4, false)
+				payloadMsgBytes = payload.slice(8)
+				return { messageType, seq, code, payloadSize, payloadMsgBytes, serialMethod, compressionType, isLast }
+			}
+
+			return { messageType, seq, payloadSize, payloadMsgBytes, serialMethod, compressionType, isLast }
+		}
+
+		_decodePayload(payloadMsgBytes, serialMethod, compressionType) {
+			if (!payloadMsgBytes) return null
+			let bytes = payloadMsgBytes
+			if (compressionType === 0b0001) {
+				try {
+					bytes = pako.ungzip(bytes)
+				} catch (e) {
+					this.onError(new Error('ASR payload ungzip failed: ' + (e && e.message ? e.message : e)))
+					return null
+				}
+			}
+			if (serialMethod === 0b0001) {
+				try {
+					const str = VolcAsrWsClient.utf8Decode(bytes)
+					return JSON.parse(str)
+				} catch (e) {
+					this.onError(new Error('ASR payload json parse failed: ' + (e && e.message ? e.message : e)))
+					return null
+				}
+			}
+			return bytes
+		}
+
+		async connect() {
+			return new Promise((resolve, reject) => {
+				this.closed = false
+				this.socketOpen = false
+				this.lastError = null
+				this.socketTask = null
+				let settled = false
+				try {
+					console.log('[ASR WS] connect start:', this.url)
+				} catch (e) {}
+				const settleReject = (err) => {
+					if (settled) return
+					settled = true
+					reject(err)
+				}
+				const settleResolve = () => {
+					if (settled) return
+					settled = true
+					resolve(true)
+				}
+
+				try {
+					uni.offSocketOpen()
+					uni.offSocketMessage()
+					uni.offSocketError()
+					uni.offSocketClose()
+				} catch (e) {}
+
+				uni.onSocketOpen(() => {
+					try { console.log('[ASR WS] uni.onSocketOpen') } catch (e) {}
+					this.socketOpen = true
+					settleResolve()
+				})
+				uni.onSocketError((err) => {
+					try { console.log('[ASR WS] uni.onSocketError:', err) } catch (e) {}
+					this.lastError = err
+					this.socketOpen = false
+					if (!this.closed) settleReject(err)
+					this.onError(err)
+				})
+				uni.onSocketClose(() => {
+					try { console.log('[ASR WS] uni.onSocketClose') } catch (e) {}
+					this.socketOpen = false
+				})
+
+				uni.onSocketMessage((res) => {
+					try {
+						const data = res.data
+						if (!(data instanceof ArrayBuffer)) return
+						const parsed = this._parseServerResponse(data)
+						if (!parsed) return
+						if (parsed.messageType === 0b1111) {
+							const errPayload = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+							this.onError(new Error('ASR server error: ' + JSON.stringify(errPayload || parsed)))
+							return
+						}
+						const payloadObj = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+						if (payloadObj) this.onResult(payloadObj)
+					} catch (e) {
+						this.onError(e)
+					}
+				})
+
+				let task = null
+				try {
+					task = uni.connectSocket({
+						url: this.url,
+						header: {
+							'X-Api-Resource-Id': this.resourceId,
+							'X-Api-Access-Key': this.accessKey,
+							'X-Api-App-Key': this.appKey,
+							'X-Api-Request-Id': this.requestId
+						},
+						success: () => {
+							try { console.log('[ASR WS] connectSocket success') } catch (e) {}
+						},
+						fail: (err) => settleReject(err)
+					})
+				} catch (e) {
+					settleReject(e)
+					return
+				}
+				try { console.log('[ASR WS] socketTask:', !!task) } catch (e) {}
+				this.socketTask = task || null
+				if (this.socketTask && typeof this.socketTask.onOpen === 'function') {
+					this.socketTask.onOpen(() => {
+						try { console.log('[ASR WS] socketTask.onOpen') } catch (e) {}
+						this.socketOpen = true
+						settleResolve()
+					})
+					this.socketTask.onError((err) => {
+						try { console.log('[ASR WS] socketTask.onError:', err) } catch (e) {}
+						this.lastError = err
+						this.socketOpen = false
+						if (!this.closed) settleReject(err)
+						this.onError(err)
+					})
+					this.socketTask.onClose(() => {
+						try { console.log('[ASR WS] socketTask.onClose') } catch (e) {}
+						this.socketOpen = false
+					})
+
+					this.socketTask.onMessage((res) => {
+						try {
+							const data = res.data
+							if (!(data instanceof ArrayBuffer)) return
+							const parsed = this._parseServerResponse(data)
+							if (!parsed) return
+							if (parsed.messageType === 0b1111) {
+								const errPayload = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+								this.onError(new Error('ASR server error: ' + JSON.stringify(errPayload || parsed)))
+								return
+							}
+							const payloadObj = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+							if (payloadObj) this.onResult(payloadObj)
+						} catch (e) {
+							this.onError(e)
+						}
+					})
+				}
+
+				setTimeout(() => {
+					if (!this.socketOpen && !this.closed && !settled) {
+						try { console.log('[ASR WS] connect timeout:', this.url) } catch (e) {}
+						settleReject(new Error('ASR WebSocket connect timeout'))
+					}
+				}, 10000)
+			})
+		}
+
+		sendBinary(u8) {
+			return new Promise((resolve, reject) => {
+				if (!this.socketOpen) return reject(new Error('ASR socket not open'))
+				const ab = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength)
+				if (this.socketTask && typeof this.socketTask.send === 'function') {
+					this.socketTask.send({
+						data: ab,
+						success: () => resolve(),
+						fail: (err) => reject(err)
+					})
+					return
+				}
+				uni.sendSocketMessage({
+					data: ab,
+					success: () => resolve(),
+					fail: (err) => reject(err)
+				})
+			})
+		}
+
+		async sendInit(requestJson, seq) {
+			const FULL_CLIENT_REQUEST = 0b0001
+			const POS_SEQUENCE = 0b0001
+			const JSON_METHOD = 0b0001
+			const GZIP = 0b0001
+
+			const raw = VolcAsrWsClient.utf8Encode(JSON.stringify(requestJson))
+			const payload = pako.gzip(raw)
+			const header = this._generateHeader(FULL_CLIENT_REQUEST, POS_SEQUENCE, JSON_METHOD, GZIP)
+			const before = this._int32BE(seq)
+			const size = this._uint32BE(payload.byteLength)
+			const body = this._concatBytes(header, before, size, payload)
+			await this.sendBinary(body)
+		}
+
+		async sendAudio(audioBytes, seq, isLast) {
+			const AUDIO_ONLY_REQUEST = 0b0010
+			const POS_SEQUENCE = 0b0001
+			const NEG_WITH_SEQUENCE = 0b0011
+			const NO_SERIALIZATION = 0b0000
+			const GZIP = 0b0001
+
+			const payload = pako.gzip(audioBytes)
+			const flags = isLast ? NEG_WITH_SEQUENCE : POS_SEQUENCE
+			const header = this._generateHeader(AUDIO_ONLY_REQUEST, flags, NO_SERIALIZATION, GZIP)
+			const before = this._int32BE(seq)
+			const size = this._uint32BE(payload.byteLength)
+			const body = this._concatBytes(header, before, size, payload)
+			await this.sendBinary(body)
+		}
+
+		close() {
+			this.closed = true
+			try {
+				if (this.socketTask && typeof this.socketTask.close === 'function') {
+					this.socketTask.close({})
+				} else {
+					uni.closeSocket()
+				}
+			} catch (e) {}
+			this.socketOpen = false
+			this.socketTask = null
+		}
+	}
 
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
@@ -375,6 +802,10 @@
 	onUnmounted(() => {
 		// 停止播放器
 		vue3This.$refs.player?.playStop();
+		try {
+			volcAsrClient && volcAsrClient.close()
+			volcAsrClient = null
+		} catch (e) {}
 		cancelRecording(); // 使用 cancelRecording 确保资源完全释放
 	});
 	onShow(() => {
@@ -466,9 +897,19 @@
 		try {
 			vue3This.$refs.player?.setPlayBytes(null);
 			showPlayer.value = false
+			asrText.value = ''
+			asrPartial.value = ''
+			asrBufferIdx = 0
+			asrSeq = 1
+			asrStarted = false
+			asrReady = false
+			asrPending = []
 			
 			// 开始新录音前清理旧的临时文件
 			cleanupTempFiles();
+
+			// 提前启动 ASR 连接与 init，避免服务端 8s 等不到第一包音频导致 session 结束
+			startAsrSession()
 			
 			// 在微信小程序中调用
 			// await recordStore.startRecording();
@@ -484,7 +925,25 @@
 				sampleRate: 16000,
 				bitRate: 16
 			}, (buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) => {
-				// 自定义的处理回调
+				try {
+					if (volcAsrClient && volcAsrClient.socketOpen && buffers && buffers.length) {
+						if (asrBufferIdx > newBufferIdx) asrBufferIdx = 0
+						for (let i = asrBufferIdx; i < newBufferIdx; i++) {
+							const chunk = buffers[i]
+							if (!chunk) continue
+							const u8 = toU8Exact(chunk)
+							if (!u8) continue
+							if (asrReady) {
+								volcAsrClient.sendAudio(u8, asrSeq++, false).catch(() => {})
+							} else {
+								asrPending.push(u8)
+								if (asrPending.length > ASR_PENDING_MAX) asrPending.shift()
+							}
+						}
+						asrBufferIdx = newBufferIdx
+					}
+				} catch (e) {}
+
 				recordStore.startRecording(RecordApp.GetCurrentRecOrNull()); // 存储录音实例
 				recordStore.duration = duration
 				recpowert.value = formatTime(duration, 1);
@@ -891,6 +1350,11 @@
 		// 防止重复点击
 		if (isProcessing.value) return
 		isProcessing.value = true
+		try {
+			if (volcAsrClient && volcAsrClient.socketOpen) {
+				volcAsrClient.sendAudio(new Uint8Array(0), asrSeq++, true).catch(() => {})
+			}
+		} catch (e) {}
 		
 		reclog("正在结束录音...");
 		
@@ -1006,6 +1470,24 @@
 			// 使用本地缓存标记
 			uni.setStorageSync('needRefreshList', true)
 			uni.setStorageSync('needRefreshHome', true)
+			
+			// 上传成功后直接跳转
+			uni.showToast({
+				title: '上传成功',
+				icon: 'success',
+				duration: 1500
+			});
+			
+			if (fromType.value === 'list') {
+				uni.switchTab({
+					url: '/pages/list/index'
+				});
+			} else {
+				uni.switchTab({
+					url: '/pages/home/index'
+				});
+			}
+			
 		} catch (e) {
 			uni.hideLoading()
 			console.error('录音后处理失败:', e)
@@ -1020,6 +1502,24 @@
 
 	// 暂停
 	const recPause = () => {
+		try {
+			if (asrPartial.value) {
+				asrText.value += asrPartial.value
+				asrPartial.value = ''
+			}
+		} catch (e) {}
+		try {
+			if (volcAsrClient && volcAsrClient.socketOpen) {
+				volcAsrClient.sendAudio(new Uint8Array(0), asrSeq++, true).catch(() => {})
+			}
+		} catch (e) {}
+		
+		try {
+			volcAsrClient && volcAsrClient.close()
+			volcAsrClient = null
+		} catch (e) {}
+		asrReady = false
+		asrPending = []
 		pauseRecording((aBufData, durationData, mimeData) => {
 			recordStore.pauseRecording(aBufData, durationData)
 		})
@@ -1029,6 +1529,7 @@
 	const recResume = async () => {
 		await resumeRecording()
 		await recordStore.resumeRecording()
+		startAsrSession()
 		// await reconnectWaveView(vue3This, (buffers, powerLevel, duration, sampleRate, newBufferIdx,
 		// 	asyncEnd) => {
 		// 	recpowert.value = formatTime(duration, 1);
@@ -1057,6 +1558,10 @@
 	const dialogConfirm = async () => {
 		// 停止播放器
 		vue3This.$refs.player?.playStop();
+		try {
+			volcAsrClient && volcAsrClient.close()
+			volcAsrClient = null
+		} catch (e) {}
 		await cancelRecording()
 		await recordStore.cancelRecording();
 		// 清理临时文件
@@ -1295,6 +1800,7 @@
 		display: -webkit-box;
 		/* 关键属性 */
 		-webkit-box-orient: vertical;
+		line-clamp: 2;
 		/* 文字垂直排列 */
 		-webkit-line-clamp: 2;
 		/* 限制显示两行 */

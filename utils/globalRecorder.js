@@ -145,6 +145,11 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
 			}
 			
+			// 调用用户自定义的处理回调（如果有）
+			if (typeof onProcessCallback === 'function') {
+				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
+			}
+			
 			// 关键优化：实时释放内存，支持 2 小时长录音
 			if (clearBufferIdx > newBufferIdx) { 
 				clearBufferIdx = 0; // 重新录音了就重置
@@ -153,11 +158,6 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 				buffers[i] = null; // 释放已处理的 buffer
 			}
 			clearBufferIdx = newBufferIdx;
-			
-			// 调用用户自定义的处理回调（如果有）
-			if (typeof onProcessCallback === 'function') {
-				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
-			}
 		}
 	});
 	// 记录录音状态
