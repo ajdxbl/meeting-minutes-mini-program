@@ -320,6 +320,8 @@
 	import {
 		onReady,
 		onLoad,
+		onHide,
+		onUnload,
 		onShareAppMessage,
 		onShareTimeline
 	} from '@dcloudio/uni-app' // 新增引入
@@ -334,6 +336,8 @@
 	let videoAd = null
 	let isPageAlive = true
 	let windowResizeHandler = null
+	let playbackRateTimeoutId = null
+	let playbackRateReadyTimeoutId = null
 
 	const resText = ref(
 		'仅嗯嗯两个简单表述，信息过少，没有具体会议相关内容。请你提供实际的会议录音转文字内容、会议主题等相关信息，以便我提炼关键信息、形成会议纪要。'
@@ -513,6 +517,7 @@
 							console.error('激励视频 广告显示失败', err)
 							adRequired.value = false
 							ensureProceedInit()
+							return
 						})
 				})
 		} else {
@@ -543,7 +548,7 @@
 		}
 	}
 
-	const handleExportDoc = async () => {
+	const handleExportDoc = () => {
 		if (!taskId.value) {
 			uni.showToast({ title: 'taskId 缺失', icon: 'none' })
 			return
@@ -551,13 +556,13 @@
 		showMore.value = false
 		uni.showActionSheet({
 			itemList: ['保存到本地', '分享到微信'],
-			success: async (res) => {
+			success: (res) => {
 				if (res.tapIndex === 0) {
-					await saveDocToLocal()
+					saveDocToLocal()
 					return
 				}
 				if (res.tapIndex === 1) {
-					await shareDocToWeChat()
+					shareDocToWeChat()
 				}
 			}
 		})
@@ -574,34 +579,208 @@
 		return String(val || '')
 			.replace(/&/g, '&amp;')
 			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;')
 	}
 
-	const buildExportDocHtml = () => {
+	const escapeXml = (val) => {
+		return String(val || '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&apos;')
+	}
+
+	const splitToLines = (text) => {
+		return String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n')
+	}
+
+	const buildWordParagraphXml = (text, opts = {}) => {
+		const isBold = !!opts.bold
+		const lines = splitToLines(text)
+		if (!lines.length) {
+			return '<w:p/>'
+		}
+		return lines
+			.map((line) => {
+				const t = escapeXml(line)
+				const rPr = isBold ? '<w:rPr><w:b/></w:rPr>' : ''
+				return `<w:p><w:r>${rPr}<w:t xml:space="preserve">${t}</w:t></w:r></w:p>`
+			})
+			.join('')
+	}
+
+	const buildDocxXmlParts = () => {
 		const title = getExportDocTitle()
 		const summary = newResText.value || resText.value
 		const minutes = newMinutesText.value || minutesText.value
-		const body = [
-			`<h2>${escapeHtml(title)}</h2>`,
-			'<h3>总结</h3>',
-			`<pre style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(summary)}</pre>`,
-			'<h3>纪要</h3>',
-			`<pre style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(minutes)}</pre>`
-		].join('\n')
-		return [
-			'<!DOCTYPE html>',
-			'<html>',
-			'<head>',
-			'<meta charset="utf-8" />',
-			`<title>${escapeHtml(title)}</title>`,
-			'</head>',
-			'<body>',
-			body,
-			'</body>',
-			'</html>'
-		].join('\n')
+
+		const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+	<w:body>
+		${buildWordParagraphXml(title, { bold: true })}
+		${buildWordParagraphXml('')}
+		${buildWordParagraphXml('总结', { bold: true })}
+		${buildWordParagraphXml(summary)}
+		${buildWordParagraphXml('')}
+		${buildWordParagraphXml('纪要', { bold: true })}
+		${buildWordParagraphXml(minutes)}
+		<w:sectPr/>
+	</w:body>
+</w:document>`
+
+		const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+	<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+	<Default Extension="xml" ContentType="application/xml"/>
+	<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`
+
+		const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+	<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`
+
+		return {
+			'[Content_Types].xml': contentTypesXml,
+			'_rels/.rels': relsXml,
+			'word/document.xml': documentXml
+		}
+	}
+
+	const crc32Table = (() => {
+		const table = new Uint32Array(256)
+		for (let i = 0; i < 256; i++) {
+			let c = i
+			for (let k = 0; k < 8; k++) {
+				c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1)
+			}
+			table[i] = c >>> 0
+		}
+		return table
+	})()
+
+	const crc32 = (bytes) => {
+		let c = 0xFFFFFFFF
+		for (let i = 0; i < bytes.length; i++) {
+			c = crc32Table[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8)
+		}
+		return (c ^ 0xFFFFFFFF) >>> 0
+	}
+
+	const concatU8 = (chunks) => {
+		let total = 0
+		for (const c of chunks) total += c.length
+		const out = new Uint8Array(total)
+		let offset = 0
+		for (const c of chunks) {
+			out.set(c, offset)
+			offset += c.length
+		}
+		return out
+	}
+
+	const u16 = (n) => {
+		const b = new Uint8Array(2)
+		b[0] = n & 0xFF
+		b[1] = (n >>> 8) & 0xFF
+		return b
+	}
+
+	const u32 = (n) => {
+		const b = new Uint8Array(4)
+		b[0] = n & 0xFF
+		b[1] = (n >>> 8) & 0xFF
+		b[2] = (n >>> 16) & 0xFF
+		b[3] = (n >>> 24) & 0xFF
+		return b
+	}
+
+	const strToU8 = (s) => {
+		const str = String(s)
+		if (typeof TextEncoder !== 'undefined') {
+			return new TextEncoder().encode(str)
+		}
+		const encoded = unescape(encodeURIComponent(str))
+		const out = new Uint8Array(encoded.length)
+		for (let i = 0; i < encoded.length; i++) out[i] = encoded.charCodeAt(i)
+		return out
+	}
+
+	const createZipStore = (files) => {
+		const localChunks = []
+		const centralChunks = []
+		let offset = 0
+		let fileCount = 0
+
+		for (const name of Object.keys(files)) {
+			const dataU8 = strToU8(files[name])
+			const nameU8 = strToU8(name)
+			const crc = crc32(dataU8)
+			const size = dataU8.length
+			const localHeader = concatU8([
+				u32(0x04034b50),
+				u16(20),
+				u16(0),
+				u16(0),
+				u16(0),
+				u16(0),
+				u32(crc),
+				u32(size),
+				u32(size),
+				u16(nameU8.length),
+				u16(0),
+				nameU8
+			])
+			localChunks.push(localHeader, dataU8)
+
+			const centralHeader = concatU8([
+				u32(0x02014b50),
+				u16(20),
+				u16(20),
+				u16(0),
+				u16(0),
+				u16(0),
+				u16(0),
+				u32(crc),
+				u32(size),
+				u32(size),
+				u16(nameU8.length),
+				u16(0),
+				u16(0),
+				u16(0),
+				u16(0),
+				u32(0),
+				u32(offset),
+				nameU8
+			])
+			centralChunks.push(centralHeader)
+
+			offset += localHeader.length + dataU8.length
+			fileCount++
+		}
+
+		const centralDir = concatU8(centralChunks)
+		const centralOffset = offset
+		const centralSize = centralDir.length
+
+		const endRecord = concatU8([
+			u32(0x06054b50),
+			u16(0),
+			u16(0),
+			u16(fileCount),
+			u16(fileCount),
+			u32(centralSize),
+			u32(centralOffset),
+			u16(0)
+		])
+
+		const zipU8 = concatU8([...localChunks, centralDir, endRecord])
+		return zipU8.buffer
+	}
+
+	const buildExportDocxBuffer = () => {
+		const parts = buildDocxXmlParts()
+		return createZipStore(parts)
 	}
 
 	const generateDocTempFile = async () => {
@@ -609,16 +788,15 @@
 			uni.showToast({ title: '当前环境不支持导出', icon: 'none' })
 			return ''
 		}
-		const html = buildExportDocHtml()
-		const fileName = `${getExportDocTitle()}_${Date.now()}.doc`
+		const docxBuffer = buildExportDocxBuffer()
+		const fileName = `${getExportDocTitle()}_${Date.now()}.docx`
 		const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`
 		try {
 			const fs = wx.getFileSystemManager()
 			await new Promise((resolve, reject) => {
 				fs.writeFile({
 					filePath,
-					data: html,
-					encoding: 'utf8',
+					data: docxBuffer,
 					success: resolve,
 					fail: reject
 				})
@@ -630,97 +808,75 @@
 		}
 	}
 
+	const generateDocTempFileSync = () => {
+		if (typeof wx === 'undefined' || !wx.getFileSystemManager) {
+			uni.showToast({ title: '当前环境不支持导出', icon: 'none' })
+			return ''
+		}
+		const docxBuffer = buildExportDocxBuffer()
+		const fileName = `${getExportDocTitle()}_${Date.now()}.docx`
+		const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`
+		try {
+			const fs = wx.getFileSystemManager()
+			if (typeof fs.writeFileSync === 'function') {
+				fs.writeFileSync(filePath, docxBuffer)
+				return filePath
+			}
+			uni.showToast({ title: '导出失败', icon: 'none' })
+			return ''
+		} catch (e) {
+			uni.showToast({ title: '导出失败', icon: 'none' })
+			return ''
+		}
+	}
+
 	const saveDocToLocal = async () => {
 		try {
 			uni.showLoading({ title: '导出中', mask: true })
 			const tempDocPath = await generateDocTempFile()
 			if (!tempDocPath) return
-			const savedPath = await new Promise((resolve, reject) => {
-				uni.saveFile({
-					tempFilePath: tempDocPath,
-					success: (res) => resolve(res?.savedFilePath || ''),
-					fail: reject
-				})
-			})
-			if (!savedPath) {
-				uni.showToast({ title: '保存失败', icon: 'none' })
+			try {
+				await uni.openDocument({ filePath: tempDocPath, fileType: 'docx', showMenu: true })
+			} catch (e) {
+				uni.showToast({ title: '打开失败', icon: 'none' })
 				return
 			}
-			uni.showToast({ title: '已保存', icon: 'none' })
-			try {
-				await uni.openDocument({ filePath: savedPath, showMenu: true })
-			} catch (e) {}
+			uni.showToast({ title: '已生成', icon: 'none' })
 		} catch (e) {
+			console.log(e)
 			uni.showToast({ title: '保存失败', icon: 'none' })
 		} finally {
 			uni.hideLoading()
 		}
 	}
 
-	const shareDocToWeChat = async () => {
+	const shareDocToWeChat = () => {
 		try {
-			uni.showLoading({ title: '准备分享', mask: true })
-			const tempDocPath = await generateDocTempFile()
-			if (!tempDocPath) return
-			if (typeof wx !== 'undefined' && typeof wx.shareFileMessage === 'function') {
-				await new Promise((resolve, reject) => {
-					wx.shareFileMessage({
-						filePath: tempDocPath,
-						fileName: `${getExportDocTitle()}.doc`,
-						success: resolve,
-						fail: reject
-					})
-				})
+			if (typeof wx === 'undefined' || typeof wx.shareFileMessage !== 'function') {
+				uni.showToast({ title: '当前微信版本不支持文件分享', icon: 'none' })
 				return
 			}
-			uni.showToast({ title: '当前微信版本不支持文件分享', icon: 'none' })
+			const tempDocPath = generateDocTempFileSync()
+			if (!tempDocPath) return
+			wx.shareFileMessage({
+				filePath: tempDocPath,
+				fileName: `${getExportDocTitle()}.docx`,
+				success: () => {},
+				fail: () => {
+					uni.showToast({ title: '分享失败', icon: 'none' })
+				}
+			})
 		} catch (e) {
+			console.log(e)
 			uni.showToast({ title: '分享失败', icon: 'none' })
-		} finally {
-			uni.hideLoading()
 		}
-	}
-
-	const seekToSegment = (item) => {
-		if (!item) return
-		const start = parseSegmentTime(item.segmentStartTime)
-		// 先更新当前高亮，避免等待 onTimeUpdate 才变化
-		if (item.segmentId != null) {
-			activeSegmentId.value = item.segmentId
-		}
-		if (!audioUrl.value) {
-			uni.showToast({
-				title: '音频还在加载中，请稍后重试',
-				icon: 'none'
-			})
-			return
-		}
-		if (!innerAudioContext) {
-			initAudio()
-		}
-		if (!innerAudioContext) return
-		if (!audioDuration.value || Number.isNaN(audioDuration.value)) {
-			uni.showToast({
-				title: '音频还在加载中，请稍后重试',
-				icon: 'none'
-			})
-			return
-		}
-		pendingSeekTime.value = null
-		// 已就绪时，为兼容真机点击跳播，需要先暂停再 seek 再播放
-		innerAudioContext.pause()
-		innerAudioContext.seek(start)
-		innerAudioContext.play()
 	}
 
 	const goBack = () => {
-		// 获取页面栈，判断是否有上一页
 		const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
 		if (pages && pages.length > 1) {
-			// 有上一页，返回上一页
 			uni.navigateBack()
 		} else {
-			// 无上一页，从 tab 进来，回到列表页
 			uni.switchTab({
 				url: '/pages/list/index'
 			})
@@ -1044,6 +1200,7 @@
 	}
 
   const getMeetingSegment = async () => {
+    if (!isPageAlive) return
     const res = await getmeetingSegment({taskId:taskId.value})
     if (res.data.code == 200) {
       meetingSegment.value = res.data.rows
@@ -1074,6 +1231,7 @@
 	 const startDetailPolling = () => {
 	   if (detailIntervalId.value) return
 	   detailIntervalId.value = setInterval(async () => {
+	     if (!isPageAlive) return
 	     try {
 	       await getMeetingSegment()
 	     } catch (e) {
@@ -1092,6 +1250,7 @@
    	const startgetDetail = () => {
 	   if (detailstartgetDetail.value || !taskId.value) return
 	   detailstartgetDetail.value = setInterval(async () => {
+	     if (!isPageAlive) return
 	     try {
 	       await getDetail(taskId.value)
 	     } catch (e) {
@@ -1106,6 +1265,17 @@
 	     detailstartgetDetail.value = null
 	   }
 	 }
+
+	const stopPendingTimeouts = () => {
+		if (playbackRateTimeoutId) {
+			clearTimeout(playbackRateTimeoutId)
+			playbackRateTimeoutId = null
+		}
+		if (playbackRateReadyTimeoutId) {
+			clearTimeout(playbackRateReadyTimeoutId)
+			playbackRateReadyTimeoutId = null
+		}
+	}
 
 	watch(taskStatus, (val) => {
 	  if (val != '2') {
@@ -1210,7 +1380,12 @@
 		if (!innerAudioContext) {
 			initAudio()
 			// 延迟设置倍速，等待音频初始化完成
-			setTimeout(() => {
+			if (playbackRateTimeoutId) {
+				clearTimeout(playbackRateTimeoutId)
+				playbackRateTimeoutId = null
+			}
+			playbackRateTimeoutId = setTimeout(() => {
+				if (!isPageAlive) return
 				if (innerAudioContext) {
 					try {
 						innerAudioContext.playbackRate = playbackRate.value
@@ -1228,7 +1403,12 @@
 			const wasPlaying = isAudioPlaying.value
 			if (!wasPlaying) {
 				innerAudioContext.play()
-				setTimeout(() => {
+				if (playbackRateReadyTimeoutId) {
+					clearTimeout(playbackRateReadyTimeoutId)
+					playbackRateReadyTimeoutId = null
+				}
+				playbackRateReadyTimeoutId = setTimeout(() => {
+					if (!isPageAlive) return
 					try {
 						innerAudioContext.playbackRate = playbackRate.value
 						if (!wasPlaying) {
@@ -1281,7 +1461,6 @@
 			uni.onWindowResize(windowResizeHandler)
 		})
 	})
-
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
@@ -1299,30 +1478,25 @@
 		}
 	});
 
-	onShareAppMessage(() => {
-		const title = taskName.value ? taskName.value.slice(0, -4) + ' - 会议纪要' : '会议纪要详情';
-		const id = taskId.value || '';
-		return {
-			title,
-			path: `/pages/list/detail?taskId=${id}&fromShare=1`,
-			imageUrl: '/static/image/detail.jpg'
-		}
-	});
+	onHide(() => {
+		stopDetailPolling()
+		stopgetDetail()
+		stopPendingTimeouts()
+	})
 
-	onShareTimeline(() => {
-		const title = taskName.value ? taskName.value.slice(0, -4) + ' - 会议纪要' : '会议纪要详情';
-		const id = taskId.value || '';
-		return {
-			title,
-			query: `taskId=${id}&fromShare=1`
-		}
-	});
+	onUnload(() => {
+		isPageAlive = false
+		stopDetailPolling()
+		stopgetDetail()
+		stopPendingTimeouts()
+	})
 
 	onUnmounted(() => {
 		isPageAlive = false
 		destroyAudio()
 		stopDetailPolling()
 		stopgetDetail()
+		stopPendingTimeouts()
 		if (windowResizeHandler) {
 			try {
 				uni.offWindowResize(windowResizeHandler)

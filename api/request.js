@@ -130,7 +130,7 @@ instance.interceptors.response.use(
     uni.showToast({
       title: 'error'
     })
-    return error
+    return Promise.reject(error)
   }
 );
 

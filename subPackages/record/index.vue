@@ -78,9 +78,16 @@
 				</view>
 				<view v-if="recordStore.isRecording" class="asr-box">
 					<view class="asr-title">实时转写</view>
-					<view class="asr-content">
-						<text class="asr-text">{{ asrText }}<text class="asr-partial">{{ asrPartial }}</text></text>
-					</view>
+					<scroll-view class="asr-subtitle" scroll-y :scroll-into-view="asrScrollIntoView" :scroll-with-animation="true">
+						<view v-for="seg in asrSegments" :key="seg.id" class="asr-seg" :id="'asr-seg-' + seg.id">
+							<view class="asr-seg-time">{{ formatTime(seg.startMs, 0) }} - {{ formatTime(seg.endMs, 0) }}</view>
+							<view class="asr-seg-text">{{ seg.text }}</view>
+						</view>
+						<view v-if="asrPartial" class="asr-seg asr-seg-partial" :id="'asr-seg-partial'">
+							<view class="asr-seg-time">{{ formatTime(asrCurrentSegStartMs, 0) }} - {{ formatTime(recDurationMs, 0) }}</view>
+							<view class="asr-seg-text">{{ asrPartial }}</view>
+						</view>
+					</scroll-view>
 				</view>
 			</view>
 			<!-- 控制按钮 -->
@@ -311,6 +318,13 @@
 	const uploadLimitDialogContent = ref('')
 	const asrText = ref('')
 	const asrPartial = ref('')
+	const asrSegments = ref([])
+	const asrScrollIntoView = ref('')
+	const recDurationMs = ref(0)
+	const asrCurrentSegStartMs = ref(0)
+	let asrSegAutoId = 1
+	let asrLastSegEndMs = 0
+	let asrSentenceBuf = ''
 
 	let volcAsrClient = null
 	let asrBufferIdx = 0
@@ -346,9 +360,13 @@
 						if (text) {
 							if (isFinal) {
 								asrText.value += text
+								ingestAsrFinalText(text, recDurationMs.value, false)
 								asrPartial.value = ''
 							} else {
 								asrPartial.value = text
+								nextTick(() => {
+									asrScrollIntoView.value = 'asr-seg-partial'
+								})
 							}
 						}
 					} catch (e) {}
@@ -387,6 +405,72 @@
 		} catch (e) {
 			console.error('ASR start failed:', e)
 		}
+	}
+
+	const ingestAsrFinalText = (text, endMs, forceFlush) => {
+		try {
+			if (!text) return
+			let nowEndMs = typeof endMs === 'number' && endMs >= 0 ? endMs : 0
+			asrSentenceBuf += text
+
+			const parts = asrSentenceBuf.split('。')
+			const sentences = []
+			for (let i = 0; i < parts.length; i++) {
+				const isLast = i === parts.length - 1
+				const raw = (parts[i] || '').trim()
+				if (!raw) continue
+				if (isLast && !forceFlush) continue
+				sentences.push({
+					text: isLast ? raw : (raw + '。'),
+					len: raw.length
+				})
+			}
+
+			if (!sentences.length) return
+			const startBase = asrLastSegEndMs
+			let delta = nowEndMs - startBase
+			const minStep = 80
+			if (delta <= 0) {
+				delta = sentences.length * minStep
+				nowEndMs = startBase + delta
+			}
+
+			let totalLen = 0
+			for (let i = 0; i < sentences.length; i++) totalLen += (sentences[i].len || 0)
+			if (totalLen <= 0) totalLen = sentences.length
+
+			let curStart = startBase
+			let remaining = delta
+			for (let i = 0; i < sentences.length; i++) {
+				const isLast = i === sentences.length - 1
+				let segDelta = 0
+				if (isLast) {
+					segDelta = remaining
+				} else {
+					segDelta = Math.round(delta * ((sentences[i].len || 1) / totalLen))
+					if (segDelta < minStep) segDelta = minStep
+					if (segDelta > remaining - minStep) segDelta = Math.max(minStep, remaining - minStep)
+				}
+				const segEnd = curStart + segDelta
+				const seg = {
+					id: asrSegAutoId++,
+					startMs: curStart,
+					endMs: segEnd,
+					text: sentences[i].text
+				}
+				asrSegments.value.push(seg)
+				curStart = segEnd
+				remaining = nowEndMs - curStart
+			}
+
+			asrLastSegEndMs = nowEndMs
+			asrCurrentSegStartMs.value = asrLastSegEndMs
+			asrSentenceBuf = parts[parts.length - 1] || ''
+			nextTick(() => {
+				const last = asrSegments.value.length ? asrSegments.value[asrSegments.value.length - 1] : null
+				asrScrollIntoView.value = last ? ('asr-seg-' + last.id) : ''
+			})
+		} catch (e) {}
 	}
 
 	const toU8Exact = (chunk) => {
@@ -899,6 +983,11 @@
 			showPlayer.value = false
 			asrText.value = ''
 			asrPartial.value = ''
+			asrSegments.value = []
+			asrScrollIntoView.value = ''
+			asrSentenceBuf = ''
+			asrLastSegEndMs = 0
+			asrCurrentSegStartMs.value = 0
 			asrBufferIdx = 0
 			asrSeq = 1
 			asrStarted = false
@@ -925,6 +1014,7 @@
 				sampleRate: 16000,
 				bitRate: 16
 			}, (buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) => {
+				recDurationMs.value = duration
 				try {
 					if (volcAsrClient && volcAsrClient.socketOpen && buffers && buffers.length) {
 						if (asrBufferIdx > newBufferIdx) asrBufferIdx = 0
@@ -1350,6 +1440,15 @@
 		// 防止重复点击
 		if (isProcessing.value) return
 		isProcessing.value = true
+		
+		try {
+			if (asrPartial.value) {
+				asrText.value += asrPartial.value
+				ingestAsrFinalText(asrPartial.value, recDurationMs.value, true)
+				asrPartial.value = ''
+			}
+		} catch (e) {}
+		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {
 				volcAsrClient.sendAudio(new Uint8Array(0), asrSeq++, true).catch(() => {})
@@ -1421,7 +1520,7 @@
 			reclog(`录音停止失败: ${stopError}`, '#f00')
 			uni.showModal({
 				title: '提示',
-				content: '结束录音失败，请重试或重新录音'
+				content: '结束录音失败，请重试'
 			})
 			isProcessing.value = false
 			return
@@ -1505,6 +1604,7 @@
 		try {
 			if (asrPartial.value) {
 				asrText.value += asrPartial.value
+				ingestAsrFinalText(asrPartial.value, recDurationMs.value, true)
 				asrPartial.value = ''
 			}
 		} catch (e) {}
@@ -1637,6 +1737,48 @@
 	.recwave canvas {
 		height: 100px;
 		width: 100vw;
+	}
+
+	.asr-box {
+		width: 92vw;
+		margin: 16px auto 0;
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.65);
+		box-sizing: border-box;
+		padding: 10px 12px;
+	}
+
+	.asr-title {
+		font-size: 12px;
+		color: rgba(255, 255, 255, 0.85);
+		margin-bottom: 8px;
+	}
+
+	.asr-subtitle {
+		height: 22vh;
+		max-height: 220px;
+	}
+
+	.asr-seg {
+		padding: 6px 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.asr-seg-time {
+		font-size: 11px;
+		color: rgba(255, 255, 255, 0.6);
+		margin-bottom: 2px;
+	}
+
+	.asr-seg-text {
+		font-size: 16px;
+		line-height: 1.55;
+		color: rgba(255, 255, 255, 0.96);
+		word-break: break-word;
+	}
+
+	.asr-seg-partial .asr-seg-text {
+		color: rgba(255, 255, 255, 0.7);
 	}
 
 	.custom-nav-bar {
