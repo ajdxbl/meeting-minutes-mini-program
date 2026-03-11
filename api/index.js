@@ -30,6 +30,11 @@ export const delAiTask = (params) => {
   return request.delete(`/business/aiTask/${params}`)
 }
 
+// 删除任务录音
+export const delAiTaskAudio = (taskId) => {
+	return request.delete(`/business/aiTask/audio/${taskId}`)
+}
+
 // 重命名任务
 export const updateAiTask = (params) => {
   return request.put('/business/aiTask',params)

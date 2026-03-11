@@ -115,6 +115,13 @@
 			}
 		},
 		{
+			"path": "pages/vip/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom"
+			}
+		},
+		{
 			"path": "pages/team/manage",
 			"style": {
 				"navigationBarTitleText": "",

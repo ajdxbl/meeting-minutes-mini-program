@@ -8,23 +8,18 @@
 			</view>
 		</view>
     <view class="up-detail-container" :style="{top:navBarHeight + 'px'}">
-			<view class="nav-top">
-        <view class="nav-title">{{taskName.slice(0, -4)}}</view>
+		<view class="nav-top">
+			<view class="nav-title">{{taskName.slice(0, -4)}}</view>
 
-        <view style="display: flex;">
-          <!-- 分享按钮 -->
-          <view>
-            <button class="share-btn" open-type="share">
-              <up-icon name="share" size="20" color="#606266"></up-icon>
-            </button>
-          </view>
-
-                  <!-- 分享按钮 -->
-          <view class="share-button" @click="showMore = true">
-              <uni-icons type="more-filled" size="20"></uni-icons>
-          </view>
-        </view>
-      </view>
+			<view class="nav-actions">
+				<button class="nav-action-btn" open-type="share">
+					<up-icon name="share" size="22" color="#1f2329"></up-icon>
+				</button>
+				<view class="nav-action-btn nav-action-btn--ghost" @click="showMore = true">
+					<uni-icons type="settings-filled" size="22" color="#1f2329"></uni-icons>
+				</view>
+			</view>
+		</view>
       <view class="video-container" ref="videoContainer">
         <view class="player">
           <view class="audio-player">
@@ -96,11 +91,11 @@
             <view class="tab-copy-row">
               <view class="tab-copy-row__spacer"></view>
               <view class="tab-copy-btn" @click="copySummaryText">
-                <text>复制</text>
+                <text class="tab-copy-btn__text">复制</text>
               </view>
             </view>
             <view v-show="taskStatus == '2'">
-              <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+              <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
               <zero-markdown-view v-else :markdown="newResText || ''"></zero-markdown-view>
             </view>
 
@@ -112,10 +107,10 @@
           </view>
 
           <view v-if="contentTab === 'raw' && createTime">
-            <view class="tab-copy-row">
+            <view class="tab-copy-row"> 
               <view class="tab-copy-row__spacer"></view>
               <view class="tab-copy-btn" @click="copyRawText">
-                <text>复制</text>
+                <text class="tab-copy-btn__text">复制</text>
               </view>
             </view>
             <view class="raw-segment-list">
@@ -177,11 +172,11 @@
             <view class="tab-copy-row">
               <view class="tab-copy-row__spacer"></view>
               <view class="tab-copy-btn" @click="copyMinutesText">
-                <text>复制</text>
+                <text class="tab-copy-btn__text">复制</text>
               </view>
             </view>
             <view v-show="taskStatus == '2'">
-              <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="textHeight" :maxlength="-1"></up-textarea>
+              <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
               <zero-markdown-view v-else :markdown="newMinutesText || ''"></zero-markdown-view>
             </view>
 
@@ -281,6 +276,7 @@
 				<view class="more-settings-section__header">
 					<up-button class="more-settings-section__btn" :disabled="!taskId" size="small" type="primary" text="导出DOC" @click="handleExportDoc"></up-button>
 					<up-button class="more-settings-section__btn" :disabled="!taskId" size="small" type="primary" text="附件" @click="goToAttachments"></up-button>
+					<up-button class="more-settings-section__btn" :disabled="!taskId || !audioUrl" size="small" type="error" text="删除录音" @click="handleDeleteAudio"></up-button>
 				</view>
 			</view>
 
@@ -313,6 +309,7 @@
 	import {
 		getAiTask,
 		updateAiTask,
+		delAiTaskAudio,
     getmeetingSegment,
     getmeetingSegmentDetail,
     putmeetingSegment
@@ -411,8 +408,8 @@
 
 	const contentScrollHeight = computed(() => {
 		const h = systemHeight.value - textareaHeight.value
-		return h > 0 ? h : 0
-	})
+    return h > 0 ? h : 0
+  })
 
 	onLoad((options) => {
 		const safeJsonParse = (val) => {
@@ -547,6 +544,8 @@
 			}
 		}
 	}
+
+	const deletingAudio = ref(false)
 
 	const handleExportDoc = () => {
 		if (!taskId.value) {
@@ -892,6 +891,56 @@
 		showMore.value = false
 		uni.navigateTo({
 			url: '/pages/list/attachments?taskId=' + encodeURIComponent(taskId.value)
+		})
+	}
+
+	const handleDeleteAudio = async () => {
+		if (!taskId.value) {
+			uni.showToast({ title: 'taskId 缺失', icon: 'none' })
+			return
+		}
+		if (!audioUrl.value) {
+			uni.showToast({ title: '暂无音频', icon: 'none' })
+			return
+		}
+		if (deletingAudio.value) return
+
+		uni.showModal({
+			title: '删除录音',
+			content: '删除后不可恢复，确定删除当前录音吗？',
+			confirmText: '删除',
+			confirmColor: '#f56c6c',
+			success: async (res) => {
+				if (!res.confirm) return
+				deletingAudio.value = true
+				try {
+					const apiRes = await delAiTaskAudio(taskId.value)
+					const data = apiRes?.data
+					if (data?.code == 200) {
+						showMore.value = false
+						destroyAudio()
+						audioUrl.value = ''
+						isAudioPlaying.value = false
+						audioDuration.value = 0
+						audioCurrentTime.value = 0
+						audioProgress.value = 0
+						pendingSeekTime.value = null
+						activeSegmentId.value = null
+						meetingSegment.value = []
+
+						uni.showToast({ title: '删除成功', icon: 'none' })
+						await getDetail(taskId.value)
+						await getMeetingSegment()
+						return
+					}
+					uni.showToast({ title: data?.msg || '删除失败', icon: 'none' })
+				} catch (e) {
+					console.error('删除录音失败', e)
+					uni.showToast({ title: '删除失败', icon: 'none' })
+				} finally {
+					deletingAudio.value = false
+				}
+			}
 		})
 	}
 
@@ -1430,37 +1479,37 @@
 		}
 	}
 
-	onReady(() => {
-		// 获取系统窗口高度
-		const systemInfo = uni.getSystemInfoSync()
+  onReady(() => {
+    // 获取系统窗口高度
+    const systemInfo = uni.getSystemInfoSync()
 		systemHeight.value = systemInfo.windowHeight
-			nextTick(() => {
-			// 获取音频区域和 tabs 区域高度
-			uni.createSelectorQuery()
-				.select('.video-container')
-				.boundingClientRect(rect => {
+    nextTick(() => {
+      // 获取音频区域和 tabs 区域高度
+      uni.createSelectorQuery()
+        .select('.video-container')
+        .boundingClientRect(rect => {
 					videoHeight.value = rect ? rect.height : 0
-				})
-				.select('.tabs-container')
-				.boundingClientRect(rect => {
+        })
+        .select('.tabs-container')
+        .boundingClientRect(rect => {
 					tabsHeight.value = rect ? rect.height : 0
-					// 计算文本域高度：导航栏 + 音频区域 + tabs
+          // 计算文本域高度：导航栏 + 音频区域 + tabs
 					textareaHeight.value = navBarHeight.value + videoHeight.value + tabsHeight.value
 					textHeight.value = systemHeight.value - textareaHeight.value - 70 // 额外减点边距
-				})
-				.exec()
+        })
+        .exec()
 
-			// 监听窗口变化
-			windowResizeHandler = () => {
-				if (!isPageAlive) return
-				const newSystemInfo = uni.getSystemInfoSync()
+      // 监听窗口变化
+      windowResizeHandler = () => {
+        if (!isPageAlive) return
+        const newSystemInfo = uni.getSystemInfoSync()
 				systemHeight.value = newSystemInfo.windowHeight
 				textareaHeight.value = navBarHeight.value + videoHeight.value + tabsHeight.value
 				textHeight.value = systemHeight.value - textareaHeight.value - 70
-			}
-			uni.onWindowResize(windowResizeHandler)
-		})
-	})
+      }
+      uni.onWindowResize(windowResizeHandler)
+    })
+  })
 	onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
@@ -1558,25 +1607,99 @@
 		font-weight: 700;
 	}
 
-	.share-button {
-		margin-left: 12px;
+	.nav-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
 	}
 
-	.share-btn {
-		padding: 0;
-		margin: 0;
-		border: none;
-		background-color: transparent;
-		line-height: 1;
+	.nav-action-btn {
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 20px;
-		height: 20px;
+		padding: 0;
+		margin: 0;
+		border: 1px solid rgba(15, 23, 42, 0.08);
+		background-color: rgba(245, 247, 251, 0.9);
+		box-sizing: border-box;
 	}
 
-	.share-btn::after {
+	.nav-action-btn::after {
 		border: none;
+	}
+
+	.nav-action-btn:active {
+		transform: scale(0.98);
+		opacity: 0.92;
+	}
+
+	.nav-action-btn--ghost {
+		background-color: transparent;
+	}
+
+	.nav-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 8px 16px;
+		min-height: 48px;
+		box-sizing: border-box;
+	}
+
+	.up-tabs_detail {
+		padding: 10px;
+		/* 添加内边距 */
+	}
+
+	.tabs-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 6px;
+		padding-right: 8px;
+	}
+
+	.tab-copy-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 0 16px 6px 16px;
+	}
+
+	.tab-copy-row__spacer {
+		flex: 1;
+	}
+
+	.tab-copy-btn {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 8px 12px;
+		border-radius: 999px;
+		border: 1px solid rgba(79, 132, 255, 0.35);
+		color: #2b5bd7;
+		font-size: 13px;
+		line-height: 1;
+		background-color: rgba(79, 132, 255, 0.08);
+		box-shadow: 0 6px 14px rgba(43, 91, 215, 0.08);
+	}
+
+	.tab-copy-btn:active {
+		transform: scale(0.98);
+		opacity: 0.92;
+	}
+
+	.tab-copy-btn__text {
+		line-height: 1;
 	}
 
 	.up-detail-container {
@@ -1592,27 +1715,6 @@
 		/* 设置 z-index 确保在其他元素之上 */
 		display: flex;
 		flex-direction: column;
-	}
-
-  .nav-top {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 32px;
-    align-items: center;
-  }
-
-	.up-tabs_detail {
-		padding: 10px;
-		/* 添加内边距 */
-	}
-
-	.tabs-actions {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 6px;
-		padding-right: 8px;
 	}
 
 	.page-content {
@@ -1655,28 +1757,6 @@
 		padding: 4px 10px;
 		border-radius: 16px;
 		border: 1px solid #4f84ff;
-	}
-
-	.tab-copy-row {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: flex-end;
-		padding: 0 16px 6px 16px;
-	}
-
-	.tab-copy-row__spacer {
-		flex: 1;
-	}
-
-	.tab-copy-btn {
-		padding: 6px 12px;
-		border-radius: 16px;
-		border: 1px solid #4f84ff;
-		color: #4f84ff;
-		font-size: 13px;
-		line-height: 1;
-		background-color: rgba(79, 132, 255, 0.06);
 	}
 
 	.audio-player {

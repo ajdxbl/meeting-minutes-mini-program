@@ -45,6 +45,32 @@
 					绑定微信
 				</button>
 			</view>
+
+			<view class="vip-card" @click="goVip">
+				<view class="vip-card__header">
+					<view class="vip-card__title">
+						<uni-icons type="paperplane-filled" size="16" color="#0ea5a4"></uni-icons>
+						<text class="vip-card__title-text">AI 配额</text>
+						<text class="vip-card__status">{{ vipTitle }}</text>
+					</view>
+					<view class="vip-card__cta" @click.stop="goVip">{{ vipCtaText }}</view>
+				</view>
+				<view class="vip-card__desc">查看当前额度与使用权益（支持时长 / 字数 / 次数）</view>
+				<view class="vip-card__chips">
+					<view class="vip-chip">
+						<text class="vip-chip__k">时长</text>
+						<text class="vip-chip__v">{{ vipTimeText }}</text>
+					</view>
+					<view class="vip-chip">
+						<text class="vip-chip__k">字数</text>
+						<text class="vip-chip__v">{{ vipTokenText }}</text>
+					</view>
+					<view class="vip-chip">
+						<text class="vip-chip__k">次数</text>
+						<text class="vip-chip__v">{{ vipFreeTimesText }}</text>
+					</view>
+				</view>
+			</view>
 			<view class="my-tools">
 				<view class="" style="font-size: 18px;padding-bottom: 20px;">
 					我的工具
@@ -62,7 +88,7 @@
 							团队切换
 						</view>
 					</view>
-          <view class="item" @click="goTeamManage" v-show="canManageTeam">
+					<view class="item" @click="goTeamManage" v-show="canManageTeam">
 						<uni-icons type="settings-filled" size="23" color="#000"></uni-icons>
 						<view class="item-text">
 							团队管理
@@ -160,6 +186,63 @@
 	const bindingWx = ref(false)
 	const showBindWx = ref(false)
 	const uploadLimitDialog = ref(null)
+
+	const vipInfo = computed(() => {
+		const loginInfo = uni.getStorageSync('loginInfo')
+		const data = loginInfo && loginInfo.data ? loginInfo.data : loginInfo
+		return data || {}
+	})
+
+	const getAnyNumber = (obj, keys) => {
+		for (const k of keys) {
+			const v = obj && obj[k] !== undefined && obj[k] !== null ? obj[k] : undefined
+			if (typeof v === 'number' && !Number.isNaN(v)) return v
+			if (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v))) return Number(v)
+		}
+		return 0
+	}
+
+	const isVipOpened = computed(() => {
+		const v = vipInfo.value
+		return !!(
+			v?.vipOpened ||
+			v?.isVip ||
+			v?.vip ||
+			v?.vipStatus === 1 ||
+			v?.vipStatus === '1' ||
+			v?.memberStatus === 1 ||
+			v?.memberStatus === '1'
+		)
+	})
+
+	const vipRemainingMinutes = computed(() => {
+		const v = vipInfo.value
+		return getAnyNumber(v, ['vipRemainingMinutes', 'remainMinutes', 'remainingMinutes', 'aiMinutes', 'leftMinutes', 'minutes'])
+	})
+
+	const vipRemainingTokens = computed(() => {
+		const v = vipInfo.value
+		return getAnyNumber(v, ['vipRemainingTokens', 'remainTokens', 'remainingTokens', 'aiTokens', 'leftTokens', 'tokens', 'tokenCount'])
+	})
+
+	const vipFreeTimes = computed(() => {
+		const v = vipInfo.value
+		return getAnyNumber(v, ['vipFreeTimes', 'freeTimes', 'freeCount', 'remainingFreeTimes', 'leftFreeTimes'])
+	})
+
+	const vipTitle = computed(() => (isVipOpened.value ? '已开通VIP' : '未开通VIP'))
+	const vipCtaText = computed(() => (isVipOpened.value ? '查看权益' : '立即开通'))
+	const vipTimeText = computed(() => `${vipRemainingMinutes.value}分钟`)
+	const vipTokenText = computed(() => `${vipRemainingTokens.value}字数`)
+	const vipFreeTimesText = computed(() => `${vipFreeTimes.value}次`)
+
+	const goVip = () => {
+		if (!getToken()) {
+			uni.redirectTo({ url: '/pages/login' })
+			return
+		}
+		uni.navigateTo({ url: '/pages/vip/index' })
+	}
 
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
@@ -458,6 +541,88 @@
 		padding-top: 8%;
 	}
 	
+	.vip-card {
+		margin-top: 14px;
+		background: linear-gradient(135deg, rgba(236, 254, 255, 1) 0%, rgba(255, 255, 255, 1) 62%);
+		border-radius: 16px;
+		padding: 14px;
+		box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+		border: 1px solid rgba(14, 165, 164, 0.16);
+	}
+
+	.vip-card__header {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.vip-card__title {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.vip-card__title-text {
+		font-size: 15px;
+		font-weight: 700;
+		color: #0f172a;
+	}
+
+	.vip-card__status {
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 11px;
+		color: #0ea5a4;
+		background-color: rgba(14, 165, 164, 0.10);
+		border: 1px solid rgba(14, 165, 164, 0.18);
+	}
+
+	.vip-card__cta {
+		padding: 6px 10px;
+		border-radius: 999px;
+		font-size: 12px;
+		color: #ffffff;
+		background: linear-gradient(135deg, #0ea5a4 0%, #2563eb 100%);
+	}
+
+	.vip-card__desc {
+		margin-top: 8px;
+		font-size: 12px;
+		color: #64748b;
+	}
+
+	.vip-card__chips {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.vip-chip {
+		padding: 8px 10px;
+		border-radius: 12px;
+		background-color: rgba(255, 255, 255, 0.9);
+		border: 1px solid rgba(2, 132, 199, 0.10);
+		display: flex;
+		flex-direction: row;
+		align-items: baseline;
+		gap: 6px;
+	}
+
+	.vip-chip__k {
+		font-size: 12px;
+		color: #64748b;
+	}
+
+	.vip-chip__v {
+		font-size: 13px;
+		font-weight: 800;
+		color: #0f172a;
+	}
+
 	.user-avatar {
 		width: 50px;
 		height: 50px;

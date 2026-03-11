@@ -1570,23 +1570,6 @@
 			uni.setStorageSync('needRefreshList', true)
 			uni.setStorageSync('needRefreshHome', true)
 			
-			// 上传成功后直接跳转
-			uni.showToast({
-				title: '上传成功',
-				icon: 'success',
-				duration: 1500
-			});
-			
-			if (fromType.value === 'list') {
-				uni.switchTab({
-					url: '/pages/list/index'
-				});
-			} else {
-				uni.switchTab({
-					url: '/pages/home/index'
-				});
-			}
-			
 		} catch (e) {
 			uni.hideLoading()
 			console.error('录音后处理失败:', e)
