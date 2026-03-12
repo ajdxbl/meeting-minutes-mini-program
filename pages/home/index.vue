@@ -14,34 +14,28 @@
 		</view>
 		<view class="main-content">
 			<view class="tools">
-				<view class="tools-main" @click="gotoRecord(0)">
+				<view class="tools-main tools-main--record" @click="gotoRecord(0)">
+					<view class="title-main">实时录音</view>
 					<view class="tools-title">
-						<view class="title-main">
-							实时录音
-						</view>
 						<view class="title-detail">
-							<view>实时收入 | 会议纪要</view>
-							<view>会议总结 | 思维导图</view>
+							<view>实时转写｜自动成稿</view>
+							<view>要点提炼｜待办生成</view>
 						</view>
 					</view>
 					<view class="tools-img">
-						<image src="/static/image/maikefeng.png" mode="aspectFit" style="width: 100%;height: 100%;">
-						</image>
+						<image src="/static/image/maikefeng.png" mode="aspectFit"></image>
 					</view>
 				</view>
-				<view class="tools-main" style="background-color: #e4f1ff;width: 45%;" @click="gotoRecord(1)">
-					<view class="tools-title" style="color: #565f7f;">
-						<view class="title-main">
-							上传文件
-						</view>
+				<view class="tools-main tools-main--upload" @click="gotoRecord(1)">
+					<view class="title-main">上传文件</view>
+					<view class="tools-title">
 						<view class="title-detail">
-							<view>上传多种类别</view>
-							<view>AI智能识别</view>
+							<view>音频转写｜智能分段</view>
+							<view>一键纪要｜结构整理</view>
 						</view>
 					</view>
 					<view class="tools-img">
-						<image src="/static/image/upload_file.png" mode="aspectFit" style="width: 100%;height: 100%;">
-						</image>
+						<image src="/static/image/upload_file.png" mode="aspectFit"></image>
 					</view>
 				</view>
 			</view>
@@ -875,10 +869,9 @@
 			if (!first) return
 			const id = first.noticeId || first.id || ''
 			const t = first.updateTime || first.update_time || first.modifyTime || first.updateTime || ''
-			const fp = `${id}_${t}`
-			latestNoticeFingerprint.value = fp
+			latestNoticeFingerprint.value = `${id}_${t}`
 			const readFp = uni.getStorageSync(NOTICE_READ_FINGERPRINT_KEY) || ''
-			if (fp && fp !== readFp) {
+			if (latestNoticeFingerprint.value && latestNoticeFingerprint.value !== readFp) {
 				openNoticePopup(true)
 			}
 		} catch (e) {
@@ -1026,53 +1019,174 @@
 	.image-container {
 		position: relative;
 		z-index: 1;
+		overflow: hidden;
+	}
+
+	.image-container::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 90rpx;
+		background: linear-gradient(180deg, rgba(245, 247, 251, 0), rgba(245, 247, 251, 1));
+		pointer-events: none;
 	}
 
 	.main-content {
 		position: relative;
-		margin-top: -60rpx;
+		margin-top: -32rpx;
 		background-color: #f5f7fb;
-		border-radius: 20px 20px 0 0;
-		padding: 20px;
+		border-radius: 28px 28px 0 0;
+		padding: 22px 20px 20px 20px;
 		z-index: 2;
 		box-sizing: border-box;
-		/* 添加这一行 */
-		/* position: absolute;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		min-height: 68vh;
-		margin-top: -50px;
-		border-top-left-radius: 20px;
-		border-top-right-radius: 20px;
-		overflow-y: auto;
-		padding: 20px; */
+		border-top: 1px solid rgba(255, 255, 255, 0.7);
+		box-shadow: 0 -10px 26px rgba(31, 35, 41, 0.06);
 	}
 
 	.tools {
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
+		gap: 12px;
 	}
 
 	.tools-main {
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
-		border-radius: 15px;
-		background-color: #4f84ff;
-		/* width: calc(50% - 5px); */
+		align-items: center;
+		flex: 1;
+		min-height: 92px;
+		border-radius: 18px;
+		padding: 14px 12px;
+		box-sizing: border-box;
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.10);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.tools-main::after {
+		content: '';
+		position: absolute;
+		left: -10px;
+		bottom: -10px;
+		width: 72px;
+		height: 72px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.18);
+		transform: rotate(12deg);
+		pointer-events: none;
+	}
+
+	.tools-main--record {
+		background: linear-gradient(135deg, #245bff 0%, #6a8cff 58%, #8bb2ff 100%);
+		padding-left: 18px;
+		padding-right: 12px;
+	}
+
+	.tools-main--record .tools-img {
+		position: absolute;
+		left: 12px;
+		bottom: 12px;
+	}
+
+	.tools-main--record .title-main {
+		color: #fff;
+		font-weight: 700;
+		font-size: 19px;
+		position: absolute;
+		left: 12px;
+		top: 12px;
+	}
+
+	.tools-main--record .tools-title {
+		flex: 1;
+		min-width: 0;
+		padding-left: 75px;
+		padding-top: 42px;
+		padding-bottom: 10px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		justify-content: flex-start;
+	}
+
+	.tools-main--record .title-detail {
+		padding: 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		justify-content: flex-start;
+	}
+
+	.tools-main--record .title-detail view {
+		display: block;
+		width: 100%;
+		text-align: right;
+		white-space: nowrap;
+		overflow: visible;
+		text-overflow: unset;
+	}
+
+	.tools-main--upload {
+		background: linear-gradient(135deg, #eef6ff 0%, #e7fbf4 55%, #f3f7ff 100%);
+		border-color: rgba(79, 132, 255, 0.14);
+		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.06);
+		padding-left: 12px;
+		padding-right: 18px;
+	}
+
+	.tools-main--upload::before {
+		content: '';
+		position: absolute;
+		right: -10px;
+		top: -10px;
+		width: 72px;
+		height: 72px;
+		border-radius: 999px;
+		background: linear-gradient(135deg, rgba(79, 132, 255, 0.28), rgba(103, 194, 58, 0.18));
+		transform: rotate(12deg);
+		pointer-events: none;
+	}
+
+	.tools-main--upload .title-main {
+		position: absolute;
+		left: 12px;
+		top: 12px;
+		color: #2a3757;
+		padding-top: 0;
+		font-weight: 700;
+    	font-size: 19px;
+	}
+
+	.tools-main--upload .tools-title {
+		flex: 1;
+		min-width: 0;
+		padding-top: 32px;
+		padding-left: 0;
+		padding-right: 72px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		text-align: left;
+		color: #2a3757;
+	}
+
+	.tools-main--upload .title-detail {
+		padding: 0;
+		text-align: left;
 	}
 
 	.tools-title {
 		color: #fff;
-		padding: 10px;
-	}
-
-	.title-main {
-		font-weight: 700;
-		padding-top: 10px;
-		font-size: 19px;
+		padding: 0;
+		min-width: 0;
+		flex: 1;
 	}
 
 	.title-detail {
@@ -1081,8 +1195,41 @@
 		line-height: 1.5;
 	}
 
+	.title-detail view {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 100%;
+	}
+
+	@media screen and (max-width: 360px) {
+		.title-detail {
+			font-size: 11px;
+			line-height: 1.4;
+			padding: 8px 0;
+		}
+		.title-main {
+			font-size: 18px;
+		}
+		.tools-img {
+			width: 52px;
+			height: 52px;
+			border-radius: 14px;
+		}
+	}
+
 	.tools-img {
-		width: 45px;
+		width: 56px;
+		height: 56px;
+		flex-shrink: 0;
+		border-radius: 16px;
+		display: grid;
+		place-items: center;
+	}
+
+	.tools-img image {
+		width: 100%;
+		height: 100%;
 	}
 
 	.popup-content {
