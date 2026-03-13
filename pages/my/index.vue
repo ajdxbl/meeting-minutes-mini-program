@@ -1,12 +1,16 @@
 <template>
 	<view class="my-main">
+		<view class="my-bg" aria-hidden="true">
+			<view class="my-bg__blob my-bg__blob--1"></view>
+			<view class="my-bg__blob my-bg__blob--2"></view>
+		</view>
 		<view :style="{ height: navBarHeight + 'px' }" class="custom-nav-bar">
 			<view class="my-top">
 				个人中心
 			</view>
 		</view>
 		<view class="page-content">
-			<view class="my-user flex-between-mian" @click="goLogin(0)">
+			<view class="my-user flex-between-mian my-card" @click="goLogin(0)">
 				<view class="flex-between-mian">
 					<view class="user-avatar">
 						<image :src="userPic" mode="aspectFit"></image>
@@ -71,53 +75,62 @@
 					</view>
 				</view>
 			</view>
-			<view class="my-tools">
-				<view class="" style="font-size: 18px;padding-bottom: 20px;">
-					我的工具
-				</view>
+			<view class="my-tools my-card">
+				<view class="my-section-title">我的工具</view>
 				<view class="tools-container">
 					<view class="item" @click="invite">
-						<uni-icons type="redo-filled" size="23" color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons type="redo-filled" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							邀请新人
 						</view>
 					</view>
 					<view class="item" @click="goTeam" v-show="getToken()">
-						<uni-icons type="person-filled" size="23" color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons type="person-filled" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							团队切换
 						</view>
 					</view>
 					<view class="item" @click="goTeamManage" v-show="canManageTeam">
-						<uni-icons type="settings-filled" size="23" color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons type="settings-filled" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							团队管理
 						</view>
 					</view>
 					<view class="item" @click="goInfo" v-show="getToken()">
-						<uni-icons type="email-filled" size="23" color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons type="email-filled" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="info-badge" v-if="pendingInviteCount > 0">{{ pendingInviteCount > 99 ? '99+' : pendingInviteCount }}</view>
 						<view class="item-text">
 							邀请记录
 						</view>
 					</view>
 					<view class="item" @click="goLogin(1)">
-						<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="23"
-							color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons custom-prefix="iconfont" type="icon-yijianfankui2" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							意见反馈
 						</view>
 					</view>
 					<button open-type="contact" class="item item-btn" v-show="getToken()">
-						<uni-icons custom-prefix="iconfont" type="icon-lianxikefu" size="23"
-							color="#000"></uni-icons>
+						<view class="tool-item__icon">
+							<uni-icons custom-prefix="iconfont" type="icon-lianxikefu" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							联系客服
 						</view>
 					</button>
 					<view class="item" v-show="getToken()"  @click="loginOut">
-						<uni-icons custom-prefix="iconfont" type="icon-tuichudenglu" size="23"
-							color="#000"></uni-icons>
+						<view class="tool-item__icon tool-item__icon--danger">
+							<uni-icons custom-prefix="iconfont" type="icon-tuichudenglu" size="22" color="#111827"></uni-icons>
+						</view>
 						<view class="item-text">
 							退出登录
 						</view>
@@ -516,6 +529,54 @@
 </script>
 
 <style>
+	.my-main {
+		min-height: 100vh;
+		background: linear-gradient(180deg, #f5f7fb 0%, #f7fbff 45%, #ffffff 100%);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.my-bg {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 260px;
+		pointer-events: none;
+	}
+
+	.my-bg__blob {
+		position: absolute;
+		border-radius: 999px;
+		filter: blur(0px);
+		opacity: 0.7;
+		background: radial-gradient(circle at 30% 30%, rgba(79, 132, 255, 0.22), rgba(79, 132, 255, 0) 62%);
+	}
+
+	.my-bg__blob--1 {
+		width: 220px;
+		height: 220px;
+		left: -90px;
+		top: -70px;
+	}
+
+	.my-bg__blob--2 {
+		width: 260px;
+		height: 260px;
+		right: -120px;
+		top: -90px;
+		opacity: 0.55;
+		background: radial-gradient(circle at 30% 30%, rgba(14, 165, 164, 0.20), rgba(14, 165, 164, 0) 65%);
+	}
+
+	.my-card {
+		background-color: rgba(255, 255, 255, 0.92);
+		backdrop-filter: blur(6px);
+		border: 1px solid rgba(15, 23, 42, 0.06);
+		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.06);
+		border-radius: 18px;
+	}
+
 	.custom-nav-bar {
 		position: relative;
 		display: flex;
@@ -534,11 +595,14 @@
 	
 	.page-content {
 		flex: 1;
-		padding: 10px 20px;
+		padding: 10px 20px 20px 20px;
+		position: relative;
+		z-index: 1;
 	}
 	
 	.my-user {
-		padding-top: 8%;
+		padding: 14px 14px;
+		margin-top: 10px;
 	}
 	
 	.vip-card {
@@ -549,27 +613,27 @@
 		box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
 		border: 1px solid rgba(14, 165, 164, 0.16);
 	}
-
+	
 	.vip-card__header {
 		display: flex;
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
 	}
-
+	
 	.vip-card__title {
 		display: flex;
 		flex-direction: row;
 		align-items: center;
 		gap: 8px;
 	}
-
+	
 	.vip-card__title-text {
 		font-size: 15px;
 		font-weight: 700;
 		color: #0f172a;
 	}
-
+	
 	.vip-card__status {
 		padding: 2px 8px;
 		border-radius: 999px;
@@ -578,7 +642,7 @@
 		background-color: rgba(14, 165, 164, 0.10);
 		border: 1px solid rgba(14, 165, 164, 0.18);
 	}
-
+	
 	.vip-card__cta {
 		padding: 6px 10px;
 		border-radius: 999px;
@@ -586,13 +650,13 @@
 		color: #ffffff;
 		background: linear-gradient(135deg, #0ea5a4 0%, #2563eb 100%);
 	}
-
+	
 	.vip-card__desc {
 		margin-top: 8px;
 		font-size: 12px;
 		color: #64748b;
 	}
-
+	
 	.vip-card__chips {
 		margin-top: 12px;
 		display: flex;
@@ -600,7 +664,7 @@
 		flex-wrap: wrap;
 		gap: 8px;
 	}
-
+	
 	.vip-chip {
 		padding: 8px 10px;
 		border-radius: 12px;
@@ -611,18 +675,18 @@
 		align-items: baseline;
 		gap: 6px;
 	}
-
+	
 	.vip-chip__k {
 		font-size: 12px;
 		color: #64748b;
 	}
-
+	
 	.vip-chip__v {
 		font-size: 13px;
 		font-weight: 800;
 		color: #0f172a;
 	}
-
+	
 	.user-avatar {
 		width: 50px;
 		height: 50px;
@@ -662,12 +726,13 @@
 	.show-login {
 		padding: 5px 10px;
 		color: #fff;
-		background-color: #2979ff;
+		background: linear-gradient(135deg, #245bff 0%, #6a8cff 100%);
 		border-radius: 40px;
 		flex-shrink: 0;
 		font-size: 13px;
+		box-shadow: 0 10px 18px rgba(36, 91, 255, 0.22);
 	}
-
+	
 	.show-bindwx {
 		margin-left: 10px;
 		border: none;
@@ -675,29 +740,74 @@
 	}
 	
 	.my-tools {
-		border-radius: 20px;
-		background-color: #fff;
-		padding: 20px;
+		padding: 18px 16px;
 		margin-top: 20px;
+	}
+	
+	.my-section-title {
+		font-size: 16px;
+		font-weight: 800;
+		color: #0f172a;
+		line-height: 22px;
+		position: relative;
+		padding-left: 10px;
+		margin-bottom: 14px;
+	}
+	
+	.my-section-title::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 2px;
+		width: 4px;
+		height: 18px;
+		border-radius: 999px;
+		background: linear-gradient(180deg, rgba(79, 132, 255, 1), rgba(14, 165, 164, 0.65));
 	}
 	
 	.tools-container {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr); /* 3 等分列 */
 		gap: 10px;             /* 可选：间距 */
-		padding-top: 10px;
+		padding-top: 4px;
 	}
 	
 	.item {
 		text-align: center;
 		position: relative;
-    margin-bottom: 20px;
+		margin-bottom: 16px;
+		padding: 10px 6px;
+		border-radius: 14px;
+		background: linear-gradient(180deg, rgba(248, 250, 252, 1) 0%, rgba(255, 255, 255, 1) 100%);
+		border: 1px solid rgba(15, 23, 42, 0.06);
+	}
+	
+	.item:active {
+		transform: translateY(1px);
+		opacity: 0.92;
+	}
+	
+	.tool-item__icon {
+		width: 40px;
+		height: 40px;
+		border-radius: 14px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0 auto 6px auto;
+		background: linear-gradient(135deg, rgba(79, 132, 255, 0.16) 0%, rgba(14, 165, 164, 0.10) 100%);
+		border: 1px solid rgba(79, 132, 255, 0.14);
+	}
+	
+	.tool-item__icon--danger {
+		background: linear-gradient(135deg, rgba(250, 53, 52, 0.10) 0%, rgba(79, 132, 255, 0.08) 100%);
+		border-color: rgba(250, 53, 52, 0.14);
 	}
 	
 	.info-badge {
 		position: absolute;
-		top: -4px;
-		right: 20px;
+		top: 6px;
+		right: 14px;
 		min-width: 16px;
 		height: 16px;
 		padding: 0 4px;
@@ -711,8 +821,10 @@
 	}
 	
 	.item-text {
-		line-height: 2;
+		line-height: 1.6;
 		font-size: 13px;
+		color: #1f2937;
+		font-weight: 600;
 	}
 	
 	.item-btn {
@@ -782,7 +894,7 @@
 	}
 	
 	.upload-limit-btn.primary {
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 	}
 </style>

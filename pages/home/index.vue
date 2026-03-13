@@ -40,20 +40,16 @@
 				</view>
 			</view>
 			<view class="content-list">
-				<view class="up-tabs-container"
-					:style="{ position: upTabsPosition, top: upTabsTop, padding: upTabsPadding }"
-					style="width: auto;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
-					<view class="">
-						<view class="">
-							最近会议
-						</view>
-						<view class="gradient-line" style="width: 100%;margin-top: -13%;"></view>
+				<view class="section-titlebar" :style="{ position: upTabsPosition, top: upTabsTop, padding: upTabsPadding }">
+					<view class="section-titlebar__left">
+						<view class="section-titlebar__title">最近会议</view>
+						<view class="section-titlebar__line"></view>
 					</view>
-					<view class="up-tabs-more" @click="goList()">
-						<view class="">
-							查看全部
+					<view class="section-titlebar__action" @click="goList()">
+						<view class="section-titlebar__action-text">查看全部</view>
+						<view class="section-titlebar__action-icon">
+							<uni-icons type="right" size="12" color="#4f84ff"></uni-icons>
 						</view>
-						<uni-icons type="right" size="12" color="#000"></uni-icons>
 					</view>
 				</view>
 				<view class="page-content">
@@ -74,16 +70,16 @@
 													<view class="main-box_title">
 														{{item.taskName.slice(0, -4)}}
 													</view>
-                        <view v-if="isOssInvalid(item)">
-                            <view class="status-badge status-badge--danger">异常</view>
-                        </view> 
-                        <view v-else>
-                          <view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
-                          <view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
-                          <button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
-                          <view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
-                          <view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
-                        </view> 
+													<view v-if="isOssInvalid(item)">
+														<view class="status-badge status-badge--danger">异常</view>
+													</view>
+													<view v-else>
+														<view v-if="item.taskStatus == 2" class="status-badge status-badge--success">已完成</view>
+														<view v-else-if="item.taskStatus == 0" class="status-badge status-badge--processing">处理中</view>
+														<button v-else-if="item.taskStatus == 1" class="status-badge status-badge--outline" @click.stop="cancelLoad(item.taskId)">撤销</button>
+														<view v-else-if="item.taskStatus == 3" class="status-badge status-badge--danger">失败</view>
+														<view v-else-if="item.taskStatus == 4" class="status-badge status-badge--muted">已撤销</view>
+													</view>
 												</view>
 												<view v-if="isOssInvalid(item)" class="upload-error-tip">文件上传异常中断，请重新上传</view>
 												<view class="card-desc" v-else>{{ item.taskContent}}</view>
@@ -274,7 +270,7 @@
 	const rightOptions = reactive([{
 		text: '重命名',
 		style: {
-			backgroundColor: '#007aff',
+			backgroundColor: '#4f84ff',
 			color: '#fff',
 			height: '100%' // 与 main-box 的高度一致
 		}
@@ -705,7 +701,7 @@
 			const navBarRect = await getElementPosition('.custom-nav-bar');
 			navBarBottomY = navBarRect.bottom;
 
-			const upTabsRect = await getElementPosition('.up-tabs-container');
+			const upTabsRect = await getElementPosition('.section-titlebar');
 			upTabsTopY = upTabsRect.top;
 		} catch (error) {
 			console.error('获取设备信息失败:', error);
@@ -1083,15 +1079,22 @@
 
 	.tools-main--record {
 		background: linear-gradient(135deg, #245bff 0%, #6a8cff 58%, #8bb2ff 100%);
-		padding-left: 18px;
-		padding-right: 12px;
+		padding-left: 15px;
+		padding-right: 15px;
 	}
 
 	.tools-main--record .tools-img {
 		position: absolute;
-		left: 12px;
+		left: 8px;
 		bottom: 12px;
 	}
+
+	.tools-main--upload .tools-img {
+		position: absolute;
+		right: 8px;
+		top: 12px;
+	}
+
 
 	.tools-main--record .title-main {
 		color: #fff;
@@ -1136,8 +1139,8 @@
 		background: linear-gradient(135deg, #eef6ff 0%, #e7fbf4 55%, #f3f7ff 100%);
 		border-color: rgba(79, 132, 255, 0.14);
 		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.06);
-		padding-left: 12px;
-		padding-right: 18px;
+		padding-left: 15px;
+		padding-right: 15px;
 	}
 
 	.tools-main--upload::before {
@@ -1276,17 +1279,6 @@
 		color: #909399;
 		font-weight: unset;
 		margin-top: 10px;
-	}
-
-	.up-tabs-more {
-		border: 1px solid #ececec;
-		background-color: #fff;
-		padding: 8px;
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		font-size: 12px;
-		border-radius: 5px;
 	}
 
 	.cancel-btn {

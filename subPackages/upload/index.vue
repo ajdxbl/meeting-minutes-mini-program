@@ -812,7 +812,7 @@
 	}
 
 	.upBox-text {
-		color: #007aff;
+		color: #4f84ff;
 		margin-top: 15px;
 	}
 
@@ -827,7 +827,7 @@
 	}
 
 	.upBox-btn {
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 		border-radius: 20px;
 		font-size: 20px;
@@ -877,7 +877,7 @@
 	}
 
 	.upload-limit-btn.primary {
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 	}
 	
@@ -913,7 +913,7 @@
 	
 	.language-option.active {
 		background-color: #e3ecff;
-		border-color: #007aff;
+		border-color: #4f84ff;
 	}
 	
 	.language-option text {
@@ -922,7 +922,7 @@
 	}
 	
 	.language-option.active text {
-		color: #007aff;
+		color: #4f84ff;
 		font-weight: 600;
 	}
 	
@@ -938,13 +938,13 @@
 	}
 	
 	.language-option.active .option-radio {
-		border-color: #007aff;
+		border-color: #4f84ff;
 	}
 	
 	.option-radio-inner {
 		width: 10px;
 		height: 10px;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		border-radius: 50%;
 	}
 </style>

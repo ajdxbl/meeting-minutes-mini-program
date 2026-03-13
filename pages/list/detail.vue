@@ -27,7 +27,7 @@
               <up-icon
                 class="audio-player-play"
                 :name="isAudioPlaying ? 'pause-circle-fill' : 'play-circle-fill'"
-                color="#007aff"
+                color="#4f84ff"
                 size="32"
                 :bold="true"
                 @click="toggleAudioPlay"
@@ -41,9 +41,9 @@
                 :min="0"
                 step="1"
                 block-size="14"
-                activeColor="#007aff"
+                activeColor="#4f84ff"
                 backgroundColor="#e3edff"
-                block-color="#007aff"
+                block-color="#4f84ff"
               ></slider>
               <text class="audio-time-text">{{ formatAudioTime(audioDuration) }}</text>
               <up-icon
@@ -203,12 +203,12 @@
 			<view class="audio-settings-item">
 				<view class="audio-settings-seek">
 					<view class="audio-seek-btn" @click="seekBackward">
-						<up-icon name="arrow-left" size="16" color="#007aff"></up-icon>
+						<up-icon name="arrow-left" size="16" color="#4f84ff"></up-icon>
 						<text class="audio-seek-text">快退10S</text>
 					</view>
 					<view class="audio-seek-btn" @click="seekForward">
 						<text class="audio-seek-text">快进10S</text>
-						<up-icon name="arrow-right" size="16" color="#007aff"></up-icon>
+						<up-icon name="arrow-right" size="16" color="#4f84ff"></up-icon>
 					</view>
 				</view>
 			</view>
@@ -1842,7 +1842,7 @@
 
 	.audio-seek-text {
 		font-size: 14px;
-		color: #007aff;
+		color: #4f84ff;
 	}
 
 	.audio-settings-speed {
@@ -1870,7 +1870,7 @@
 
 	.audio-speed-current {
 		color: #ffffff;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		font-weight: 600;
 	}
 

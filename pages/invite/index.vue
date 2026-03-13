@@ -372,7 +372,7 @@
 	}
 
 	.btn.primary {
-		background: #007aff;
+		background: #4f84ff;
 		color: #ffffff;
 	}
 

@@ -25,13 +25,13 @@
 		bottom: 20px;
 		left: 50%;
 		transform: translateX(-50%);
-		border-radius: 30px;
 		display: flex;
 		flex-direction: row;
-		background-color: #ffffff;
+		gap: 10px;
+		background-color: transparent;
 		z-index: 99;
 		font-size: 13px;
-		padding: 10px;
+		padding: 0;
 	}
 
 	.mainBox {
@@ -42,6 +42,8 @@
 		padding: 10px 15px;
 		border-radius: 30px;
 		white-space: nowrap;
+		box-shadow: 0 10px 24px rgba(31, 35, 41, 0.10);
+		border: 1px solid rgba(31, 35, 41, 0.08);
 	}
 
 	.toolText {
@@ -50,11 +52,12 @@
 
 	.goUpBox {
 		color: #363636;
-
+		background-color: #ffffff;
 	}
 
 	.goRecBox {
-		background-color: #007AFF;
+		background: linear-gradient(135deg, #245bff 0%, #6a8cff 58%, #8bb2ff 100%);
+		border: 0;
 		color: #ffffff;
 	}
 </style>

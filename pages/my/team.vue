@@ -13,7 +13,7 @@
 				<view class="section-header">
 					<text class="section-title">切换团队</text>
 					<view class="create-btn" @click="showCreateDialog">
-						<uni-icons type="plus" size="18" color="#007aff"></uni-icons>
+						<uni-icons type="plus" size="18" color="#4f84ff"></uni-icons>
 						<text>创建团队</text>
 					</view>
 				</view>
@@ -35,7 +35,7 @@
 							<view class="team-desc">个人空间</view>
 						</view>
 						<view class="team-check" v-if="currentTeamId === null">
-							<uni-icons type="checkmarkempty" size="24" color="#007aff"></uni-icons>
+							<uni-icons type="checkmarkempty" size="24" color="#4f84ff"></uni-icons>
 						</view>
 					</view>
 					
@@ -67,7 +67,7 @@
 							</view>
 						</view>
 						<view class="team-check" v-if="currentTeamId === team.teamId">
-							<uni-icons type="checkmarkempty" size="24" color="#007aff"></uni-icons>
+							<uni-icons type="checkmarkempty" size="24" color="#4f84ff"></uni-icons>
 						</view>
 					</view>
 				</view>
@@ -289,7 +289,7 @@
 	
 	.create-btn text {
 		font-size: 13px;
-		color: #007aff;
+		color: #4f84ff;
 	}
 	
 	.team-list {
@@ -314,7 +314,7 @@
 	
 	.team-item.active {
 		background-color: #e3ecff;
-		border: 1px solid #007aff;
+		border: 1px solid #4f84ff;
 	}
 	
 	.team-avatar {
@@ -383,7 +383,7 @@
 	}
 	
 	.team-role {
-		color: #007aff;
+		color: #4f84ff;
 	}
 	
 	.team-check {

@@ -153,7 +153,7 @@
 
 	.opinion-btn {
 		border-radius: 20px;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #fff;
 	}
 

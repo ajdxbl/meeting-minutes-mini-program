@@ -21,7 +21,7 @@
 						<view class="" @click="gotoTaskPage"
 							style="display: flex;flex-direction: row;justify-content: flex-end;font-weight: unset;">
 							{{fromType=='list'?'返回列表':'返回首页'}}
-							<up-icon name="arrow-right-double" color="#007aff" size="17" :bold="true"></up-icon>
+							<up-icon name="arrow-right-double" color="#4f84ff" size="17" :bold="true"></up-icon>
 						</view>
 					</view>
 					<view class="">
@@ -104,18 +104,18 @@
 					</view>
 					<view class="third-block">
 						<view class="" v-if="!recordStore.isRecording && !showPlayer">
-							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#007aff"
+							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#4f84ff"
 								@click="recStart"></uni-icons>
 						</view>
 						<view class="" v-else-if="recordStore.isRecording">
-							<up-icon v-if="!recordStore.isPaused" name="pause-circle-fill" color="#007aff" size="50"
+							<up-icon v-if="!recordStore.isPaused" name="pause-circle-fill" color="#4f84ff" size="50"
 								@click="recPause"></up-icon>
-							<up-icon v-else name="play-circle-fill" color="#007aff" size="50"
+							<up-icon v-else name="play-circle-fill" color="#4f84ff" size="50"
 								@click="recResume"></up-icon>
 						</view>
 						<view class="" v-else>
 							<!-- 录音完成后显示重新录音图标 -->
-							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#007aff"
+							<uni-icons custom-prefix="iconfont" type="icon-luyin1" size="50" color="#4f84ff"
 								@click="reRecord"></uni-icons>
 						</view>
 					</view>
@@ -123,7 +123,7 @@
 						<view class="" v-if="recordStore.isRecording" style="color: red;" @click="recStop">
 							完成
 						</view>
-						<view class="" v-else-if="showPlayer" style="color: #007aff;" @click="reRecord">
+						<view class="" v-else-if="showPlayer" style="color: #4f84ff;" @click="reRecord">
 							重新录音
 						</view>
 					</view>
@@ -1889,7 +1889,7 @@
 	.third-block_btn {
 		line-height: 2.3;
 		font-size: 13px;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #fff;
 		width: 88px;
 		padding: 0 1.34em
@@ -2056,7 +2056,7 @@
 
 	.language-option.active {
 		background-color: #e3ecff;
-		border-color: #007aff;
+		border-color: #4f84ff;
 	}
 
 	.option-radio {
@@ -2071,13 +2071,13 @@
 	}
 
 	.language-option.active .option-radio {
-		border-color: #007aff;
+		border-color: #4f84ff;
 	}
 
 	.option-radio-inner {
 		width: 10px;
 		height: 10px;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		border-radius: 50%;
 	}
 
@@ -2087,7 +2087,7 @@
 	}
 
 	.language-option.active text {
-		color: #007aff;
+		color: #4f84ff;
 		font-weight: 500;
 	}
 
@@ -2100,7 +2100,7 @@
 
 	.upload-btn {
 		width: 100%;
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 		border-radius: 12px;
 		font-size: 15px;
@@ -2166,7 +2166,7 @@
 	}
 
 	.upload-limit-btn.primary {
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 	}
 </style>

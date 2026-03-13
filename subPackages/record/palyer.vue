@@ -5,13 +5,13 @@
 				<view class="audio-player-main">
 					<!-- 播放按钮：准备中显示 loading，否则显示播放/暂停 -->
 					<view v-if="isPreparing" class="audio-player-play" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-						<up-loading-icon size="24" color="#007aff"></up-loading-icon>
+						<up-loading-icon size="24" color="#4f84ff"></up-loading-icon>
 					</view>
 					<up-icon
 						v-else
 						class="audio-player-play"
 						:name="playing ? 'pause-circle-fill' : 'play-circle-fill'"
-						color="#007aff"
+						color="#4f84ff"
 						size="32"
 						:bold="true"
 						@click="playStart"
@@ -25,9 +25,9 @@
 						:min="0"
 						step="1"
 						block-size="14"
-						activeColor="#007aff"
+						activeColor="#4f84ff"
 						backgroundColor="#e3edff"
-						block-color="#007aff"
+						block-color="#4f84ff"
 					></slider>
 					<text class="audio-time-text">{{player_duration}}</text>
 					<button class="share-btn" @click="shareFile">

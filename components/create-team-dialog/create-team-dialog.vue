@@ -237,7 +237,7 @@
 	}
 	
 	.form-input:focus {
-		border-color: #007aff;
+		border-color: #4f84ff;
 		background-color: #ffffff;
 	}
 	
@@ -253,7 +253,7 @@
 	}
 	
 	.form-textarea:focus {
-		border-color: #007aff;
+		border-color: #4f84ff;
 		background-color: #ffffff;
 	}
 	
@@ -280,7 +280,7 @@
 	}
 	
 	.confirm-btn {
-		background-color: #007aff;
+		background-color: #4f84ff;
 		color: #ffffff;
 	}
 	
@@ -320,7 +320,7 @@
 	}
 	
 	.avatar-option.selected .avatar-icon {
-		box-shadow: 0 0 0 3px #007aff;
+		box-shadow: 0 0 0 3px #4f84ff;
 		transform: scale(1.1);
 	}
 </style>

@@ -8,12 +8,10 @@
 				</view>
 			</view> -->
 		</view>
-		<view class="up-tabs-container" :style="{top:navBarHeight + 'px'}">
-			<view class="">
-				<view class="">
-					会议记录
-				</view>
-				<view class="gradient-line"></view>
+		<view class="section-titlebar section-titlebar--fixed" :style="{ top: navBarHeight + 'px', padding: '0 20px' }">
+			<view class="section-titlebar__left">
+				<view class="section-titlebar__title">会议记录</view>
+				<view class="section-titlebar__line"></view>
 			</view>
 			<uni-search-bar v-model="searchValue" bgColor="#fff" radius="15" placeholder="请输入名称" clearButton="auto"
 				cancelButton="none" @confirm="search" @clear="clearSearch" />
@@ -209,7 +207,7 @@
 	const rightOptions = reactive([{
 		text: '重命名',
 		style: {
-			backgroundColor: '#007aff',
+			backgroundColor: '#4f84ff',
 			color: '#fff',
 			height: '100%' // 与 main-box 的高度一致
 		}
@@ -696,7 +694,7 @@
 		nextTick(() => {
 			// 获取 tabs 组件高度
 			uni.createSelectorQuery()
-				.select('.up-tabs-container')
+				.select('.section-titlebar')
 				.boundingClientRect(rect => {
 					tabTowHeight.value = rect.height
 				})
@@ -765,29 +763,6 @@
 		/* display: flex;
 		align-items: center;
 		justify-content: center; */
-	}
-
-	.up-tabs-container {
-		position: fixed;
-		left: 0;
-		right: 0;
-		background-color: #f5f7fb;
-		z-index: 1;
-		font-size: 20px;
-		padding: 0 20px;
-		width: 100%;
-		z-index: 999;
-		height: unset;
-		box-sizing: border-box;
-	}
-
-	.gradient-line {
-		width: 30%;
-		height: 10px;
-		/* 线的高度 */
-		background: linear-gradient(to right, #2979ff, transparent);
-		border-radius: 10px 0 0 10px;
-		margin-top: -3%;
 	}
 
 	.user-avatar {
@@ -883,6 +858,7 @@
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
 		font-size: 13px;
 		margin-top: 10px;
