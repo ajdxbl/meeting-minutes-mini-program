@@ -52,6 +52,7 @@ export const useAuthStore = defineStore('auth', {
       if (pendingInviterUserId) {
         wxLoginParams.inviterUserId = pendingInviterUserId;
       }
+      console.log(wxLoginParams)
       const { data: { code, data, msg } } = await wxLogin(wxLoginParams);
       if (code !== 200) {                                     
         uni.showToast({ title: msg, icon: 'none' });

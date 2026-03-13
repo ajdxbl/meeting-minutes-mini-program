@@ -38,6 +38,7 @@
 						<view class="login-form-actions">
 							<!-- <button class="btn btn-ghost" @click="goRegister()">去 注 册</button> -->
 							<button class="btn btn-primary" @tap="verify()">登 录</button>
+							<button v-if="isDev" class="btn btn-ghost" @tap="devQuickLogin">默认账号登录</button>
 						</view>
 					</form>
 				</view>
@@ -113,6 +114,21 @@
 	import env from '@/env'
 
 	const authStore = useAuthStore();
+	const isDev = (() => {
+		try {
+			if (typeof wx !== 'undefined' && wx.getAccountInfoSync) {
+				const info = wx.getAccountInfoSync()
+				const v = info && info.miniProgram ? info.miniProgram.envVersion : ''
+				return v === 'develop' || v === 'trial'
+			}
+		} catch (e) {}
+		try {
+			return (typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production')
+		} catch (e) {}
+		return false
+	})()
+	const DEV_DEFAULT_PHONE = '15722589097'
+	const DEV_DEFAULT_PWD = '123456'
 	// 定义响应式数据
 	const phone = ref('');
 	const pwd = ref('');
@@ -209,6 +225,11 @@
 		}
 	};
 
+	const devQuickLogin = () => {
+		phone.value = DEV_DEFAULT_PHONE
+		pwd.value = DEV_DEFAULT_PWD
+		verify()
+	}
 
 	const goRegister = () => {
 		registerFlag.value = !registerFlag.value
@@ -334,6 +355,14 @@
 		if (inviteCodeParam.value) {
 			uni.setStorageSync('pendingInviteCode', inviteCodeParam.value)
 		}
+	})
+
+	onMounted(() => {
+		if (!isDev) return
+		// 开发环境默认使用账号密码登录，并自动填充默认账号
+		wxLoginFlag.value = false
+		phone.value = phone.value || DEV_DEFAULT_PHONE
+		pwd.value = pwd.value || DEV_DEFAULT_PWD
 	})
 
 </script>
