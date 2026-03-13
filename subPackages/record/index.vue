@@ -78,16 +78,7 @@
 				</view>
 				<view v-if="recordStore.isRecording" class="asr-box">
 					<view class="asr-title">实时转写</view>
-					<scroll-view class="asr-subtitle" scroll-y :scroll-into-view="asrScrollIntoView" :scroll-with-animation="true">
-						<view v-for="seg in asrSegments" :key="seg.id" class="asr-seg" :id="'asr-seg-' + seg.id">
-							<view class="asr-seg-time">{{ formatTime(seg.startMs, 0) }} - {{ formatTime(seg.endMs, 0) }}</view>
-							<view class="asr-seg-text">{{ seg.text }}</view>
-						</view>
-						<view v-if="asrPartial" class="asr-seg asr-seg-partial" :id="'asr-seg-partial'">
-							<view class="asr-seg-time">{{ formatTime(asrCurrentSegStartMs, 0) }} - {{ formatTime(recDurationMs, 0) }}</view>
-							<view class="asr-seg-text">{{ asrPartial }}</view>
-						</view>
-					</scroll-view>
+					<voice-subtitle ref="subtitleRef" />
 				</view>
 			</view>
 			<!-- 控制按钮 -->
@@ -197,7 +188,7 @@
 
 <script setup>
 	import Player from './palyer.vue'; //手撸的一个跨平台播放器
-
+	import VoiceSubtitle from '@/components/voice-subtitle/voice-subtitle.vue'
 
 	/** 先引入Recorder （ 需先 npm install recorder-core ）**/
 	import Recorder from 'recorder-core';
@@ -322,6 +313,7 @@
 	const asrScrollIntoView = ref('')
 	const recDurationMs = ref(0)
 	const asrCurrentSegStartMs = ref(0)
+	const subtitleRef = ref(null)
 	let asrSegAutoId = 1
 	let asrLastSegEndMs = 0
 	let asrSentenceBuf = ''
@@ -335,6 +327,132 @@
 	let asrReady = false
 	let asrPending = []
 	const ASR_PENDING_MAX = 80
+
+	const ingestAsrFinalText = (text, endMs, forceFlush) => {
+		try {
+			if (!text) return
+			let nowEndMs = typeof endMs === 'number' && endMs >= 0 ? endMs : 0
+			asrSentenceBuf += text
+			try {
+				const curLive = (asrSentenceBuf || '').trim()
+				subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(curLive)
+			} catch (e) {}
+
+			const startBase = asrLastSegEndMs
+			const maxBufLen = 24
+			const maxBufMs = 6000
+			const shouldFlush = !!forceFlush || (asrSentenceBuf.length >= maxBufLen) || ((nowEndMs - startBase) >= maxBufMs)
+
+			const sentences = []
+			let cur = ''
+			for (let i = 0; i < asrSentenceBuf.length; i++) {
+				const ch = asrSentenceBuf[i]
+				if (ch === '\n' || ch === '\r') {
+					const raw = (cur || '').trim()
+					if (raw) sentences.push({ text: raw, len: raw.length })
+					cur = ''
+					continue
+				}
+				cur += ch
+				if (ch === '。' || ch === '！' || ch === '？') {
+					const raw = (cur || '').trim()
+					if (raw) sentences.push({ text: raw, len: raw.length })
+					cur = ''
+					continue
+				}
+				if (shouldFlush && (ch === '，' || ch === ',' || ch === ';' || ch === '；')) {
+					if (cur && cur.trim().length >= 12) {
+						const raw = (cur || '').trim()
+						if (raw) sentences.push({ text: raw, len: raw.length })
+						cur = ''
+					}
+				}
+			}
+
+			const remainder = (cur || '').trim()
+			if (remainder && shouldFlush) {
+				sentences.push({ text: remainder, len: remainder.length })
+				cur = ''
+			}
+
+			if (sentences.length > 1) {
+				const merged = []
+				for (let i = 0; i < sentences.length; i++) {
+					const s = sentences[i]
+					const last = merged.length ? merged[merged.length - 1] : null
+					if (last && s && (s.len || 0) > 0 && (s.len || 0) < 6 && (last.len || 0) < 40) {
+						last.text = (last.text || '') + (s.text || '')
+						last.len = (last.text || '').length
+						continue
+					}
+					merged.push({ text: s.text, len: s.len })
+				}
+				sentences.length = 0
+				for (let i = 0; i < merged.length; i++) sentences.push(merged[i])
+			}
+
+			if (!sentences.length) return
+			let delta = nowEndMs - startBase
+			const minStep = 80
+			if (delta <= 0) {
+				delta = sentences.length * minStep
+				nowEndMs = startBase + delta
+			}
+
+			let totalLen = 0
+			for (let i = 0; i < sentences.length; i++) totalLen += (sentences[i].len || 0)
+			if (totalLen <= 0) totalLen = sentences.length
+
+			let curStart = startBase
+			let remainingMs = delta
+			for (let i = 0; i < sentences.length; i++) {
+				const isLast = i === sentences.length - 1
+				let segDelta = 0
+				if (isLast) {
+					segDelta = remainingMs
+				} else {
+					segDelta = Math.round(delta * ((sentences[i].len || 1) / totalLen))
+					if (segDelta < minStep) segDelta = minStep
+					if (segDelta > remainingMs - minStep) segDelta = Math.max(minStep, remainingMs - minStep)
+				}
+				const segEnd = curStart + segDelta
+				const seg = {
+					id: asrSegAutoId++,
+					startMs: curStart,
+					endMs: segEnd,
+					text: sentences[i].text
+				}
+				asrSegments.value.push(seg)
+				try {
+					subtitleRef.value && subtitleRef.value.pushLine && subtitleRef.value.pushLine(seg.text)
+				} catch (e) {}
+				curStart = segEnd
+				remainingMs = nowEndMs - curStart
+			}
+
+			asrLastSegEndMs = nowEndMs
+			asrCurrentSegStartMs.value = asrLastSegEndMs
+			asrSentenceBuf = cur
+			try {
+				const curLive2 = (asrSentenceBuf || '').trim()
+				subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(curLive2)
+			} catch (e) {}
+			nextTick(() => {
+				const last = asrSegments.value.length ? asrSegments.value[asrSegments.value.length - 1] : null
+				asrScrollIntoView.value = last ? ('asr-seg-' + last.id) : ''
+			})
+		} catch (e) {}
+	}
+
+	const toU8Exact = (chunk) => {
+		if (!chunk) return null
+		if (chunk instanceof Uint8Array) return chunk
+		if (chunk.buffer && typeof chunk.byteOffset === 'number' && typeof chunk.byteLength === 'number') {
+			return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+		}
+		if (chunk instanceof ArrayBuffer) return new Uint8Array(chunk)
+		return null
+	}
 
 	const startAsrSession = () => {
 		try {
@@ -394,8 +512,14 @@
 								asrPartialPrev = ''
 								asrPartialCommittedLen = 0
 								asrPartial.value = ''
+								try {
+									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText('')
+								} catch (e) {}
 							} else {
 								asrPartial.value = text
+								try {
+									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(text)
+								} catch (e) {}
 								try {
 									const prev = asrPartialPrev || ''
 									const cur = text || ''
@@ -464,121 +588,6 @@
 		} catch (e) {
 			console.error('ASR start failed:', e)
 		}
-	}
-
-	const ingestAsrFinalText = (text, endMs, forceFlush) => {
-		try {
-			if (!text) return
-			let nowEndMs = typeof endMs === 'number' && endMs >= 0 ? endMs : 0
-			asrSentenceBuf += text
-
-			const startBase = asrLastSegEndMs
-			const maxBufLen = 24
-			const maxBufMs = 6000
-			const shouldFlush = !!forceFlush || (asrSentenceBuf.length >= maxBufLen) || ((nowEndMs - startBase) >= maxBufMs)
-
-			const sentences = []
-			let cur = ''
-			for (let i = 0; i < asrSentenceBuf.length; i++) {
-				const ch = asrSentenceBuf[i]
-				if (ch === '\n' || ch === '\r') {
-					const raw = (cur || '').trim()
-					if (raw) sentences.push({ text: raw, len: raw.length })
-					cur = ''
-					continue
-				}
-				cur += ch
-				if (ch === '。' || ch === '！' || ch === '？') {
-					const raw = (cur || '').trim()
-					if (raw) sentences.push({ text: raw, len: raw.length })
-					cur = ''
-					continue
-				}
-				if (shouldFlush && (ch === '，' || ch === ',' || ch === ';' || ch === '；')) {
-					if (cur && cur.trim().length >= 12) {
-						const raw = (cur || '').trim()
-						if (raw) sentences.push({ text: raw, len: raw.length })
-						cur = ''
-					}
-				}
-			}
-
-			const remainder = (cur || '').trim()
-			if (remainder && shouldFlush) {
-				sentences.push({ text: remainder, len: remainder.length })
-				cur = ''
-			}
-
-			if (sentences.length > 1) {
-				const merged = []
-				for (let i = 0; i < sentences.length; i++) {
-					const s = sentences[i]
-					const last = merged.length ? merged[merged.length - 1] : null
-					if (last && s && (s.len || 0) > 0 && (s.len || 0) < 6 && (last.len || 0) < 40) {
-						last.text = (last.text || '') + (s.text || '')
-						last.len = (last.text || '').length
-						continue
-					}
-					merged.push({ text: s.text, len: s.len })
-				}
-				sentences.length = 0
-				for (let i = 0; i < merged.length; i++) sentences.push(merged[i])
-			}
-
-			if (!sentences.length) return
-			let delta = nowEndMs - startBase
-			const minStep = 80
-			if (delta <= 0) {
-				delta = sentences.length * minStep
-				nowEndMs = startBase + delta
-			}
-
-			let totalLen = 0
-			for (let i = 0; i < sentences.length; i++) totalLen += (sentences[i].len || 0)
-			if (totalLen <= 0) totalLen = sentences.length
-
-			let curStart = startBase
-			let remaining = delta
-			for (let i = 0; i < sentences.length; i++) {
-				const isLast = i === sentences.length - 1
-				let segDelta = 0
-				if (isLast) {
-					segDelta = remaining
-				} else {
-					segDelta = Math.round(delta * ((sentences[i].len || 1) / totalLen))
-					if (segDelta < minStep) segDelta = minStep
-					if (segDelta > remaining - minStep) segDelta = Math.max(minStep, remaining - minStep)
-				}
-				const segEnd = curStart + segDelta
-				const seg = {
-					id: asrSegAutoId++,
-					startMs: curStart,
-					endMs: segEnd,
-					text: sentences[i].text
-				}
-				asrSegments.value.push(seg)
-				curStart = segEnd
-				remaining = nowEndMs - curStart
-			}
-
-			asrLastSegEndMs = nowEndMs
-			asrCurrentSegStartMs.value = asrLastSegEndMs
-			asrSentenceBuf = cur
-			nextTick(() => {
-				const last = asrSegments.value.length ? asrSegments.value[asrSegments.value.length - 1] : null
-				asrScrollIntoView.value = last ? ('asr-seg-' + last.id) : ''
-			})
-		} catch (e) {}
-	}
-
-	const toU8Exact = (chunk) => {
-		if (!chunk) return null
-		if (chunk instanceof Uint8Array) return chunk
-		if (chunk.buffer && typeof chunk.byteOffset === 'number' && typeof chunk.byteLength === 'number') {
-			return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-		}
-		if (chunk instanceof ArrayBuffer) return new Uint8Array(chunk)
-		return null
 	}
 
 	class VolcAsrWsClient {
@@ -1086,12 +1095,7 @@
 			asrSentenceBuf = ''
 			asrPartialPrev = ''
 			asrPartialCommittedLen = 0
-			asrLastSegEndMs = 0
-			asrCurrentSegStartMs.value = 0
-			asrBufferIdx = 0
-			asrSeq = 1
-			asrStarted = false
-			asrReady = false
+			subtitleRef.value && subtitleRef.value.clear && subtitleRef.value.clear()
 			asrPending = []
 			
 			// 开始新录音前清理旧的临时文件
