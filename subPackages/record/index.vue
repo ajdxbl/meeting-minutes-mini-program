@@ -325,6 +325,8 @@
 	let asrSegAutoId = 1
 	let asrLastSegEndMs = 0
 	let asrSentenceBuf = ''
+	let asrPartialPrev = ''
+	let asrPartialCommittedLen = 0
 
 	let volcAsrClient = null
 	let asrBufferIdx = 0
@@ -341,6 +343,8 @@
 			asrSeq = 1
 			asrStarted = true
 			asrPartial.value = ''
+			asrPartialPrev = ''
+			asrPartialCommittedLen = 0
 			try {
 				volcAsrClient && volcAsrClient.close()
 			} catch (e) {}
@@ -359,11 +363,66 @@
 						const isFinal = obj && obj.result && (obj.result.is_final === true || obj.result.final === true)
 						if (text) {
 							if (isFinal) {
-								asrText.value += text
-								ingestAsrFinalText(text, recDurationMs.value, false)
+								let append = text
+								try {
+									console.log('[ASR WS] result(final):', {
+										text,
+										recDurationMs: recDurationMs.value,
+										asrPartialCommittedLen,
+										asrPartialPrev
+									})
+								} catch (e) {}
+								try {
+									if (asrPartialCommittedLen > 0 && asrPartialPrev) {
+										const committedPrefix = asrPartialPrev.slice(0, asrPartialCommittedLen)
+										if (committedPrefix && text.startsWith(committedPrefix)) {
+											append = text.slice(committedPrefix.length)
+										}
+									}
+								} catch (e) {}
+								try {
+									console.log('[ASR WS] final append:', {
+										append,
+										appendLen: append ? append.length : 0,
+										recDurationMs: recDurationMs.value
+									})
+								} catch (e) {}
+								if (append) {
+									asrText.value += append
+									ingestAsrFinalText(append, recDurationMs.value, false)
+								}
+								asrPartialPrev = ''
+								asrPartialCommittedLen = 0
 								asrPartial.value = ''
 							} else {
 								asrPartial.value = text
+								try {
+									const prev = asrPartialPrev || ''
+									const cur = text || ''
+									const maxLen = Math.min(prev.length, cur.length)
+									let common = 0
+									while (common < maxLen && prev[common] === cur[common]) common++
+									if (common > asrPartialCommittedLen) {
+										try {
+											const delta = cur.slice(asrPartialCommittedLen, common)
+											console.log('[ASR WS] result(partial):', {
+												text: cur,
+												prev,
+												common,
+												committedFrom: asrPartialCommittedLen,
+												delta,
+												deltaLen: delta ? delta.length : 0,
+												recDurationMs: recDurationMs.value
+											})
+											if (delta) {
+												asrText.value += delta
+												ingestAsrFinalText(delta, recDurationMs.value, false)
+											}
+											asrPartialCommittedLen = common
+										} catch (e) {}
+									}
+									asrPartialPrev = cur
+								} catch (e) {}
 								nextTick(() => {
 									asrScrollIntoView.value = 'asr-seg-partial'
 								})
@@ -413,21 +472,60 @@
 			let nowEndMs = typeof endMs === 'number' && endMs >= 0 ? endMs : 0
 			asrSentenceBuf += text
 
-			const parts = asrSentenceBuf.split('。')
+			const startBase = asrLastSegEndMs
+			const maxBufLen = 24
+			const maxBufMs = 6000
+			const shouldFlush = !!forceFlush || (asrSentenceBuf.length >= maxBufLen) || ((nowEndMs - startBase) >= maxBufMs)
+
 			const sentences = []
-			for (let i = 0; i < parts.length; i++) {
-				const isLast = i === parts.length - 1
-				const raw = (parts[i] || '').trim()
-				if (!raw) continue
-				if (isLast && !forceFlush) continue
-				sentences.push({
-					text: isLast ? raw : (raw + '。'),
-					len: raw.length
-				})
+			let cur = ''
+			for (let i = 0; i < asrSentenceBuf.length; i++) {
+				const ch = asrSentenceBuf[i]
+				if (ch === '\n' || ch === '\r') {
+					const raw = (cur || '').trim()
+					if (raw) sentences.push({ text: raw, len: raw.length })
+					cur = ''
+					continue
+				}
+				cur += ch
+				if (ch === '。' || ch === '！' || ch === '？') {
+					const raw = (cur || '').trim()
+					if (raw) sentences.push({ text: raw, len: raw.length })
+					cur = ''
+					continue
+				}
+				if (shouldFlush && (ch === '，' || ch === ',' || ch === ';' || ch === '；')) {
+					if (cur && cur.trim().length >= 12) {
+						const raw = (cur || '').trim()
+						if (raw) sentences.push({ text: raw, len: raw.length })
+						cur = ''
+					}
+				}
+			}
+
+			const remainder = (cur || '').trim()
+			if (remainder && shouldFlush) {
+				sentences.push({ text: remainder, len: remainder.length })
+				cur = ''
+			}
+
+			if (sentences.length > 1) {
+				const merged = []
+				for (let i = 0; i < sentences.length; i++) {
+					const s = sentences[i]
+					const last = merged.length ? merged[merged.length - 1] : null
+					if (last && s && (s.len || 0) > 0 && (s.len || 0) < 6 && (last.len || 0) < 40) {
+						last.text = (last.text || '') + (s.text || '')
+						last.len = (last.text || '').length
+						continue
+					}
+					merged.push({ text: s.text, len: s.len })
+				}
+				sentences.length = 0
+				for (let i = 0; i < merged.length; i++) sentences.push(merged[i])
 			}
 
 			if (!sentences.length) return
-			const startBase = asrLastSegEndMs
 			let delta = nowEndMs - startBase
 			const minStep = 80
 			if (delta <= 0) {
@@ -465,7 +563,7 @@
 
 			asrLastSegEndMs = nowEndMs
 			asrCurrentSegStartMs.value = asrLastSegEndMs
-			asrSentenceBuf = parts[parts.length - 1] || ''
+			asrSentenceBuf = cur
 			nextTick(() => {
 				const last = asrSegments.value.length ? asrSegments.value[asrSegments.value.length - 1] : null
 				asrScrollIntoView.value = last ? ('asr-seg-' + last.id) : ''
@@ -986,6 +1084,8 @@
 			asrSegments.value = []
 			asrScrollIntoView.value = ''
 			asrSentenceBuf = ''
+			asrPartialPrev = ''
+			asrPartialCommittedLen = 0
 			asrLastSegEndMs = 0
 			asrCurrentSegStartMs.value = 0
 			asrBufferIdx = 0
@@ -1443,9 +1543,14 @@
 		
 		try {
 			if (asrPartial.value) {
-				asrText.value += asrPartial.value
-				ingestAsrFinalText(asrPartial.value, recDurationMs.value, true)
+				const tail = asrPartialCommittedLen > 0 ? (asrPartial.value || '').slice(asrPartialCommittedLen) : asrPartial.value
+				if (tail) {
+					asrText.value += tail
+					ingestAsrFinalText(tail, recDurationMs.value, true)
+				}
 				asrPartial.value = ''
+				asrPartialPrev = ''
+				asrPartialCommittedLen = 0
 			}
 		} catch (e) {}
 		
@@ -1586,11 +1691,17 @@
 	const recPause = () => {
 		try {
 			if (asrPartial.value) {
-				asrText.value += asrPartial.value
-				ingestAsrFinalText(asrPartial.value, recDurationMs.value, true)
+				const tail = asrPartialCommittedLen > 0 ? (asrPartial.value || '').slice(asrPartialCommittedLen) : asrPartial.value
+				if (tail) {
+					asrText.value += tail
+					ingestAsrFinalText(tail, recDurationMs.value, true)
+				}
 				asrPartial.value = ''
+				asrPartialPrev = ''
+				asrPartialCommittedLen = 0
 			}
 		} catch (e) {}
+		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {
 				volcAsrClient.sendAudio(new Uint8Array(0), asrSeq++, true).catch(() => {})
