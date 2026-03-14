@@ -25,7 +25,7 @@
 						</view>
 					</view>
 					<view class="">
-						<Player ref="player" :reclog="reclog" />
+						<Player ref="player" :reclog="reclog" :subtitles="asrSegments" />
 					</view>
 					
 					<!-- 语言类型选择 -->
@@ -310,6 +310,7 @@
 	const asrText = ref('')
 	const asrPartial = ref('')
 	const asrSegments = ref([])
+	const playSubtitles = ref([])
 	const asrScrollIntoView = ref('')
 	const recDurationMs = ref(0)
 	const asrCurrentSegStartMs = ref(0)
@@ -319,10 +320,30 @@
 	let asrSentenceBuf = ''
 	let asrPartialPrev = ''
 	let asrPartialCommittedLen = 0
+	let segmentStartMs = 0
+	let segmentTextBuf = ''
+
+	function commitSegment(endMs) {
+		try {
+			const end = typeof endMs === 'number' && endMs >= 0 ? endMs : (recDurationMs.value || 0)
+			const start = typeof segmentStartMs === 'number' && segmentStartMs >= 0 ? segmentStartMs : 0
+			const text = (segmentTextBuf || '').trim()
+			if (text) {
+				playSubtitles.value.push({
+					startMs: start,
+					endMs: end,
+					text
+				})
+			}
+			segmentStartMs = end
+			segmentTextBuf = ''
+		} catch (e) {}
+	}
 
 	let volcAsrClient = null
 	let asrBufferIdx = 0
 	let asrSeq = 1
+
 	let asrStarted = false
 	let asrReady = false
 	let asrPending = []
@@ -507,6 +528,7 @@
 								} catch (e) {}
 								if (append) {
 									asrText.value += append
+									segmentTextBuf += append
 									ingestAsrFinalText(append, recDurationMs.value, false)
 								}
 								asrPartialPrev = ''
@@ -540,6 +562,7 @@
 											// })
 											if (delta) {
 												asrText.value += delta
+												segmentTextBuf += delta
 												ingestAsrFinalText(delta, recDurationMs.value, false)
 											}
 											asrPartialCommittedLen = common
@@ -1092,10 +1115,13 @@
 			asrText.value = ''
 			asrPartial.value = ''
 			asrSegments.value = []
+			playSubtitles.value = []
 			asrScrollIntoView.value = ''
 			asrSentenceBuf = ''
 			asrPartialPrev = ''
 			asrPartialCommittedLen = 0
+			segmentStartMs = 0
+			segmentTextBuf = ''
 			subtitleRef.value && subtitleRef.value.clear && subtitleRef.value.clear()
 			asrPending = []
 			
@@ -1551,6 +1577,7 @@
 				const tail = asrPartialCommittedLen > 0 ? (asrPartial.value || '').slice(asrPartialCommittedLen) : asrPartial.value
 				if (tail) {
 					asrText.value += tail
+					segmentTextBuf += tail
 					ingestAsrFinalText(tail, recDurationMs.value, true)
 				}
 				asrPartial.value = ''
@@ -1558,6 +1585,7 @@
 				asrPartialCommittedLen = 0
 			}
 		} catch (e) {}
+		commitSegment(recDurationMs.value)
 		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {
@@ -1699,6 +1727,7 @@
 				const tail = asrPartialCommittedLen > 0 ? (asrPartial.value || '').slice(asrPartialCommittedLen) : asrPartial.value
 				if (tail) {
 					asrText.value += tail
+					segmentTextBuf += tail
 					ingestAsrFinalText(tail, recDurationMs.value, true)
 				}
 				asrPartial.value = ''
@@ -1706,6 +1735,7 @@
 				asrPartialCommittedLen = 0
 			}
 		} catch (e) {}
+		commitSegment(recDurationMs.value)
 		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {
@@ -1728,6 +1758,8 @@
 	const recResume = async () => {
 		await resumeRecording()
 		await recordStore.resumeRecording()
+		segmentStartMs = recDurationMs.value || segmentStartMs
+		segmentTextBuf = ''
 		startAsrSession()
 		// await reconnectWaveView(vue3This, (buffers, powerLevel, duration, sampleRate, newBufferIdx,
 		// 	asyncEnd) => {

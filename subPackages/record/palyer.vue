@@ -2,11 +2,21 @@
 	<view>
 		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
 			<view v-if="show" class="audio-player">
+				<view class="subtitle-box">
+					<view
+						v-for="(item, index) in subtitleItems"
+						:key="index"
+						:class="['subtitle-item', highlightIndex === index ? 'active' : '']"
+					>
+						{{ item.text }}
+					</view>
+				</view>
 				<view class="audio-player-main">
 					<!-- 播放按钮：准备中显示 loading，否则显示播放/暂停 -->
 					<view v-if="isPreparing" class="audio-player-play" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
 						<up-loading-icon size="24" color="#4f84ff"></up-loading-icon>
 					</view>
+
 					<up-icon
 						v-else
 						class="audio-player-play"
@@ -54,7 +64,7 @@
 </template>
 
 <script setup>
-import { ref, getCurrentInstance, defineProps } from 'vue';
+import { ref, getCurrentInstance, defineProps, watch, computed } from 'vue';
 
 // 引入 RecordApp 和 $T
 let RecordApp, $T;
@@ -84,13 +94,43 @@ const T_download = ref("");
 const aBuf0New = ref()
 const pathNew = ref()
 const upName = ref("")
+const highlightIndex = ref(-1)
 
 const props = defineProps({
   reclog: {
     type: Function,
     required: true
+  },
+  subtitles: {
+    type: Array,
+    default: () => []
   }
 });
+
+const subtitleItems = computed(() => {
+	const list = props.subtitles || []
+	return list.map((s) => {
+		const start = typeof s?.startMs === 'number' ? s.startMs : (typeof s?.startTime === 'number' ? s.startTime : 0)
+		const end = typeof s?.endMs === 'number' ? s.endMs : (typeof s?.endTime === 'number' ? s.endTime : 0)
+		return {
+			text: s?.text || '',
+			startMs: start,
+			endMs: end
+		}
+	})
+})
+
+watch(
+	() => props.subtitles,
+	(v) => {
+		try {
+			highlightIndex.value = -1
+		} catch (e) {
+			highlightIndex.value = -1
+		}
+	},
+	{ immediate: true, deep: true }
+)
 
 // 获取文本
 const getTexts = () => {
@@ -220,6 +260,23 @@ const setPosFn =(e)=>{
 	try{ audio.value.pause(); }catch(err){}
 	audio.value.seek(time/1000);
 	audio.value.play();
+	try {
+		const cur = Math.max(0, Math.round((audio.value.currentTime || 0) * 1000))
+		const list = subtitleItems.value || []
+		let idx = -1
+		for (let i = 0; i < list.length; i++) {
+			const s = list[i]
+			const st = typeof s?.startMs === 'number' ? s.startMs : 0
+			const ed = typeof s?.endMs === 'number' ? s.endMs : 0
+			if (cur >= st && cur <= ed) {
+				idx = i
+				break
+			}
+		}
+		highlightIndex.value = idx
+	} catch (e) {
+		highlightIndex.value = -1
+	}
 }
 
 const startProgressTimer = (audioObj, sid) => {
@@ -234,6 +291,22 @@ const startProgressTimer = (audioObj, sid) => {
 		const dur = durMsFromAudio > 0 ? durMsFromAudio : (player_durationNum.value || 0)
 		if (!dur) return
 		const cur = Math.max(0, Math.round((audioObj.currentTime || 0) * 1000))
+		try {
+			const list = subtitleItems.value || []
+			let idx = -1
+			for (let i = 0; i < list.length; i++) {
+				const s = list[i]
+				const st = typeof s?.startMs === 'number' ? s.startMs : 0
+				const ed = typeof s?.endMs === 'number' ? s.endMs : 0
+				if (cur >= st && cur <= ed) {
+					idx = i
+					break
+				}
+			}
+			highlightIndex.value = idx
+		} catch (e) {
+			highlightIndex.value = -1
+		}
 		var pos = Math.min(100, Math.round(cur / dur * 100));
 		playing.value = !audioObj.paused;
 		if (durMsFromAudio > 0) {
@@ -481,6 +554,36 @@ defineExpose({
 </script>
 
 <style>
+	.subtitle-box {
+		padding: 0 16px 10px 16px;
+		font-size: 14px;
+		color: #303133;
+		line-height: 20px;
+		min-height: 20px;
+		word-break: break-all;
+	}
+
+	.subtitle-item {
+		margin-bottom: 6px;
+	}
+
+	.subtitle-item.active {
+		color: #ffffff;
+		background-color: #1677ff;
+		padding: 4px 12px;
+		border-radius: 8px;
+		font-weight: bold;
+	}
+
+	.subtitle-line {
+		padding: 0 16px 10px 16px;
+		font-size: 14px;
+		color: #303133;
+		line-height: 20px;
+		min-height: 20px;
+		word-break: break-all;
+	}
+
 	.audio-player {
 		margin: 0 16px 10px 16px;
 		/* padding: 10px 16px; */
