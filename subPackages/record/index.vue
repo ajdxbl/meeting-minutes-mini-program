@@ -529,15 +529,15 @@
 									if (common > asrPartialCommittedLen) {
 										try {
 											const delta = cur.slice(asrPartialCommittedLen, common)
-											console.log('[ASR WS] result(partial):', {
-												text: cur,
-												prev,
-												common,
-												committedFrom: asrPartialCommittedLen,
-												delta,
-												deltaLen: delta ? delta.length : 0,
-												recDurationMs: recDurationMs.value
-											})
+											// console.log('[ASR WS] result(partial):', {
+											// 	text: cur,
+											// 	prev,
+											// 	common,
+											// 	committedFrom: asrPartialCommittedLen,
+											// 	delta,
+											// 	deltaLen: delta ? delta.length : 0,
+											// 	recDurationMs: recDurationMs.value
+											// })
 											if (delta) {
 												asrText.value += delta
 												ingestAsrFinalText(delta, recDurationMs.value, false)
@@ -568,7 +568,8 @@
 						channel: 1,
 						codec: 'raw',
 						enable_punc: true,
-						enable_ddc: true
+						enable_ddc: true,
+						result_type: 'single'
 					}
 				}
 				await volcAsrClient.sendInit(initReq, asrSeq++)
@@ -1919,14 +1920,21 @@
 		flex: 1;
 		background-color: #fff;
 		border-radius: 20px 20px 0 0;
-		padding-bottom: env(safe-area-inset-bottom);
+		padding-bottom: calc(env(safe-area-inset-bottom) + 440rpx);
 	}
 
 	.page-content_bottom {
-		position: absolute;
-		bottom: 9vh;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
 		width: 100%;
 		text-align: center;
+		z-index: 20;
+		padding-bottom: env(safe-area-inset-bottom);
+		background: rgba(255, 255, 255, 0.96);
+		backdrop-filter: blur(8px);
+		box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.06);
 	}
 
 	.page-content_main {
@@ -2059,7 +2067,7 @@
 	}
 
 	.recwave-WaveView {
-		margin-top: 80px;
+		/* margin-top: 80px; */
 	}
 
 	.box {

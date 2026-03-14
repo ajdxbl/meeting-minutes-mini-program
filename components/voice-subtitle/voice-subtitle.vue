@@ -185,14 +185,17 @@ export default {
 <style scoped>
 .vs-container {
 	width: 100%;
-	background: rgba(0, 0, 0, 0.6);
-	border-radius: 12rpx;
-	padding: 20rpx;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.58) 100%);
+	border-radius: 16rpx;
+	padding: 18rpx 18rpx 16rpx;
 	box-sizing: border-box;
+	border: 1rpx solid rgba(255, 255, 255, 0.10);
+	backdrop-filter: blur(6px);
+	box-shadow: 0 12rpx 30rpx rgba(0, 0, 0, 0.18);
 }
 
 .vs-viewport {
-	height: 180rpx;
+	height: 240rpx;
 	overflow: hidden;
 }
 
@@ -202,13 +205,15 @@ export default {
 
 .vs-line {
 	font-size: 32rpx;
-	color: #fff;
-	line-height: 52rpx;
+	color: rgba(255, 255, 255, 0.9);
+	line-height: 50rpx;
 	opacity: 0.9;
 }
 
 .vs-current {
 	font-weight: 700;
 	opacity: 1;
+	color: rgba(255, 255, 255, 1);
+	text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.35);
 }
 </style>
