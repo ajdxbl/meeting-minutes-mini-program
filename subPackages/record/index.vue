@@ -984,23 +984,35 @@
 			const payload = pako.gzip(audioBytes)
 			const flags = isLast ? NEG_WITH_SEQUENCE : POS_SEQUENCE
 			const header = this._generateHeader(AUDIO_ONLY_REQUEST, flags, NO_SERIALIZATION, GZIP)
-			const before = this._int32BE(seq)
+			const sendSeq = isLast ? (-Math.abs(seq || 0)) : (seq || 0)
+			const before = this._int32BE(sendSeq)
 			const size = this._uint32BE(payload.byteLength)
 			const body = this._concatBytes(header, before, size, payload)
 			await this.sendBinary(body)
 		}
 
 		close() {
+			// Idempotent close: in WeChat mini-program, calling closeSocket without a task may throw
+			if (this.closed) return
 			this.closed = true
-			try {
-				if (this.socketTask && typeof this.socketTask.close === 'function') {
-					this.socketTask.close({})
-				} else {
-					uni.closeSocket()
-				}
-			} catch (e) {}
+			const task = this.socketTask
+			const wasOpen = !!this.socketOpen
+			// Clear state first to avoid double-close races from multiple call sites
 			this.socketOpen = false
 			this.socketTask = null
+			try {
+				if (task && typeof task.close === 'function') {
+					task.close({
+						success: () => {},
+						fail: () => {}
+					})
+				} else if (wasOpen) {
+					uni.closeSocket({
+						success: () => {},
+						fail: () => {}
+					})
+				}
+			} catch (e) {}
 		}
 	}
 
