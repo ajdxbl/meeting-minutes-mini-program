@@ -25,7 +25,7 @@
 						</view>
 					</view>
 					<view class="">
-						<Player ref="player" :reclog="reclog" :subtitles="asrSegments" />
+						<Player ref="player" :reclog="reclog" :subtitles="playerSubtitles" />
 					</view>
 					
 					<!-- 语言类型选择 -->
@@ -311,6 +311,7 @@
 	const asrPartial = ref('')
 	const asrSegments = ref([])
 	const playSubtitles = ref([])
+	const playerSubtitles = ref([])
 	const asrScrollIntoView = ref('')
 	const recDurationMs = ref(0)
 	const asrCurrentSegStartMs = ref(0)
@@ -322,6 +323,51 @@
 	let asrPartialCommittedLen = 0
 	let segmentStartMs = 0
 	let segmentTextBuf = ''
+	let asrSessionStartMs = 0
+	let asrStopPending = false
+	let asrLastUtterancesPayload = null
+	const asrUtterKeySet = new Set()
+
+	const ASR_LOCAL_LEAD_MS = 500
+	const ASR_LOCAL_MIN_STEP_MS = 80
+
+	const asrLocalEndMs = (rawEndMs) => {
+		let t = typeof rawEndMs === 'number' && rawEndMs >= 0 ? rawEndMs : (recDurationMs.value || 0)
+		t = Math.max(0, t - ASR_LOCAL_LEAD_MS)
+		if (typeof asrLastSegEndMs === 'number' && t <= asrLastSegEndMs) {
+			t = asrLastSegEndMs + ASR_LOCAL_MIN_STEP_MS
+		}
+		return t
+	}
+
+	const appendPlayerUtterances = (payload) => {
+		try {
+			if (!payload) return
+			const resultObj = payload.result && typeof payload.result === 'object' ? payload.result : payload
+			const utterances = Array.isArray(resultObj.utterances) ? resultObj.utterances : []
+			if (!utterances.length) return
+			for (let i = 0; i < utterances.length; i++) {
+				const u = utterances[i]
+				if (!u) continue
+				const isLast = i === utterances.length - 1
+				if (u.definite !== true && !isLast) continue
+				const st0 = Number(u.start_time ?? u.startTime)
+				const ed0 = Number(u.end_time ?? u.endTime)
+				const text = (u.text || '').trim()
+				if (!text) continue
+				const st = (Number.isFinite(st0) ? st0 : 0) + (asrSessionStartMs || 0)
+				const ed = (Number.isFinite(ed0) ? ed0 : st0) + (asrSessionStartMs || 0)
+				const key = `${st}-${ed}-${text}`
+				if (asrUtterKeySet.has(key)) continue
+				asrUtterKeySet.add(key)
+				playerSubtitles.value.push({
+					startMs: Math.max(0, Math.round(st)),
+					endMs: Math.max(0, Math.round(ed)),
+					text
+				})
+			}
+		} catch (e) {}
+	}
 
 	function commitSegment(endMs) {
 		try {
@@ -352,7 +398,7 @@
 	const ingestAsrFinalText = (text, endMs, forceFlush) => {
 		try {
 			if (!text) return
-			let nowEndMs = typeof endMs === 'number' && endMs >= 0 ? endMs : 0
+			let nowEndMs = asrLocalEndMs(endMs)
 			asrSentenceBuf += text
 			try {
 				const curLive = (asrSentenceBuf || '').trim()
@@ -477,10 +523,12 @@
 
 	const startAsrSession = () => {
 		try {
+			asrSessionStartMs = recDurationMs.value || 0
 			asrReady = false
 			asrPending = []
 			asrSeq = 1
 			asrStarted = true
+
 			asrPartial.value = ''
 			asrPartialPrev = ''
 			asrPartialCommittedLen = 0
@@ -498,11 +546,23 @@
 				requestId,
 				onResult: (obj) => {
 					try {
+						try {
+							const resultObj = obj && obj.result && typeof obj.result === 'object' ? obj.result : null
+							const utterances = resultObj && Array.isArray(resultObj.utterances) ? resultObj.utterances : null
+							if (utterances && utterances.length) {
+								asrLastUtterancesPayload = { result: { utterances } }
+								if (asrStopPending) {
+									appendPlayerUtterances(asrLastUtterancesPayload)
+									asrStopPending = false
+								}
+							}
+						} catch (e) {}
 						const text = obj && obj.result && obj.result.text ? obj.result.text : ''
 						const isFinal = obj && obj.result && (obj.result.is_final === true || obj.result.final === true)
 						if (text) {
 							if (isFinal) {
 								let append = text
+
 								try {
 									console.log('[ASR WS] result(final):', {
 										text,
@@ -757,9 +817,11 @@
 				this.lastError = null
 				this.socketTask = null
 				let settled = false
+				const seenSeq = new Set()
 				try {
 					console.log('[ASR WS] connect start:', this.url)
 				} catch (e) {}
+
 				const settleReject = (err) => {
 					if (settled) return
 					settled = true
@@ -771,6 +833,45 @@
 					resolve(true)
 				}
 
+				function handleOpen(ctx) {
+					ctx.socketOpen = true
+					settleResolve()
+				}
+				function handleError(ctx, err) {
+					ctx.lastError = err
+					ctx.socketOpen = false
+					if (!ctx.closed) settleReject(err)
+					ctx.onError(err)
+				}
+				function handleClose(ctx) {
+					ctx.socketOpen = false
+				}
+				function handleMessage(ctx, res, logPrefix) {
+					try {
+						const data = res.data
+						if (!(data instanceof ArrayBuffer)) return
+						const parsed = ctx._parseServerResponse(data)
+						if (!parsed) return
+						try {
+							if (parsed.seq !== null && parsed.seq !== undefined) {
+								if (seenSeq.has(parsed.seq)) return
+								seenSeq.add(parsed.seq)
+								if (seenSeq.size > 100) seenSeq.clear()
+							}
+						} catch (e) {}
+						if (parsed.messageType === 0b1111) {
+							const errPayload = ctx._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+							ctx.onError(new Error('ASR server error: ' + JSON.stringify(errPayload || parsed)))
+							return
+						}
+						const payloadObj = ctx._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+						try { console.log(logPrefix, { parsed, payloadObj }) } catch (e) {}
+						if (payloadObj) ctx.onResult(payloadObj)
+					} catch (e) {
+						ctx.onError(e)
+					}
+				}
+
 				try {
 					uni.offSocketOpen()
 					uni.offSocketMessage()
@@ -780,38 +881,17 @@
 
 				uni.onSocketOpen(() => {
 					try { console.log('[ASR WS] uni.onSocketOpen') } catch (e) {}
-					this.socketOpen = true
-					settleResolve()
+					handleOpen(this)
 				})
 				uni.onSocketError((err) => {
 					try { console.log('[ASR WS] uni.onSocketError:', err) } catch (e) {}
-					this.lastError = err
-					this.socketOpen = false
-					if (!this.closed) settleReject(err)
-					this.onError(err)
+					handleError(this, err)
 				})
 				uni.onSocketClose(() => {
 					try { console.log('[ASR WS] uni.onSocketClose') } catch (e) {}
-					this.socketOpen = false
+					handleClose(this)
 				})
-
-				uni.onSocketMessage((res) => {
-					try {
-						const data = res.data
-						if (!(data instanceof ArrayBuffer)) return
-						const parsed = this._parseServerResponse(data)
-						if (!parsed) return
-						if (parsed.messageType === 0b1111) {
-							const errPayload = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
-							this.onError(new Error('ASR server error: ' + JSON.stringify(errPayload || parsed)))
-							return
-						}
-						const payloadObj = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
-						if (payloadObj) this.onResult(payloadObj)
-					} catch (e) {
-						this.onError(e)
-					}
-				})
+				uni.onSocketMessage((res) => handleMessage(this, res, '[ASR WS] recv:'))
 
 				let task = null
 				try {
@@ -837,38 +917,17 @@
 				if (this.socketTask && typeof this.socketTask.onOpen === 'function') {
 					this.socketTask.onOpen(() => {
 						try { console.log('[ASR WS] socketTask.onOpen') } catch (e) {}
-						this.socketOpen = true
-						settleResolve()
+						handleOpen(this)
 					})
 					this.socketTask.onError((err) => {
 						try { console.log('[ASR WS] socketTask.onError:', err) } catch (e) {}
-						this.lastError = err
-						this.socketOpen = false
-						if (!this.closed) settleReject(err)
-						this.onError(err)
+						handleError(this, err)
 					})
 					this.socketTask.onClose(() => {
 						try { console.log('[ASR WS] socketTask.onClose') } catch (e) {}
-						this.socketOpen = false
+						handleClose(this)
 					})
-
-					this.socketTask.onMessage((res) => {
-						try {
-							const data = res.data
-							if (!(data instanceof ArrayBuffer)) return
-							const parsed = this._parseServerResponse(data)
-							if (!parsed) return
-							if (parsed.messageType === 0b1111) {
-								const errPayload = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
-								this.onError(new Error('ASR server error: ' + JSON.stringify(errPayload || parsed)))
-								return
-							}
-							const payloadObj = this._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
-							if (payloadObj) this.onResult(payloadObj)
-						} catch (e) {
-							this.onError(e)
-						}
-					})
+					this.socketTask.onMessage((res) => handleMessage(this, res, '[ASR WS] recv(socketTask):'))
 				}
 
 				setTimeout(() => {
@@ -1586,6 +1645,14 @@
 			}
 		} catch (e) {}
 		commitSegment(recDurationMs.value)
+		try {
+			asrStopPending = true
+			if (asrLastUtterancesPayload) {
+				appendPlayerUtterances(asrLastUtterancesPayload)
+				asrLastUtterancesPayload = null
+				asrStopPending = false
+			}
+		} catch (e) {}
 		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {
@@ -1736,6 +1803,15 @@
 			}
 		} catch (e) {}
 		commitSegment(recDurationMs.value)
+		
+		try {
+			asrStopPending = true
+			if (asrLastUtterancesPayload) {
+				appendPlayerUtterances(asrLastUtterancesPayload)
+				asrLastUtterancesPayload = null
+				asrStopPending = false
+			}
+		} catch (e) {}
 		
 		try {
 			if (volcAsrClient && volcAsrClient.socketOpen) {

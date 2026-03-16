@@ -109,16 +109,94 @@ const props = defineProps({
 
 const subtitleItems = computed(() => {
 	const list = props.subtitles || []
-	return list.map((s) => {
-		const start = typeof s?.startMs === 'number' ? s.startMs : (typeof s?.startTime === 'number' ? s.startTime : 0)
-		const end = typeof s?.endMs === 'number' ? s.endMs : (typeof s?.endTime === 'number' ? s.endTime : 0)
+	const SUBTITLE_LEAD_MS = 900
+	const HIGHLIGHT_TAIL_MS = 220
+	const MIN_SEG_MS = 800
+	const out = list.map((s) => {
+		const start = typeof s?.startMs === 'number'
+			? s.startMs
+			: (typeof s?.startTime === 'number'
+				? s.startTime
+				: (typeof s?.start_time === 'number' ? s.start_time : 0))
+		const endRaw = typeof s?.endMs === 'number'
+			? s.endMs
+			: (typeof s?.endTime === 'number'
+				? s.endTime
+				: (typeof s?.end_time === 'number' ? s.end_time : 0))
+		let startShifted = start
+		let end = endRaw
+		if (!(typeof end === 'number') || end <= 0) end = start
+		try {
+			const lead = typeof SUBTITLE_LEAD_MS === 'number' && SUBTITLE_LEAD_MS > 0 ? SUBTITLE_LEAD_MS : 0
+			startShifted = Math.max(0, start - lead)
+			end = Math.max(startShifted, end - lead)
+		} catch (e) {}
+		if (end <= startShifted) end = startShifted + MIN_SEG_MS
+		const rawEndMs = end
+		end = end + HIGHLIGHT_TAIL_MS
 		return {
 			text: s?.text || '',
-			startMs: start,
+			startMs: startShifted,
+			endMsRaw: rawEndMs,
 			endMs: end
 		}
 	})
+	out.sort((a, b) => (a.startMs || 0) - (b.startMs || 0))
+	try {
+		const OVERLAP_MS = 60
+		for (let i = 0; i < out.length - 1; i++) {
+			const cur = out[i]
+			const next = out[i + 1]
+			const nextStart = typeof next?.startMs === 'number' ? next.startMs : 0
+			const maxEnd = Math.max((cur?.startMs || 0) + MIN_SEG_MS, nextStart + OVERLAP_MS)
+			if (typeof cur?.endMs === 'number') cur.endMs = Math.min(cur.endMs, maxEnd)
+		}
+	} catch (e) {}
+	return out
 })
+
+const findHighlightIndex = (curSubMs) => {
+	try {
+		const list = subtitleItems.value || []
+		if (!list.length) return -1
+		const t = typeof curSubMs === 'number' && Number.isFinite(curSubMs) ? curSubMs : 0
+		// Prefer latest matching segment (handles overlaps)
+		for (let i = list.length - 1; i >= 0; i--) {
+			const s = list[i]
+			const st = typeof s?.startMs === 'number' ? s.startMs : 0
+			const ed = typeof s?.endMs === 'number' ? s.endMs : 0
+			if (t >= st && t <= ed) return i
+		}
+		// If in a gap, keep highlighting the last started segment to avoid blanks
+		for (let i = list.length - 1; i >= 0; i--) {
+			const s = list[i]
+			const st = typeof s?.startMs === 'number' ? s.startMs : 0
+			if (t >= st) return i
+		}
+		return 0
+	} catch (e) {
+		return -1
+	}
+}
+
+const getCalibratedSubtitleTimeMs = (audioCurMs, audioDurMs) => {
+	try {
+		const list = subtitleItems.value || []
+		if (!list.length) return audioCurMs
+		const last = list[list.length - 1]
+		const subtitleEndMs = typeof last?.endMsRaw === 'number'
+			? last.endMsRaw
+			: (typeof last?.endMs === 'number' ? last.endMs : 0)
+		if (!subtitleEndMs || !audioDurMs) return audioCurMs
+		let scale = subtitleEndMs / audioDurMs
+		if (!scale || !Number.isFinite(scale)) return audioCurMs
+		// Never compress subtitle timeline (scale < 1) since it causes systematic lag
+		if (scale < 1) scale = 1
+		return Math.max(0, Math.round(audioCurMs * scale))
+	} catch (e) {
+		return audioCurMs
+	}
+}
 
 watch(
 	() => props.subtitles,
@@ -261,18 +339,9 @@ const setPosFn =(e)=>{
 	audio.value.seek(time/1000);
 	audio.value.play();
 	try {
-		const cur = Math.max(0, Math.round((audio.value.currentTime || 0) * 1000))
-		const list = subtitleItems.value || []
-		let idx = -1
-		for (let i = 0; i < list.length; i++) {
-			const s = list[i]
-			const st = typeof s?.startMs === 'number' ? s.startMs : 0
-			const ed = typeof s?.endMs === 'number' ? s.endMs : 0
-			if (cur >= st && cur <= ed) {
-				idx = i
-				break
-			}
-		}
+		const curAudioMs = Math.max(0, Math.round((audio.value.currentTime || 0) * 1000))
+		const curSubMs = getCalibratedSubtitleTimeMs(curAudioMs, player_durationNum.value || 0)
+		const idx = findHighlightIndex(curSubMs)
 		highlightIndex.value = idx
 	} catch (e) {
 		highlightIndex.value = -1
@@ -290,30 +359,20 @@ const startProgressTimer = (audioObj, sid) => {
 			: 0
 		const dur = durMsFromAudio > 0 ? durMsFromAudio : (player_durationNum.value || 0)
 		if (!dur) return
-		const cur = Math.max(0, Math.round((audioObj.currentTime || 0) * 1000))
+		const curAudioMs = Math.max(0, Math.round((audioObj.currentTime || 0) * 1000))
+		const curSubMs = getCalibratedSubtitleTimeMs(curAudioMs, dur)
 		try {
-			const list = subtitleItems.value || []
-			let idx = -1
-			for (let i = 0; i < list.length; i++) {
-				const s = list[i]
-				const st = typeof s?.startMs === 'number' ? s.startMs : 0
-				const ed = typeof s?.endMs === 'number' ? s.endMs : 0
-				if (cur >= st && cur <= ed) {
-					idx = i
-					break
-				}
-			}
-			highlightIndex.value = idx
+			highlightIndex.value = findHighlightIndex(curSubMs)
 		} catch (e) {
 			highlightIndex.value = -1
 		}
-		var pos = Math.min(100, Math.round(cur / dur * 100));
+		var pos = Math.min(100, Math.round(curAudioMs / dur * 100));
 		playing.value = !audioObj.paused;
 		if (durMsFromAudio > 0) {
 			player_durationNum.value = dur;
 			player_duration.value = formatTime(dur);
 		}
-		player_currentTime.value = formatTime(cur);
+		player_currentTime.value = formatTime(curAudioMs);
 		player_position.value = pos;
 	}, 100);
 }
