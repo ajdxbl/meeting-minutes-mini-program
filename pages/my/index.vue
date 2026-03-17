@@ -50,7 +50,7 @@
 				</button>
 			</view>
 
-			<view class="vip-card" @click="goVip">
+			<view v-if="getToken()" class="vip-card" @click="goVip">
 				<view class="vip-card__header">
 					<view class="vip-card__title">
 						<uni-icons type="paperplane-filled" size="16" color="#0ea5a4"></uni-icons>
