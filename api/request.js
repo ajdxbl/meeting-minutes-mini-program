@@ -124,12 +124,20 @@ instance.interceptors.response.use(
 		}
       return Promise.reject(new Error('token expired'))
     }
+	if (code !== 200) {
+		uni.showToast({
+			icon: 'none',
+			title: '系统升级中'
+		})
+		return Promise.reject(new Error(msg))
+	}
     return res
   },
   error => {
     uni.showToast({
-      title: 'error'
-    })
+		icon: 'none',
+		title: '系统升级中'
+	})
     return Promise.reject(error)
   }
 );

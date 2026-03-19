@@ -265,7 +265,8 @@
 		strFormatMonthTime
 	} from '@/utils/format.js'
 	import {
-		checkDailyUploadLimit
+		checkDailyUploadLimit,
+		createMeetingSegment
 	} from '@/api/index.js'
 	import env from '@/env'
 	import { getCurrentTeamId } from '@/utils/team.js'
@@ -327,6 +328,44 @@
 	let asrStopPending = false
 	let asrLastUtterancesPayload = null
 	const asrUtterKeySet = new Set()
+
+	const uploadMeetingSegmentsBySubtitles = async (taskId) => {
+		const subtitles = Array.isArray(playerSubtitles.value) ? playerSubtitles.value : []
+		if (!subtitles.length) return
+
+		for (let i = 0; i < subtitles.length; i++) {
+			const s = subtitles[i] || {}
+			const stMs = Number(s.startMs ?? s.startTime ?? s.start_time ?? 0)
+			const edMs = Number(s.endMs ?? s.endTime ?? s.end_time ?? 0)
+			const stSec = Math.max(0, Math.floor((Number.isFinite(stMs) ? stMs : 0) / 1000))
+			const edSec = Math.max(stSec, Math.ceil((Number.isFinite(edMs) ? edMs : stMs) / 1000))
+			const segmentText = (s.text || '').trim()
+			const translatedText = (s.translatedText || s.translated_text || '').trim()
+			const dialectType = (s.dialectType || s.dialect_type || '').trim()
+
+			uni.showLoading({
+				title: `上传分段 ${i + 1}/${subtitles.length}`,
+				mask: true
+			})
+
+			const payload = {
+				taskId: taskId,
+				segmentIndex: i + 1,
+				segmentStartTime: stSec,
+				segmentEndTime: edSec,
+				segmentText: segmentText || undefined,
+				translatedText: translatedText || undefined,
+				dialectType: dialectType || undefined,
+				segmentStatus: 'COMPLETED'
+			}
+			const res = await createMeetingSegment(payload)
+			const code = res && res.data ? res.data.code : null
+			if (code !== 200) {
+				const msg = (res && res.data && (res.data.msg || res.data.message)) ? (res.data.msg || res.data.message) : '上传分段失败'
+				throw new Error(msg)
+			}
+		}
+	}
 
 	const ASR_LOCAL_LEAD_MS = 500
 	const ASR_LOCAL_MIN_STEP_MS = 80
@@ -1380,7 +1419,10 @@
 			const initData = await this.initiateMultipartUpload(file);
 			const parts = await this.uploadAllParts(file, initData);
 			await this.completeMultipartUpload(initData, parts);
-			return initData;
+			return {
+				...initData,
+				taskId: this.taskId || (initData && initData.taskId)
+			};
 		}
 		
 		async initiateMultipartUpload(file) {
@@ -1393,7 +1435,7 @@
 				`?fileName=${encodeURIComponent(fileName)}` +
 				`&fileSize=${encodeURIComponent(fileSize)}` +
 				`&targetParts=${encodeURIComponent(targetParts)}` +
-        `&teamId=${getCurrentTeamId()?getCurrentTeamId():''}`;
+				`&teamId=${getCurrentTeamId()?getCurrentTeamId():''}`;
 
 			const response = await new Promise((resolve, reject) => {
 				uni.request({
@@ -1417,6 +1459,7 @@
 			const data = result.data;
 			this.partSize = data.partSize;
 			this.concurrency = data.totalParts;
+			this.taskId = data && data.taskId ? data.taskId : null
 
 			if (this.onAnalysis) {
 				this.onAnalysis({
@@ -1594,7 +1637,9 @@
 			});
 			
 			// 执行上传
-			await uploader.uploadFile(file);
+			const initData = await uploader.uploadFile(file);
+			const uploadTaskId = uploader && uploader.taskId ? uploader.taskId : (initData && initData.taskId ? initData.taskId : null)
+			await uploadMeetingSegmentsBySubtitles(uploadTaskId)
 			
 			uni.hideLoading();
 			stillUp.value = '0';
@@ -1637,7 +1682,7 @@
 			throw error;
 		}
 	}
-
+	
 	var recStop = async () => {
 		// 防止重复点击
 		if (isProcessing.value) return

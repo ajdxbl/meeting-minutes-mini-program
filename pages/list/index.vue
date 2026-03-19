@@ -201,7 +201,9 @@
 	const pageRequestId = ref(0) // 分页加载请求序列号（用于丢弃过期响应）
 	const refreshRequestId = ref(0) // 轮询刷新请求序列号（用于丢弃过期响应）
 	const pattern = reactive({
-		icon: 'mic-filled'
+		icon: 'mic-filled',
+		buttonColor: '#4f84ff',
+		iconColor: '#fff'
 	})
 	const searchValue = ref('')
 	const rightOptions = reactive([{

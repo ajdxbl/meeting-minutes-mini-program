@@ -187,6 +187,7 @@
             </view>
           </view>
         </view>
+		<view style="height: 50px;"></view>
       </scroll-view>
       <ai-qa-btn :task-id="taskId" />
     </view>
@@ -392,6 +393,19 @@
 	const adRequired = ref(false)
 	const adCompleted = ref(false)
 	const canShowContent = computed(() => !adRequired.value || adCompleted.value)
+	const isDevBuild = (() => {
+		try {
+			if (typeof wx !== 'undefined' && wx.getAccountInfoSync) {
+				const info = wx.getAccountInfoSync()
+				const envVersion = info && info.miniProgram ? info.miniProgram.envVersion : ''
+				if (envVersion === 'develop' || envVersion === 'trial') return true
+			}
+		} catch (e) {}
+		try {
+			return typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production'
+		} catch (e) {}
+		return false
+	})()
 
 	// 根据 createTime 控制是否展示“字幕”tab：
 	// createTime === false 视为老数据，仅显示“总结”
@@ -470,6 +484,13 @@
 			proceedInit().catch(() => {})
 		}
 
+		if (isDevBuild) {
+			adRequired.value = false
+			adCompleted.value = true
+			ensureProceedInit()
+			return
+		}
+
 		const isFromShare = options?.fromShare === '1' || options?.fromShare === 1
 		if (isFromShare) {
 			adRequired.value = false
@@ -525,11 +546,18 @@
 
 	const retryWatchAd = async () => {
 		if (!isPageAlive) return
+		if (isDevBuild) {
+			adRequired.value = false
+			adCompleted.value = true
+			return
+		}
+
 		if (!videoAd) {
 			uni.showToast({ title: '当前环境不支持广告', icon: 'none' })
 			adRequired.value = false
 			return
 		}
+
 		try {
 			await videoAd.show()
 		} catch (e) {
@@ -1246,6 +1274,32 @@
 			}
 		}
 		return 0
+	}
+
+	const seekToSegment = (item) => {
+		try {
+			if (!item) return
+			activeSegmentId.value = item.segmentId || null
+			const start = parseSegmentTime(item.segmentStartTime)
+			const startTime = Math.max(0, Number(start) || 0)
+			if (!audioUrl.value) {
+				uni.showToast({ title: '暂无音频', icon: 'none' })
+				return
+			}
+			if (!innerAudioContext) {
+				pendingSeekTime.value = startTime
+				initAudio()
+				return
+			}
+			const wasPlaying = isAudioPlaying.value
+			innerAudioContext.pause()
+			innerAudioContext.seek(startTime)
+			if (wasPlaying) {
+				innerAudioContext.play()
+			}
+		} catch (e) {
+			console.error('seekToSegment failed', e)
+		}
 	}
 
   const getMeetingSegment = async () => {

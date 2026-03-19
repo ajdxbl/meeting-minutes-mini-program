@@ -1,5 +1,5 @@
-// let URL = '192.168.10.111:8003'
-let URL = '192.168.10.113:8003'
+let URL = '192.168.10.111:8003'
+// let URL = '192.168.10.113:8003'
 // let URL = 'www.zxsl.zxmap.cn/ai-api'
 
 let VOLC_ASR_APP_KEY = '7951392331'

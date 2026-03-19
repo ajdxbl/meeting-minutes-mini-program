@@ -60,6 +60,11 @@ export const getmeetingSegmentDetail = (params) => {
 	return request.get(`/business/meetingSegment/${params}`)
 }
 
+// 新增会议音频分段
+export const createMeetingSegment = (params) => {
+	return request.post('/business/meetingSegment', params)
+}
+
 // 获取会议附件列表
 export const listMeetingFile = (params) => {
 	return request.get('/business/meetingFile/list', params)

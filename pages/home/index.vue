@@ -2,11 +2,7 @@
 	<view class="main">
 		<view :style="{ height: navBarHeight + 'px', backgroundColor: navBarBg }" class="custom-nav-bar"
 			style="transition: background-color 0.3s ease;">
-			<view class="user-avatar" @click="goMyPage()">
-				<!-- <up-image :src="imgSrc" width="100%" mode="scaleToFill"></up-image> -->
-				<!-- <uni-icons custom-prefix="iconfont" type="icon-touxiang" size="25"></uni-icons> -->
-				<image :src="userPic" mode="aspectFit"></image>
-			</view>
+
 		</view>
 		<view class="image-container">
 			<up-image src="https://www.zxsl.zxmap.cn/zxch-app/2025/07/01/936e27e9af7b4df2a8f46b159594d022.png"
