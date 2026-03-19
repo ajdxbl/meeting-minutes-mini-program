@@ -192,6 +192,7 @@
       <ai-qa-btn :task-id="taskId" />
     </view>
 	</view>
+	
 
 	<!-- 音频设置弹窗 -->
 	<view v-if="showAudioSettings" class="audio-settings-mask" @click="showAudioSettings = false">
