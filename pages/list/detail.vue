@@ -79,7 +79,7 @@
         </up-tabs>
       </view>
       <!-- 页面内容，设置了顶部内边距以避免被固定元素遮挡 -->
-      <scroll-view class="page-content" scroll-y :style="{ height: contentScrollHeight + 'px' }">
+      <scroll-view class="page-content" scroll-y :scroll-into-view="scrollIntoViewId" :scroll-with-animation="true" :style="{ height: contentScrollHeight + 'px' }">
         <view v-if="!canShowContent" class="content_detail">
           <view class="ad-gate">
 			<view style="margin-bottom: 40px;"><text class="ad-gate__title">请完成广告观看后显示内容</text></view>
@@ -376,6 +376,26 @@
 	const activeSegmentAnchor = computed(() =>
 		activeSegmentId.value ? 'seg-' + activeSegmentId.value : ''
 	)
+	const scrollIntoViewId = ref('')
+	let autoScrollTimer = null
+	let lastAutoScrollTs = 0
+
+	const requestScrollToActiveSegment = () => {
+		if (autoScrollTimer) {
+			clearTimeout(autoScrollTimer)
+			autoScrollTimer = null
+		}
+		const now = Date.now()
+		const wait = Math.max(0, 250 - (now - lastAutoScrollTs))
+		autoScrollTimer = setTimeout(async () => {
+			autoScrollTimer = null
+			lastAutoScrollTs = Date.now()
+			if (!activeSegmentAnchor.value) return
+			scrollIntoViewId.value = ''
+			await nextTick()
+			scrollIntoViewId.value = activeSegmentAnchor.value
+		}, wait)
+	}
 
 	const mindDataObj = ref()
 	const mindData = ref()
@@ -424,6 +444,13 @@
 		const h = systemHeight.value - textareaHeight.value
     return h > 0 ? h : 0
   })
+
+	watch([activeSegmentId, contentTab, isEditContent], () => {
+		if (contentTab.value !== 'raw') return
+		if (isEditContent.value) return
+		if (!activeSegmentId.value) return
+		requestScrollToActiveSegment()
+	})
 
 	onLoad((options) => {
 		const safeJsonParse = (val) => {
@@ -1377,6 +1404,10 @@
 		if (playbackRateReadyTimeoutId) {
 			clearTimeout(playbackRateReadyTimeoutId)
 			playbackRateReadyTimeoutId = null
+		}
+		if (autoScrollTimer) {
+			clearTimeout(autoScrollTimer)
+			autoScrollTimer = null
 		}
 	}
 
