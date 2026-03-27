@@ -2,15 +2,21 @@
 	<view>
 		<view :class="Class" :style="{display:show?'':'none'}" style="margin-top: 10%;">
 			<view v-if="show" class="audio-player">
-				<view class="subtitle-box">
+				<scroll-view
+					class="subtitle-box"
+					scroll-y
+					:scroll-into-view="scrollIntoView"
+					scroll-with-animation
+				>
 					<view
 						v-for="(item, index) in subtitleItems"
 						:key="index"
+						:id="'subtitle-' + index"
 						:class="['subtitle-item', highlightIndex === index ? 'active' : '']"
 					>
 						{{ item.text }}
 					</view>
-				</view>
+				</scroll-view>
 				<view class="audio-player-main">
 					<!-- 播放按钮：准备中显示 loading，否则显示播放/暂停 -->
 					<view v-if="isPreparing" class="audio-player-play" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
@@ -64,7 +70,7 @@
 </template>
 
 <script setup>
-import { ref, getCurrentInstance, defineProps, watch, computed } from 'vue';
+import { ref, getCurrentInstance, defineProps, watch, computed, nextTick } from 'vue';
 
 // 引入 RecordApp 和 $T
 let RecordApp, $T;
@@ -95,6 +101,7 @@ const aBuf0New = ref()
 const pathNew = ref()
 const upName = ref("")
 const highlightIndex = ref(-1)
+const scrollIntoView = ref('')
 
 const props = defineProps({
   reclog: {
@@ -203,11 +210,28 @@ watch(
 	(v) => {
 		try {
 			highlightIndex.value = -1
+			scrollIntoView.value = ''
 		} catch (e) {
 			highlightIndex.value = -1
+			scrollIntoView.value = ''
 		}
 	},
 	{ immediate: true, deep: true }
+)
+
+watch(
+	() => highlightIndex.value,
+	(idx) => {
+		if (!show.value) return
+		if (typeof idx !== 'number' || idx < 0) return
+		const target = 'subtitle-' + idx
+		if (scrollIntoView.value === target) {
+			scrollIntoView.value = ''
+		}
+		nextTick(() => {
+			scrollIntoView.value = target
+		})
+	}
 )
 
 // 获取文本
@@ -620,6 +644,9 @@ defineExpose({
 		line-height: 20px;
 		min-height: 20px;
 		word-break: break-all;
+		height: 150rpx;
+		box-sizing: border-box;
+		overflow-y: auto;
 	}
 
 	.subtitle-item {
@@ -645,6 +672,7 @@ defineExpose({
 
 	.audio-player {
 		margin: 0 16px 10px 16px;
+		height: 240rpx;
 		/* padding: 10px 16px; */
 		/* background-color: #f5f9ff; */
 		/* border-radius: 24px; */

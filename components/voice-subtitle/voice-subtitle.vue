@@ -10,6 +10,7 @@
 					v-for="(item, idx) in renderLines"
 					:key="idx"
 					class="vs-line"
+					:class="{ 'vs-fade': idx === fadeIndex }"
 				>
 					{{ item }}
 				</view>
@@ -47,6 +48,22 @@ export default {
 			} catch (e) {
 				return 24
 			}
+		},
+		// viewportStyle() {
+		// 	const lines = (Number(this.maxLines) || 3) + 1
+		// 	const lhRpx = Number(this.lineHeightRpx) || 52
+		// 	let lhPx = 24
+		// 	try {
+		// 		lhPx = uni.upx2px(lhRpx)
+		// 	} catch (e) {}
+		// 	const extraPx = Math.max(6, Math.round(lhPx * 0.25))
+		// 	return {
+		// 		height: `${Math.max(1, lines) * Math.max(1, lhPx) + extraPx}px`
+		// 	}
+		// },
+		fadeIndex() {
+			const exceed = this.renderLines && this.renderLines.length > this.maxLines
+			return exceed && this._isAnimating ? 0 : -1
 		},
 		innerStyle() {
 			const duration = this._withTransition ? this.animDurationMs : 0
@@ -185,17 +202,16 @@ export default {
 <style scoped>
 .vs-container {
 	width: 100%;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.58) 100%);
+	background: transparent;
 	border-radius: 16rpx;
-	padding: 18rpx 18rpx 16rpx;
+	padding: 0;
 	box-sizing: border-box;
-	border: 1rpx solid rgba(255, 255, 255, 0.10);
-	backdrop-filter: blur(6px);
-	box-shadow: 0 12rpx 30rpx rgba(0, 0, 0, 0.18);
+	border: 0;
+	backdrop-filter: none;
+	box-shadow: none;
 }
 
 .vs-viewport {
-	height: 240rpx;
 	overflow: hidden;
 }
 
@@ -205,15 +221,29 @@ export default {
 
 .vs-line {
 	font-size: 32rpx;
-	color: rgba(255, 255, 255, 0.9);
+	color: rgba(17, 17, 17, 0.88);
 	line-height: 50rpx;
-	opacity: 0.9;
+	opacity: 1;
+}
+
+.vs-fade {
+	animation: vs-line-fade-out 220ms ease forwards;
 }
 
 .vs-current {
 	font-weight: 700;
 	opacity: 1;
-	color: rgba(255, 255, 255, 1);
-	text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.35);
+	color: rgba(0, 0, 0, 0.92);
+	text-shadow: none;
+	animation: none;
+}
+
+@keyframes vs-line-fade-out {
+	0% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
 }
 </style>

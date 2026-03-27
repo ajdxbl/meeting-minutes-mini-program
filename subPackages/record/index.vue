@@ -907,7 +907,6 @@
 							return
 						}
 						const payloadObj = ctx._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
-						try { console.log(logPrefix, { parsed, payloadObj }) } catch (e) {}
 						if (payloadObj) ctx.onResult(payloadObj)
 					} catch (e) {
 						ctx.onError(e)
@@ -922,15 +921,12 @@
 				} catch (e) {}
 
 				uni.onSocketOpen(() => {
-					try { console.log('[ASR WS] uni.onSocketOpen') } catch (e) {}
 					handleOpen(this)
 				})
 				uni.onSocketError((err) => {
-					try { console.log('[ASR WS] uni.onSocketError:', err) } catch (e) {}
 					handleError(this, err)
 				})
 				uni.onSocketClose(() => {
-					try { console.log('[ASR WS] uni.onSocketClose') } catch (e) {}
 					handleClose(this)
 				})
 				uni.onSocketMessage((res) => handleMessage(this, res, '[ASR WS] recv:'))
@@ -2018,14 +2014,13 @@
 		width: 92vw;
 		margin: 16px auto 0;
 		border-radius: 12px;
-		background: rgba(0, 0, 0, 0.65);
 		box-sizing: border-box;
 		padding: 10px 12px;
 	}
 
 	.asr-title {
 		font-size: 12px;
-		color: rgba(255, 255, 255, 0.85);
+		color: rgba(17, 17, 17, 0.85);
 		margin-bottom: 8px;
 	}
 
@@ -2096,7 +2091,7 @@
 		flex: 1;
 		background-color: #fff;
 		border-radius: 20px 20px 0 0;
-		padding-bottom: calc(env(safe-area-inset-bottom) + 440rpx);
+		padding-bottom: calc(env(safe-area-inset-bottom) + 200rpx);
 	}
 
 	.page-content_bottom {

@@ -4,7 +4,7 @@ let URL = '192.168.10.111:8003'
 
 let VOLC_ASR_APP_KEY = '7951392331'
 let VOLC_ASR_ACCESS_KEY = 'P_2tMdvGRhSpxcXjA-Sv3h7eudOispnr'
-let VOLC_ASR_RESOURCE_ID = 'volc.bigasr.sauc.duration'
+let VOLC_ASR_RESOURCE_ID = 'volc.seedasr.sauc.duration'
 let VOLC_ASR_WS_URL = 'wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async'
 
 // 客户端id
