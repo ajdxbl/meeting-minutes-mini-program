@@ -124,7 +124,7 @@ instance.interceptors.response.use(
 		}
       return Promise.reject(new Error('token expired'))
     }
-	if (code !== 200) {
+	if (code !== 200 && code !== 201) {
 		uni.showToast({
 			icon: 'none',
 			title: '系统升级中'

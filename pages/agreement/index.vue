@@ -102,6 +102,38 @@
 
 如您对本政策有任何疑问，可通过产品内“意见反馈”与我们联系。`
 
+	const paidServiceContent = `欢迎您使用本产品的付费服务（以下简称“付费服务”）。在您购买或使用付费服务前，请您仔细阅读并充分理解本《付费服务协议》（以下简称“本协议”）。
+
+一、协议适用范围
+1.1 本协议适用于您在本产品内购买、开通、续费、使用与付费服务相关的一切行为。
+1.2 如本协议与其他协议/规则不一致，以本协议与付费服务相关条款为准。
+
+二、付费服务内容
+2.1 付费服务可能包含会员权益、配额、增值能力等，具体以页面展示及实际开通内容为准。
+2.2 我们可能根据产品迭代对付费服务内容进行调整，调整后的内容以页面展示为准。
+
+三、价格、支付与开通
+3.1 价格以您下单页面显示为准。
+3.2 您应在确认订单信息无误后完成支付。支付成功后，权益将按照页面规则生效。
+
+四、退款与取消（如适用）
+4.1 由于数字化服务的即时性与可复制性，除法律法规另有规定或页面另有明确承诺外，付费服务一经开通通常不支持退款。
+4.2 若出现重复扣费、系统异常等情况，您可通过产品内反馈渠道联系我们核实处理。
+
+五、用户义务与限制
+5.1 您不得利用付费服务从事违法违规活动。
+5.2 您不得以任何形式转让、出租、出借付费权益或进行不当牟利行为。
+
+六、免责声明与责任限制
+6.1 我们将尽力保障服务稳定，但不对因网络、不可抗力等导致的服务中断承担超出法律允许范围的责任。
+
+七、协议变更
+7.1 我们有权根据需要对本协议进行更新，并在产品内提示。您继续使用付费服务即视为接受更新后的协议。
+
+八、争议解决
+8.1 本协议适用中华人民共和国法律。
+8.2 因本协议产生的争议，双方应友好协商解决；协商不成的，任一方可向运营方所在地有管辖权的人民法院提起诉讼。`
+
 	const onReachBottom = () => {
 		canConfirm.value = true
 	}
@@ -109,6 +141,8 @@
 	const confirmRead = () => {
 		if (type.value === 'service') {
 			uni.setStorageSync('agreement_read_service', true)
+		} else if (type.value === 'paid_service') {
+			uni.setStorageSync('agreement_read_paid_service', true)
 		} else {
 			uni.setStorageSync('agreement_read_privacy', true)
 		}
@@ -117,11 +151,14 @@
 
 	onLoad((options) => {
 		const t = (options && options.type) ? String(options.type) : 'service'
-		type.value = t === 'privacy' ? 'privacy' : 'service'
+		type.value = t === 'privacy' ? 'privacy' : t === 'paid_service' ? 'paid_service' : 'service'
 		canConfirm.value = false
 		if (type.value === 'service') {
 			title.value = '用户服务协议'
 			content.value = serviceContent
+		} else if (type.value === 'paid_service') {
+			title.value = '付费服务协议'
+			content.value = paidServiceContent
 		} else {
 			title.value = '隐私政策'
 			content.value = privacyContent

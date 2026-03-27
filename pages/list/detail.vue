@@ -326,6 +326,7 @@
 	} from '@dcloudio/uni-app' // 新增引入
 	import mindMap from '@/components/mind-map/mind-map.vue'
 	import AiQaBtn from '@/components/ai-qa-btn/ai-qa-btn.vue'
+	import { getMembershipStatus } from '@/api/my.js'
 
 	const navBarHeight = ref(0);
 	const userStore = useAuthStore();
@@ -362,6 +363,10 @@
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
 	const textHeight = ref(0)
+	const safeTextHeight = computed(() => {
+		const h = Number(textHeight.value) || 0
+		return h > 360 ? h : 360
+	})
 	const tabsHeight = ref(0)
 	const videoHeight = ref(0)
 	const systemHeight = ref(0)
@@ -404,32 +409,41 @@
 	const showMindMap = ref(true);
 	const meetingSegment = ref([])
 	const showAudioSettings = ref(false)
-  const showMore = ref(false)
+  	const showMore = ref(false)
 	const skipSilence = ref(false)
 	const playbackRate = ref(1.0)
 	const detailIntervalId = ref(null)
 	const detailstartgetDetail = ref(null)
 	const createTime = ref()
-  const isMyInfo = ref(true)
+  	const isMyInfo = ref(true)
 	const adRequired = ref(false)
 	const adCompleted = ref(false)
 	const canShowContent = computed(() => !adRequired.value || adCompleted.value)
-	const isDevBuild = (() => {
-		try {
-			if (typeof wx !== 'undefined' && wx.getAccountInfoSync) {
-				const info = wx.getAccountInfoSync()
-				const envVersion = info && info.miniProgram ? info.miniProgram.envVersion : ''
-				if (envVersion === 'develop' || envVersion === 'trial') return true
-			}
-		} catch (e) {}
-		try {
-			return typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production'
-		} catch (e) {}
-		return false
-	})()
+	const isDevBuild = async () => {
+		// const cached = uni.getStorageSync('isVip')
+		// if (cached === true || cached === false) {
+		// 	return cached
+		// }
+		// if (cached === 'true') return true
+		// if (cached === 'false') return false
 
-	// 根据 createTime 控制是否展示“字幕”tab：
-	// createTime === false 视为老数据，仅显示“总结”
+		const res = await getMembershipStatus()
+		const data = res && res.data ? res.data : null
+		if (data && data.code === 200) {
+			if(data.data.isMember == 1) {
+				uni.setStorageSync('isVip', true)
+				return true
+			}else {
+				uni.setStorageSync('isVip', false)
+				return false
+			}
+		} else if (data && data.code === 201) {
+			uni.setStorageSync('isVip', false)
+			return false
+		}
+		return false
+	}
+
 	const tabList = computed(() => {
 		if (createTime.value === false) {
 			return [
@@ -453,7 +467,7 @@
 		requestScrollToActiveSegment()
 	})
 
-	onLoad((options) => {
+	onLoad(async (options) => {
 		const safeJsonParse = (val) => {
 			if (val == null) return null
 			if (typeof val !== 'string') return val
@@ -512,7 +526,7 @@
 			proceedInit().catch(() => {})
 		}
 
-		if (isDevBuild) {
+		if (await isDevBuild()) {
 			adRequired.value = false
 			adCompleted.value = true
 			ensureProceedInit()
@@ -574,7 +588,7 @@
 
 	const retryWatchAd = async () => {
 		if (!isPageAlive) return
-		if (isDevBuild) {
+		if (await isDevBuild()) {
 			adRequired.value = false
 			adCompleted.value = true
 			return

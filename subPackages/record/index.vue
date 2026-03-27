@@ -173,12 +173,15 @@
 		</view>
 		<uni-popup ref="uploadLimitDialog" type="dialog">
 			<view class="upload-limit-dialog">
+				<view class="upload-limit-close" @click="closeUploadLimitDialog">
+					<uni-icons type="closeempty" size="20" color="#909399"></uni-icons>
+				</view>
 				<view class="upload-limit-title">上传次数已达上限</view>
 				<view class="upload-limit-content">
-					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，或等到明天再试。' }}
+					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，购买会员可无限制使用，或等到明天再试。' }}
 				</view>
 				<view class="upload-limit-actions">
-					<button class="upload-limit-btn ghost" @click="closeUploadLimitDialog">我知道了</button>
+					<button class="upload-limit-btn primary" @click="goToVipPage">去开通会员</button>
 					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
 				</view>
 			</view>
@@ -1059,6 +1062,13 @@
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
 
+	const goToVipPage = () => {
+		closeUploadLimitDialog()
+		uni.navigateTo({
+			url: '/pages/vip/index'
+		})
+	}
+
 	// 清理临时录音文件（彻底清理所有音频临时文件）
 	const cleanupTempFiles = () => {
 		const fs = uni.getFileSystemManager();
@@ -1382,7 +1392,7 @@
 			if (res.data.code === 200) {
 				const data = res.data.data
 				if (data.canUpload === false) {
-					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，或等到明天再试。`
+					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，购买会员可无限制使用，或等到明天再试。`
 					uploadLimitDialog.value && uploadLimitDialog.value.open()
 					return false
 				}
@@ -1702,6 +1712,7 @@
 			}
 		} catch (e) {}
 		commitSegment(recDurationMs.value)
+		
 		try {
 			asrStopPending = true
 			if (asrLastUtterancesPayload) {
@@ -2233,6 +2244,7 @@
 
 	.recwave-WaveView {
 		/* margin-top: 80px; */
+		margin-top: 0;
 	}
 
 	.box {
@@ -2415,6 +2427,18 @@
 		border-radius: 14px;
 		padding: 18px 16px 14px 16px;
 		box-sizing: border-box;
+		position: relative;
+	}
+
+	.upload-limit-close {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 28px;
+		height: 28px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.upload-limit-title {

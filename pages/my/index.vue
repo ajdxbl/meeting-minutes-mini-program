@@ -59,19 +59,15 @@
 					</view>
 					<view class="vip-card__cta" @click.stop="goVip">{{ vipCtaText }}</view>
 				</view>
-				<view class="vip-card__desc">查看当前额度与使用权益（支持时长 / 字数 / 次数）</view>
-				<view class="vip-card__chips">
+				<view class="vip-card__desc">{{ vipDescText }}</view>
+				<view class="vip-card__chips" v-if="isMembershipActive">
 					<view class="vip-chip">
-						<text class="vip-chip__k">时长</text>
-						<text class="vip-chip__v">{{ vipTimeText }}</text>
+						<text class="vip-chip__k">开通</text>
+						<text class="vip-chip__v">{{ membershipStartTimeText }}</text>
 					</view>
 					<view class="vip-chip">
-						<text class="vip-chip__k">字数</text>
-						<text class="vip-chip__v">{{ vipTokenText }}</text>
-					</view>
-					<view class="vip-chip">
-						<text class="vip-chip__k">次数</text>
-						<text class="vip-chip__v">{{ vipFreeTimesText }}</text>
+						<text class="vip-chip__k">到期</text>
+						<text class="vip-chip__v">{{ membershipExpireTimeText }}</text>
 					</view>
 				</view>
 			</view>
@@ -185,6 +181,7 @@
 	import { getCurrentTeamId } from '@/utils/team.js'
 	import { getMyTeams, getMyPendingInvites } from '@/api/team.js'
 	import { bindWx } from '@/api/login.js'
+	import { getMembershipStatus } from '@/api/my.js'
 	import env from '@/env'
 
 	const navBarHeight = ref(0);
@@ -199,6 +196,8 @@
 	const bindingWx = ref(false)
 	const showBindWx = ref(false)
 	const uploadLimitDialog = ref(null)
+	const membershipStatus = ref(null)
+	const membershipLoading = ref(false)
 
 	const vipInfo = computed(() => {
 		const loginInfo = uni.getStorageSync('loginInfo')
@@ -217,7 +216,10 @@
 
 	const isVipOpened = computed(() => {
 		const v = vipInfo.value
+		const m = membershipStatus.value
 		return !!(
+			m?.isMember === 1 ||
+			m?.isMember === '1' ||
 			v?.vipOpened ||
 			v?.isVip ||
 			v?.vip ||
@@ -226,6 +228,65 @@
 			v?.memberStatus === 1 ||
 			v?.memberStatus === '1'
 		)
+	})
+
+	const loadMembership = async () => {
+		if (!getToken()) {
+			membershipStatus.value = null
+			return
+		}
+		if (membershipLoading.value) return
+		membershipLoading.value = true
+		try {
+			const res = await getMembershipStatus()
+			const data = res && res.data ? res.data : null
+			if (data && data.code === 200) {
+				membershipStatus.value = data.data || null
+				data.data.isMember == 1?uni.setStorageSync('isVip', true):uni.setStorageSync('isVip', false)
+			} else if (data && data.code === 201) {
+				membershipStatus.value = {
+					isMember: 0
+				}
+				uni.setStorageSync('isVip',false)
+			} else {
+				membershipStatus.value = null
+			}
+		} catch (e) {
+			membershipStatus.value = null
+		} finally {
+			membershipLoading.value = false
+		}
+	}
+
+	const isMembershipActive = computed(() => {
+		const m = membershipStatus.value
+		return !!(m && (m.isMember === 1 || m.isMember === '1'))
+	})
+
+	const formatMembershipTime = (val) => {
+		if (!val) return '--'
+		const s = String(val)
+		return s.length >= 10 ? s.slice(0, 10) : s
+	}
+
+	const membershipCardTypeText = computed(() => {
+		const v = membershipStatus.value
+		return v && v.cardType ? String(v.cardType) : '--'
+	})
+
+	const membershipStartTimeText = computed(() => {
+		const v = membershipStatus.value
+		return formatMembershipTime(v && v.startTime)
+	})
+
+	const membershipExpireTimeText = computed(() => {
+		const v = membershipStatus.value
+		return formatMembershipTime(v && v.expireTime)
+	})
+
+	const vipDescText = computed(() => {
+		if (isMembershipActive.value) return '查看会员有效期与权益说明'
+		return '点击获取额度和使用权益的更多信息。'
 	})
 
 	const vipRemainingMinutes = computed(() => {
@@ -260,6 +321,7 @@
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
+
 	onShareAppMessage(() => {
 		return {
 			title: '邀请你注册 会议听悟',
@@ -271,7 +333,7 @@
 	const invite = () => {
 		uploadLimitDialog.value.open()
 	}
-	
+
 	const isWxBound = (u) => {
 		return !!(
 			u?.openId ||
@@ -369,6 +431,7 @@
 			pendingInviteCount.value = 0
 		}
 	}
+
 	const updateCanManageTeam = () => {
 		if (!getToken()) {
 			canManageTeam.value = false;
@@ -383,7 +446,7 @@
 		canManageTeam.value = role === 'OWNER' || role === 'ADMIN' || role === 'MEMBER';
 		return canManageTeam.value;
 	}
-	
+
 	const goLogin = (val) => {
 		if(!getToken()){
 			uni.redirectTo({
@@ -397,22 +460,22 @@
 			})
 		}
 	}
-	
+
 	const loginOut = () => {
 		logoutDialog.value.open()
 	}
-	
+
 	const logoutConfirm = async () => {
 		await userStore.logout()
 		await uni.redirectTo({
 			url:'/pages/login'
 		})
 	}
-	
+
 	const logoutClose = () => {
 		logoutDialog.value.close()
 	}
-	
+
 	const goTeam = () => {
 		if(!getToken()){
 			uni.redirectTo({
@@ -424,7 +487,7 @@
 			url:'/pages/my/team'
 		})
 	}
-	
+
 	const goInfo = () => {
 		if (!getToken()) {
 			uni.redirectTo({
@@ -436,7 +499,7 @@
 			url: '/pages/info/index'
 		})
 	}
-	
+
 	const goTeamManage = () => {
 		if (!getToken()) {
 			uni.redirectTo({
@@ -448,15 +511,14 @@
 			url: '/pages/team/manage'
 		})
 	}
-	
-	// 加载当前团队信息
+
 	const loadCurrentTeam = async () => {
 		if (!getToken()) {
 			currentTeamName.value = ''
 			currentTeamRole.value = ''
 			return
 		}
-		
+
 		const teamId = getCurrentTeamId()
 		if (!teamId) {
 			// 当前在个人空间
@@ -466,29 +528,6 @@
 		}
 		currentTeamName.value = uni.getStorageSync('myTeams').teamName
 		currentTeamRole.value = uni.getStorageSync('myTeams').role || uni.getStorageSync('myTeams').myRole || ''
-		// try {
-		// 	const res = await getMyTeams()
-		// 	if (res.data.code === 200) {
-		// 		const data = res.data.data
-		// 		// 合并所有团队
-		// 		const allTeams = [
-		// 			...(data.ownedTeams || []),
-		// 			...(data.joinedTeams || [])
-		// 		]
-		// 		// 查找当前团队
-		// 		const currentTeam = allTeams.find(team => team.teamId === teamId)
-		// 		if (currentTeam) {
-		// 			currentTeamName.value = currentTeam.teamName
-		// 		} else {
-		// 			// 团队不存在，可能已被删除或移除
-		// 			currentTeamName.value = ''
-		// 			uni.removeStorageSync('myTeams')
-		// 		}
-		// 	}
-		// } catch (error) {
-		// 	console.error('加载团队信息失败:', error)
-		// 	currentTeamName.value = ''
-		// }
 	}
 
 	onMounted(async () => {
@@ -511,19 +550,30 @@
 				// 加载当前团队信息
 				loadCurrentTeam()
 				loadPendingInviteCount()
+				loadMembership()
 			}
 		},500)
 	});
-	
+
 	onShow(()=>{
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
+		const paySuccess = !!uni.getStorageSync('vip_pay_success')
+		if (paySuccess) {
+			uni.removeStorageSync('vip_pay_success')
+		}
 		// 刷新团队信息（从团队页面返回时可能切换了团队）
 		if(getToken()){
 				refreshUserProfile()
 				loadCurrentTeam()
 				loadPendingInviteCount()
 				updateCanManageTeam()
+				loadMembership()
+				if (paySuccess) {
+					uni.showToast({ title: '会员信息已更新', icon: 'none' })
+				}
+		} else {
+			membershipStatus.value = null
 		}
 	})
 </script>

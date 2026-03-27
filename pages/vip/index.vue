@@ -8,21 +8,22 @@
 		</view>
 
 		<view class="page-content">
-			<view class="intro">
-				<view class="intro-title">为你的内容处理加点“余量”</view>
-				<view class="intro-subtitle">选择方案后将增加可用时长与字数；可在“我的-配额”随时查看</view>
-			</view>
 
 			<view class="seg">
-				<view class="seg-item" :class="{ 'seg-item--active': selectedPlan === 'month' }" @click="selectPlan('month')">
-					月度方案
-				</view>
-				<view class="seg-item" :class="{ 'seg-item--active': selectedPlan === 'year' }" @click="selectPlan('year')">
-					年度方案
+				<view
+					v-for="t in planTabs"
+					:key="t.value"
+					class="seg-item"
+					:class="{ 'seg-item--active': selectedPlan === t.value }"
+					@click="selectPlan(t.value)"
+				>
+					{{ t.label }}
 				</view>
 			</view>
+			<view class="empty-tip" v-if="cardsLoading">方案加载中...</view>
+			<view class="empty-tip" v-else-if="planTabs.length === 0">暂无可用方案</view>
 
-			<view class="plan-panel">
+			<view class="plan-panel" v-if="planTabs.length > 0">
 				<view class="plan-panel__top">
 					<view class="plan-panel__name">{{ planName }}</view>
 					<view class="plan-panel__price">
@@ -32,34 +33,34 @@
 				</view>
 				<view class="plan-panel__desc">{{ planDesc }}</view>
 				<view class="plan-panel__list">
-					<view class="plan-panel__item">
+					<view class="plan-panel__item" v-if="planBenefit1">
 						<uni-icons type="checkbox-filled" size="14" color="#0ea5a4"></uni-icons>
 						<text>{{ planBenefit1 }}</text>
 					</view>
-					<view class="plan-panel__item">
+					<view class="plan-panel__item" v-if="planBenefit2">
 						<uni-icons type="checkbox-filled" size="14" color="#0ea5a4"></uni-icons>
 						<text>{{ planBenefit2 }}</text>
-					</view>
-					<view class="plan-panel__item">
-						<uni-icons type="checkbox-filled" size="14" color="#0ea5a4"></uni-icons>
-						<text>支持多格式导出（DOCX / TXT / 思维导图）</text>
 					</view>
 				</view>
 			</view>
 
-			<view class="benefits-title">包含能力</view>
-			<view class="benefits-list">
-				<view class="benefit-row">
-					<view class="benefit-dot"></view>
-					<view class="benefit-text">长音视频转写与分段校对</view>
+			<view class="benefits-title">会员能力对照</view>
+			<view class="benefits-list benefits-compare">
+				<view class="compare-header">
+					<view class="compare-cell compare-cell--left">普通用户</view>
+					<view class="compare-cell compare-cell--right">会员</view>
 				</view>
-				<view class="benefit-row">
-					<view class="benefit-dot"></view>
-					<view class="benefit-text">会议摘要、行动项、重点提炼</view>
+				<view class="compare-row">
+					<view class="compare-cell compare-cell--left">平台能力：拥有平台全部能力（转写 / 摘要 / 导出等）</view>
+					<view class="compare-cell compare-cell--right">平台能力：拥有平台全部能力（转写 / 摘要 / 导出等）</view>
 				</view>
-				<view class="benefit-row">
-					<view class="benefit-dot"></view>
-					<view class="benefit-text">导出与分享（微信内打开/发送）</view>
+				<view class="compare-row">
+					<view class="compare-cell compare-cell--left">广告：需观看激励视频</view>
+					<view class="compare-cell compare-cell--right">广告：免广告</view>
+				</view>
+				<view class="compare-row">
+					<view class="compare-cell compare-cell--left">上传使用：上传次数有限制</view>
+					<view class="compare-cell compare-cell--right">上传使用：无限制上传使用</view>
 				</view>
 			</view>
 
@@ -67,8 +68,10 @@
 		</view>
 
 		<view class="buy-bar">
-			<view class="buy-main" @click="buyNow">确认选择 · {{ planName }} {{ planPrice }}</view>
-			<view class="buy-tips">点击即视为同意《付费服务协议》</view>
+			<view class="buy-agreement" @click="openAgreement">
+				点击查看<text class="buy-agreement__link">《付费服务协议》</text>
+			</view>
+			<view class="buy-main" @click="buyNow">确认选择</view>
 		</view>
 	</view>
 </template>
@@ -76,17 +79,60 @@
 <script setup>
 	import { ref, computed, onMounted } from 'vue'
 	import { getToken } from '@/utils/auth'
+	import { getMembershipCards, createMembershipOrder } from '@/api/my.js'
 
 	const navBarHeight = ref(0)
-	const selectedPlan = ref('year')
+	const cards = ref([])
+	const cardsLoading = ref(false)
+	const selectedPlan = ref('')
+	const creatingOrder = ref(false)
 
-	const selectedPriceText = computed(() => (selectedPlan.value === 'year' ? '¥99' : '¥29'))
-	const planName = computed(() => (selectedPlan.value === 'year' ? '年度方案' : '月度方案'))
-	const planPrice = computed(() => (selectedPlan.value === 'year' ? '¥99' : '¥29'))
-	const planDuration = computed(() => (selectedPlan.value === 'year' ? '12个月' : '1个月'))
-	const planDesc = computed(() => (selectedPlan.value === 'year' ? '适合长期高频使用，平均成本更低' : '适合短期集中使用，随用随停'))
-	const planBenefit1 = computed(() => (selectedPlan.value === 'year' ? '每月追加 10 小时 AI 时长' : '额外获得 2 小时 AI 时长'))
-	const planBenefit2 = computed(() => (selectedPlan.value === 'year' ? '每月追加 10 万 AI 字数' : '额外获得 2 万 AI 字数'))
+	const cardTypeLabel = (type) => {
+		if (type === 'MONTH') return '月度方案'
+		if (type === 'QUARTER') return '季度方案'
+		if (type === 'YEAR') return '年度方案'
+		return type || '方案'
+	}
+
+	const planTabs = computed(() => {
+		const order = ['MONTH', 'QUARTER', 'YEAR']
+		const types = Array.from(new Set((cards.value || []).map(c => c && c.cardType).filter(Boolean)))
+		types.sort((a, b) => order.indexOf(a) - order.indexOf(b))
+		return types.map(t => ({ value: t, label: cardTypeLabel(t) }))
+	})
+
+	const selectedCard = computed(() => {
+		return (cards.value || []).find(c => c && c.cardType === selectedPlan.value) || null
+	})
+
+	const planName = computed(() => {
+		const c = selectedCard.value
+		return (c && c.cardName) ? c.cardName : cardTypeLabel(selectedPlan.value)
+	})
+	const planPrice = computed(() => {
+		const c = selectedCard.value
+		const p = c && c.price !== undefined && c.price !== null ? c.price : ''
+		return p === '' ? '¥--' : `¥${p}`
+	})
+	const planDuration = computed(() => {
+		const c = selectedCard.value
+		const m = c && c.durationMonths !== undefined && c.durationMonths !== null ? c.durationMonths : ''
+		return m === '' ? '--个月' : `${m}个月`
+	})
+	const planDesc = computed(() => {
+		const c = selectedCard.value
+		return (c && c.description) ? c.description : ''
+	})
+	const planBenefit1 = computed(() => {
+		const c = selectedCard.value
+		const m = c && c.durationMonths !== undefined && c.durationMonths !== null ? c.durationMonths : ''
+		return m === '' ? '' : `有效期 ${m} 个月`
+	})
+	const planBenefit2 = computed(() => {
+		const c = selectedCard.value
+		const op = c && c.originalPrice !== undefined && c.originalPrice !== null ? c.originalPrice : ''
+		return op === '' ? '' : `原价 ¥${op}`
+	})
 
 	const goBack = () => {
 		uni.navigateBack()
@@ -96,12 +142,68 @@
 		selectedPlan.value = plan
 	}
 
-	const buyNow = () => {
+	const openAgreement = () => {
+		uni.navigateTo({
+			url: '/pages/agreement/index?type=paid_service'
+		})
+	}
+
+	const buyNow = async () => {
 		if (!getToken()) {
 			uni.redirectTo({ url: '/pages/login' })
 			return
 		}
-		uni.showToast({ title: '待接入支付', icon: 'none' })
+		if (planTabs.value.length === 0) {
+			uni.showToast({ title: '暂无可选方案', icon: 'none' })
+			return
+		}
+		const c = selectedCard.value
+		const cardConfigId = c && c.id !== undefined && c.id !== null ? c.id : ''
+		if (!cardConfigId) {
+			uni.showToast({ title: '请选择方案', icon: 'none' })
+			return
+		}
+		if (creatingOrder.value) return
+		creatingOrder.value = true
+		try {
+			const res = await createMembershipOrder(cardConfigId)
+			const payload = res && res.data ? res.data : null
+			const data = payload && payload.data ? payload.data : null
+			if (payload && (payload.code === 200 || payload.code === 201)) {
+				uni.requestPayment({
+					provider: 'wxpay',
+					timeStamp: data && data.timeStamp ? data.timeStamp : '',
+					nonceStr: data && data.nonceStr ? data.nonceStr : '',
+					package: data && data.packageValue ? data.packageValue : '',
+					signType: data && data.signType ? data.signType : '',
+					paySign: data && data.paySign ? data.paySign : '',
+					success: function (payRes) {
+						console.log('success:' + JSON.stringify(payRes));
+						uni.showToast({ title: '会员已开启', icon: 'none' })
+						uni.setStorageSync('vip_pay_success', 1)
+						uni.setStorageSync('isVip', true)
+						setTimeout(() => {
+							uni.navigateBack({
+								delta: 1,
+								fail: () => {
+									uni.switchTab({ url: '/pages/my/index' })
+								}
+							})
+						}, 800)
+					},
+					fail: function (err) {
+						console.log('fail:' + JSON.stringify(err));
+						uni.showToast({ title: '支付失败', icon: 'none' })
+					}
+				});
+			} else {
+				uni.showToast({ title: '创建订单失败', icon: 'none' })
+			}
+		} catch (e) {
+			uni.showToast({ title: '创建订单失败', icon: 'none' })
+		} finally {
+			creatingOrder.value = false
+		}
 	}
 
 	onMounted(async () => {
@@ -111,6 +213,28 @@
 			const defaultNavBarHeight = res.platform === 'ios' ? 44 : 48
 			navBarHeight.value = statusBarHeight + defaultNavBarHeight
 		} catch (e) {}
+
+		if (cardsLoading.value) return
+		cardsLoading.value = true
+		try {
+			const res = await getMembershipCards()
+			const payload = res && res.data ? res.data : null
+			if (payload && (payload.code === 200 || payload.code === 201)) {
+				const list = Array.isArray(payload.rows)
+					? payload.rows
+					: (Array.isArray(payload.data) ? payload.data : [])
+				cards.value = list.filter(c => !c || c.status === undefined || c.status === null ? true : Number(c.status) === 1)
+
+				const types = planTabs.value.map(t => t.value)
+				if (!selectedPlan.value || !types.includes(selectedPlan.value)) {
+					if (types.includes('YEAR')) selectedPlan.value = 'YEAR'
+					else selectedPlan.value = (types[0] || '')
+				}
+			}
+		} catch (e) {
+		} finally {
+			cardsLoading.value = false
+		}
 	})
 </script>
 
@@ -201,6 +325,13 @@
 		box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
 	}
 
+	.empty-tip {
+		margin-top: 10px;
+		text-align: center;
+		font-size: 12px;
+		color: #64748b;
+	}
+
 	.plan-panel {
 		margin-top: 12px;
 		padding: 14px;
@@ -279,6 +410,44 @@
 		border: 1px solid rgba(15, 23, 42, 0.06);
 	}
 
+	.benefits-compare {
+		padding: 10px;
+	}
+
+	.compare-header,
+	.compare-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+
+	.compare-header {
+		padding-bottom: 8px;
+		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+		margin-bottom: 8px;
+	}
+
+	.compare-row {
+		padding: 8px 0;
+	}
+
+	.compare-cell {
+		padding: 10px 10px;
+		border-radius: 12px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: #334155;
+		background-color: rgba(15, 23, 42, 0.03);
+	}
+
+	.compare-header .compare-cell {
+		background-color: rgba(37, 99, 235, 0.06);
+		font-weight: 800;
+		color: #0f172a;
+		text-align: center;
+		padding: 8px 10px;
+	}
+
 	.benefit-row {
 		display: flex;
 		flex-direction: row;
@@ -316,6 +485,19 @@
 		background-color: rgba(255, 255, 255, 0.95);
 		border-top: 1px solid rgba(17, 24, 39, 0.06);
 		backdrop-filter: blur(8px);
+	}
+
+	.buy-agreement {
+		margin-bottom: 8px;
+		text-align: center;
+		font-size: 12px;
+		color: #0f172a;
+		font-weight: 600;
+	}
+
+	.buy-agreement__link {
+		color: #2563eb;
+		font-weight: 800;
 	}
 
 	.buy-main {

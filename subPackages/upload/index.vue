@@ -44,7 +44,7 @@
 					·音频支持
 				</view>
 				<view class="">
-					.mp3、.wav
+					.mp3、.wav、.m4a
 				</view>
 				<view class="">
 					·视频支持
@@ -68,12 +68,15 @@
 		</view>
 		<uni-popup ref="uploadLimitDialog" type="dialog">
 			<view class="upload-limit-dialog">
+				<view class="upload-limit-close" @click="closeUploadLimitDialog">
+					<uni-icons type="closeempty" size="20" color="#909399"></uni-icons>
+				</view>
 				<view class="upload-limit-title">上传次数已达上限</view>
 				<view class="upload-limit-content">
-					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，或等到明天再试。' }}
+					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，购买会员可无限制使用，或等到明天再试。' }}
 				</view>
 				<view class="upload-limit-actions">
-					<button class="upload-limit-btn ghost" @click="closeUploadLimitDialog">我知道了</button>
+					<button class="upload-limit-btn primary" @click="goToVipPage">去开通会员</button>
 					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
 				</view>
 			</view>
@@ -130,6 +133,13 @@
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
 	}
+
+	const goToVipPage = () => {
+		closeUploadLimitDialog()
+		uni.navigateTo({
+			url: '/pages/vip/index'
+		})
+	}
 	
 	const selectLanguage = (type) => {
 		if (!isUpIng.value) {
@@ -177,7 +187,7 @@
 			if (res.data.code === 200) {
 				const data = res.data.data
 				if (data.canUpload === false) {
-					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，或等到明天再试。`
+					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，购买会员可无限制使用，或等到明天再试。`
 					uploadLimitDialog.value && uploadLimitDialog.value.open()
 					return false
 				}
@@ -195,7 +205,7 @@
 	}
 	
 	const getRec = () => {
-		const allowedExt = new Set(['wav', 'mp3', 'mp4'])
+		const allowedExt = new Set(['wav', 'mp3', 'mp4','m4a'])
 		wx.chooseMessageFile({
 			count: 1, //限制选择的文件数量
 			type: 'all', //非图片和视频的文件,不选默认为all
@@ -839,6 +849,18 @@
 		border-radius: 14px;
 		padding: 18px 16px 14px 16px;
 		box-sizing: border-box;
+		position: relative;
+	}
+
+	.upload-limit-close {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 28px;
+		height: 28px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.upload-limit-title {
@@ -869,11 +891,6 @@
 		font-size: 14px;
 		padding: 10px 0;
 		line-height: 1;
-	}
-
-	.upload-limit-btn.ghost {
-		background-color: #f5f7fa;
-		color: #303133;
 	}
 
 	.upload-limit-btn.primary {

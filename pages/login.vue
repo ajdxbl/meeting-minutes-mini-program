@@ -119,7 +119,7 @@
 			if (typeof wx !== 'undefined' && wx.getAccountInfoSync) {
 				const info = wx.getAccountInfoSync()
 				const v = info && info.miniProgram ? info.miniProgram.envVersion : ''
-				return v === 'develop' || v === 'trial'
+				return v === 'develop'
 			}
 		} catch (e) {}
 		try {
