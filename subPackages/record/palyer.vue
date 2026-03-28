@@ -12,7 +12,12 @@
 						v-for="(item, index) in subtitleItems"
 						:key="index"
 						:id="'subtitle-' + index"
-						:class="['subtitle-item', highlightIndex === index ? 'active' : '']"
+						:class="[
+							'subtitle-item',
+							highlightIndex === index ? 'active' : '',
+							flipInIndex === index ? 'flip-in' : '',
+							flipOutIndex === index ? 'flip-out' : ''
+						]"
 					>
 						{{ item.text }}
 					</view>
@@ -102,6 +107,10 @@ const pathNew = ref()
 const upName = ref("")
 const highlightIndex = ref(-1)
 const scrollIntoView = ref('')
+const flipInIndex = ref(-1)
+const flipOutIndex = ref(-1)
+let flipTimerIn = null
+let flipTimerOut = null
 
 const props = defineProps({
   reclog: {
@@ -221,7 +230,7 @@ watch(
 
 watch(
 	() => highlightIndex.value,
-	(idx) => {
+	(idx, prev) => {
 		if (!show.value) return
 		if (typeof idx !== 'number' || idx < 0) return
 		const target = 'subtitle-' + idx
@@ -231,6 +240,20 @@ watch(
 		nextTick(() => {
 			scrollIntoView.value = target
 		})
+		try {
+			if (flipTimerIn) clearTimeout(flipTimerIn)
+			if (flipTimerOut) clearTimeout(flipTimerOut)
+		} catch (e) {}
+		if (typeof prev === 'number' && prev >= 0 && prev !== idx) {
+			flipOutIndex.value = prev
+			flipTimerOut = setTimeout(() => {
+				flipOutIndex.value = -1
+			}, 320)
+		}
+		flipInIndex.value = idx
+		flipTimerIn = setTimeout(() => {
+			flipInIndex.value = -1
+		}, 320)
 	}
 )
 
@@ -644,7 +667,7 @@ defineExpose({
 		line-height: 20px;
 		min-height: 20px;
 		word-break: break-all;
-		height: 150rpx;
+		height: 250rpx;
 		box-sizing: border-box;
 		overflow-y: auto;
 	}
@@ -661,18 +684,45 @@ defineExpose({
 		font-weight: bold;
 	}
 
-	.subtitle-line {
-		padding: 0 16px 10px 16px;
-		font-size: 14px;
-		color: #303133;
-		line-height: 20px;
-		min-height: 20px;
-		word-break: break-all;
+	.subtitle-item.flip-in {
+		transform-origin: 50% 0%;
+		transform-style: preserve-3d;
+		animation: subtitle-flip-in 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+		will-change: transform, opacity;
+	}
+
+	.subtitle-item.flip-out {
+		transform-origin: 50% 0%;
+		transform-style: preserve-3d;
+		animation: subtitle-flip-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+		will-change: transform, opacity;
+	}
+
+	@keyframes subtitle-flip-in {
+		0% {
+			opacity: 0.4;
+			transform: perspective(700px) rotateX(-78deg) translate3d(0, -8px, 0);
+		}
+		100% {
+			opacity: 1;
+			transform: perspective(700px) rotateX(0deg) translate3d(0, 0, 0);
+		}
+	}
+
+	@keyframes subtitle-flip-out {
+		0% {
+			opacity: 1;
+			transform: perspective(700px) rotateX(0deg) translate3d(0, 0, 0);
+		}
+		100% {
+			opacity: 0;
+			transform: perspective(700px) rotateX(78deg) translate3d(0, 10px, 0);
+		}
 	}
 
 	.audio-player {
 		margin: 0 16px 10px 16px;
-		height: 240rpx;
+		height: 340rpx;
 		/* padding: 10px 16px; */
 		/* background-color: #f5f9ff; */
 		/* border-radius: 24px; */
