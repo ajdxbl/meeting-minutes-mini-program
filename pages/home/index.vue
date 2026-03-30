@@ -12,26 +12,28 @@
 			<view class="tools">
 				<view class="tools-main tools-main--record" @click="gotoRecord(0)">
 					<view class="title-main">实时录音</view>
-					<view class="tools-title">
+
+					<view class="tools-box">
+						<view class="tools-img" style="padding-top: 30px;">
+							<image src="/static/image/maikefeng.png" mode="aspectFit"></image>
+						</view>
+	
 						<view class="title-detail">
 							<view>实时转写｜自动成稿</view>
 							<view>要点提炼｜待办生成</view>
 						</view>
 					</view>
-					<view class="tools-img">
-						<image src="/static/image/maikefeng.png" mode="aspectFit"></image>
-					</view>
 				</view>
 				<view class="tools-main tools-main--upload" @click="gotoRecord(1)">
 					<view class="title-main">上传文件</view>
-					<view class="tools-title">
+					<view class="tools-box">
 						<view class="title-detail">
 							<view>音频转写｜智能分段</view>
 							<view>一键纪要｜结构整理</view>
 						</view>
-					</view>
-					<view class="tools-img">
-						<image src="/static/image/upload_file.png" mode="aspectFit"></image>
+						<view class="tools-img">
+							<image src="/static/image/upload_file.png" mode="aspectFit"></image>
+						</view>
 					</view>
 				</view>
 			</view>
@@ -1052,7 +1054,7 @@
 		flex: 1;
 		min-height: 92px;
 		border-radius: 18px;
-		padding: 14px 12px;
+		padding: 10px;
 		box-sizing: border-box;
 		border: 1px solid rgba(255, 255, 255, 0.7);
 		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.10);
@@ -1075,22 +1077,7 @@
 
 	.tools-main--record {
 		background: linear-gradient(135deg, #245bff 0%, #6a8cff 58%, #8bb2ff 100%);
-		padding-left: 15px;
-		padding-right: 15px;
 	}
-
-	.tools-main--record .tools-img {
-		position: absolute;
-		left: 8px;
-		bottom: 12px;
-	}
-
-	.tools-main--upload .tools-img {
-		position: absolute;
-		right: 8px;
-		top: 12px;
-	}
-
 
 	.tools-main--record .title-main {
 		color: #fff;
@@ -1111,24 +1098,6 @@
 		flex-direction: column;
 		align-items: flex-end;
 		justify-content: flex-start;
-	}
-
-	.tools-main--record .title-detail {
-		padding: 0;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		justify-content: flex-start;
-	}
-
-	.tools-main--record .title-detail view {
-		display: block;
-		width: 100%;
-		text-align: right;
-		white-space: nowrap;
-		overflow: visible;
-		text-overflow: unset;
 	}
 
 	.tools-main--upload {
@@ -1176,31 +1145,31 @@
 		color: #2a3757;
 	}
 
-	.tools-main--upload .title-detail {
-		padding: 0;
-		text-align: left;
+	.tools-box {
+		display: flex;
+		justify-content: space-between;
+		width: 100%;
 	}
 
-	.tools-title {
-		color: #fff;
-		padding: 0;
-		min-width: 0;
+	.tools-img {
 		flex: 1;
+		flex-shrink: 0;
+		border-radius: 16px;
+		display: grid;
+		place-items: center;
+	}
+
+	.tools-img image {
+		width: 100%;
+		height: 100%;
 	}
 
 	.title-detail {
 		font-size: 12px;
-		padding: 10px 0;
+		padding: 40px 0 10px 0;
 		line-height: 1.5;
 	}
-
-	.title-detail view {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		max-width: 100%;
-	}
-
+	
 	@media screen and (max-width: 360px) {
 		.title-detail {
 			font-size: 11px;
@@ -1215,20 +1184,6 @@
 			height: 52px;
 			border-radius: 14px;
 		}
-	}
-
-	.tools-img {
-		width: 56px;
-		height: 56px;
-		flex-shrink: 0;
-		border-radius: 16px;
-		display: grid;
-		place-items: center;
-	}
-
-	.tools-img image {
-		width: 100%;
-		height: 100%;
 	}
 
 	.popup-content {

@@ -1,86 +1,6 @@
 <template>
 	<view class="page-container">
-		<!-- 顶部温馨提示条 -->
-		<view class="notice-bar">
-			<text class="notice-text">MP4视频文件体积较大，上传较慢，建议优先上传MP3音频文件。选择"方言"可自动识别多种地方口音。</text>
-		</view>
-		
-		<view class="page-content">
-			<!-- 语言类型选择 -->
-			<view class="language-selector">
-				<view class="language-label">语言类型</view>
-				<view class="language-options">
-					<view 
-						class="language-option" 
-						:class="{active: languageType === 'mandarin'}"
-						@click="selectLanguage('mandarin')"
-					>
-						<view class="option-radio">
-							<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
-						</view>
-						<text>普通话</text>
-					</view>
-					<view 
-						class="language-option" 
-						:class="{active: languageType === 'dialect'}"
-						@click="selectLanguage('dialect')"
-					>
-						<view class="option-radio">
-							<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
-						</view>
-						<text>方言</text>
-					</view>
-				</view>
-			</view>
-			
-			<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
-				<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
-				<view class="upBox-text">
-					添加音视频
-				</view>
-			</view>
-			<view class="file-explain">
-				<view class="">
-					·音频支持
-				</view>
-				<view class="">
-					.mp3、.wav、.m4a
-				</view>
-				<view class="">
-					·视频支持
-				</view>
-				<view class="">
-					.mp4
-				</view>
-			</view>
-			<view class="upBox-bottom" v-if="!isUpIng">
-				<button class="upBox-btn" @click="uploadFile">点击上传</button>
-			</view>
-		</view>
-		
-		<up-toast ref="uToastRef"></up-toast>
-		<view>
-			<!-- 提示信息弹窗 -->
-			<uni-popup ref="message" type="message">
-				<uni-popup-message type="warn" :message="messageText" :duration="2000"
-					:style="{ marginTop: 10 + 'px' }"></uni-popup-message>
-			</uni-popup>
-		</view>
-		<uni-popup ref="uploadLimitDialog" type="dialog">
-			<view class="upload-limit-dialog">
-				<view class="upload-limit-close" @click="closeUploadLimitDialog">
-					<uni-icons type="closeempty" size="20" color="#909399"></uni-icons>
-				</view>
-				<view class="upload-limit-title">上传次数已达上限</view>
-				<view class="upload-limit-content">
-					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，购买会员可无限制使用，或等到明天再试。' }}
-				</view>
-				<view class="upload-limit-actions">
-					<button class="upload-limit-btn primary" @click="goToVipPage">去开通会员</button>
-					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
-				</view>
-			</view>
-		</uni-popup>
+		<web-view id="webview" class="source-picker-webview" :src="localFileWebViewUrl" @message="onWebviewMessage" @load="onWebviewLoad"></web-view>
 	</view>
 </template>
 
@@ -129,6 +49,8 @@
 	const isAborting = ref(false)
 	const MAX_UPLOAD_SIZE = 150 * 1024 * 1024
 	const MAX_UPLOAD_SIZE_MB = Math.round(MAX_UPLOAD_SIZE / 1024 / 1024)
+	const localFileWebViewUrl = ref(env.WEB_FILE_PICKER_URL || '')
+	let localWebviewPickTriggered = false
 
 	const closeUploadLimitDialog = () => {
 		uploadLimitDialog.value && uploadLimitDialog.value.close()
@@ -154,6 +76,64 @@
       imageUrl: '/static/image/invite.jpg'
 		}
 	})
+
+	const onWebviewLoad = async () => {
+		console.log('111232131')
+		// #ifdef MP-WEIXIN
+		try {
+			if (localWebviewPickTriggered) return
+			localWebviewPickTriggered = true
+			await nextTick()
+			const ctx = wx.createWebViewContext('webview')
+			ctx.postMessage({
+				data: {
+					type: 'pick_file',
+					languageType: languageType.value
+				}
+			})
+		} catch (e) {}
+		// #endif
+	}
+
+	const onWebviewMessage = (e) => {
+		console.log(e)
+		try {
+			// 对齐 MindMap 的解析方式：e.detail.data 为消息体
+			let data = e && e.detail ? e.detail.data : null
+			if (Array.isArray(data)) data = data[0]
+			if (data && data.data && !data.type) data = data.data
+			if (!data) return
+
+			switch (data.type) {
+				case 'init':
+				case 'ready':
+					return
+				case 'choose_source':
+					if (data.source === 'wechat_file') {
+						getRec()
+						return
+					}
+					return
+				case 'file_selected':
+					if (data.fileName) uploadFileName.value = data.fileName
+					uni.showToast({
+						title: '已选择文件',
+						icon: 'none'
+					})
+					return
+				case 'cancel':
+					return
+				case 'error':
+					uni.showToast({
+						title: data.message || '操作失败',
+						icon: 'none'
+					})
+					return
+				default:
+					console.log('webview message', data)
+			}
+		} catch (err) {}
+	}
 
 	const uploadFile = async () => {
 		// 先显示 loading，再检查上传次数
@@ -785,183 +765,3 @@
 		isAborting.value = false
 	}
 </script>
-
-<style>
-	.page-container {
-		min-height: 100vh;
-		background-color: #f5f7fb;
-	}
-	
-	/* 顶部温馨提示条 - 和 uni-popup-message warn 样式一致 */
-	.notice-bar {
-		padding: 12px 15px;
-		background-color: #fcf6ed;
-	}
-	
-	.notice-text {
-		font-size: 14px;
-		color: #e6a23c;
-		font-weight: 600;
-		line-height: 1.5;
-	}
-	
-	.page-content {
-		padding: 30px 40px;
-	}
-	
-	.upBox {
-		border: 1px dotted #b6caec;
-		border-radius: 15px;
-		background-color: #ffffff;
-		width: 100%;
-		height: 20vh;
-		align-items: center;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-	}
-
-	.upBox-text {
-		color: #4f84ff;
-		margin-top: 15px;
-	}
-
-	.file-explain {
-		margin-top: 20px;
-		color: #909399;
-		line-height: 1.5;
-	}
-
-	.upBox-bottom {
-		margin-top: 80px;
-	}
-
-	.upBox-btn {
-		background-color: #4f84ff;
-		color: #ffffff;
-		border-radius: 20px;
-		font-size: 20px;
-	}
-
-	.upload-limit-dialog {
-		width: 290px;
-		background-color: #ffffff;
-		border-radius: 14px;
-		padding: 18px 16px 14px 16px;
-		box-sizing: border-box;
-		position: relative;
-	}
-
-	.upload-limit-close {
-		position: absolute;
-		top: 10px;
-		right: 10px;
-		width: 28px;
-		height: 28px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.upload-limit-title {
-		font-size: 16px;
-		font-weight: 700;
-		color: #303133;
-		text-align: center;
-		margin-bottom: 10px;
-	}
-
-	.upload-limit-content {
-		font-size: 13px;
-		color: #606266;
-		line-height: 1.5;
-		text-align: left;
-	}
-
-	.upload-limit-actions {
-		margin-top: 14px;
-		display: flex;
-		flex-direction: row;
-		gap: 10px;
-	}
-
-	.upload-limit-btn {
-		flex: 1;
-		border-radius: 10px;
-		font-size: 14px;
-		padding: 10px 0;
-		line-height: 1;
-	}
-
-	.upload-limit-btn.primary {
-		background-color: #4f84ff;
-		color: #ffffff;
-	}
-	
-	.language-selector {
-		margin-bottom: 30px;
-	}
-	
-	.language-label {
-		font-size: 16px;
-		color: #303133;
-		font-weight: 600;
-		margin-bottom: 15px;
-	}
-	
-	.language-options {
-		display: flex;
-		flex-direction: row;
-		gap: 20px;
-	}
-	
-	.language-option {
-		flex: 1;
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 8px;
-		padding: 12px 16px;
-		background-color: #f5f7fa;
-		border-radius: 8px;
-		border: 2px solid transparent;
-		transition: all 0.3s;
-	}
-	
-	.language-option.active {
-		background-color: #e3ecff;
-		border-color: #4f84ff;
-	}
-	
-	.language-option text {
-		font-size: 15px;
-		color: #606266;
-	}
-	
-	.language-option.active text {
-		color: #4f84ff;
-		font-weight: 600;
-	}
-	
-	.option-radio {
-		width: 18px;
-		height: 18px;
-		border: 2px solid #c0c4cc;
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		transition: all 0.3s;
-	}
-	
-	.language-option.active .option-radio {
-		border-color: #4f84ff;
-	}
-	
-	.option-radio-inner {
-		width: 10px;
-		height: 10px;
-		background-color: #4f84ff;
-		border-radius: 50%;
-	}
-</style>

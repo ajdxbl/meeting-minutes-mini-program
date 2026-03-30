@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>思维导图</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" >
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; img-src * data:;">
+    <script type="text/javascript" src="./uni.webview.1.5.6.js"></script>
+    
+    <!-- 🔥 关键：引入微信JS SDK -->
+    <script type="text/javascript" src="https://res.wx.qq.com/open/js/jweixin-1.3.2.js"></script>
+	<style>
+		html, body {
+			margin: 0;
+			padding: 0;
+		}
+
+		.page-container {
+			min-height: 100vh;
+			background-color: #f5f7fb;
+		}
+		
+		.notice-bar {
+			padding: 12px 15px;
+			background-color: #fcf6ed;
+		}
+		
+		.notice-text {
+			font-size: 14px;
+			color: #e6a23c;
+			font-weight: 600;
+			line-height: 1.5;
+		}
+		
+		.page-content {
+			padding: 30px 40px;
+		}
+		
+		.upBox {
+			border: 1px dotted #b6caec;
+			border-radius: 15px;
+			background-color: #ffffff;
+			width: 100%;
+			height: 20vh;
+			align-items: center;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+
+		.upBox-text {
+			color: #4f84ff;
+			margin-top: 15px;
+		}
+
+		.file-explain {
+			margin-top: 20px;
+			color: #909399;
+			line-height: 1.5;
+		}
+
+		.upBox-bottom {
+			margin-top: 80px;
+		}
+
+		.upBox-btn {
+			width: 100%;
+			height: 44px;
+			line-height: 44px;
+			background-color: #4f84ff;
+			color: #ffffff;
+			border-radius: 20px;
+			font-size: 18px;
+			border: none;
+			outline: none;
+			box-shadow: 0 10px 24px rgba(79, 132, 255, 0.25);
+			cursor: pointer;
+		}
+
+		.upBox-btn:active {
+			opacity: 0.9;
+			transform: translateY(1px);
+		}
+
+		.upload-limit-dialog {
+			width: 290px;
+			background-color: #ffffff;
+			border-radius: 14px;
+			padding: 18px 16px 14px 16px;
+			box-sizing: border-box;
+			position: relative;
+		}
+
+		.upload-limit-close {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			width: 28px;
+			height: 28px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.upload-limit-title {
+			font-size: 16px;
+			font-weight: 700;
+			color: #303133;
+			text-align: center;
+			margin-bottom: 10px;
+		}
+
+		.upload-limit-content {
+			font-size: 13px;
+			color: #606266;
+			line-height: 1.5;
+			text-align: left;
+		}
+
+		.upload-limit-actions {
+			margin-top: 14px;
+			display: flex;
+			flex-direction: row;
+			gap: 10px;
+		}
+
+		.upload-limit-btn {
+			flex: 1;
+			border-radius: 10px;
+			font-size: 14px;
+			padding: 10px 0;
+			line-height: 1;
+		}
+
+		.upload-limit-btn.primary {
+			background-color: #4f84ff;
+			color: #ffffff;
+		}
+		
+		.language-selector {
+			margin-bottom: 30px;
+		}
+		
+		.language-label {
+			font-size: 16px;
+			color: #303133;
+			font-weight: 600;
+			margin-bottom: 15px;
+		}
+		
+		.language-options {
+			display: flex;
+			flex-direction: row;
+			gap: 20px;
+		}
+		
+		.language-option {
+			flex: 1;
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 16px;
+			background-color: #f5f7fa;
+			border-radius: 8px;
+			border: 2px solid transparent;
+			transition: all 0.3s;
+		}
+		
+		.language-option.active {
+			background-color: #e3ecff;
+			border-color: #4f84ff;
+		}
+		
+		.language-option text {
+			font-size: 15px;
+			color: #606266;
+		}
+		
+		.language-option.active text {
+			color: #4f84ff;
+			font-weight: 600;
+		}
+		
+		.option-radio {
+			width: 18px;
+			height: 18px;
+			border: 2px solid #c0c4cc;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.3s;
+		}
+		
+		.language-option.active .option-radio {
+			border-color: #4f84ff;
+		}
+		
+		.option-radio-inner {
+			width: 10px;
+			height: 10px;
+			background-color: #4f84ff;
+			border-radius: 50%;
+		}
+
+		.source-picker {
+			padding: 12px 12px 18px 12px;
+			box-sizing: border-box;
+			background-color: transparent;
+			width: 100vw;
+		}
+
+		.source-picker-panel {
+			background-color: #ffffff;
+			border-radius: 14px;
+			overflow: hidden;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+		}
+
+		.source-picker-title {
+			font-size: 14px;
+			color: #909399;
+			padding: 14px 0;
+			text-align: center;
+			border-bottom: 1px solid #f2f3f5;
+		}
+
+		.source-picker-btn {
+			width: 100%;
+			height: 52px;
+			line-height: 52px;
+			background-color: #ffffff;
+			border-radius: 0;
+			font-size: 16px;
+			color: #303133;
+			border: none;
+		}
+
+		.source-picker-btn::after {
+			border: none;
+		}
+
+		.source-picker-webview-wrapper {
+			height: 52px;
+			border-top: 1px solid #f2f3f5;
+			padding: 0 12px;
+			box-sizing: border-box;
+			display: flex;
+			align-items: center;
+		}
+
+		.source-picker-webview {
+			width: 100%;
+			height: 52px;
+			border-radius: 10px;
+			overflow: hidden;
+			background-color: #ffffff;
+		}
+
+		.source-picker-gap {
+			height: 10px;
+		}
+
+		.source-picker-cancel {
+			width: 100%;
+			height: 52px;
+			line-height: 52px;
+			background-color: #ffffff;
+			border-radius: 14px;
+			font-size: 16px;
+			color: #606266;
+			border: none;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+		}
+
+		.source-picker-cancel::after {
+			border: none;
+		}
+
+		.source-picker-overlay {
+			position: fixed;
+			left: 0;
+			right: 0;
+			top: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.35);
+			display: none;
+			align-items: flex-end;
+			justify-content: center;
+			z-index: 9999;
+		}
+
+		.source-picker-overlay.show {
+			display: flex;
+		}
+	</style>
+
+</head>
+<body>
+	<div class="page-container">
+		<div class="notice-bar">
+			<span class="notice-text">MP4视频文件体积较大，上传较慢，建议优先上传MP3音频文件。选择"方言"可自动识别多种地方口音。</span>
+		</div>
+		<div class="page-content">
+			<div class="language-selector">
+				<div class="language-label">语言类型</div>
+				<div class="language-options">
+					<div class="language-option active" data-language="mandarin">
+						<div class="option-radio"><div class="option-radio-inner"></div></div>
+						<span>普通话</span>
+					</div>
+					<div class="language-option" data-language="dialect">
+						<div class="option-radio"></div>
+						<span>方言</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="upBox" id="upBox">
+				<div class="upBox-text">添加音视频</div>
+			</div>
+			<div class="file-explain">
+				<div>·音频支持</div>
+				<div>.mp3、.wav、.m4a</div>
+				<div>·视频支持</div>
+				<div>.mp4</div>
+			</div>
+			<div class="upBox-bottom">
+				<button class="upBox-btn" id="uploadBtn" type="button">点击上传</button>
+			</div>
+		</div>
+	</div>
+	<div class="source-picker-overlay" id="sourcePickerOverlay">
+		<div class="source-picker" role="dialog" aria-modal="true">
+			<div class="source-picker-panel">
+				<div class="source-picker-title">选择上传来源</div>
+				<button class="source-picker-btn" id="wechatFileBtn" type="button">微信文件</button>
+				<button class="source-picker-btn" id="localFileBtn" type="button">本地文件</button>
+				<button class="source-picker-btn" id="recordBtn" type="button">录音</button>
+			</div>
+			<div class="source-picker-gap"></div>
+			<button class="source-picker-cancel" id="sourcePickerCancel" type="button">取消</button>
+		</div>
+	</div>
+	<input id="fileInput" type="file" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+	<script>
+		(function() {
+			var fileInput = document.getElementById('fileInput');
+			var upBox = document.getElementById('upBox');
+			var uploadBtn = document.getElementById('uploadBtn');
+			var sourcePickerOverlay = document.getElementById('sourcePickerOverlay');
+			var sourcePickerCancel = document.getElementById('sourcePickerCancel');
+			var wechatFileBtn = document.getElementById('wechatFileBtn');
+			var localFileBtn = document.getElementById('localFileBtn');
+			var recordBtn = document.getElementById('recordBtn');
+			var languageOptions = document.querySelectorAll('.language-option');
+			var selectedLanguageType = 'mandarin';
+			if (!fileInput) return;
+
+			function safePostMessage(data) {
+				try {
+					if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.postMessage === 'function') {
+						wx.miniProgram.postMessage({ data: data });
+						return;
+					}
+				} catch (e) {}
+				try {
+					if (window.uni && typeof uni.postMessage === 'function') {
+						uni.postMessage({ data: data });
+						return;
+					}
+				} catch (e) {}
+			}
+
+			function tryOpenPicker() {
+				try {
+					fileInput.click();
+				} catch (e) {
+					safePostMessage({
+						type: 'error',
+						message: '无法自动唤起文件选择，请手动点击选择文件。'
+					});
+				}
+			}
+
+			function openSourcePicker() {
+				if (!sourcePickerOverlay) return;
+				sourcePickerOverlay.classList.add('show');
+			}
+
+			function closeSourcePicker() {
+				if (!sourcePickerOverlay) return;
+				sourcePickerOverlay.classList.remove('show');
+			}
+
+			function setActiveLanguage(type) {
+				selectedLanguageType = type || 'mandarin';
+				for (var i = 0; i < languageOptions.length; i++) {
+					var el = languageOptions[i];
+					var elType = el.getAttribute('data-language');
+					if (elType === selectedLanguageType) {
+						el.classList.add('active');
+						var radio = el.querySelector('.option-radio');
+						if (radio && !radio.querySelector('.option-radio-inner')) {
+							var inner = document.createElement('div');
+							inner.className = 'option-radio-inner';
+							radio.appendChild(inner);
+						}
+					} else {
+						el.classList.remove('active');
+						var radio2 = el.querySelector('.option-radio');
+						if (radio2) {
+							var inner2 = radio2.querySelector('.option-radio-inner');
+							if (inner2) radio2.removeChild(inner2);
+						}
+					}
+				}
+			}
+
+			for (var k = 0; k < languageOptions.length; k++) {
+				languageOptions[k].addEventListener('click', function(evt) {
+					var t = this.getAttribute('data-language');
+					setActiveLanguage(t);
+				});
+			}
+			setActiveLanguage('mandarin');
+
+			if (upBox) upBox.addEventListener('click', openSourcePicker);
+			if (uploadBtn) uploadBtn.addEventListener('click', openSourcePicker);
+			if (sourcePickerCancel) sourcePickerCancel.addEventListener('click', closeSourcePicker);
+			if (sourcePickerOverlay) {
+				sourcePickerOverlay.addEventListener('click', function(evt) {
+					if (evt && evt.target === sourcePickerOverlay) closeSourcePicker();
+				});
+			}
+			if (localFileBtn) {
+				localFileBtn.addEventListener('click', function() {
+					closeSourcePicker();
+					tryOpenPicker();
+				});
+			}
+			if (wechatFileBtn) {
+				wechatFileBtn.addEventListener('click', function() {
+					console.log(123)
+					closeSourcePicker();
+					safePostMessage({
+						type: 'choose_source',
+						source: 'wechat_file',
+						languageType: selectedLanguageType
+					});
+				});
+			}
+			if (recordBtn) {
+				recordBtn.addEventListener('click', function() {
+					closeSourcePicker();
+					safePostMessage({
+						type: 'choose_source',
+						source: 'record',
+						languageType: selectedLanguageType
+					});
+				});
+			}
+
+			fileInput.addEventListener('change', function() {
+				var file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+				if (!file) {
+					safePostMessage({ type: 'cancel' });
+					return;
+				}
+				safePostMessage({
+					type: 'file_selected',
+					fileName: file.name,
+					size: file.size,
+					mimeType: file.type
+				});
+			});
+
+			try {
+				if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.onMessage === 'function') {
+					wx.miniProgram.onMessage(function(res) {
+						var data = res && res.data ? res.data : null;
+						if (!data) return;
+						if (data.type === 'pick_file') {
+							if (data.languageType) setActiveLanguage(data.languageType);
+							openSourcePicker();
+						}
+					});
+				}
+			} catch (e) {}
+
+			window.addEventListener('message', function(evt) {
+				var data = evt && evt.data ? evt.data : null;
+				if (!data) return;
+				if (data.type === 'pick_file') {
+					if (data.languageType) setActiveLanguage(data.languageType);
+					openSourcePicker();
+				}
+			});
+
+			safePostMessage({ type: 'ready' });
+		})();
+	</script>
+</body>
+</html>
