@@ -1,6 +1,29 @@
 <template>
 	<view class="vs-container">
-		<view class="vs-viewport">
+		<scroll-view
+			v-if="scrollable"
+			class="vs-viewport"
+			scroll-y
+			:style="viewportStyle"
+			:scroll-into-view="scrollIntoView"
+			scroll-with-animation
+			@scroll="onScroll"
+		>
+			<view class="vs-inner">
+				<view
+					v-for="(item, idx) in renderLines"
+					:key="idx"
+					:id="'vs-line-' + idx"
+					class="vs-line"
+				>
+					{{ item }}
+				</view>
+				<view v-if="currentText" class="vs-line vs-current" id="vs-current">
+					{{ currentText }}
+				</view>
+			</view>
+		</scroll-view>
+		<view v-else class="vs-viewport">
 			<view
 				class="vs-inner"
 				:style="innerStyle"
@@ -26,6 +49,8 @@
 export default {
 	name: 'VoiceSubtitle',
 	props: {
+		scrollable: { type: Boolean, default: false },
+		heightRpx: { type: Number, default: 260 },
 		maxLines: { type: Number, default: 3 },
 		lineHeightRpx: { type: Number, default: 52 },
 		animDelayMs: { type: Number, default: 120 },
@@ -38,7 +63,10 @@ export default {
 			_isAnimating: false,
 			_translateY: 0,
 			_withTransition: false,
-			renderLines: []
+			renderLines: [],
+			scrollIntoView: '',
+			autoScroll: true,
+			_scrollTimer: null
 		}
 	},
 	computed: {
@@ -71,12 +99,27 @@ export default {
 				transform: `translate3d(0, ${this._translateY}px, 0)` ,
 				transition: `transform ${duration}ms ease`
 			}
+		},
+		viewportStyle() {
+			const h = Number(this.heightRpx) || 260
+			return {
+				height: `${Math.max(1, h)}rpx`
+			}
 		}
 	},
 	created() {
 		this.renderLines = this.lines.slice(0)
 	},
 	methods: {
+		onScroll() {
+			this.autoScroll = false
+			try {
+				if (this._scrollTimer) clearTimeout(this._scrollTimer)
+			} catch (e) {}
+			this._scrollTimer = setTimeout(() => {
+				this.autoScroll = true
+			}, 2500)
+		},
 		setCurrentText(text) {
 			this.currentText = text || ''
 		},
@@ -148,6 +191,17 @@ export default {
 			}
 
 			this.currentText = ''
+			if (this.scrollable) {
+				this.lines = this.lines.concat([t])
+				this.renderLines = this.lines.slice(0)
+				if (this.autoScroll) {
+					this.scrollIntoView = 'vs-current'
+					this.$nextTick(() => {
+						this.scrollIntoView = 'vs-line-' + (this.renderLines.length - 1)
+					})
+				}
+				return
+			}
 
 			if (this._isAnimating) {
 				const nextLines = this.lines.concat([t]).slice(-this.maxLines)
@@ -194,6 +248,12 @@ export default {
 			this._isAnimating = false
 			this._withTransition = false
 			this._translateY = 0
+			this.scrollIntoView = ''
+			this.autoScroll = true
+			try {
+				if (this._scrollTimer) clearTimeout(this._scrollTimer)
+			} catch (e) {}
+			this._scrollTimer = null
 		}
 	}
 }

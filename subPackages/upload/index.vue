@@ -169,7 +169,7 @@
 		}
 		
 		uni.showActionSheet({
-			itemList: ['录音', '文件'],
+			itemList: ['微信文件', '本地文件'],
 			success: function(res) {
 				if (res.tapIndex === 0) {
 					getRec()

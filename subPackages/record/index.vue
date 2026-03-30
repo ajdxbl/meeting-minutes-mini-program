@@ -78,7 +78,7 @@
 				</view>
 				<view v-if="recordStore.isRecording" class="asr-box">
 					<view class="asr-title">实时转写</view>
-					<voice-subtitle ref="subtitleRef" />
+					<voice-subtitle ref="subtitleRef" :scrollable="true" :height-rpx="320" />
 				</view>
 			</view>
 			<!-- 控制按钮 -->
@@ -907,6 +907,7 @@
 							return
 						}
 						const payloadObj = ctx._decodePayload(parsed.payloadMsgBytes, parsed.serialMethod, parsed.compressionType)
+						try { console.log(logPrefix, { parsed, payloadObj }) } catch (e) {}
 						if (payloadObj) ctx.onResult(payloadObj)
 					} catch (e) {
 						ctx.onError(e)
