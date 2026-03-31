@@ -152,6 +152,20 @@
 					"navigationBarTitleText": "上传音视频",
 					"enableShareAppMessage": true
 				}
+			},
+			{
+				"path": "upload/indexios",
+				"style": {
+					"navigationBarTitleText": "上传音视频",
+					"enableShareAppMessage": true
+				}
+			},
+			{
+				"path": "upload/UploadBridge",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom"
+				}
 			}
 		]
 	}],

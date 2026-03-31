@@ -1,62 +1,6 @@
 <template>
 	<view class="page-container">
-		<!-- 顶部温馨提示条 -->
-		<view class="notice-bar">
-			<text class="notice-text">MP4视频文件体积较大，上传较慢，建议优先上传MP3音频文件。选择"方言"可自动识别多种地方口音。</text>
-		</view>
-		
-		<view class="page-content">
-			<!-- 语言类型选择 -->
-			<view class="language-selector">
-				<view class="language-label">语言类型</view>
-				<view class="language-options">
-					<view 
-						class="language-option" 
-						:class="{active: languageType === 'mandarin'}"
-						@click="selectLanguage('mandarin')"
-					>
-						<view class="option-radio">
-							<view class="option-radio-inner" v-if="languageType === 'mandarin'"></view>
-						</view>
-						<text>普通话</text>
-					</view>
-					<view 
-						class="language-option" 
-						:class="{active: languageType === 'dialect'}"
-						@click="selectLanguage('dialect')"
-					>
-						<view class="option-radio">
-							<view class="option-radio-inner" v-if="languageType === 'dialect'"></view>
-						</view>
-						<text>方言</text>
-					</view>
-				</view>
-			</view>
-			
-			<view class="upBox" @click="uploadFile" :style="{pointerEvents:isUpIng?'none':''}">
-				<uni-icons custom-prefix="iconfont" type="icon-yinpinwenjian" size="30" color="#5c98fb"></uni-icons>
-				<view class="upBox-text">
-					添加音视频
-				</view>
-			</view>
-			<view class="file-explain">
-				<view class="">
-					·音频支持
-				</view>
-				<view class="">
-					.mp3、.wav、.m4a
-				</view>
-				<view class="">
-					·视频支持
-				</view>
-				<view class="">
-					.mp4
-				</view>
-			</view>
-			<view class="upBox-bottom" v-if="!isUpIng">
-				<button class="upBox-btn" @click="uploadFile">点击上传</button>
-			</view>
-		</view>
+
 		
 		<up-toast ref="uToastRef"></up-toast>
 		<view>
@@ -66,21 +10,7 @@
 					:style="{ marginTop: 10 + 'px' }"></uni-popup-message>
 			</uni-popup>
 		</view>
-		<uni-popup ref="uploadLimitDialog" type="dialog">
-			<view class="upload-limit-dialog">
-				<view class="upload-limit-close" @click="closeUploadLimitDialog">
-					<uni-icons type="closeempty" size="20" color="#909399"></uni-icons>
-				</view>
-				<view class="upload-limit-title">上传次数已达上限</view>
-				<view class="upload-limit-content">
-					{{ uploadLimitDialogContent || '邀请新用户即可增加上传次数，购买会员可无限制使用，或等到明天再试。' }}
-				</view>
-				<view class="upload-limit-actions">
-					<button class="upload-limit-btn primary" @click="goToVipPage">去开通会员</button>
-					<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
-				</view>
-			</view>
-		</uni-popup>
+
 	</view>
 </template>
 
@@ -151,59 +81,9 @@
 		return {
 			title: '邀请你注册 会议听悟',
 			path: `/pages/invite/index?from=upload&inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
-      imageUrl: '/static/image/invite.jpg'
+      		imageUrl: '/static/image/invite.jpg'
 		}
 	})
-
-	const uploadFile = async () => {
-		// 先显示 loading，再检查上传次数
-		uni.showLoading({ title: '请稍候...', mask: true })
-		
-		// 检查每日上传次数限制
-		const canUpload = await checkUploadLimit()
-		
-		uni.hideLoading()
-		
-		if (!canUpload) {
-			return
-		}
-		
-		uni.showActionSheet({
-			itemList: ['微信文件', '本地文件'],
-			success: function(res) {
-				if (res.tapIndex === 0) {
-					getRec()
-				} else if (res.tapIndex === 1) {
-					chooseVedio()
-				}
-			}
-		})
-	}
-	
-	// 检查上传次数限制
-	const checkUploadLimit = async () => {
-		try {
-			const res = await checkDailyUploadLimit()
-			if (res.data.code === 200) {
-				const data = res.data.data
-				if (data.canUpload === false) {
-					uploadLimitDialogContent.value = data.message || `您今日已上传${data.todayCount}次，已达到每日上传次数上限（${data.dailyLimit}次）。您可以通过邀请新用户来增加上传次数，购买会员可无限制使用，或等到明天再试。`
-					uploadLimitDialog.value && uploadLimitDialog.value.open()
-					return false
-				}
-				return true
-			} else {
-				// API返回错误，允许上传（降级处理）
-				console.error('检查上传次数失败:', res.data.msg)
-				return true
-			}
-		} catch (error) {
-			// 网络错误，允许上传（降级处理）
-			console.error('检查上传次数异常:', error)
-			return true
-		}
-	}
-	
 	const getRec = () => {
 		const allowedExt = new Set(['wav', 'mp3', 'mp4','m4a'])
 		wx.chooseMessageFile({
@@ -215,22 +95,41 @@
 				const fileName = file && file.name ? file.name : ''
 				const fileSize = file && typeof file.size === 'number' ? file.size : -1
 				if (fileSize > MAX_UPLOAD_SIZE) {
+					const tip = `文件大小不能超过${MAX_UPLOAD_SIZE_MB}MB`
 					wx.showToast({
-						title: `文件大小不能超过${MAX_UPLOAD_SIZE_MB}MB`,
-						icon: 'none',
-						duration: 3000
-					});
-					isUpIng.value = false
-					return
-				}
-				const fileExtension = (filePath.split('.').pop() || '').toLowerCase()
-				if (!allowedExt.has(fileExtension)) {
-					wx.showToast({
-						title: '请选择 .wav/.mp3/.mp4 格式的文件',
+						title: tip,
 						icon: 'none',
 						duration: 2000
 					});
 					isUpIng.value = false
+					uni.$emit('upload_bridge_result', {
+						success: false,
+						source: 'wechat_file',
+						reason: 'size_limit',
+						message: tip,
+						languageType: languageType.value
+					})
+					setTimeout(() => {uni.navigateBack({ delta: 1 })}, 2000);
+				
+					return
+				}
+				const fileExtension = (filePath.split('.').pop() || '').toLowerCase()
+				if (!allowedExt.has(fileExtension)) {
+					const tip = '请选择 .wav/.mp3/.mp4/.m4a 格式的文件'
+					wx.showToast({
+						title: tip,
+						icon: 'none',
+						duration: 2000
+					});
+					isUpIng.value = false
+					uni.$emit('upload_bridge_result', {
+						success: false,
+						source: 'wechat_file',
+						reason: 'ext_not_allowed',
+						message: tip,
+						languageType: languageType.value
+					})
+					setTimeout(() => {uni.navigateBack({ delta: 1 })}, 2000);
 					return
 				}
 				// 立即显示上传状态
@@ -240,51 +139,21 @@
 				
 				upLoadVedioFile(filePath, fileName);
 			}
-		})
-	}
-
-	const chooseVedio = () => {
-		uni.chooseVideo({
-			count: 1,
-			sourceType: ['album'],
-			extension: ['mp4'],
-			success: (res) => {
-				const filePath = res && res.tempFilePath ? res.tempFilePath : ''
-				if (!filePath) {
-					isUpIng.value = false
-					return
-				}
-				if (res && typeof res.size === 'number' && res.size > MAX_UPLOAD_SIZE) {
-					uni.showToast({
-						title: `文件大小不能超过${MAX_UPLOAD_SIZE_MB}MB`,
-						icon: 'none',
-						duration: 3000
-					});
-					isUpIng.value = false
-					return
-				}
-				const lastSlash = filePath.lastIndexOf('/')
-				let fileName = lastSlash >= 0 ? filePath.slice(lastSlash + 1) : filePath
-				const lowerName = (fileName || '').toLowerCase()
-				if (!lowerName.endsWith('.mp4')) {
-					fileName = fileName ? `${fileName}.mp4` : 'video.mp4'
-				}
-				isUpIng.value = true
-				uploadFileName.value = fileName
-				upLoadVedioFile(filePath, fileName)
-			},
-			fail: (err) => {
-        console.log(err)
-				uni.showToast({
-					title: '选择失败',
-					icon: 'none'
+			,
+			fail() {
+				uni.$emit('upload_bridge_result', {
+					success: false,
+					source: 'wechat_file',
+					reason: 'cancel',
+					message: '已取消选择',
+					languageType: languageType.value
 				})
-				isUpIng.value = false
+				uni.navigateBack({ delta: 1 })
 			}
 		})
 	}
 
-	// Minio分片上传类
+		// Minio分片上传类
 	class MinioMultipartUploader {
 		constructor(config = {}) {
 			this.baseURL = config.baseURL || '';
@@ -727,7 +596,7 @@
 		}
 	}
 
-	onMounted(async () => {
+		onMounted(async () => {
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
 	})
@@ -784,6 +653,31 @@
 		currentUploadInitData.value = null
 		isAborting.value = false
 	}
+
+	const cmd = ref(null)
+
+	const parseCmd = (options) => {
+		try {
+			if (!options || !options.cmd) return null
+			return JSON.parse(decodeURIComponent(options.cmd))
+		} catch (e) {
+			return null
+		}
+	}
+	
+	onLoad((options) => {
+		cmd.value = parseCmd(options)
+		const action = cmd.value && cmd.value.action ? cmd.value.action : ''
+		const languageType = cmd.value && cmd.value.languageType ? cmd.value.languageType : 'mandarin'
+
+		if (action === 'wechat_file') {
+			getRec(languageType)
+			return
+		}
+
+		uni.$emit('upload_bridge_result', { success: false, reason: 'unknown_action' })
+		uni.navigateBack({ delta: 1 })
+	})
 </script>
 
 <style>

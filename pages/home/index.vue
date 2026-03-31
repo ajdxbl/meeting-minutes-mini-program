@@ -18,7 +18,7 @@
 							<image src="/static/image/maikefeng.png" mode="aspectFit"></image>
 						</view>
 	
-						<view class="title-detail">
+						<view class="title-detail" style="color: #fff;">
 							<view>实时转写｜自动成稿</view>
 							<view>要点提炼｜待办生成</view>
 						</view>
@@ -313,11 +313,21 @@
 				url: '/subPackages/record/index?type=home'
 			})
 		} else {
+			let isIOS = false
+			try {
+				const sys = uni.getSystemInfoSync()
+				const platform = (sys && sys.platform ? String(sys.platform) : '').toLowerCase()
+				const system = (sys && sys.system ? String(sys.system) : '').toLowerCase()
+				isIOS = platform === 'ios' || system.indexOf('ios') >= 0
+			} catch (e) {}
 			uni.navigateTo({
 				url: '/subPackages/upload/index'
 			})
+			// uni.navigateTo({
+			// 	url: isIOS ? '/subPackages/upload/indexios' : '/subPackages/upload/index'
+			// })
 		}
-	}
+	};
 
 	const handleData = (data) => {
 		if (data.info == 0) {
@@ -1104,8 +1114,6 @@
 		background: linear-gradient(135deg, #eef6ff 0%, #e7fbf4 55%, #f3f7ff 100%);
 		border-color: rgba(79, 132, 255, 0.14);
 		box-shadow: 0 12px 26px rgba(31, 35, 41, 0.06);
-		padding-left: 15px;
-		padding-right: 15px;
 	}
 
 	.tools-main--upload::before {
@@ -1165,7 +1173,7 @@
 	}
 
 	.title-detail {
-		font-size: 12px;
+		font-size: 10px;
 		padding: 40px 0 10px 0;
 		line-height: 1.5;
 	}

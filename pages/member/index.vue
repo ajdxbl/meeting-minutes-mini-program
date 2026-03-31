@@ -60,6 +60,28 @@
 				</view>
 			</view>
 		</view>
+
+		<uni-popup ref="teamPickerPopup" type="bottom" background-color="#fff" borderRadius="16px 16px 0 0">
+			<view class="team-picker">
+				<view class="team-picker__header">
+					<view class="team-picker__title">选择团队</view>
+					<uni-icons type="closeempty" size="22" color="#303133" @click="closeTeamPicker"></uni-icons>
+				</view>
+				<view class="team-picker__body">
+					<view v-if="teamListLoading" class="team-picker__loading">加载中...</view>
+					<view v-else-if="teamList.length === 0" class="team-picker__empty">暂无可用团队</view>
+					<view v-else class="team-picker__list">
+						<view class="team-picker__item" v-for="team in teamList" :key="team.teamId" @click="selectTeam(team)">
+							<view class="team-picker__name">{{ team.teamName }}</view>
+							<view class="team-picker__code">团队码: {{ team.teamCode }}</view>
+						</view>
+					</view>
+				</view>
+				<view class="team-picker__footer">
+					<button class="team-picker__btn" type="button" @click="gotoTeamManage">管理团队</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -73,6 +95,9 @@
 	const navBarHeight = ref(0)
 	const memberList = ref([])
 	const currentTeamInfo = ref(null)
+	const teamPickerPopup = ref(null)
+	const teamList = ref([])
+	const teamListLoading = ref(false)
 	
 	const getRoleText = (role) => {
 		const roleMap = {
@@ -81,6 +106,57 @@
 			'MEMBER': '成员'
 		}
 		return roleMap[role] || '成员'
+	}
+
+	const loadTeamList = async () => {
+		teamListLoading.value = true
+		try {
+			const res = await getMyTeams()
+			if (res.data.code === 200) {
+				const data = res.data.data || {}
+				const allTeams = [
+					...(data.ownedTeams || []),
+					...(data.joinedTeams || [])
+				]
+				teamList.value = allTeams
+			} else {
+				teamList.value = []
+			}
+		} catch (e) {
+			teamList.value = []
+		} finally {
+			teamListLoading.value = false
+		}
+	}
+
+	const openTeamPicker = async () => {
+		try {
+			teamPickerPopup.value && teamPickerPopup.value.open()
+		} catch (e) {}
+		await loadTeamList()
+	}
+
+	const closeTeamPicker = () => {
+		try {
+			teamPickerPopup.value && teamPickerPopup.value.close()
+		} catch (e) {}
+	}
+
+	const selectTeam = async (team) => {
+		if (!team || !team.teamId) return
+		try {
+			uni.setStorageSync('myTeams', team)
+		} catch (e) {}
+		closeTeamPicker()
+		await loadCurrentTeamInfo()
+		await loadMemberList()
+	}
+
+	const gotoTeamManage = () => {
+		closeTeamPicker()
+		uni.navigateTo({
+			url: '/pages/my/team'
+		})
 	}
 	
 	const getRoleClass = (role) => {
@@ -150,9 +226,7 @@
 		
 		// 如果是个人空间，跳转到团队页面
 		if (!teamId) {
-			uni.redirectTo({
-				url: '/pages/my/team'
-			})
+			openTeamPicker()
 			return
 		}
 		
@@ -192,9 +266,7 @@
 		// 检查是否在团队空间
 		const teamId = getCurrentTeamId()
 		if (!teamId) {
-			uni.redirectTo({
-				url: '/pages/my/team'
-			})
+			openTeamPicker()
 			return
 		}
 		
@@ -203,12 +275,15 @@
 	})
 	
 	onShow(() => {
+		memberList.value = []
+		currentTeamInfo.value = null
+		teamList.value = []
+		teamListLoading.value = false
+
 		// 检查是否切换了团队
 		const teamId = getCurrentTeamId()
 		if (!teamId) {
-			uni.redirectTo({
-				url: '/pages/my/team'
-			})
+			openTeamPicker()
 			return
 		}
 		
@@ -390,5 +465,74 @@
 		font-size: 16px;
 		color: #909399;
 		margin-top: 15px;
+	}
+
+	.team-picker {
+		padding: 14px 14px 18px 14px;
+	}
+
+	.team-picker__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 12px;
+	}
+
+	.team-picker__title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.team-picker__body {
+		max-height: 55vh;
+		overflow: auto;
+		padding: 4px 0;
+	}
+
+	.team-picker__loading,
+	.team-picker__empty {
+		padding: 28px 0;
+		text-align: center;
+		color: #909399;
+		font-size: 14px;
+	}
+
+	.team-picker__list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.team-picker__item {
+		padding: 12px;
+		border-radius: 10px;
+		background-color: #f5f7fa;
+	}
+
+	.team-picker__name {
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.team-picker__code {
+		margin-top: 6px;
+		font-size: 12px;
+		color: #909399;
+	}
+
+	.team-picker__footer {
+		padding-top: 12px;
+	}
+
+	.team-picker__btn {
+		width: 100%;
+		height: 42px;
+		line-height: 42px;
+		border-radius: 10px;
+		font-size: 14px;
+		color: #ffffff;
+		background-color: #4f84ff;
 	}
 </style>

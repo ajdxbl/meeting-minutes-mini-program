@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <title>思维导图</title>
+    <title>文件上传</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" >
     <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; img-src * data:;">
     <script type="text/javascript" src="./uni.webview.1.5.6.js"></script>
@@ -318,6 +318,7 @@
 			</div>
 
 			<div class="upBox" id="upBox">
+				<div style="width: 50px; height: 50px;"><img src="./upload_file.png" alt="" style="width: 100%; height: 100%;"></div>
 				<div class="upBox-text">添加音视频</div>
 			</div>
 			<div class="file-explain">
@@ -337,13 +338,12 @@
 				<div class="source-picker-title">选择上传来源</div>
 				<button class="source-picker-btn" id="wechatFileBtn" type="button">微信文件</button>
 				<button class="source-picker-btn" id="localFileBtn" type="button">本地文件</button>
-				<button class="source-picker-btn" id="recordBtn" type="button">录音</button>
 			</div>
 			<div class="source-picker-gap"></div>
 			<button class="source-picker-cancel" id="sourcePickerCancel" type="button">取消</button>
 		</div>
 	</div>
-	<input id="fileInput" type="file" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+	<input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,audio/*,video/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
 	<script>
 		(function() {
 			var fileInput = document.getElementById('fileInput');
@@ -356,7 +356,27 @@
 			var recordBtn = document.getElementById('recordBtn');
 			var languageOptions = document.querySelectorAll('.language-option');
 			var selectedLanguageType = 'mandarin';
+			var MAX_UPLOAD_SIZE = 150 * 1024 * 1024;
+			var __qInit = parseQueryParams();
+			var uploadConfig = {
+				baseURL: (__qInit.baseURL || 'http://192.168.10.111:8003'),
+				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5MDU5NDIxMjkzODM3NTE3MCIsInJuU3RyIjoiNlNQcGlwUHd0TnFJWXZWNUt1TXp2MUxVUUw2MTM5dnIiLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTA1OTQyMTI5MzgzNzUxNzAsInVzZXJOYW1lIjoiMTU3MjI1ODkwOTcifQ.TB0luDOIHCD-8YQ-wKRNmBcfJogp0BGsnDDnQ_K1YeI'),
+				// 兼容 MindMap.vue 风格的 clientid
+				clientId: (__qInit.clientid || __qInit.clientId || 'be6047b278a7a0f3a0e8313cf7a84383'),
+				teamId: (__qInit.teamId || ''),
+				useProxy: (__qInit.useProxy ? (String(__qInit.useProxy).toLowerCase() === 'true' || __qInit.useProxy === '1') : false),
+				proxyPath: (__qInit.proxyPath || '/business/meeting/abortMultipartUpload')
+			};
+			var currentUploader = null;
 			if (!fileInput) return;
+			try { console.log('[upload-h5] init'); } catch (e) {}
+			try {
+				window.addEventListener('error', function(ev) {
+					try {
+						safePostMessage({ type: 'debug', stage: 'window_error', message: ev && ev.message ? ev.message : 'error' });
+					} catch (e) {}
+				});
+			} catch (e) {}
 
 			function safePostMessage(data) {
 				try {
@@ -375,6 +395,10 @@
 
 			function tryOpenPicker() {
 				try {
+					try { console.log('[upload-h5] tryOpenPicker'); } catch (e) {}
+					try { safePostMessage({ type: 'debug', stage: 'try_open_picker' }); } catch (e) {}
+					if (uploadBtn) uploadBtn.innerText = '正在打开文件选择器...';
+					fileInput.value = '';
 					fileInput.click();
 				} catch (e) {
 					safePostMessage({
@@ -382,6 +406,384 @@
 						message: '无法自动唤起文件选择，请手动点击选择文件。'
 					});
 				}
+			}
+
+			function toMB(bytes) {
+				return Math.round((bytes || 0) / 1024 / 1024);
+			}
+
+			function getFileExt(name) {
+				var idx = (name || '').lastIndexOf('.');
+				return idx >= 0 ? (name.slice(idx + 1) || '').toLowerCase() : '';
+			}
+
+			function ensureUploadConfig() {
+				return !!(uploadConfig && uploadConfig.baseURL && uploadConfig.token && uploadConfig.clientId);
+			}
+
+			function parseQueryParams() {
+				try {
+					var search = window.location && window.location.search ? window.location.search : '';
+					if (!search) return {};
+					if (search.charAt(0) === '?') search = search.slice(1);
+					var out = {};
+					var pairs = search.split('&');
+					for (var i = 0; i < pairs.length; i++) {
+						var kv = pairs[i].split('=');
+						if (!kv || !kv.length) continue;
+						var k = kv[0] ? decodeURIComponent(kv[0]) : '';
+						if (!k) continue;
+						var v = kv.length > 1 ? decodeURIComponent(kv.slice(1).join('=')) : '';
+						out[k] = v;
+					}
+					return out;
+				} catch (e) {
+					return {};
+				}
+			}
+
+			function applyQueryConfig() {
+				var q = parseQueryParams();
+				if (!q) return;
+				uploadConfig.baseURL = q.baseURL || uploadConfig.baseURL;
+				uploadConfig.token = q.token || uploadConfig.token;
+				// 兼容 MindMap.vue 风格的 clientid
+				uploadConfig.clientId = q.clientid || q.clientId || uploadConfig.clientId;
+				uploadConfig.teamId = q.teamId || uploadConfig.teamId;
+				if (q.useProxy !== undefined && q.useProxy !== '') {
+					uploadConfig.useProxy = String(q.useProxy).toLowerCase() === 'true' || q.useProxy === '1';
+				}
+				uploadConfig.proxyPath = q.proxyPath || uploadConfig.proxyPath;
+				if (q.languageType) {
+					setActiveLanguage(q.languageType);
+				}
+			}
+
+			function updateUploadConfig(payload) {
+				if (!payload) return;
+				if (payload.baseURL) uploadConfig.baseURL = payload.baseURL;
+				if (payload.token) uploadConfig.token = payload.token;
+				if (payload.clientId) uploadConfig.clientId = payload.clientId;
+				if (payload.teamId !== undefined) uploadConfig.teamId = payload.teamId;
+				if (payload.useProxy !== undefined) uploadConfig.useProxy = !!payload.useProxy;
+				if (payload.proxyPath) uploadConfig.proxyPath = payload.proxyPath;
+			}
+
+			function fetchJson(url, options) {
+				var opt = options || {};
+				opt.headers = opt.headers || {};
+				opt.headers['Accept'] = 'application/json';
+				return fetch(url, opt).then(function(res) {
+					return res.json().then(function(data) {
+						return { status: res.status, ok: res.ok, data: data };
+					});
+				});
+			}
+
+			function doPut(url, body) {
+				return fetch(url, {
+					method: 'PUT',
+					body: body,
+					headers: {
+						'Content-Type': 'application/octet-stream'
+					}
+				});
+			}
+
+			function sleep(ms) {
+				return new Promise(function(resolve) { setTimeout(resolve, ms); });
+			}
+
+			function MinioMultipartUploader(config) {
+				this.baseURL = (config && config.baseURL) || '';
+				this.partSize = (config && config.partSize) || (10 * 1024 * 1024);
+				this.concurrency = (config && config.concurrency) || 5;
+				this.onProgress = (config && config.onProgress) || function() {};
+				this.onError = (config && config.onError) || function() {};
+				this.token = (config && config.token) || '';
+				this.clientId = (config && config.clientId) || '';
+				this.teamId = (config && config.teamId) || '';
+				this.cancelled = false;
+				this.initData = null;
+			}
+
+			MinioMultipartUploader.prototype.cancel = function() {
+				this.cancelled = true;
+			};
+
+			MinioMultipartUploader.prototype.getInitData = function() {
+				return this.initData;
+			};
+
+			MinioMultipartUploader.prototype.initiateMultipartUpload = function(file, languageType) {
+				var url = this.baseURL + '/business/meeting/initiateMultipartUpload' +
+					'?fileName=' + encodeURIComponent(file.name) +
+					'&fileSize=' + encodeURIComponent(file.size) +
+					'&targetParts=' + encodeURIComponent(6) +
+					'&teamId=' + encodeURIComponent(this.teamId || '');
+				return fetchJson(url, {
+					method: 'POST',
+					headers: {
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId
+					}
+				}).then(function(res) {
+					if (!res || !res.data || res.data.code !== 200) {
+						throw new Error((res && res.data && res.data.msg) || '初始化失败');
+					}
+					return res.data.data;
+				});
+			};
+
+			MinioMultipartUploader.prototype.abortMultipartUpload = function() {
+				if (!this.initData) return Promise.resolve();
+				var payload = {
+					taskId: this.initData.taskId,
+					uploadId: this.initData.uploadId,
+					objectKey: this.initData.objectKey
+				};
+				return fetch(this.baseURL + '/business/meeting/abortMultipartUpload', {
+					method: 'POST',
+					headers: {
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId,
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(payload)
+				})
+					.then(function(res) { return res.json().then(function(data) { return { status: res.status, ok: res.ok, data: data }; }); })
+					.then(function(res) {
+						var data = res && res.data ? res.data : null;
+						if (data && data.code && data.code !== 200) {
+							throw new Error(data.msg || '取消上传失败');
+						}
+					});
+			};
+
+			MinioMultipartUploader.prototype.uploadPart = function(blob, uploadUrl, partNumber) {
+				var self = this;
+				var retries = 3;
+				var attempt = 1;
+
+				function uploadViaProxy() {
+					if (self.cancelled) return Promise.reject(new Error('UPLOAD_CANCELLED'));
+					var fd = new FormData();
+					fd.append('taskId', self.initData && self.initData.taskId ? String(self.initData.taskId) : '');
+					fd.append('uploadId', self.initData && self.initData.uploadId ? String(self.initData.uploadId) : '');
+					fd.append('objectKey', self.initData && self.initData.objectKey ? String(self.initData.objectKey) : '');
+					fd.append('partNumber', String(partNumber));
+					fd.append('chunk', blob, 'part-' + partNumber);
+					return fetch(self.baseURL + (uploadConfig.proxyPath || '/business/meeting/proxyMultipartUploadPart'), {
+						method: 'POST',
+						headers: {
+							'Authorization': 'Bearer ' + self.token,
+							'clientid': self.clientId
+						},
+						body: fd
+					}).then(function(res) {
+						return res.json().then(function(data) {
+							if (!data || data.code !== 200) {
+								throw new Error((data && data.msg) || '代理上传失败');
+							}
+							var etag = '';
+							if (data.data && data.data.etag) etag = data.data.etag;
+							etag = (etag || '').replace(/\"/g, '').replace(/"/g, '');
+							return etag;
+						});
+					});
+				}
+
+				function once() {
+					if (self.cancelled) return Promise.reject(new Error('UPLOAD_CANCELLED'));
+					if (uploadConfig.useProxy) {
+						return uploadViaProxy();
+					}
+					return doPut(uploadUrl, blob)
+						.then(function(res) {
+							if (!res || res.status !== 200) {
+								throw new Error('HTTP ' + (res ? res.status : '0'));
+							}
+							var etag = res.headers.get('ETag') || res.headers.get('etag') || '';
+							etag = (etag || '').replace(/\"/g, '');
+							return etag;
+						})
+						.catch(function(err) {
+							// WebView/浏览器 CORS 常见表现：TypeError: Failed to fetch
+							return uploadViaProxy();
+						});
+				}
+				function run() {
+					return once().catch(function(err) {
+						if (self.cancelled) throw new Error('UPLOAD_CANCELLED');
+						if (attempt >= retries) {
+							throw new Error('分片' + partNumber + '上传失败: ' + (err && err.message ? err.message : 'unknown'));
+						}
+						var delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
+						attempt++;
+						return sleep(delay).then(run);
+					});
+				}
+				return run();
+			};
+
+			MinioMultipartUploader.prototype.completeMultipartUpload = function(languageType, parts) {
+				var payload = {
+					taskId: this.initData.taskId,
+					uploadId: this.initData.uploadId,
+					objectKey: this.initData.objectKey,
+					languageType: String(languageType || 'dialect'),
+					parts: parts.join(',')
+				};
+				return fetch(this.baseURL + '/business/meeting/completeMultipartUpload', {
+					method: 'POST',
+					headers: {
+						'Authorization': 'Bearer ' + this.token,
+						'clientid': this.clientId,
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(payload)
+				})
+					.then(function(res) { return res.json().then(function(data) { return { status: res.status, ok: res.ok, data: data }; }); })
+					.then(function(res) {
+						if (!res || !res.data || res.data.code !== 200) {
+							throw new Error((res && res.data && res.data.msg) || '完成上传失败');
+						}
+						return res.data.data;
+					});
+			};
+
+			MinioMultipartUploader.prototype.uploadFile = function(file, languageType) {
+				var self = this;
+				var uploadedSize = 0;
+				var startTime = Date.now();
+				return this.initiateMultipartUpload(file, languageType).then(function(initData) {
+					self.initData = initData;
+					self.partSize = initData.partSize;
+					var totalParts = initData.totalParts;
+					var partUrls = initData.partUrls || [];
+					var concurrency = Math.max(1, Math.min(self.concurrency, totalParts, 6));
+					var parts = new Array(totalParts);
+
+					function uploadBatch(startIndex) {
+						if (self.cancelled) return Promise.reject(new Error('UPLOAD_CANCELLED'));
+						if (startIndex >= totalParts) return Promise.resolve();
+
+						var batch = [];
+						for (var j = 0; j < concurrency && (startIndex + j) < totalParts; j++) {
+							(function(index) {
+								var partNumber = index + 1;
+								var start = index * self.partSize;
+								var end = Math.min(start + self.partSize, file.size);
+								var blob = file.slice(start, end);
+								var uploadUrl = partUrls[index] && partUrls[index].uploadUrl ? partUrls[index].uploadUrl : '';
+								batch.push(
+									self.uploadPart(blob, uploadUrl, partNumber).then(function(etag) {
+										parts[index] = partNumber + ':' + etag;
+										uploadedSize += blob.size;
+										var progress = Math.round((uploadedSize / file.size) * 100);
+										var elapsed = (Date.now() - startTime) / 1000;
+										var speed = elapsed > 0 ? (uploadedSize / elapsed / 1024 / 1024) : 0;
+										self.onProgress(progress, partNumber, totalParts, speed, uploadedSize);
+									})
+								);
+							})(startIndex + j);
+						}
+
+						return Promise.all(batch)
+							.then(function() { return sleep(0); })
+							.then(function() { return uploadBatch(startIndex + concurrency); });
+					}
+
+					return uploadBatch(0).then(function() {
+						if (self.cancelled) throw new Error('UPLOAD_CANCELLED');
+						return self.completeMultipartUpload(languageType, parts);
+					});
+				});
+			};
+
+			function uploadSelectedFile(file) {
+				if (!file) return;
+				try { safePostMessage({ type: 'debug', stage: 'upload_selected_file', fileName: file.name, size: file.size }); } catch (e) {}
+				var allowed = { wav: true, mp3: true, mp4: true, m4a: true };
+				var ext = getFileExt(file.name);
+				if (!allowed[ext]) {
+					if (uploadBtn) uploadBtn.innerText = '格式不支持：' + ext;
+					safePostMessage({ type: 'error', message: '请选择 .wav/.mp3/.mp4/.m4a 格式的文件' });
+					return;
+				}
+				if (file.size > MAX_UPLOAD_SIZE) {
+					if (uploadBtn) uploadBtn.innerText = '文件过大（>' + toMB(MAX_UPLOAD_SIZE) + 'MB）';
+					safePostMessage({ type: 'error', message: '文件大小不能超过150MB（当前约' + toMB(file.size) + 'MB）' });
+					return;
+				}
+				if (!ensureUploadConfig()) {
+					if (uploadBtn) uploadBtn.innerText = '缺少上传配置，请返回重试';
+					safePostMessage({ type: 'error', message: '缺少上传配置（baseURL/token/clientId），请先由小程序侧注入 config' });
+					return;
+				}
+				if (uploadBtn) uploadBtn.innerText = '开始上传...';
+
+				currentUploader = new MinioMultipartUploader({
+					baseURL: uploadConfig.baseURL,
+					token: uploadConfig.token,
+					clientId: uploadConfig.clientId,
+					teamId: uploadConfig.teamId,
+					concurrency: 5,
+					onProgress: function(progress, currentPart, totalParts, speed, uploadedSize) {
+						safePostMessage({
+							type: 'upload_progress',
+							progress: progress,
+							currentPart: currentPart,
+							totalParts: totalParts,
+							speed: speed,
+							uploadedSize: uploadedSize,
+							fileName: file.name
+						});
+					},
+					onError: function(err) {
+						safePostMessage({ type: 'error', message: err && err.message ? err.message : '上传错误' });
+					}
+				});
+
+				safePostMessage({ type: 'upload_start', fileName: file.name, size: file.size, languageType: selectedLanguageType });
+				currentUploader.uploadFile(file, selectedLanguageType)
+					.then(function(result) {
+						safePostMessage({ type: 'upload_success', fileName: file.name, result: result || null });
+						if (uploadBtn) uploadBtn.innerText = '上传成功';
+						currentUploader = null;
+						tryNavigateToHome();
+					})
+					.catch(function(err) {
+						if (err && err.message === 'UPLOAD_CANCELLED') {
+							safePostMessage({ type: 'upload_cancelled', fileName: file.name });
+							if (uploadBtn) uploadBtn.innerText = '已取消';
+							currentUploader = null;
+							return;
+						}
+						safePostMessage({ type: 'upload_failed', fileName: file.name, message: err && err.message ? err.message : '上传失败' });
+						if (uploadBtn) uploadBtn.innerText = '上传失败，点我重试';
+						currentUploader = null;
+					});
+			}
+
+			function tryNavigateToHome() {
+				try {
+					if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram) {
+						var url = '/pages/home/index';
+						if (typeof wx.miniProgram.switchTab === 'function') {
+							wx.miniProgram.switchTab({ url: url });
+							return;
+						}
+						if (typeof wx.miniProgram.reLaunch === 'function') {
+							wx.miniProgram.reLaunch({ url: url });
+							return;
+						}
+						if (typeof wx.miniProgram.navigateTo === 'function') {
+							wx.miniProgram.navigateTo({ url: url });
+							return;
+						}
+					}
+				} catch (e) {}
 			}
 
 			function openSourcePicker() {
@@ -392,6 +794,56 @@
 			function closeSourcePicker() {
 				if (!sourcePickerOverlay) return;
 				sourcePickerOverlay.classList.remove('show');
+			}
+
+			function setCheckingUploadLimit(isChecking) {
+				try {
+					if (!uploadBtn) return;
+					if (isChecking) {
+						uploadBtn.disabled = true;
+						uploadBtn.innerText = '请稍候...';
+					} else {
+						uploadBtn.disabled = false;
+						uploadBtn.innerText = '点击上传';
+					}
+				} catch (e) {}
+			}
+
+			function checkUploadLimit() {
+				try {
+					// if (!ensureUploadConfig()) return Promise.resolve(true);
+					var url = uploadConfig.baseURL + '/business/meeting/checkDailyUploadLimit';
+					return fetchJson(url, {
+						method: 'GET',
+						headers: {
+							'Authorization': 'Bearer ' + uploadConfig.token,
+							'clientid': uploadConfig.clientId
+						}
+					}).then(function(res) {
+						var data = res && res.data ? res.data : null;
+						if (data && data.code === 200 && data.data && data.data.canUpload === false) {
+							var msg = data.data.message || ('您今日已上传' + (data.data.todayCount || 0) + '次，已达到每日上传次数上限（' + (data.data.dailyLimit || 0) + '次）。');
+							try { safePostMessage({ type: 'upload_limit', message: msg, data: data.data }); } catch (e) {}
+							try { alert(msg); } catch (e) {}
+							return false;
+						}
+						return true;
+					}).catch(function(err) {
+						try { console.error('checkUploadLimit error', err); } catch (e) {}
+						return true;
+					});
+				} catch (e) {
+					return Promise.resolve(true);
+				}
+			}
+
+			function guardOpenSourcePicker() {
+				setCheckingUploadLimit(true);
+				return checkUploadLimit().then(function(canUpload) {
+					setCheckingUploadLimit(false);
+					if (!canUpload) return;
+					openSourcePicker();
+				});
 			}
 
 			function setActiveLanguage(type) {
@@ -425,9 +877,10 @@
 				});
 			}
 			setActiveLanguage('mandarin');
+			applyQueryConfig();
 
-			if (upBox) upBox.addEventListener('click', openSourcePicker);
-			if (uploadBtn) uploadBtn.addEventListener('click', openSourcePicker);
+			if (upBox) upBox.addEventListener('click', guardOpenSourcePicker);
+			if (uploadBtn) uploadBtn.addEventListener('click', guardOpenSourcePicker);
 			if (sourcePickerCancel) sourcePickerCancel.addEventListener('click', closeSourcePicker);
 			if (sourcePickerOverlay) {
 				sourcePickerOverlay.addEventListener('click', function(evt) {
@@ -442,8 +895,21 @@
 			}
 			if (wechatFileBtn) {
 				wechatFileBtn.addEventListener('click', function() {
-					console.log(123)
 					closeSourcePicker();
+					try {
+						if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.navigateTo === 'function') {
+							var cmd = {
+								action: 'wechat_file',
+								languageType: selectedLanguageType,
+								ts: Date.now()
+							};
+							var queryString = 'cmd=' + encodeURIComponent(JSON.stringify(cmd)).replace(/\+/gm, '%2B');
+							wx.miniProgram.navigateTo({
+								url: '/subPackages/upload/UploadBridge?' + queryString
+							});
+							return;
+						}
+					} catch (e) {}
 					safePostMessage({
 						type: 'choose_source',
 						source: 'wechat_file',
@@ -463,17 +929,22 @@
 			}
 
 			fileInput.addEventListener('change', function() {
+				try { console.log('[upload-h5] fileInput change'); } catch (e) {}
+				try { safePostMessage({ type: 'debug', stage: 'file_change' }); } catch (e) {}
 				var file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 				if (!file) {
+					if (uploadBtn) uploadBtn.innerText = '未选择文件';
 					safePostMessage({ type: 'cancel' });
 					return;
 				}
+				if (uploadBtn) uploadBtn.innerText = '已选择：' + file.name;
 				safePostMessage({
 					type: 'file_selected',
 					fileName: file.name,
 					size: file.size,
 					mimeType: file.type
 				});
+				uploadSelectedFile(file);
 			});
 
 			try {
@@ -492,13 +963,31 @@
 			window.addEventListener('message', function(evt) {
 				var data = evt && evt.data ? evt.data : null;
 				if (!data) return;
+				if (data.type === 'config') {
+					updateUploadConfig(data);
+					return;
+				}
 				if (data.type === 'pick_file') {
 					if (data.languageType) setActiveLanguage(data.languageType);
 					openSourcePicker();
 				}
 			});
 
+			try {
+				if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.onMessage === 'function') {
+					wx.miniProgram.onMessage(function(res) {
+						var data = res && res.data ? res.data : null;
+						if (!data) return;
+						if (data.type === 'config') {
+							updateUploadConfig(data);
+							return;
+						}
+					});
+				}
+			} catch (e) {}
+
 			safePostMessage({ type: 'ready' });
+			try { safePostMessage({ type: 'debug', stage: 'ready_sent' }); } catch (e) {}
 		})();
 	</script>
 </body>

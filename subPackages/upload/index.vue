@@ -73,30 +73,39 @@
 		return {
 			title: '邀请你注册 会议听悟',
 			path: `/pages/invite/index?from=upload&inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
-      imageUrl: '/static/image/invite.jpg'
+      		imageUrl: '/static/image/invite.jpg'
 		}
 	})
 
 	const onWebviewLoad = async () => {
-		console.log('111232131')
 		// #ifdef MP-WEIXIN
-		try {
-			if (localWebviewPickTriggered) return
-			localWebviewPickTriggered = true
-			await nextTick()
-			const ctx = wx.createWebViewContext('webview')
-			ctx.postMessage({
-				data: {
-					type: 'pick_file',
-					languageType: languageType.value
-				}
-			})
-		} catch (e) {}
+		// try {
+		// 	if (localWebviewPickTriggered) return
+		// 	localWebviewPickTriggered = true
+		// 	await nextTick()
+		// 	const ctx = wx.createWebViewContext('webview')
+		// 	ctx.postMessage({
+		// 		data: {
+		// 			type: 'pick_file',
+		// 			languageType: languageType.value
+		// 		}
+		// 	})
+		// 	ctx.postMessage({
+		// 		data: {
+		// 			type: 'config',
+		// 			baseURL: env.baseURL,
+		// 			token: uni.getStorageSync('jyToken'),
+		// 			clientId: env.VITE_APP_CLIENT_ID,
+		// 			teamId: getCurrentTeamId() ? getCurrentTeamId() : '',
+		// 			useProxy: true,
+		// 			proxyPath: '/business/meeting/proxyMultipartUploadPart'
+		// 		}
+		// 	})
+		// } catch (e) {}
 		// #endif
 	}
 
 	const onWebviewMessage = (e) => {
-		console.log(e)
 		try {
 			// 对齐 MindMap 的解析方式：e.detail.data 为消息体
 			let data = e && e.detail ? e.detail.data : null
@@ -135,30 +144,30 @@
 		} catch (err) {}
 	}
 
-	const uploadFile = async () => {
-		// 先显示 loading，再检查上传次数
-		uni.showLoading({ title: '请稍候...', mask: true })
+	// const uploadFile = async () => {
+	// 	// 先显示 loading，再检查上传次数
+	// 	uni.showLoading({ title: '请稍候...', mask: true })
 		
-		// 检查每日上传次数限制
-		const canUpload = await checkUploadLimit()
+	// 	// 检查每日上传次数限制
+	// 	const canUpload = await checkUploadLimit()
 		
-		uni.hideLoading()
+	// 	uni.hideLoading()
 		
-		if (!canUpload) {
-			return
-		}
+	// 	if (!canUpload) {
+	// 		return
+	// 	}
 		
-		uni.showActionSheet({
-			itemList: ['微信文件', '本地文件'],
-			success: function(res) {
-				if (res.tapIndex === 0) {
-					getRec()
-				} else if (res.tapIndex === 1) {
-					chooseVedio()
-				}
-			}
-		})
-	}
+	// 	uni.showActionSheet({
+	// 		itemList: ['微信文件', '本地文件'],
+	// 		success: function(res) {
+	// 			if (res.tapIndex === 0) {
+	// 				getRec()
+	// 			} else if (res.tapIndex === 1) {
+	// 				chooseVedio()
+	// 			}
+	// 		}
+	// 	})
+	// }
 	
 	// 检查上传次数限制
 	const checkUploadLimit = async () => {
@@ -254,7 +263,6 @@
 				upLoadVedioFile(filePath, fileName)
 			},
 			fail: (err) => {
-        console.log(err)
 				uni.showToast({
 					title: '选择失败',
 					icon: 'none'
@@ -708,8 +716,24 @@
 	}
 
 	onMounted(async () => {
+		localFileWebViewUrl.value = `${localFileWebViewUrl.value}?token=${userStore.userInfo.token}&teamId=${getCurrentTeamId() ? getCurrentTeamId() : ''}`;
+
 		uni.$emit('stopListWatch'); // 通知列表页面停止监听
 		uni.$emit('stopHomeWatch'); // 通知列表页面停止监听
+		uni.$on('upload_bridge_result', (result) => {
+			try {
+				if (!result || !result.success) return
+				if (result.source === 'wechat_file') {
+					if (result.languageType) languageType.value = result.languageType
+					if (result.filePath && result.fileName) {
+						isUpIng.value = true
+						uploadProgress.value = 0
+						uploadFileName.value = result.fileName
+						upLoadVedioFile(result.filePath, result.fileName)
+					}
+				}
+			} catch (e) {}
+		});
 	})
 
 	onShow(() => {
@@ -739,6 +763,7 @@
 	})
 
 	onUnmounted(() => {
+		uni.$off('upload_bridge_result');
 		// 页面销毁时确保清理
 		abortCurrentUploadSync()
 	})

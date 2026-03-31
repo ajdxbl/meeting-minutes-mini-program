@@ -172,7 +172,7 @@
             <view class="tab-copy-row">
               <view class="tab-copy-row__spacer"></view>
               <view class="tab-copy-btn" @click="copyMinutesText">
-                <text class="tab-copy-btn__text">复制</text>
+                <text class="tab-copy-btn__text">复制1</text>
               </view>
             </view>
             <view v-show="taskStatus == '2'">
