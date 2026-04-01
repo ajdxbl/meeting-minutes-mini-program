@@ -17,6 +17,7 @@ let VITE_APP_ENCRYPT = true
 
 if (process.env.NODE_ENV === 'production') {
   URL = 'www.zxsl.zxmap.cn/ai-api'
+  WEB_FILE_PICKER_URL = "https://www.zxsl.zxmap.cn/input_html"
 }
 
 let baseURL = `http://${URL}`

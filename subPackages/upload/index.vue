@@ -194,7 +194,7 @@
 	}
 	
 	const getRec = () => {
-		const allowedExt = new Set(['wav', 'mp3', 'mp4','m4a'])
+		const allowedExt = new Set(['wav', 'mp3', 'mp4','m4a','mov'])
 		wx.chooseMessageFile({
 			count: 1, //限制选择的文件数量
 			type: 'all', //非图片和视频的文件,不选默认为all
@@ -215,7 +215,7 @@
 				const fileExtension = (filePath.split('.').pop() || '').toLowerCase()
 				if (!allowedExt.has(fileExtension)) {
 					wx.showToast({
-						title: '请选择 .wav/.mp3/.mp4 格式的文件',
+						title: '请选择 .wav/.mp3/.mp4/.m4a/.mov 格式的文件',
 						icon: 'none',
 						duration: 2000
 					});

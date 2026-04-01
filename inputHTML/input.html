@@ -294,6 +294,53 @@
 		.source-picker-overlay.show {
 			display: flex;
 		}
+
+		.mask-overlay {
+			position: fixed;
+			left: 0;
+			right: 0;
+			top: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.45);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 10000;
+		}
+
+		.mask-panel {
+			max-width: 75vw;
+			background: rgba(17, 17, 17, 0.92);
+			color: #ffffff;
+			border-radius: 12px;
+			padding: 14px 16px;
+			box-sizing: border-box;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.mask-text {
+			font-size: 14px;
+			line-height: 1.4;
+			text-align: center;
+			word-break: break-all;
+		}
+
+		.mask-spinner {
+			width: 26px;
+			height: 26px;
+			border-radius: 50%;
+			border: 2px solid rgba(255, 255, 255, 0.35);
+			border-top-color: rgba(255, 255, 255, 0.95);
+			animation: maskSpin 0.9s linear infinite;
+		}
+
+		@keyframes maskSpin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
+		}
 	</style>
 
 </head>
@@ -325,7 +372,7 @@
 				<div>·音频支持</div>
 				<div>.mp3、.wav、.m4a</div>
 				<div>·视频支持</div>
-				<div>.mp4</div>
+				<div>.mp4、.mov</div>
 			</div>
 			<div class="upBox-bottom">
 				<button class="upBox-btn" id="uploadBtn" type="button">点击上传</button>
@@ -343,13 +390,22 @@
 			<button class="source-picker-cancel" id="sourcePickerCancel" type="button">取消</button>
 		</div>
 	</div>
-	<input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,audio/*,video/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+	<div class="mask-overlay" id="maskOverlay" style="display:none;">
+		<div class="mask-panel" role="alert" aria-live="assertive">
+			<div class="mask-spinner" id="maskSpinner" style="display:none;"></div>
+			<div class="mask-text" id="maskText"></div>
+		</div>
+	</div>
+	<input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,.mov,audio/*,video/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
 	<script>
 		(function() {
 			var fileInput = document.getElementById('fileInput');
 			var upBox = document.getElementById('upBox');
 			var uploadBtn = document.getElementById('uploadBtn');
 			var sourcePickerOverlay = document.getElementById('sourcePickerOverlay');
+			var maskOverlay = document.getElementById('maskOverlay');
+			var maskText = document.getElementById('maskText');
+			var maskSpinner = document.getElementById('maskSpinner');
 			var sourcePickerCancel = document.getElementById('sourcePickerCancel');
 			var wechatFileBtn = document.getElementById('wechatFileBtn');
 			var localFileBtn = document.getElementById('localFileBtn');
@@ -359,8 +415,8 @@
 			var MAX_UPLOAD_SIZE = 150 * 1024 * 1024;
 			var __qInit = parseQueryParams();
 			var uploadConfig = {
-				baseURL: (__qInit.baseURL || 'http://192.168.10.111:8003'),
-				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5MDU5NDIxMjkzODM3NTE3MCIsInJuU3RyIjoiNlNQcGlwUHd0TnFJWXZWNUt1TXp2MUxVUUw2MTM5dnIiLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTA1OTQyMTI5MzgzNzUxNzAsInVzZXJOYW1lIjoiMTU3MjI1ODkwOTcifQ.TB0luDOIHCD-8YQ-wKRNmBcfJogp0BGsnDDnQ_K1YeI'),
+				baseURL: (__qInit.baseURL || 'https://www.zxsl.zxmap.cn/ai-api'),
+				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5NDM0Mjk1MzY0MjAwNDQ4MiIsInJuU3RyIjoiTFQxSmdWUHVpa2pCc2Q3VXRTd09RV3R2YTFVYmdSc3MiLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTQzNDI5NTM2NDIwMDQ0ODIsInVzZXJOYW1lIjoiMTU4ODg4ODg4ODgifQ.Mr2CaBGYjCp1Usf8BwQ32ON_bB26NaQEqioN33sq9eo'),
 				// 兼容 MindMap.vue 风格的 clientid
 				clientId: (__qInit.clientid || __qInit.clientId || 'be6047b278a7a0f3a0e8313cf7a84383'),
 				teamId: (__qInit.teamId || ''),
@@ -393,11 +449,41 @@
 				} catch (e) {}
 			}
 
+			var __maskHideTimer = null;
+			function showMask(message, showLoading, autoHideMs) {
+				try {
+					if (!maskOverlay || !maskText) return;
+					if (__maskHideTimer) {
+						clearTimeout(__maskHideTimer);
+						__maskHideTimer = null;
+					}
+					maskText.innerText = message || '';
+					if (maskSpinner) maskSpinner.style.display = showLoading ? 'block' : 'none';
+					maskOverlay.style.display = 'flex';
+					if (autoHideMs && autoHideMs > 0) {
+						__maskHideTimer = setTimeout(function() {
+							hideMask();
+						}, autoHideMs);
+					}
+				} catch (e) {}
+			}
+
+			function hideMask() {
+				try {
+					if (!maskOverlay) return;
+					if (__maskHideTimer) {
+						clearTimeout(__maskHideTimer);
+						__maskHideTimer = null;
+					}
+					maskOverlay.style.display = 'none';
+				} catch (e) {}
+			}
+
 			function tryOpenPicker() {
 				try {
 					try { console.log('[upload-h5] tryOpenPicker'); } catch (e) {}
 					try { safePostMessage({ type: 'debug', stage: 'try_open_picker' }); } catch (e) {}
-					if (uploadBtn) uploadBtn.innerText = '正在打开文件选择器...';
+					showMask('正在打开文件选择器...', true);
 					fileInput.value = '';
 					fileInput.click();
 				} catch (e) {
@@ -405,6 +491,7 @@
 						type: 'error',
 						message: '无法自动唤起文件选择，请手动点击选择文件。'
 					});
+					showMask('无法自动唤起文件选择，请手动点击选择文件。', false, 2000);
 				}
 			}
 
@@ -704,24 +791,24 @@
 			function uploadSelectedFile(file) {
 				if (!file) return;
 				try { safePostMessage({ type: 'debug', stage: 'upload_selected_file', fileName: file.name, size: file.size }); } catch (e) {}
-				var allowed = { wav: true, mp3: true, mp4: true, m4a: true };
+				var allowed = { wav: true, mp3: true, mp4: true, m4a: true, mov: true };
 				var ext = getFileExt(file.name);
 				if (!allowed[ext]) {
-					if (uploadBtn) uploadBtn.innerText = '格式不支持：' + ext;
-					safePostMessage({ type: 'error', message: '请选择 .wav/.mp3/.mp4/.m4a 格式的文件' });
+					showMask('格式不支持：' + ext, false, 2000);
+					safePostMessage({ type: 'error', message: '请选择 .wav/.mp3/.mp4/.m4a/.mov 格式的文件' });
 					return;
 				}
 				if (file.size > MAX_UPLOAD_SIZE) {
-					if (uploadBtn) uploadBtn.innerText = '文件过大（>' + toMB(MAX_UPLOAD_SIZE) + 'MB）';
+					showMask('文件过大（>' + toMB(MAX_UPLOAD_SIZE) + 'MB）', false, 2000);
 					safePostMessage({ type: 'error', message: '文件大小不能超过150MB（当前约' + toMB(file.size) + 'MB）' });
 					return;
 				}
 				if (!ensureUploadConfig()) {
-					if (uploadBtn) uploadBtn.innerText = '缺少上传配置，请返回重试';
+					showMask('缺少上传配置，请返回重试', false, 2000);
 					safePostMessage({ type: 'error', message: '缺少上传配置（baseURL/token/clientId），请先由小程序侧注入 config' });
 					return;
 				}
-				if (uploadBtn) uploadBtn.innerText = '开始上传...';
+				showMask('开始上传...', true);
 
 				currentUploader = new MinioMultipartUploader({
 					baseURL: uploadConfig.baseURL,
@@ -749,19 +836,23 @@
 				currentUploader.uploadFile(file, selectedLanguageType)
 					.then(function(result) {
 						safePostMessage({ type: 'upload_success', fileName: file.name, result: result || null });
-						if (uploadBtn) uploadBtn.innerText = '上传成功';
+						showMask('上传成功', false, 800);
 						currentUploader = null;
-						tryNavigateToHome();
+						setTimeout(function() {
+							hideMask();
+							tryNavigateToHome();
+						}, 500);
 					})
 					.catch(function(err) {
 						if (err && err.message === 'UPLOAD_CANCELLED') {
 							safePostMessage({ type: 'upload_cancelled', fileName: file.name });
-							if (uploadBtn) uploadBtn.innerText = '已取消';
+							hideMask();
+							showMask('已取消', false, 1200);
 							currentUploader = null;
 							return;
 						}
 						safePostMessage({ type: 'upload_failed', fileName: file.name, message: err && err.message ? err.message : '上传失败' });
-						if (uploadBtn) uploadBtn.innerText = '上传失败，点我重试';
+						showMask('上传失败，点我重试', false);
 						currentUploader = null;
 					});
 			}
@@ -801,10 +892,10 @@
 					if (!uploadBtn) return;
 					if (isChecking) {
 						uploadBtn.disabled = true;
-						uploadBtn.innerText = '请稍候...';
+						showMask('请稍候...', true);
 					} else {
 						uploadBtn.disabled = false;
-						uploadBtn.innerText = '点击上传';
+						hideMask();
 					}
 				} catch (e) {}
 			}
@@ -933,11 +1024,11 @@
 				try { safePostMessage({ type: 'debug', stage: 'file_change' }); } catch (e) {}
 				var file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 				if (!file) {
-					if (uploadBtn) uploadBtn.innerText = '未选择文件';
+					showMask('未选择文件', false, 1200);
 					safePostMessage({ type: 'cancel' });
 					return;
 				}
-				if (uploadBtn) uploadBtn.innerText = '已选择：' + file.name;
+				hideMask();
 				safePostMessage({
 					type: 'file_selected',
 					fileName: file.name,
@@ -945,6 +1036,10 @@
 					mimeType: file.type
 				});
 				uploadSelectedFile(file);
+			});
+
+			fileInput.addEventListener('cancel', function() {
+				hideMask();
 			});
 
 			try {
