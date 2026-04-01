@@ -68,7 +68,7 @@
 					</view>
 				</view>
 			</view>
-			<view v-show="recordStore.isRecording" style="margin-top: 20px;">
+			<view class="record_box" v-show="recordStore.isRecording">
 				<view style="height:15vh;width:100vw;display: flex;justify-content: center;align-items: center;">
 					<view style="font-size: 50px;color: #313131;">{{recpowert}}</view>
 				</view>
@@ -78,7 +78,9 @@
 				</view>
 				<view v-if="recordStore.isRecording" class="asr-box">
 					<view class="asr-title">实时转写</view>
-					<voice-subtitle ref="subtitleRef" :scrollable="true" :height-rpx="320" />
+					<view style="flex: 1;">
+						<voice-subtitle ref="subtitleRef" :scrollable="true" :height-rpx="320" />
+					</view>
 				</view>
 			</view>
 			<!-- 控制按钮 -->
@@ -2017,6 +2019,10 @@
 		border-radius: 12px;
 		box-sizing: border-box;
 		padding: 10px 12px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
 	}
 
 	.asr-title {
@@ -2090,23 +2096,29 @@
 
 	.page-content {
 		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		min-height: 0;
 		background-color: #fff;
 		border-radius: 20px 20px 0 0;
-		padding-bottom: calc(env(safe-area-inset-bottom) + 200rpx);
+		box-sizing: border-box;
 	}
-
+	.record_box {
+		margin-top: 20px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
 	.page-content_bottom {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
 		width: 100%;
 		text-align: center;
 		z-index: 20;
-		padding-bottom: env(safe-area-inset-bottom);
 		background: rgba(255, 255, 255, 0.96);
 		backdrop-filter: blur(8px);
 		box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.06);
+		margin-bottom: 40rpx;
 	}
 
 	.page-content_main {

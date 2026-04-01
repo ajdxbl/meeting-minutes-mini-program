@@ -1,8 +1,8 @@
 <template>
-	<view class="vs-container">
+	<view class="vs-container" ref="vsContainer">
 		<scroll-view
 			v-if="scrollable"
-			class="vs-viewport"
+			class="vs-viewport record-viewport"
 			scroll-y
 			:style="viewportStyle"
 			:scroll-into-view="scrollIntoView"
@@ -60,6 +60,7 @@ export default {
 		return {
 			lines: [],
 			currentText: '',
+			containerHeightPx: 0,
 			_isAnimating: false,
 			_translateY: 0,
 			_withTransition: false,
@@ -101,16 +102,40 @@ export default {
 			}
 		},
 		viewportStyle() {
+			if (this.containerHeightPx > 0) {
+				return {
+					height: `${this.containerHeightPx}px`,
+					maxHeight: `${this.containerHeightPx}px`
+				}
+			}
 			const h = Number(this.heightRpx) || 260
 			return {
-				height: `${Math.max(1, h)}rpx`
+				height: `${Math.max(1, h)}rpx`,
+				maxHeight: `${Math.max(1, h)}rpx`
 			}
 		}
 	},
 	created() {
 		this.renderLines = this.lines.slice(0)
 	},
+	mounted() {
+		this.$nextTick(() => {
+			this._updateContainerHeight()
+			setTimeout(() => {
+				this._updateContainerHeight()
+			}, 50)
+		})
+	},
 	methods: {
+		_updateContainerHeight() {
+			try {
+				const q = uni.createSelectorQuery().in(this)
+				q.select('.vs-container').boundingClientRect(rect => {
+					const h = rect && rect.height ? Math.round(rect.height) : 0
+					if (h > 0) this.containerHeightPx = h
+				}).exec()
+			} catch (e) {}
+		},
 		onScroll() {
 			this.autoScroll = false
 			try {
@@ -262,6 +287,9 @@ export default {
 <style scoped>
 .vs-container {
 	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
 	background: transparent;
 	border-radius: 16rpx;
 	padding: 0;
@@ -272,6 +300,8 @@ export default {
 }
 
 .vs-viewport {
+	flex: 1;
+	min-height: 0;
 	overflow: hidden;
 }
 
