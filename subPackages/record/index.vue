@@ -651,7 +651,8 @@
 								asrPartialCommittedLen = 0
 								asrPartial.value = ''
 								try {
-									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText('')
+									let displayText = ''
+									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(displayText)
 								} catch (e) {}
 							} else {
 								asrPartial.value = text
@@ -662,7 +663,14 @@
 									})
 								} catch (e) {}
 								try {
-									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(text)
+									let displayText = text || ''
+									if (asrPartialCommittedLen > 0 && asrPartialPrev) {
+										const committedPrefix = asrPartialPrev.slice(0, asrPartialCommittedLen)
+										if (committedPrefix && displayText.startsWith(committedPrefix)) {
+											displayText = displayText.slice(committedPrefix.length)
+										}
+									}
+									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(displayText)
 								} catch (e) {}
 								try {
 									const prev = asrPartialPrev || ''

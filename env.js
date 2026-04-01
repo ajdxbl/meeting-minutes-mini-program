@@ -20,7 +20,7 @@ if (process.env.NODE_ENV === 'production') {
   WEB_FILE_PICKER_URL = "https://www.zxsl.zxmap.cn/input_html"
 }
 
-let baseURL = `http://${URL}`
+let baseURL = `https://${URL}`
 let websocket = `ws://${URL}/resource/websocket`
 
 if (process.env.NODE_ENV === 'production') {

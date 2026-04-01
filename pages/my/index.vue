@@ -149,7 +149,7 @@
 					</view>
 					<view class="upload-limit-actions">
 						<button class="upload-limit-btn ghost" @click="closeUploadLimitDialog">我知道了</button>
-						<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">分享邀请链接</button>
+						<button class="upload-limit-btn primary" open-type="share" @click="closeUploadLimitDialog">邀请新人</button>
 					</view>
 				</view>
 			</uni-popup>
@@ -175,6 +175,7 @@
 		onShow,
 		onReady,
 		onHide,
+		onLoad,
 		onShareAppMessage
 	} from '@dcloudio/uni-app'
 	import userPic from '@/static/image/logo1.png'
@@ -198,6 +199,8 @@
 	const uploadLimitDialog = ref(null)
 	const membershipStatus = ref(null)
 	const membershipLoading = ref(false)
+	const shouldAutoInvite = ref(false)
+	const autoInviteDone = ref(false)
 
 	const vipInfo = computed(() => {
 		const loginInfo = uni.getStorageSync('loginInfo')
@@ -323,6 +326,7 @@
 	}
 
 	onShareAppMessage(() => {
+		console.log(encodeURIComponent(userStore.userId || ''))
 		return {
 			title: '邀请你注册 会议听悟',
 			path: `/pages/invite/index?from=my&inviterUserId=${encodeURIComponent(userStore.userId || '')}`,
@@ -347,6 +351,13 @@
 			uni.getStorageSync('wxBound')
 		)
 	}
+
+	onLoad((options) => {
+		try {
+			shouldAutoInvite.value = !!(options && String(options.triggerInvite) === '1')
+			autoInviteDone.value = false
+		} catch (e) {}
+	})
 
 	const refreshUserProfile = () => {
 		if (!getToken()) {
@@ -575,6 +586,15 @@
 		} else {
 			membershipStatus.value = null
 		}
+		try {
+			if (shouldAutoInvite.value && !autoInviteDone.value) {
+				autoInviteDone.value = true
+				shouldAutoInvite.value = false
+				setTimeout(() => {
+					try { invite() } catch (e) {}
+				}, 0)
+			}
+		} catch (e) {}
 	})
 </script>
 

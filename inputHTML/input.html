@@ -126,10 +126,19 @@
 
 		.upload-limit-btn {
 			flex: 1;
-			border-radius: 10px;
-			font-size: 14px;
-			padding: 10px 0;
-			line-height: 1;
+			height: 40px;
+			line-height: 40px;
+			border-radius: 20px;
+			font-size: 16px;
+			border: none;
+			outline: none;
+			box-shadow: 0 10px 24px rgba(79, 132, 255, 0.25);
+			cursor: pointer;
+		}
+
+		.upload-limit-btn:active {
+			opacity: 0.9;
+			transform: translateY(1px);
 		}
 
 		.upload-limit-btn.primary {
@@ -341,6 +350,21 @@
 			0% { transform: rotate(0deg); }
 			100% { transform: rotate(360deg); }
 		}
+
+		.upload-limit-overlay {
+			position: fixed;
+			left: 0;
+			right: 0;
+			top: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.45);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 10001;
+			padding: 0 18px;
+			box-sizing: border-box;
+		}
 	</style>
 
 </head>
@@ -396,6 +420,17 @@
 			<div class="mask-text" id="maskText"></div>
 		</div>
 	</div>
+	<div class="upload-limit-overlay" id="uploadLimitOverlay" aria-hidden="true">
+		<div class="upload-limit-dialog" role="dialog" aria-modal="true">
+			<div class="upload-limit-close" id="uploadLimitCloseBtn" role="button" tabindex="0">×</div>
+			<div class="upload-limit-title">上传次数已达上限</div>
+			<div class="upload-limit-content" id="uploadLimitContent"></div>
+			<div class="upload-limit-actions">
+				<button class="upload-limit-btn primary" id="uploadLimitVipBtn" type="button">去开通会员</button>
+				<button class="upload-limit-btn primary" id="uploadLimitShareBtn" type="button">去邀请新人</button>
+			</div>
+		</div>
+	</div>
 	<input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,.mov,audio/*,video/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
 	<script>
 		(function() {
@@ -406,6 +441,11 @@
 			var maskOverlay = document.getElementById('maskOverlay');
 			var maskText = document.getElementById('maskText');
 			var maskSpinner = document.getElementById('maskSpinner');
+			var uploadLimitOverlay = document.getElementById('uploadLimitOverlay');
+			var uploadLimitContent = document.getElementById('uploadLimitContent');
+			var uploadLimitCloseBtn = document.getElementById('uploadLimitCloseBtn');
+			var uploadLimitVipBtn = document.getElementById('uploadLimitVipBtn');
+			var uploadLimitShareBtn = document.getElementById('uploadLimitShareBtn');
 			var sourcePickerCancel = document.getElementById('sourcePickerCancel');
 			var wechatFileBtn = document.getElementById('wechatFileBtn');
 			var localFileBtn = document.getElementById('localFileBtn');
@@ -447,6 +487,58 @@
 						return;
 					}
 				} catch (e) {}
+			}
+
+			function closeUploadLimitDialog() {
+				try {
+					if (!uploadLimitOverlay) return;
+					uploadLimitOverlay.style.display = 'none';
+					uploadLimitOverlay.setAttribute('aria-hidden', 'true');
+				} catch (e) {}
+			}
+
+			function openUploadLimitDialog(message, rawData) {
+				try {
+					if (!uploadLimitOverlay) return;
+					if (uploadLimitContent) {
+						uploadLimitContent.innerText = message + '。邀请新用户即可增加上传次数，购买会员可无限制使用。';
+					}
+					uploadLimitOverlay.style.display = 'flex';
+					uploadLimitOverlay.setAttribute('aria-hidden', 'false');
+					try { safePostMessage({ type: 'upload_limit_dialog_open', message: message || '', data: rawData || null }); } catch (e) {}
+				} catch (e) {}
+			}
+
+			function goToVipPage() {
+				closeUploadLimitDialog();
+				try {
+					if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.navigateTo === 'function') {
+						wx.miniProgram.navigateTo({ url: '/pages/vip/index' });
+						return;
+					}
+				} catch (e) {}
+				try { safePostMessage({ type: 'go_vip' }); } catch (e) {}
+			}
+
+			function goToShareInviteBridge() {
+				closeUploadLimitDialog();
+				try {
+					if (window.__wxjs_environment === 'miniprogram' && typeof wx !== 'undefined' && wx.miniProgram && typeof wx.miniProgram.navigateTo === 'function') {
+						var url = '/pages/my/index?triggerInvite=1&from=upload_limit&ts=' + Date.now();
+						if (typeof wx.miniProgram.reLaunch === 'function') {
+							wx.miniProgram.reLaunch({ url: url });
+							return;
+						}
+						if (typeof wx.miniProgram.switchTab === 'function') {
+							// switchTab 不支持携带 query，这里仅兜底跳转
+							wx.miniProgram.switchTab({ url: '/pages/my/index' });
+							return;
+						}
+						wx.miniProgram.navigateTo({ url: '/pages/my/index' });
+						return;
+					}
+				} catch (e) {}
+				try { safePostMessage({ type: 'share_invite' }); } catch (e) {}
 			}
 
 			var __maskHideTimer = null;
@@ -915,7 +1007,7 @@
 						if (data && data.code === 200 && data.data && data.data.canUpload === false) {
 							var msg = data.data.message || ('您今日已上传' + (data.data.todayCount || 0) + '次，已达到每日上传次数上限（' + (data.data.dailyLimit || 0) + '次）。');
 							try { safePostMessage({ type: 'upload_limit', message: msg, data: data.data }); } catch (e) {}
-							try { alert(msg); } catch (e) {}
+							try { openUploadLimitDialog(msg, data.data); } catch (e) {}
 							return false;
 						}
 						return true;
@@ -978,6 +1070,19 @@
 					if (evt && evt.target === sourcePickerOverlay) closeSourcePicker();
 				});
 			}
+			if (uploadLimitOverlay) {
+				uploadLimitOverlay.addEventListener('click', function(evt) {
+					if (evt && evt.target === uploadLimitOverlay) closeUploadLimitDialog();
+				});
+			}
+			if (uploadLimitCloseBtn) {
+				uploadLimitCloseBtn.addEventListener('click', closeUploadLimitDialog);
+				uploadLimitCloseBtn.addEventListener('keydown', function(evt) {
+					if (evt && (evt.key === 'Enter' || evt.key === ' ')) closeUploadLimitDialog();
+				});
+			}
+			if (uploadLimitVipBtn) uploadLimitVipBtn.addEventListener('click', goToVipPage);
+			if (uploadLimitShareBtn) uploadLimitShareBtn.addEventListener('click', goToShareInviteBridge);
 			if (localFileBtn) {
 				localFileBtn.addEventListener('click', function() {
 					closeSourcePicker();

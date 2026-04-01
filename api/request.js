@@ -84,7 +84,8 @@ instance.interceptors.response.use(
 	// 未设置状态码则默认成功状态
 	const code = res.data.code || 200;
 	// 获取错误信息
-	const msg = errorCode[code] || res.data.msg || errorCode['default'];
+	const serverMsg = res.data.msg
+	const msg = errorCode[code] || serverMsg || errorCode['default'];
 
     const data = res.data
     if (data && data.code == 401) {
@@ -125,10 +126,12 @@ instance.interceptors.response.use(
       return Promise.reject(new Error('token expired'))
     }
 	if (code !== 200 && code !== 201) {
-		uni.showToast({
-			icon: 'none',
-			title: '系统升级中'
-		})
+		if (!serverMsg) {
+			uni.showToast({
+				icon: 'none',
+				title: '系统升级中'
+			})
+		}
 		return Promise.reject(new Error(msg))
 	}
     return res
