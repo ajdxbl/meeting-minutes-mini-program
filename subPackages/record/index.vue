@@ -591,6 +591,17 @@
 				onResult: (obj) => {
 					try {
 						try {
+							const resultObj0 = obj && obj.result && typeof obj.result === 'object' ? obj.result : null
+							const text0 = resultObj0 && typeof resultObj0.text === 'string' ? resultObj0.text : ''
+							const isFinal0 = !!(resultObj0 && (resultObj0.is_final === true || resultObj0.final === true))
+							console.log('[ASR WS] onResult:', {
+								text: text0,
+								// isFinal: isFinal0,
+								// recDurationMs: recDurationMs.value,
+								// obj
+							})
+						} catch (e) {}
+						try {
 							const resultObj = obj && obj.result && typeof obj.result === 'object' ? obj.result : null
 							const utterances = resultObj && Array.isArray(resultObj.utterances) ? resultObj.utterances : null
 							if (utterances && utterances.length) {
@@ -615,6 +626,7 @@
 										asrPartialPrev
 									})
 								} catch (e) {}
+
 								try {
 									if (asrPartialCommittedLen > 0 && asrPartialPrev) {
 										const committedPrefix = asrPartialPrev.slice(0, asrPartialCommittedLen)
@@ -644,12 +656,19 @@
 							} else {
 								asrPartial.value = text
 								try {
+									console.log('[ASR WS] result(partial):', {
+										text,
+										recDurationMs: recDurationMs.value
+									})
+								} catch (e) {}
+								try {
 									subtitleRef.value && subtitleRef.value.setCurrentText && subtitleRef.value.setCurrentText(text)
 								} catch (e) {}
 								try {
 									const prev = asrPartialPrev || ''
 									const cur = text || ''
 									const maxLen = Math.min(prev.length, cur.length)
+
 									let common = 0
 									while (common < maxLen && prev[common] === cur[common]) common++
 									if (common > asrPartialCommittedLen) {

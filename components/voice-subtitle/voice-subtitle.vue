@@ -127,6 +127,15 @@ export default {
 		})
 	},
 	methods: {
+		_scrollTo(id) {
+			if (!this.scrollable) return
+			if (!this.autoScroll) return
+			if (!id) return
+			this.scrollIntoView = ''
+			this.$nextTick(() => {
+				this.scrollIntoView = id
+			})
+		},
 		_updateContainerHeight() {
 			try {
 				const q = uni.createSelectorQuery().in(this)
@@ -147,6 +156,9 @@ export default {
 		},
 		setCurrentText(text) {
 			this.currentText = text || ''
+			if (this.scrollable && this.currentText && this.autoScroll) {
+				this._scrollTo('vs-current')
+			}
 		},
 		pushLine(text) {
 			this._commitLine(text)
@@ -220,10 +232,7 @@ export default {
 				this.lines = this.lines.concat([t])
 				this.renderLines = this.lines.slice(0)
 				if (this.autoScroll) {
-					this.scrollIntoView = 'vs-current'
-					this.$nextTick(() => {
-						this.scrollIntoView = 'vs-line-' + (this.renderLines.length - 1)
-					})
+					this._scrollTo('vs-line-' + (this.renderLines.length - 1))
 				}
 				return
 			}
