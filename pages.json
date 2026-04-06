@@ -143,7 +143,8 @@
 				"path": "record/index",
 				"style": {
 					"navigationBarTitleText": "",
-					"navigationStyle": "custom"
+					"navigationStyle": "custom",
+					"disableSwipeBack": true
 				}
 			},
 			{

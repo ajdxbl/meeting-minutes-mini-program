@@ -1187,8 +1187,38 @@
 		}
 	})
 
+	// 开启拦截的方法
+	const enableIntercept = () => {
+	uni.enableAlertBeforeUnload({
+		message: '您有未保存的内容，确定要离开吗？',
+		success: async() => {
+			// 停止播放器
+			vue3This.$refs.player?.playStop();
+			try {
+				volcAsrClient && volcAsrClient.close()
+				volcAsrClient = null
+			} catch (e) {}
+			await cancelRecording()
+			await recordStore.cancelRecording();
+			// 清理临时文件
+			cleanupTempFiles();
+			// uni.showToast({
+			// 	title: '取消成功',
+			// 	duration: 2000
+			// });
+		}
+	});
+	};
+
+	// 关闭拦截的方法
+	const disableIntercept = () => {
+	uni.disableAlertBeforeUnload();
+	};
+
 	onLoad((options) => {
 		fromType.value = options.type
+		// 页面加载时开启
+  		enableIntercept();
 	})
 
 	const gotoTaskPage = () => {
@@ -1723,7 +1753,9 @@
 		// 防止重复点击
 		if (isProcessing.value) return
 		isProcessing.value = true
-		
+		// 提交完成后解除拦截
+  		disableIntercept();
+
 		try {
 			if (asrPartial.value) {
 				const tail = asrPartialCommittedLen > 0 ? (asrPartial.value || '').slice(asrPartialCommittedLen) : asrPartial.value
@@ -1953,7 +1985,8 @@
 
 	const cancelRec = () => {
 		isShowingDialog.value = true
-		alertDialog.value.open()
+		// alertDialog.value.open()
+		uni.navigateBack()
 	}
 
 	const dialogConfirm = async () => {

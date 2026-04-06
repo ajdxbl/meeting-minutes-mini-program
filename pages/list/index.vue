@@ -214,7 +214,7 @@
 			height: '100%' // 与 main-box 的高度一致
 		}
 	}, {
-		text: '删除',
+		text: '删\u3000除',
 		style: {
 			backgroundColor: '#dd524d',
 			color: '#fff',
