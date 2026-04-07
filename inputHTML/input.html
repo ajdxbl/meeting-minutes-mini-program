@@ -431,7 +431,7 @@
 			</div>
 		</div>
 	</div>
-	<input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,.mov,audio/*,video/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+	<input id="fileInput" type="file" accept="video/*,.mp3,.wav,.m4a,.mp4,.mov,audio/*" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
 	<script>
 		(function() {
 			var fileInput = document.getElementById('fileInput');
@@ -455,7 +455,7 @@
 			var MAX_UPLOAD_SIZE = 150 * 1024 * 1024;
 			var __qInit = parseQueryParams();
 			var uploadConfig = {
-				baseURL: (__qInit.baseURL || 'https://www.zxsl.zxmap.cn/ai-api'),
+				baseURL: (__qInit.baseURL || 'http://192.168.10.111:8003'),
 				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5NDM0Mjk1MzY0MjAwNDQ4MiIsInJuU3RyIjoiTFQxSmdWUHVpa2pCc2Q3VXRTd09RV3R2YTFVYmdSc3MiLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTQzNDI5NTM2NDIwMDQ0ODIsInVzZXJOYW1lIjoiMTU4ODg4ODg4ODgifQ.Mr2CaBGYjCp1Usf8BwQ32ON_bB26NaQEqioN33sq9eo'),
 				// 兼容 MindMap.vue 风格的 clientid
 				clientId: (__qInit.clientid || __qInit.clientId || 'be6047b278a7a0f3a0e8313cf7a84383'),
@@ -811,7 +811,8 @@
 					uploadId: this.initData.uploadId,
 					objectKey: this.initData.objectKey,
 					languageType: String(languageType || 'dialect'),
-					parts: parts.join(',')
+					parts: parts.join(','),
+					isOpenDistinguishRoles:true
 				};
 				return fetch(this.baseURL + '/business/meeting/completeMultipartUpload', {
 					method: 'POST',

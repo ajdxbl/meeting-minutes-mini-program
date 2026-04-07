@@ -1280,6 +1280,101 @@
 		return RecordApp.Current.Key;
 	};
 
+	const showRecordStartError = (err) => {
+		try {
+			const raw = (err && (err.errMsg || err.message || err.msg)) ? (err.errMsg || err.message || err.msg) : String(err || '')
+			const msg = (raw || '').trim()
+			const lower = msg.toLowerCase()
+
+			const safeNavigateBack = () => {
+				try {
+					uni.navigateBack({
+						delta: 1,
+						fail: () => {
+							try {
+								uni.switchTab({ url: '/pages/home/index' })
+							} catch (e) {}
+						}
+					})
+				} catch (e) {}
+			}
+
+			const canOpenSetting = typeof wx !== 'undefined' && wx && typeof wx.openSetting === 'function'
+
+			const isPermissionDenied = lower.includes('notallowed') || lower.includes('permission') || lower.includes('denied') || lower.includes('user not allow') || msg.includes('未授权') || msg.includes('拒绝')
+			const isNoDevice = lower.includes('notfound') || lower.includes('device not found') || lower.includes('no such device') || msg.includes('无麦克风') || msg.includes('没有麦克风') || msg.includes('未检测到') || msg.includes('找不到设备')
+			const isDeviceBusyOrBroken = lower.includes('notreadable') || lower.includes('device busy') || msg.includes('占用') || msg.includes('被占用') || msg.includes('异常')
+
+			if (isPermissionDenied) {
+				uni.showModal({
+					title: '需要麦克风权限',
+					content: '请在系统/小程序设置中允许访问麦克风后再开始录音。',
+					confirmText: canOpenSetting ? '去设置' : '知道了',
+					showCancel: false,
+					success: () => {
+						try {
+							if (canOpenSetting) wx.openSetting()
+						} catch (e) {
+						}
+						safeNavigateBack()
+					},
+					complete: () => {
+						safeNavigateBack()
+					}
+				})
+				return
+			}
+
+			if (isNoDevice) {
+				uni.showModal({
+					title: '未检测到录音设备',
+					content: '当前未检测到麦克风或录音设备不可用，请检查是否连接了可用的录音设备后重试。',
+					showCancel: false,
+					success: () => {
+						safeNavigateBack()
+					},
+					complete: () => {
+						safeNavigateBack()
+					}
+				})
+				return
+			}
+
+			if (isDeviceBusyOrBroken) {
+				uni.showModal({
+					title: '麦克风不可用',
+					content: '麦克风可能被其他应用占用或设备异常，请关闭占用麦克风的应用/重新插拔设备后重试。',
+					showCancel: false,
+					success: () => {
+						safeNavigateBack()
+					},
+					complete: () => {
+						safeNavigateBack()
+					}
+				})
+				return
+			}
+
+			uni.showToast({
+				title: msg ? ('启动录音失败：' + msg) : '启动录音失败，请重试',
+				icon: 'none'
+			})
+			setTimeout(() => {
+				safeNavigateBack()
+			}, 1500)
+		} catch (e) {
+			uni.showToast({
+				title: '启动录音失败，请重试',
+				icon: 'none'
+			})
+			setTimeout(() => {
+				try {
+					uni.navigateBack({ delta: 1 })
+				} catch (e) {}
+			}, 1500)
+		}
+	}
+
 	var recStart = async () => {
 		// 防止重复点击
 		if (isProcessing.value || recordStore.isRecording) return
@@ -1359,10 +1454,7 @@
 			});
 		} catch (e) {
 			console.error('启动录音失败:', e)
-			uni.showToast({
-				title: '启动录音失败，请重试',
-				icon: 'none'
-			})
+			showRecordStartError(e)
 		} finally {
 			isProcessing.value = false
 		}
@@ -1642,6 +1734,7 @@
 				objectKey: initData.objectKey,
 				languageType: languageType.value,
 				parts: parts.join(','),
+				isOpenDistinguishRoles:true
 			};
 			return new Promise((resolve, reject) => {
 				uni.request({

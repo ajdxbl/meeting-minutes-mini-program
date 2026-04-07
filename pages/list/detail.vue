@@ -88,15 +88,15 @@
         </view>
         <view v-else class="content_detail">
           <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
-            <view class="tab-copy-row">
-              <view class="tab-copy-row__spacer"></view>
-              <view class="tab-copy-btn" @click="copySummaryText">
-                <text class="tab-copy-btn__text">复制</text>
-              </view>
+            <view class="content-hint">
+              <text>会议总结是对「会议本身的质量、效果、收获」的复盘评价；</text>
+              <text>长按内容可复制</text>
             </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
-              <zero-markdown-view v-else :markdown="newResText || ''"></zero-markdown-view>
+              <view v-else @longpress="handleLongPressSummary">
+                <zero-markdown-view :markdown="newResText || ''"></zero-markdown-view>
+              </view>
             </view>
 
             <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
@@ -107,11 +107,8 @@
           </view>
 
           <view v-if="contentTab === 'raw' && createTime">
-            <view class="tab-copy-row"> 
-              <view class="tab-copy-row__spacer"></view>
-              <view class="tab-copy-btn" @click="copyRawText">
-                <text class="tab-copy-btn__text">复制</text>
-              </view>
+            <view class="content-hint">
+              <text>长按单条内容可复制</text>
             </view>
             <view class="raw-segment-list">
               <view
@@ -127,7 +124,7 @@
                     <view class="raw-segment-meta">
                       <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
                     </view>
-                    <view class="raw-segment-bubble">
+                    <view class="raw-segment-bubble" @longpress.stop="handleLongPressSegment(item)">
                       <text class="raw-segment-text">{{ item.translatedText? item.translatedText : item.segmentText }}</text>
                     </view>
                   </view>	
@@ -169,15 +166,15 @@
           </view>
 
           <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
-            <view class="tab-copy-row">
-              <view class="tab-copy-row__spacer"></view>
-              <view class="tab-copy-btn" @click="copyMinutesText">
-                <text class="tab-copy-btn__text">复制1</text>
-              </view>
+            <view class="content-hint">
+              <text>会议纪要是对「会议议定的可执行事项」的客观纪实</text>
+              <text>长按内容可复制</text>
             </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
-              <zero-markdown-view v-else :markdown="newMinutesText || ''"></zero-markdown-view>
+              <view v-else @longpress="handleLongPressMinutes">
+                <zero-markdown-view :markdown="newMinutesText || ''"></zero-markdown-view>
+              </view>
             </view>
 
             <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="taskStatus != '2'">
@@ -351,14 +348,14 @@
 	// 创建响应式数据 
 	const list1 = reactive([
 		{
-			name: '总结'
+			name: '字幕'
 		},
 		{
-			name: '字幕'
+			name: '总结'
 		},
 		{ name: '纪要' },
 	]);
-	const currentIndex = ref(1)
+	const currentIndex = ref(0)
 	// const showResult = ref(0)
 	const detailTextRef = ref(null)
 	const textareaHeight = ref(0)
@@ -504,7 +501,7 @@
 			if (didProceedInit) return
 			if (!isPageAlive) return
 			didProceedInit = true
-			currentIndex.value = 1
+			currentIndex.value = 0
 			contentTab.value = 'raw'
 
 			if (options?.taskId) {
@@ -1024,10 +1021,10 @@
 		currentIndex.value = item.index;
 		if (item.index === 0) {
 			// showResult.value = 0
-			contentTab.value = 'opt'
+			contentTab.value = 'raw'
 		} else if (item.index === 1) {
 			// showResult.value = 0
-			contentTab.value = 'raw'
+			contentTab.value = 'opt'
 		}else if(item.index=== 2){
 			// showResult.value = 0
 			contentTab.value = 'nmt'
@@ -1091,21 +1088,21 @@
 			newMinutesText.value = minutesText.value
 	    const createTimeStr = detail.createTime
 	    isMyInfo.value = detail.userId == userStore.userId
-      if (createTimeStr) {
-        const recordDate = new Date(createTimeStr.replace(/-/g, '/'))
-        const cutoffDate = new Date('2025/12/04 11:00:00')
-        if(recordDate < cutoffDate){
-          createTime.value = false
-          currentIndex.value = 0
-          contentTab.value = 'opt'
-        }else {
-          createTime.value = true
-        }
-      } else {
-        createTime.value = false
-        currentIndex.value = 0
-        contentTab.value = 'opt'
-      }
+  	    if (createTimeStr) {
+	      const recordDate = new Date(createTimeStr.replace(/-/g, '/'))
+	      const cutoffDate = new Date('2025/12/04 11:00:00')
+	      if(recordDate < cutoffDate){
+	        createTime.value = false
+	        currentIndex.value = 1
+	        contentTab.value = 'opt'
+	      }else {
+	        createTime.value = true
+	      }
+	    } else {
+	      createTime.value = false
+	      currentIndex.value = 1
+	      contentTab.value = 'opt'
+	    }
 	    // 根据是否已有总结内容，控制 getDetail 轮询
 	    if (newResText.value) {
 	      stopgetDetail()
@@ -1462,6 +1459,21 @@
 
 	const copyMinutesText = () => {
 		copyToClipboard(newMinutesText.value || minutesText.value)
+	}
+
+	const handleLongPressSummary = () => {
+		copySummaryText()
+	}
+
+	const handleLongPressMinutes = () => {
+		copyMinutesText()
+	}
+
+	const handleLongPressSegment = (item) => {
+		const text = (item && (item.translatedText || item.segmentText))
+			? String(item.translatedText || item.segmentText).trim()
+			: ''
+		copyToClipboard(text)
 	}
 
 	const copyRawText = () => {
@@ -1998,9 +2010,16 @@
 		/* 设置最小高度 */
 	}
 
+	.content-hint {
+		margin: 6px 10px 0 10px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: #a0a3b0;
+	}
+
 	.raw-segment-list {
 		padding: 16px 16px 50px 16px;
-    box-sizing: border-box;
+    	box-sizing: border-box;
 	}
 
 	.raw-segment-item {

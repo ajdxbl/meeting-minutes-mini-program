@@ -96,7 +96,7 @@ export function drawCanvas(vue3This, callback) {
  * @param {HTMLCanvasElement} waveCanvasElement - 绘制波形的 canvas 元素（可选）
  */
 export function startRecordingWithVisualization(vue3This, options = {}, onProcessCallback) {
-	if (recordingStatus) return; // 如果已在录音，直接返回
+	if (recordingStatus) return Promise.resolve(true); // 如果已在录音，直接返回
 	const {
 		sampleRate = 16000, bitRate = 32
 	} = options;
@@ -105,20 +105,14 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 	clearBufferIdx = 0;
 	audioChunks = [];
 
-	// 启动录音 - 使用 MP3 格式支持 takeoffEncodeChunk
-	RecordApp.Start({
+	const set = {
 		type: 'mp3', // MP3 格式支持 takeoffEncodeChunk，且文件更小
 		sampleRate: sampleRate,
 		bitRate: bitRate,
-		
-		// 关键优化：实时获取编码后的音频片段，避免 Stop 时大数据回传
 		takeoffEncodeChunk: (chunkBytes) => {
-			// 批量合并优化：累积到一定大小再合并，减少数组长度和内存碎片
 			const chunk = new Uint8Array(chunkBytes);
 			pendingChunks.push(chunk);
 			pendingSize += chunk.length;
-			
-			// 达到批量大小时合并
 			if (pendingSize >= BATCH_SIZE) {
 				const merged = new Uint8Array(pendingSize);
 				let offset = 0;
@@ -131,7 +125,6 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 				pendingSize = 0;
 			}
 		},
-		
 		onProcess: function(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd) {
 			recpowert = formatTime(duration, 1);
 			aBufData = buffers && buffers.length ? buffers[buffers.length - 1] : null;
@@ -139,29 +132,45 @@ export function startRecordingWithVisualization(vue3This, options = {}, onProces
 			powerLevelData = powerLevel;
 			sampleRateData = sampleRate;
 			mimeData = 'mp3';
-			
-			// 在小程序中直接在逻辑层绘制波形
 			if (vue3This.waveView && buffers && buffers.length) {
 				vue3This.waveView.input(buffers[buffers.length - 1], powerLevel, sampleRate);
 			}
-			
-			// 调用用户自定义的处理回调（如果有）
 			if (typeof onProcessCallback === 'function') {
 				onProcessCallback(buffers, powerLevel, duration, sampleRate, newBufferIdx, asyncEnd);
 			}
-			
-			// 关键优化：实时释放内存，支持 2 小时长录音
-			if (clearBufferIdx > newBufferIdx) { 
-				clearBufferIdx = 0; // 重新录音了就重置
+			if (clearBufferIdx > newBufferIdx) {
+				clearBufferIdx = 0;
 			}
 			for (let i = clearBufferIdx; i < newBufferIdx; i++) {
-				buffers[i] = null; // 释放已处理的 buffer
+				buffers[i] = null;
 			}
 			clearBufferIdx = newBufferIdx;
 		}
+	};
+
+	return new Promise((resolve, reject) => {
+		try {
+			RecordApp.Start(set, () => {
+				recordingStatus = true;
+				resolve(true);
+			}, (errMsg) => {
+				recordingStatus = false;
+				waveView = null;
+				audioChunks = [];
+				pendingChunks = [];
+				pendingSize = 0;
+				clearBufferIdx = 0;
+				aBufData = null;
+				powerLevelData = null;
+				sampleRateData = null;
+				durationData = 0;
+				reject(new Error(errMsg || '开始录音失败'));
+			});
+		} catch (e) {
+			recordingStatus = false;
+			reject(e);
+		}
 	});
-	// 记录录音状态
-	recordingStatus = true;
 	// store.startRecording(RecordApp.GetCurrentRecOrNull()); // 存储录音实例
 
 	// 创建音频可视化图形绘制，H5、小程序在逻辑层绘制
