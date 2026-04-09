@@ -47,7 +47,7 @@
 	const currentUploader = ref(null)
 	const currentUploadInitData = ref(null)
 	const isAborting = ref(false)
-	const MAX_UPLOAD_SIZE = 150 * 1024 * 1024
+	const MAX_UPLOAD_SIZE = 500 * 1024 * 1024
 	const MAX_UPLOAD_SIZE_MB = Math.round(MAX_UPLOAD_SIZE / 1024 / 1024)
 	const localFileWebViewUrl = ref(env.WEB_FILE_PICKER_URL || '')
 	let localWebviewPickTriggered = false
@@ -601,7 +601,7 @@
 			if (fileInfo && typeof fileInfo.size === 'number' && fileInfo.size > MAX_UPLOAD_SIZE) {
 				uni.hideLoading();
 				uni.showToast({
-					title: '文件大小不能超过150MB',
+					title: '文件大小不能超过500MB',
 					icon: 'none',
 					duration: 3000
 				});

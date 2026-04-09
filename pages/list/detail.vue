@@ -72,7 +72,7 @@
           <template #right>
             <view class="tabs-actions">
               <up-button v-if="isMyInfo && isEditContent" :disabled="taskStatus != '2'" @click="saveContent" type="primary" size="small" text="">保存</up-button>
-              <up-button v-if="isMyInfo && contentTab !== 'raw'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
+              <up-button v-if="isMyInfo && contentTab !== 'raw' && contentTab !== 'roles'" :disabled="taskStatus != '2'" @click="showIsEdit" type="primary" size="small" text="">{{isEditContent?'返回' : '编辑'}}</up-button>
               <up-button v-if="!isEditContent" :disabled="taskStatus != '2'" @click="gotoMind" type="primary" size="small" text="思维导图">思维导图</up-button>
             </view>
           </template>
@@ -90,7 +90,7 @@
           <view v-show="contentTab === 'opt'" class="detail_text" ref="detailTextRef">
             <view class="content-hint">
               <text>会议总结是对「会议本身的质量、效果、收获」的复盘评价；</text>
-              <text>长按内容可复制</text>
+              <!-- <text>长按内容可复制</text> -->
             </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="resText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
@@ -165,10 +165,78 @@
             </view>
           </view>
 
+          <view v-if="contentTab === 'roles' && createTime">
+            <view class="content-hint">
+              <text>长按单条内容可复制</text>
+            </view>
+            <view class="raw-segment-list">
+              <view
+                v-if="!isEditContent"
+                v-for="item in meetingSegment"
+                :key="item.segmentId"
+                class="raw-segment-item"
+                :class="{ 'raw-segment-item--active': item.segmentId === activeSegmentId }"
+                :id="'seg-' + item.segmentId"
+                @click="seekToSegment(item)"
+              >
+                  <view v-show="item.segmentStatus == 'COMPLETED'">
+                    <view class="raw-segment-meta">
+                      <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
+                    </view>
+                    <view class="raw-segment-bubble" @longpress.stop="handleLongPressRoleSegment(item)">
+                      <text class="raw-segment-text">{{ item.translatedRolesText ? item.translatedRolesText : (item.translatedText ? item.translatedText : item.segmentText) }}</text>
+                    </view>
+                  </view>	
+                  <view class="raw-segment-bubble raw-segment-bubble--skeleton" v-show="item.segmentStatus != 'COMPLETED'">
+                      <view class="raw-segment-skeleton-line raw-segment-skeleton-line--short"></view>
+                      <view class="raw-segment-skeleton-line"></view>
+                      <view class="raw-segment-skeleton-line raw-segment-skeleton-line--long"></view>
+                  </view>
+              </view>
+
+              <view class="raw-segment-item" v-else v-for="item in meetingSegment">
+                <view v-show="item.segmentStatus == 'COMPLETED'">
+                  <view class="raw-segment-meta">
+                    <text class="raw-segment-time">{{ formatSegmentDisplayTime(item.segmentStartTime) }} - {{ formatSegmentDisplayTime(item.segmentEndTime) }}</text>
+                  </view>
+                  <view>
+                      <up-textarea
+                        v-if="item.translatedRolesText"
+                        class="textarea segment-textarea"
+                        v-model="item.translatedRolesText"
+                        placeholder="展示结果"
+                        border="bottom"
+                        :maxlength="-1"
+                        :autoHeight="true"
+                      ></up-textarea>
+                      <up-textarea
+                        v-else-if="item.translatedText"
+                        class="textarea segment-textarea"
+                        v-model="item.translatedText"
+                        placeholder="展示结果"
+                        border="bottom"
+                        :maxlength="-1"
+                        :autoHeight="true"
+                      ></up-textarea>
+                      <up-textarea
+                        v-else
+                        class="textarea segment-textarea"
+                        v-model="item.segmentText"
+                        placeholder="展示结果"
+                        border="bottom"
+                        :maxlength="-1"
+                        :autoHeight="true"
+                      ></up-textarea>
+                  </view>
+                </view>	
+              </view>
+            </view>
+          </view>
+
           <view v-show="contentTab === 'nmt'" class="detail_text" ref="detailTextRef">
             <view class="content-hint">
               <text>会议纪要是对「会议议定的可执行事项」的客观纪实</text>
-              <text>长按内容可复制</text>
+              <!-- <text>长按内容可复制</text> -->
             </view>
             <view v-show="taskStatus == '2'">
               <up-textarea v-if="isEditContent" class="textarea" v-model="minutesText" placeholder="展示结果" border="bottom" :height="safeTextHeight" :maxlength="-1"></up-textarea>
@@ -351,6 +419,9 @@
 			name: '字幕'
 		},
 		{
+			name: '分角'
+		},
+		{
 			name: '总结'
 		},
 		{ name: '纪要' },
@@ -458,7 +529,7 @@
   })
 
 	watch([activeSegmentId, contentTab, isEditContent], () => {
-		if (contentTab.value !== 'raw') return
+		if (contentTab.value !== 'raw' && contentTab.value !== 'roles') return
 		if (isEditContent.value) return
 		if (!activeSegmentId.value) return
 		requestScrollToActiveSegment()
@@ -1019,14 +1090,17 @@
 	// 定义方法  
 	const click = (item) => {
 		currentIndex.value = item.index;
+		if (createTime.value === false) {
+			contentTab.value = 'opt'
+			return
+		}
 		if (item.index === 0) {
-			// showResult.value = 0
 			contentTab.value = 'raw'
 		} else if (item.index === 1) {
-			// showResult.value = 0
+			contentTab.value = 'roles'
+		} else if (item.index === 2) {
 			contentTab.value = 'opt'
-		}else if(item.index=== 2){
-			// showResult.value = 0
+		} else if (item.index === 3) {
 			contentTab.value = 'nmt'
 		}
 	}
@@ -1088,27 +1162,27 @@
 			newMinutesText.value = minutesText.value
 	    const createTimeStr = detail.createTime
 	    isMyInfo.value = detail.userId == userStore.userId
-  	    if (createTimeStr) {
-	      const recordDate = new Date(createTimeStr.replace(/-/g, '/'))
-	      const cutoffDate = new Date('2025/12/04 11:00:00')
-	      if(recordDate < cutoffDate){
-	        createTime.value = false
-	        currentIndex.value = 1
-	        contentTab.value = 'opt'
-	      }else {
-	        createTime.value = true
-	      }
-	    } else {
-	      createTime.value = false
-	      currentIndex.value = 1
-	      contentTab.value = 'opt'
-	    }
-	    // 根据是否已有总结内容，控制 getDetail 轮询
-	    if (newResText.value) {
-	      stopgetDetail()
-	    } else {
-	      startgetDetail()
-	    }
+	    	  if (createTimeStr) {
+	      	const recordDate = new Date(createTimeStr.replace(/-/g, '/'))
+	      	const cutoffDate = new Date('2025/12/04 11:00:00')
+	      	if(recordDate < cutoffDate){
+	        	createTime.value = false
+	        	currentIndex.value = 0
+	        	contentTab.value = 'opt'
+	      	}else {
+	        	createTime.value = true
+	      	}
+	    	} else {
+	      	createTime.value = false
+	      	currentIndex.value = 0
+	      	contentTab.value = 'opt'
+	    	}
+	    	// 根据是否已有总结内容，控制 getDetail 轮询
+	    	if (newResText.value) {
+	      	stopgetDetail()
+	    	} else {
+	      	startgetDetail()
+	    	}
 			audioUrl.value = detail.ossUrl || audioUrl.value
 			if (audioUrl.value) {
 				if (innerAudioContext) {
@@ -1476,10 +1550,17 @@
 		copyToClipboard(text)
 	}
 
+	const handleLongPressRoleSegment = (item) => {
+		const text = (item && (item.translatedRolesText || item.translatedText || item.segmentText))
+			? String(item.translatedRolesText || item.translatedText || item.segmentText).trim()
+			: ''
+		copyToClipboard(text)
+	}
+
 	const copyRawText = () => {
 		const list = Array.isArray(meetingSegment.value) ? meetingSegment.value : []
 		const text = list
-			.map((seg) => (seg?.translatedText ? seg.translatedText : seg?.segmentText) || '')
+			.map((seg) => (seg?.translatedRolesText ? seg.translatedRolesText : seg?.translatedText ? seg.translatedText : seg?.segmentText) || '')
 			.map((t) => String(t).trim())
 			.filter(Boolean)
 			.join('\n')

@@ -363,12 +363,12 @@
 				dialectType: dialectType || undefined,
 				segmentStatus: 'COMPLETED'
 			}
-			const res = await createMeetingSegment(payload)
-			const code = res && res.data ? res.data.code : null
-			if (code !== 200) {
-				const msg = (res && res.data && (res.data.msg || res.data.message)) ? (res.data.msg || res.data.message) : '上传分段失败'
-				throw new Error(msg)
-			}
+			// const res = await createMeetingSegment(payload)
+			// const code = res && res.data ? res.data.code : null
+			// if (code !== 200) {
+			// 	const msg = (res && res.data && (res.data.msg || res.data.message)) ? (res.data.msg || res.data.message) : '上传分段失败'
+			// 	throw new Error(msg)
+			// }
 		}
 	}
 

@@ -452,11 +452,12 @@
 			var recordBtn = document.getElementById('recordBtn');
 			var languageOptions = document.querySelectorAll('.language-option');
 			var selectedLanguageType = 'mandarin';
-			var MAX_UPLOAD_SIZE = 150 * 1024 * 1024;
+			var MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
 			var __qInit = parseQueryParams();
 			var uploadConfig = {
-				baseURL: (__qInit.baseURL || 'http://192.168.10.111:8003'),
-				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5NDM0Mjk1MzY0MjAwNDQ4MiIsInJuU3RyIjoiTFQxSmdWUHVpa2pCc2Q3VXRTd09RV3R2YTFVYmdSc3MiLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTQzNDI5NTM2NDIwMDQ0ODIsInVzZXJOYW1lIjoiMTU4ODg4ODg4ODgifQ.Mr2CaBGYjCp1Usf8BwQ32ON_bB26NaQEqioN33sq9eo'),
+				// baseURL: (__qInit.baseURL || 'http://192.168.10.111:8003'),
+				baseURL: (__qInit.baseURL || 'https://www.zxsl.zxmap.cn/ai-api'),
+				token: (__qInit.token || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIsImxvZ2luSWQiOiJhaU1lZXRpbmc6MTk5MDU5NDIxMjkzODM3NTE3MCIsInJuU3RyIjoiRFRjOVdvTDl1Z0k0SEtOY0RVNnpXQWowNnYzWGJva2giLCJjbGllbnRpZCI6ImJlNjA0N2IyNzhhN2EwZjNhMGU4MzEzY2Y3YTg0MzgzIiwidGVuYW50SWQiOiIwMDAwMDAiLCJ1c2VySWQiOjE5OTA1OTQyMTI5MzgzNzUxNzAsInVzZXJOYW1lIjoiMTU3MjI1ODkwOTcifQ.kXT_yaqE45iUecLHWvWsgmDwPkcSqRqoLwAYRL9FQug'),
 				// 兼容 MindMap.vue 风格的 clientid
 				clientId: (__qInit.clientid || __qInit.clientId || 'be6047b278a7a0f3a0e8313cf7a84383'),
 				teamId: (__qInit.teamId || ''),
@@ -893,7 +894,7 @@
 				}
 				if (file.size > MAX_UPLOAD_SIZE) {
 					showMask('文件过大（>' + toMB(MAX_UPLOAD_SIZE) + 'MB）', false, 2000);
-					safePostMessage({ type: 'error', message: '文件大小不能超过150MB（当前约' + toMB(file.size) + 'MB）' });
+					safePostMessage({ type: 'error', message: '文件大小不能超过500MB（当前约' + toMB(file.size) + 'MB）' });
 					return;
 				}
 				if (!ensureUploadConfig()) {
@@ -997,27 +998,44 @@
 				try {
 					// if (!ensureUploadConfig()) return Promise.resolve(true);
 					var url = uploadConfig.baseURL + '/business/meeting/checkDailyUploadLimit';
-					return fetchJson(url, {
+					
+					// 1. 定义一个控制超时的 Promise（例如 5000 毫秒 = 5秒）
+					var timeout = 5000;
+					var timeoutPromise = new Promise(function(resolve, reject) {
+						setTimeout(function() {
+							reject(new Error('接口请求超时'));
+						}, timeout);
+					});
+
+					// 2. 原有的 fetch 请求
+					var requestPromise = fetchJson(url, {
 						method: 'GET',
 						headers: {
 							'Authorization': 'Bearer ' + uploadConfig.token,
 							'clientid': uploadConfig.clientId
 						}
-					}).then(function(res) {
-						var data = res && res.data ? res.data : null;
-						if (data && data.code === 200 && data.data && data.data.canUpload === false) {
-							var msg = data.data.message || ('您今日已上传' + (data.data.todayCount || 0) + '次，已达到每日上传次数上限（' + (data.data.dailyLimit || 0) + '次）。');
-							try { safePostMessage({ type: 'upload_limit', message: msg, data: data.data }); } catch (e) {}
-							try { openUploadLimitDialog(msg, data.data); } catch (e) {}
-							return false;
-						}
-						return true;
-					}).catch(function(err) {
-						try { console.error('checkUploadLimit error', err); } catch (e) {}
-						return true;
 					});
+
+					// 3. 使用 Promise.race 让请求与超时进行竞速
+					return Promise.race([requestPromise, timeoutPromise])
+						.then(function(res) {
+							var data = res && res.data ? res.data : null;
+							if (data && data.code === 200 && data.data && data.data.canUpload === false) {
+								var msg = data.data.message || ('您今日已上传' + (data.data.todayCount || 0) + '次，已达到每日上传次数上限（' + (data.data.dailyLimit || 0) + '次）。');
+								try { safePostMessage({ type: 'upload_limit', message: msg, data: data.data }); } catch (e) {}
+								try { openUploadLimitDialog(msg, data.data); } catch (e) {}
+								return false;
+							}
+							return true;
+						}).catch(function(err) {
+							try { console.error('checkUploadLimit error/timeout', err); } catch (e) {}
+							
+							// 【修改点】接口报错或超时时，返回 false 进行拦截
+							return false; 
+						});
 				} catch (e) {
-					return Promise.resolve(true);
+					// 【修改点】外层代码执行出错时，也返回 false
+					return Promise.resolve(false);
 				}
 			}
 
